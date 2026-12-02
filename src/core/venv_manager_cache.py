@@ -18,6 +18,59 @@ from src.core.venv_manager_common import _fmt_path
 _log = logging.getLogger("venvstudio.core.venv_manager")
 
 
+def version_key(text) -> tuple:
+    """A version as numbers, for comparing. Unreadable sorts oldest.
+
+    B213. Sorting versions as text is how a release once believed itself
+    current: "1.6.99" > "1.6.113" as strings. Anything that cannot be read
+    becomes (0, 0, 0), which here means "older than any floor we check
+    against" -- the safe direction, because it drops the cache.
+    """
+    try:
+        return tuple(int(_p) for _p in str(text).split(".")[:3])
+    except Exception:
+        return (0, 0, 0)
+
+
+def env_cache_wipe_reason(prev_version, prev_schema, schema, min_version) -> str:
+    """Why env_cache.json should be dropped, or "" to keep it.
+
+    B213 (Bayram, 2026-12-02). main.py used to drop the cache whenever
+    APP_VERSION differed from the last recorded one. Its stated reason was
+    the pre-v1.4.96 pip-list race: one bug, more than a hundred releases
+    ago. The standing cost was that the first launch after EVERY release
+    rescanned every environment. From his own log, v1.6.113:
+
+        Version change detected (1.6.112 -> 1.6.113) - removed stale env
+        cache at ~/.config/VenvStudio/env_cache.json
+        [Startup] _refresh_env_list: 2547 ms
+
+    against 386 ms on the next launch with the cache intact. For a project
+    that releases several times a week, that is most of the launches that
+    matter.
+
+    A cached entry says python_version, package_count, size and
+    needs_refresh about an ENVIRONMENT. None of it is about VenvStudio, so
+    the version is the wrong thing to compare. ENV_CACHE_SCHEMA is, and it
+    is raised by hand when one of those fields changes meaning.
+
+    The old guard stays as a floor: a cache written before min_version is
+    dropped whatever its schema says.
+
+    prev_schema is None for a marker written before B213, which was plain
+    text and recorded no schema. That earns one last wipe, after which a
+    version change alone costs nothing.
+
+    A pure function so the decision can be tested without a config
+    directory, an app version, or a launch.
+    """
+    if prev_schema != schema:
+        return f"cache schema {prev_schema} -> {schema}"
+    if version_key(prev_version) < version_key(min_version):
+        return f"written by v{prev_version or '<unknown>'}, older than v{min_version}"
+    return ""
+
+
 class _CacheMixin:
     """Env cache persistence (env_cache.json). Mixed into VenvManager."""
 

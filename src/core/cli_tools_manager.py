@@ -417,8 +417,58 @@ def _get_omp_themes_dir() -> Path:
 
 # ── Detection ─────────────────────────────────────────────────────────────────
 
+_TOOL_VERSION_CACHE = {}        # B214: tool -> version or None
+
+
+def invalidate_tool_version_cache(tool: Optional[str] = None):
+    """Forget a remembered tool version, or all of them.
+
+    B214: install and uninstall are the only things that change the answer,
+    so they call this. Everything else can trust the cache for the life of
+    the process.
+    """
+    if tool is None:
+        _TOOL_VERSION_CACHE.clear()
+    else:
+        _TOOL_VERSION_CACHE.pop(tool, None)
+
+
 def get_tool_version(tool: str) -> Optional[str]:
-    """Return installed version string or None."""
+    """Return installed version string or None.
+
+    B214 (2026-12-02). MEASURED by counting every subprocess the Settings
+    page starts while it is being built, VenvStudio v1.6.115:
+
+        SettingsPage(): 2286 ms, 52 subprocess, 2045 ms in them
+
+          3x  python -m pip show rich              601 ms
+          3x  python -m pip show textual           633 ms
+          3x  python -m pip show prompt_toolkit    654 ms
+          3x  starship --version, oh-my-posh ...     ~0 ms each
+
+    Three calls per tool, for an answer that cannot change while the
+    program runs. _make_pip_card asks twice by itself -- is_tool_installed
+    is literally `get_tool_version(tool) is not None` -- and the card is
+    built once per section that shows it.
+
+    The cost is highest when a tool is NOT installed: importlib.metadata
+    raises, find_spec misses, and `pip show` is started to confirm the
+    absence, at roughly 200 ms a go. Nine of those is 1.9 of the 2.3
+    seconds the Settings page took.
+
+    So the answer is remembered. A None is remembered too: "not installed"
+    is an answer, and re-deriving it is what cost the most.
+    """
+    if tool in _TOOL_VERSION_CACHE:
+        return _TOOL_VERSION_CACHE[tool]
+    _value = _get_tool_version_uncached(tool)
+    _TOOL_VERSION_CACHE[tool] = _value
+    return _value
+
+
+def _get_tool_version_uncached(tool: str) -> Optional[str]:
+    """The actual lookup. Separate so the cache above has something to
+    wrap and so a test can exercise either half."""
     try:
         if tool == "starship":
             # Try PATH first, then VenvStudio bin dir

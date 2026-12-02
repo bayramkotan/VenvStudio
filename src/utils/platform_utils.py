@@ -1027,17 +1027,81 @@ def get_conda_envs_dir() -> Optional[str]:
     return _get_config_path_override("conda_envs_dir_enabled", "conda_envs_dir")
 
 
+_PIPX_HOME_CACHE = []          # B212: one slot; [] = not looked yet
+
+
+def _pipx_home_candidates():
+    """Where pipx keeps its venvs, in the order pipx itself would pick.
+
+    B212. This list used to hold ~/pipx and ~/.local/pipx, which is where
+    pipx put things BEFORE 1.5. Since then the default on Linux and macOS
+    is $XDG_DATA_HOME/pipx, i.e. ~/.local/share/pipx -- and that is where
+    Bayram's own pipx lives. The list therefore missed on exactly the
+    machines it was written for, every launch fell through to asking pipx
+    itself, and that subprocess is what the startup was waiting on.
+    """
+    import os
+    _home = os.path.expanduser("~")
+    _xdg = os.environ.get("XDG_DATA_HOME") or os.path.join(_home, ".local", "share")
+    _local = os.environ.get("LOCALAPPDATA", "")
+    _roaming = os.environ.get("APPDATA", "")
+    _out = [
+        os.path.join(_xdg, "pipx"),                     # pipx >= 1.5, POSIX
+        os.path.join(_local, "pipx") if _local else "",  # pipx >= 1.5, Windows
+        os.path.join(_home, ".local", "pipx"),          # pipx < 1.5, POSIX
+        os.path.join(_home, "pipx"),                    # pipx < 1.5
+        os.path.join(_roaming, "pipx") if _roaming else "",
+    ]
+    return [p for p in _out if p]
+
+
 def get_pipx_home() -> Optional[str]:
-    """Find pipx home directory (where venvs are stored)."""
+    """Find pipx home directory (where venvs are stored).
+
+    B212 (2026-12-02). MEASURED with cProfile on a folder of eight
+    environments, VenvStudio v1.6.115:
+
+        list_venvs_fast   1305 ms
+          get_pipx_home   1264 ms   <- one call
+          get_venv_size     26 ms   <- all eight
+          package counts     6 ms   <- all eight
+
+    After B205 made the per-environment work nearly free, this single call
+    was the whole of the startup scan. It was spending that time on
+    `pipx environment --value PIPX_HOME`, a Python program started to
+    report a directory path -- and the reason it had to ask is the stale
+    candidate list described in _pipx_home_candidates.
+
+    Two changes. The candidates are now correct and are checked BEFORE
+    anything is started, so an ordinary machine answers from a single
+    os.path.isdir. And the answer is remembered: it cannot change while
+    the program runs, yet six call sites were each paying for it.
+
+    pipx is still asked, but only when the disk gave no answer -- a
+    PIPX_HOME set somewhere this cannot see. That is the case the
+    subprocess was always for.
+    """
     import subprocess, os, sys
+    if _PIPX_HOME_CACHE:
+        return _PIPX_HOME_CACHE[0]
+
+    def _remember(value):
+        _PIPX_HOME_CACHE.append(value)
+        return value
+
     # 0. VenvStudio config override (Settings → Paths → Pipx home)
     _override = _get_config_path_override("pipx_home_enabled", "pipx_home")
     if _override:
-        return _override
+        return _remember(_override)
     # 1. Env var override
     env_home = os.environ.get("PIPX_HOME")
     if env_home and os.path.isdir(env_home):
-        return env_home
+        return _remember(env_home)
+    # 2. The usual places. Free, and right on almost every machine.
+    for candidate in _pipx_home_candidates():
+        if os.path.isdir(os.path.join(candidate, "venvs")):
+            return _remember(candidate)
+    # 3. Only now ask pipx, for a home none of the above knows about.
     pipx_exe = get_pipx_executable()
     if pipx_exe:
         try:
@@ -1048,20 +1112,25 @@ def get_pipx_home() -> Optional[str]:
             if r.returncode == 0 and r.stdout.strip():
                 p = os.path.expanduser(r.stdout.strip())
                 if os.path.isdir(p):
-                    return p
+                    return _remember(p)
         except Exception:
             pass
-    # 2. Default locations
-    home = os.path.expanduser("~")
-    for candidate in [
-        os.path.join(home, "pipx"),
-        os.path.join(home, ".local", "pipx"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), "pipx"),
-        os.path.join(os.environ.get("APPDATA", ""), "pipx"),
-    ]:
-        if os.path.isdir(os.path.join(candidate, "venvs")):
-            return candidate
-    return None
+    # 4. A home that exists but holds no venvs yet still counts: pipx
+    #    creates venvs/ on first install, and ensure_pipx_env wants the
+    #    directory before that happens.
+    for candidate in _pipx_home_candidates():
+        if os.path.isdir(candidate):
+            return _remember(candidate)
+    return _remember(None)
+
+
+def invalidate_pipx_home_cache():
+    """Forget the remembered pipx home.
+
+    B212: called when the user changes the Pipx home override in Settings,
+    which is the one thing that can make the answer wrong mid-session.
+    """
+    _PIPX_HOME_CACHE.clear()
 
 
 def list_pipx_apps(pipx_home) -> list:

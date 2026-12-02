@@ -50,6 +50,51 @@ class _RenameMixin:
                 "    poetry env remove --all\n"
                 "    poetry install"
             )
+        if env_type in ("hatch", "pdm", "pixi"):
+            # B215 (2026-12-02). This guard was missing, so a hatch, PDM or
+            # pixi environment fell through to the plain-venv path below and
+            # got a folder rename.
+            #
+            # Those three keep the PROJECT in one place and the real venv in
+            # another -- hatch under ~/.local/share/hatch/env/virtual/<name>/,
+            # PDM and pixi under the project's own .venv or cache. Renaming
+            # the project folder therefore:
+            #
+            #   - leaves the real venv under the OLD name, now orphaned;
+            #   - leaves hatch_env_path / <tool>_project_dir in the marker
+            #     pointing at a path that no longer matches;
+            #   - makes the tool derive a NEW name from the renamed project,
+            #     so the next command builds a second, empty environment.
+            #
+            # That last one is v1.6.57's fourth bug, where `hatch shell`
+            # created a fresh 3-package env beside the real 237-package one.
+            # _relocate_venv_paths cannot help: it rewrites pyvenv.cfg and
+            # the bin/ shebangs inside the folder it is given, and for these
+            # backends the venv is not in that folder at all.
+            #
+            # Refusing is the honest answer, and it is what the poetry and
+            # pipx guards above already do: the name comes from the project,
+            # so the project is where it has to be changed.
+            _tool_cmds = {
+                "hatch": ("pyproject.toml", "hatch env prune\n    hatch env create"),
+                "pdm":   ("pyproject.toml", "pdm venv remove in-project\n    pdm install"),
+                "pixi":  ("pixi.toml",      "pixi clean\n    pixi install"),
+            }
+            _file, _cmds = _tool_cmds[env_type]
+            banner_warning(
+                f"Rename not supported for {env_type}",
+                details=[f"Env name comes from the project in {_file}"],
+            )
+            return False, (
+                f"Renaming a {env_type} environment by folder is not supported.\n\n"
+                f"{env_type} keeps the project and the real environment in two "
+                f"different places, and derives the environment's name from the "
+                f"project. Renaming the folder would leave the existing "
+                f"environment behind under the old name and make {env_type} "
+                f"build a new, empty one.\n\n"
+                f"To rename, change the 'name' field in {_file}, then run:\n\n"
+                f"    {_cmds}"
+            )
         if env_type == "conda":
             banner_warning(
                 "In-place rename not supported for conda",

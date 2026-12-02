@@ -246,8 +246,12 @@ class AppearanceMixin:
         title_lbl.setStyleSheet(f"font-weight: bold; font-size: {self._c()['fs_base']}px; color: {self._c()['fg']};")
         header.addWidget(title_lbl)
 
-        installed = is_tool_installed(tool_id)
+        # B214: one question, not two. is_tool_installed() is literally
+        # `get_tool_version(tool) is not None`, so asking both ran the
+        # lookup twice -- and for a tool that is NOT installed that meant
+        # two `pip show` subprocesses, ~200 ms each, per card.
         version = get_tool_version(tool_id) or ""
+        installed = bool(version)
         status_lbl = QLabel(f"✅ {version}" if installed else "❌ Not installed")
         status_lbl.setStyleSheet(f"color: {self._c()['success'] if installed else self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
         header.addWidget(status_lbl)
@@ -412,10 +416,16 @@ class AppearanceMixin:
             QMessageBox.warning(self, "Error", f"Could not open terminal:\n{e}")
 
     def _cli_done(self, ok, msg, btn, status_lbl, tool_id):
-        from src.core.cli_tools_manager import is_tool_installed, get_tool_version, CliToolWorker
+        from src.core.cli_tools_manager import (
+            get_tool_version, invalidate_tool_version_cache, CliToolWorker)
         self._cli_log_append(msg)
-        installed = is_tool_installed(tool_id)
+        # B214: an install or uninstall just finished, so the remembered
+        # version for THIS tool is the one thing that is now wrong. Forget
+        # it, then ask once -- is_tool_installed() would have asked a
+        # second time for the same answer.
+        invalidate_tool_version_cache(tool_id)
         version = get_tool_version(tool_id) or ""
+        installed = bool(version)
         status_lbl.setText(f"✅ {version}" if installed else "❌ Not installed")
         status_lbl.setStyleSheet(f"color: {self._c()['success'] if installed else self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
         btn.setEnabled(True)

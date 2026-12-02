@@ -549,33 +549,84 @@ def main():
         logger = setup_logging()
         logger.info(f"Starting {APP_NAME} v{APP_VERSION}")
 
-        # ── Version-based cache invalidation (B187 follow-up) ──
-        # On upgrade, drop env_cache.json so old buggy entries (e.g. from the
-        # pre-v1.4.96 pip-list race) don't survive into the new version.
+        # ── Schema-based cache invalidation (B213) ──
+        # The cache is dropped when what it HOLDS has changed meaning, not
+        # when VenvStudio's version number has changed.
+        #
+        # B213 (Bayram, 2026-12-02). This used to compare APP_VERSION with
+        # the last recorded version and delete env_cache.json whenever they
+        # differed. Its stated reason was the pre-v1.4.96 pip-list race --
+        # one bug, more than a hundred releases ago. The standing cost was
+        # that the first launch after EVERY release rescanned every
+        # environment from scratch, which for a project that releases
+        # several times a week is most of the launches that matter. His own
+        # log, v1.6.113:
+        #
+        #     Version change detected (1.6.112 -> 1.6.113) - removed stale
+        #     env cache at ~/.config/VenvStudio/env_cache.json
+        #     [Startup] _refresh_env_list: 2547 ms
+        #
+        # against 386 ms on the next launch, with the cache intact.
+        #
+        # A cached entry is {python_version, package_count, size,
+        # needs_refresh} about an environment. None of that is about
+        # VenvStudio, so ENV_CACHE_SCHEMA is what gets compared, and it is
+        # raised by hand when a field changes meaning. The old guard is
+        # kept as a floor: anything written before v1.4.96 still goes.
+        #
+        # The marker is JSON now. A marker left by an older VenvStudio is
+        # plain text, which reads as an unknown schema and earns one last
+        # wipe -- after which version changes alone stop costing anything.
         try:
+            import json as _json213
+            from src.utils.constants import (
+                ENV_CACHE_SCHEMA as _SCHEMA213,
+                ENV_CACHE_MIN_VERSION as _MINVER213,
+            )
             from src.utils.platform_utils import get_config_dir
             _cfg_dir = get_config_dir()
             _marker = _cfg_dir / ".venvstudio_last_version"
             _cache_file = _cfg_dir / "env_cache.json"
-            _prev = ""
+
+            from src.core.venv_manager_cache import (
+                env_cache_wipe_reason as _wipe_reason213,
+            )
+
+            _prev, _prev_schema = "", None
             if _marker.exists():
                 try:
-                    _prev = _marker.read_text(encoding="utf-8").strip()
+                    _raw = _marker.read_text(encoding="utf-8").strip()
+                    try:
+                        _d = _json213.loads(_raw)
+                        _prev = str(_d.get("version", ""))
+                        _prev_schema = _d.get("cache_schema")
+                    except Exception:
+                        _prev = _raw          # plain-text marker, pre-B213
                 except Exception:
-                    _prev = ""
-            if _prev != APP_VERSION:
+                    pass
+
+            _why = _wipe_reason213(_prev, _prev_schema, _SCHEMA213, _MINVER213)
+
+            if _why:
                 if _cache_file.exists():
                     try:
                         _cache_file.unlink()
-                        logger.info(
-                            f"Version change detected ({_prev or '<none>'} -> {APP_VERSION}) "
-                            f"- removed stale env cache at {_cache_file}"
-                        )
+                        logger.info(f"Dropped env cache ({_why}) at {_cache_file}")
                     except Exception as _ce:
                         logger.warning(f"Could not remove stale cache: {_ce}")
+            elif _prev and _prev != APP_VERSION:
+                logger.info(
+                    f"Version change {_prev} -> {APP_VERSION}: env cache kept "
+                    f"(schema {_SCHEMA213} unchanged)"
+                )
+
+            if _prev != APP_VERSION or _prev_schema != _SCHEMA213:
                 try:
                     _cfg_dir.mkdir(parents=True, exist_ok=True)
-                    _marker.write_text(APP_VERSION, encoding="utf-8")
+                    _marker.write_text(
+                        _json213.dumps({"version": APP_VERSION,
+                                        "cache_schema": _SCHEMA213}),
+                        encoding="utf-8")
                 except Exception as _ve:
                     logger.warning(f"Could not write version marker: {_ve}")
         except Exception as _e:

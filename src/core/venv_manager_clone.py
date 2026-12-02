@@ -200,6 +200,39 @@ class _CloneMixin:
             return False, f"Target environment '{target_name}' already exists"
 
         # ── conda clone via micromamba create --clone ──────────────────────
+        if source_type in ("hatch", "pdm", "pixi"):
+            # B216 (2026-12-02). Same gap as B215, one function along.
+            #
+            # With no branch of its own, a hatch / PDM / pixi environment was
+            # cloned as if it were a plain venv: the PROJECT folder was
+            # copied, marker and all. The copy's marker still carries the
+            # source's hatch_env_path / <tool>_project_dir, so two projects
+            # now claim one environment -- installing into the clone changes
+            # the original, and deleting either takes the other's packages
+            # with it.
+            #
+            # The tools have their own way to do this, and it goes through
+            # the project file rather than the folder.
+            _how = {
+                "hatch": ("pyproject.toml", "hatch env create"),
+                "pdm":   ("pyproject.toml", "pdm install"),
+                "pixi":  ("pixi.toml",      "pixi install"),
+            }
+            _file, _cmd = _how[source_type]
+            banner_warning(
+                f"Clone not supported for {source_type}",
+                details=[f"The environment is not inside the project folder"],
+            )
+            return False, (
+                f"Cloning a {source_type} environment is not supported.\n\n"
+                f"{source_type} keeps the real environment outside the project "
+                f"folder, so copying the folder would give you a second project "
+                f"pointing at the SAME environment. Installing into one would "
+                f"change the other.\n\n"
+                f"To get a second environment, copy the project yourself, change "
+                f"the 'name' field in {_file}, then run:\n\n"
+                f"    {_cmd}"
+            )
         if source_type == "conda":
             try:
                 from src.core.micromamba_installer import get_micromamba_exe, write_conda_marker

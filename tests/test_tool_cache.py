@@ -9,17 +9,21 @@ VenvStudio v1.6.115:
 
 After: 1035 ms, 36 subprocess, 3 pip show calls.
 
-B215 / B216 — rename and clone guarded pipx, Poetry and conda, and let
-hatch, PDM and pixi fall through to the plain-venv path. Those three keep
-the project in one place and the real environment in another, so a folder
-rename orphans the environment and a folder copy gives two projects one
-environment.
-
-No Qt needed.
+The guards for rename and clone (B215, B216) live in
+tests/test_rename_clone_guards.py, which needs no Qt at all and therefore
+runs everywhere.
 """
 import pytest
 
-from src.core import cli_tools_manager as ctm
+# cli_tools_manager defines `class CliToolWorker(QThread)` at module level.
+# conftest stubs PySide6 when it is not installed, and a stub is not a class,
+# so the import raises TypeError there rather than ImportError. The lookup
+# functions under test are Qt-free; the module they live in is not.
+try:
+    from src.core import cli_tools_manager as ctm
+except Exception as _e:                                   # pragma: no cover
+    pytest.skip(f"cli_tools_manager needs real PySide6 ({_e})",
+                allow_module_level=True)
 
 
 @pytest.fixture(autouse=True)
@@ -102,75 +106,3 @@ def test_the_lookup_itself_is_still_reachable(monkeypatch):
     uncached path stays testable and stays used."""
     assert callable(ctm._get_tool_version_uncached)
     assert ctm._get_tool_version_uncached("not-a-real-tool") is None
-
-
-# ── B215 / B216: the backends whose environment is somewhere else ──────
-
-TWO_PLACE = ("hatch", "pdm", "pixi")
-
-
-@pytest.fixture
-def manager(tmp_path):
-    from pathlib import Path
-    from src.core.venv_manager import VenvManager
-    return VenvManager(Path(tmp_path))
-
-
-@pytest.mark.parametrize("env_type", TWO_PLACE)
-def test_rename_refuses_for_a_two_place_backend(manager, tmp_path, env_type):
-    """The defect.
-
-    With no guard, these reached the folder-rename path below: the project
-    folder was renamed, the real environment stayed behind under the old
-    name, and the tool -- which derives the name from the project -- built
-    a new, empty one on the next command. That is v1.6.57's fourth bug.
-    """
-    _src = tmp_path / "old"
-    _src.mkdir()
-    ok, msg = manager.rename_venv("old", "new", str(_src), env_type)
-    assert ok is False
-    assert env_type in msg.lower()
-    assert _src.exists(), "the folder must not have been renamed"
-    assert not (tmp_path / "new").exists()
-
-
-@pytest.mark.parametrize("env_type", TWO_PLACE)
-def test_the_refusal_says_what_to_do_instead(manager, tmp_path, env_type):
-    """A refusal that does not say where the name comes from just looks
-    like a missing feature."""
-    (tmp_path / "old").mkdir()
-    _ok, msg = manager.rename_venv("old", "new", str(tmp_path / "old"), env_type)
-    assert ("pyproject.toml" in msg) or ("pixi.toml" in msg)
-    assert "name" in msg
-
-
-@pytest.mark.parametrize("env_type", TWO_PLACE)
-def test_clone_refuses_for_a_two_place_backend(manager, tmp_path, env_type):
-    """Copying the project folder copies its marker, so the clone points
-    at the SOURCE's environment -- installing into one changes the other."""
-    _src = tmp_path / "src"
-    _src.mkdir()
-    ok, msg = manager.clone_venv("src", "copy", None, str(_src), env_type)
-    assert ok is False
-    assert env_type in msg.lower()
-    assert not (tmp_path / "copy").exists()
-
-
-@pytest.mark.parametrize("env_type", ("pipx", "poetry", "conda"))
-def test_the_backends_that_already_refused_still_refuse(manager, tmp_path, env_type):
-    """The new branch must sit beside the existing guards, not in front
-    of them."""
-    (tmp_path / "old").mkdir()
-    ok, _msg = manager.rename_venv("old", "new", str(tmp_path / "old"), env_type)
-    assert ok is False
-
-
-def test_a_plain_venv_is_still_renamed(manager, tmp_path):
-    """The guard must not catch the backends it is not about."""
-    _src = tmp_path / "old"
-    _src.mkdir()
-    (_src / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
-    ok, _msg = manager.rename_venv("old", "new", str(_src), "venv")
-    assert ok is True
-    assert (tmp_path / "new").exists()
-    assert not _src.exists()

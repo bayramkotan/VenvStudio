@@ -566,6 +566,9 @@ def _cmd_preset_op(args, install: bool) -> int:
 # ── B187: update ───────────────────────────────────────────────────────────
 
 PYPI_JSON = "https://pypi.org/pypi/venvstudio/json"
+# B203: a second, independently cached view of the same releases. See
+# _latest_version for why one endpoint is not enough.
+PYPI_SIMPLE = "https://pypi.org/simple/venvstudio/"
 RELEASES_URL = "https://github.com/bayramkotan/VenvStudio/releases/latest"
 
 
@@ -651,27 +654,171 @@ def _install_method():
         return "source", str(_tree), _how
 
     _cmd = [_sys.executable, "-m", "pip", "install", "--upgrade", "venvstudio"]
+
+    # B203: on a PEP 668 system this command does not run. Bayram's own
+    # alias carries --break-system-packages because the bare command fails
+    # on CachyOS, and `vs update` was printing the bare one -- the
+    # instruction VenvStudio gave was one its user had already had to work
+    # around by hand. The marker is what pip itself reads, so asking for it
+    # is asking the same question pip will, about the same interpreter:
+    # _cmd[0] is sys.executable, which is what externally_managed() looks
+    # at.
+    try:
+        from src.utils.platform_utils import externally_managed
+        if externally_managed():
+            _cmd.append("--break-system-packages")
+    except Exception:
+        pass
+
     # A system-wide install needs elevation, and a quiet permission error
     # part-way through an upgrade is worse than being told in advance.
     _writable = os.access(str(_mod.parent), os.W_OK)
     return ("pip" if _writable else "pip-root"), str(_mod), _cmd
 
 
-def _latest_version(timeout: float = 6.0):
-    """The newest version on PyPI, or None when it cannot be reached.
+def _versions_from_simple(files) -> set:
+    """Every version named by a filename on the simple index.
 
-    None means unknown, not "up to date" -- the same rule verify() follows.
-    Being told nothing is better than being told you are current when the
-    check never happened.
+    `venvstudio-1.6.116-py3-none-any.whl` and `venvstudio-1.6.116.tar.gz`
+    both carry the version as the second hyphen-separated field; the sdist
+    needs its extension taken off afterwards.
+
+    Separate from the request so it can be tested without the network,
+    which matters here: what goes wrong with version lists is the
+    comparison, and that is pure.
     """
+    _out = set()
+    for _f in (files or []):
+        _name = (_f.get("filename") if isinstance(_f, dict) else str(_f)) or ""
+        _parts = _name.split("-")
+        if len(_parts) < 2:
+            continue
+        _v = _parts[1]
+        for _suffix in (".tar.gz", ".zip"):
+            if _v.endswith(_suffix):
+                _v = _v[: -len(_suffix)]
+        if _v:
+            _out.add(_v)
+    return _out
+
+
+def _pypi_latest_json(timeout: float):
+    """(version, age_in_seconds) from the JSON API."""
     import json as _json
     import urllib.request as _ur
-    try:
-        _req = _ur.Request(PYPI_JSON, headers={"User-Agent": "VenvStudio"})
-        with _ur.urlopen(_req, timeout=timeout) as _r:
-            return str(_json.load(_r)["info"]["version"])
-    except Exception:
+    _req = _ur.Request(PYPI_JSON, headers={
+        "User-Agent": "VenvStudio",
+        "Cache-Control": "no-cache", "Pragma": "no-cache"})
+    with _ur.urlopen(_req, timeout=timeout) as _r:
+        _age = _r.headers.get("Age") or "0"
+        _data = _json.load(_r)
+    return str(_data["info"]["version"]), int(_age) if _age.isdigit() else 0
+
+
+def _pypi_latest_simple(timeout: float):
+    """(version, age_in_seconds) from the simple index."""
+    import json as _json
+    import urllib.request as _ur
+    _req = _ur.Request(PYPI_SIMPLE, headers={
+        "User-Agent": "VenvStudio",
+        "Accept": "application/vnd.pypi.simple.v1+json",
+        "Cache-Control": "no-cache", "Pragma": "no-cache"})
+    with _ur.urlopen(_req, timeout=timeout) as _r:
+        _age = _r.headers.get("Age") or "0"
+        _data = _json.load(_r)
+    _vers = _versions_from_simple(_data.get("files"))
+    if not _vers:
+        return None, 0
+    return max(_vers, key=_version_key), int(_age) if _age.isdigit() else 0
+
+
+def _latest_version(timeout: float = 6.0):
+    """The newest version PyPI will admit to, and how fresh that answer is.
+
+    Returns (version, age_in_seconds, [(source, version, age), ...]), or
+    None when PyPI cannot be reached at all. None means unknown, not "up
+    to date" -- the same rule verify() follows. Being told nothing is
+    better than being told you are current when the check never happened.
+
+    B203 (Bayram, 2026-11-12). He ran `vs update`, was told he was on the
+    latest version, and five minutes later a plain `pip install -U` found
+    a newer one.
+
+    It was a cache, but not his. MEASURED against pypi.org:
+
+        /pypi/venvstudio/json   Cache-Control: max-age=900, public
+        /simple/venvstudio/     Cache-Control: max-age=600, public
+
+    PyPI asks CDNs to hold those for fifteen and ten minutes, so an answer
+    can be a quarter of an hour out of date. Sending Cache-Control:
+    no-cache does not reliably change that -- measured, the edge still
+    served a hit -- and pip's --no-cache-dir touches only the local wheel
+    cache, not this.
+
+    So both endpoints are asked and the newer answer wins. They are cached
+    separately and expire at different times, which is the whole point:
+    one being stale no longer decides the outcome. The Age header comes
+    back with the result so _cmd_update can say how old the answer is
+    rather than implying it just looked.
+    """
+    _best = None
+    _best_age = 0
+    _sources = []
+    for _label, _fn in (("the JSON API", _pypi_latest_json),
+                        ("the simple index", _pypi_latest_simple)):
+        try:
+            _v, _age = _fn(timeout)
+        except Exception:
+            continue
+        if not _v:
+            continue
+        _sources.append((_label, _v, _age))
+        # _version_key, never string order: 1.6.99 sorts after 1.6.116 as
+        # text, and that is exactly how a release once believed itself
+        # current.
+        if _best is None or _version_key(_v) > _version_key(_best):
+            _best, _best_age = _v, _age
+    if _best is None:
         return None
+    return _best, _best_age, _sources
+
+
+def _elevation_cmd():
+    """How to run a command as root here, or None if we should not try.
+
+    B217. POSIX gets sudo, which is how every package manager on the
+    machine already asks: `pacman`, `apt` and `npm -g` all prompt in the
+    terminal the user is standing in, and nobody finds that surprising.
+    doas is accepted too, for the systems that use it.
+
+    Windows gets None. It has no sudo by default -- Sudo for Windows is
+    opt-in and recent -- and the alternative, re-launching through
+    ShellExecute "runas", opens a SEPARATE elevated console whose output
+    the user never sees and whose exit code never comes back. v1.6.58
+    removed exactly that pattern from the Toolchain Manager for exactly
+    that reason. Printing the command and letting the user run it from an
+    elevated terminal is the honest answer there.
+    """
+    import platform as _plat
+    import shutil as _sh
+    if _plat.system() == "Windows":
+        return None
+    for _c in ("sudo", "doas"):
+        _p = _sh.which(_c)
+        if _p:
+            return [_p]
+    return None
+
+
+def _run_upgrade(cmd, elevated=False) -> int:
+    """Run the upgrade and say what happened."""
+    import subprocess
+    _full = (_elevation_cmd() or []) + list(cmd) if elevated else list(cmd)
+    print()
+    _r = subprocess.run(_full)
+    if _r.returncode != 0:
+        print("FAILED")
+    return _r.returncode
 
 
 def _cmd_update(args) -> int:
@@ -682,12 +829,27 @@ def _cmd_update(args) -> int:
     print(f"VenvStudio v{APP_VERSION}")
     print(f"Installed:  {_method}  ({_where})")
 
-    _latest = _latest_version()
-    if _latest is None:
+    _found = _latest_version()
+    if _found is None:
         print("Could not reach PyPI. Check your connection and try again.")
         return 1
+    _latest, _age, _sources = _found
 
     print(f"Latest:     v{_latest}")
+    # B203: say how old the answer is. PyPI asks CDNs to cache these for
+    # up to fifteen minutes, so "Already up to date" on its own can mean
+    # "nothing newer existed a quarter of an hour ago" -- which is what
+    # sent Bayram looking for a cache to clear.
+    _asked = ", ".join(f"{_l} v{_v}" for _l, _v, _a in _sources) or "nothing"
+    print(f"Checked:    {_asked}")
+    if _age:
+        print(f"            PyPI served that from its cache, "
+              f"{_age // 60}m {_age % 60}s old. It caches for up to 15 "
+              f"minutes, so a release made since then may not show yet.")
+    if len({_v for _l, _v, _a in _sources}) > 1:
+        print("            The two disagree, which means one is stale. "
+              "Taking the newer.")
+
     if _version_key(_latest) <= _version_key(APP_VERSION):
         print("Already up to date.")
         return 0
@@ -713,13 +875,48 @@ def _cmd_update(args) -> int:
 
     _shown = " ".join(_cmd)
     if _method == "pip-root":
-        # No sudo is run from here. Asking for a password out of a program
-        # the user did not start as root is the wrong shape; printing the
-        # command lets them see exactly what would run.
+        # B217 (Bayram, 2026-12-02): "neden kendim manuel yapmam gerekiyor?"
+        #
+        # This used to stop here and print the command, on the reasoning
+        # that a program the user did not start as root should not ask for
+        # a password. That reasoning came from the GUI, where it is right:
+        # a sudo prompt needs a terminal to ask in, and a GUI subprocess
+        # has none -- v1.6.57 spent five numbered bugs on exactly that.
+        #
+        # `vs update` is not the GUI. It is already standing in a terminal,
+        # which is where sudo asks, and where every other package manager
+        # on the machine asks the same way. So it offers, and the user can
+        # still say no and run it himself.
+        _elev = _elevation_cmd()
         print("This copy was installed system-wide, so the upgrade needs "
               "administrator rights:")
-        print(f"    sudo {_shown}")
-        return 0
+        # Show the bare name -- the user types 'sudo', not its path.
+        import os as _os217
+        _elev_name = _os217.path.basename(_elev[0]) if _elev else "sudo"
+        print(f"    {_elev_name} {_shown}")
+        if getattr(args, "check", False):
+            return 0
+        if _elev is None:
+            # Windows, or no sudo/doas on PATH.
+            print("\nRun that from an elevated terminal "
+                  "(on Windows: 'Run as administrator').")
+            return 0
+        import sys as _sys217
+        if not _sys217.stdin.isatty():
+            # Piped or scheduled: nobody is there to type a password, and
+            # sudo would either hang or fail confusingly.
+            print("\nNot running it: this is not an interactive terminal.")
+            return 0
+        if not getattr(args, "yes", False):
+            _reply = input("\nRun it now? You will be asked for your "
+                           "password. [y/N] ")
+            if _reply.strip().lower() not in ("y", "yes", "e", "evet"):
+                print("Aborted.")
+                return 1
+        _rc = _run_upgrade(_cmd, elevated=True)
+        if _rc == 0:
+            print(f"OK -- restart VenvStudio to use v{_latest}.")
+        return _rc
 
     print(f"    {_shown}")
     if getattr(args, "check", False):
@@ -730,10 +927,9 @@ def _cmd_update(args) -> int:
             print("Aborted.")
             return 1
 
-    _r = subprocess.run(_cmd)
-    if _r.returncode != 0:
-        print("FAILED")
-        return _r.returncode
+    _rc = _run_upgrade(_cmd)
+    if _rc != 0:
+        return _rc
     print(f"OK -- restart VenvStudio to use v{_latest}.")
     return 0
 

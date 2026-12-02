@@ -157,7 +157,10 @@ def test_a_real_pip_copy_is_still_recognised(monkeypatch, tmp_path):
         dist_root="site-packages")
     assert _m in ("pip", "pip-root")
     assert _cmd[:4] == [sys.executable, "-m", "pip", "install"]
-    assert _cmd[-1] == "venvstudio"
+    # B203: on a PEP 668 system --break-system-packages is appended, so
+    # the package name is not necessarily the last element. What matters
+    # is that the command upgrades venvstudio with this interpreter.
+    assert "venvstudio" in _cmd
 
 
 def test_a_frozen_build_is_never_a_pip_upgrade(monkeypatch):

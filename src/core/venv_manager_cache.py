@@ -71,6 +71,95 @@ def env_cache_wipe_reason(prev_version, prev_schema, schema, min_version) -> str
     return ""
 
 
+def apply_env_cache_policy(log=None) -> str:
+    """Drop env_cache.json if it has stopped meaning what it says, and
+    record what this version wrote. Returns a one-line description of what
+    happened, for the log.
+
+    B242 (Bayram, 2026-12-04). env_cache_wipe_reason() was added in B213
+    and main.py was taught to use it -- but `vs` and `venvstudio` do not
+    run main.py. pyproject.toml points both entry points at src/main.py,
+    a second launcher that still held the ORIGINAL version-compare-and-
+    delete. So for everyone who installed from PyPI, including Bayram, the
+    cache went on being thrown away after every single release and the
+    first launch went on paying for a full rescan:
+
+        Version change detected ({"version": "1.6.117", "cache_schema": 2}
+        -> 1.6.118) - removed stale cache
+
+    That line is also the marker being printed raw: the old code reads the
+    marker as plain text, and since B213 it is JSON.
+
+    src/src_main.py holds a third copy of the same block. The comment in
+    src/main.py about the Qt font already says what went wrong here:
+    "this file being a partial copy of that one is what caused the bug".
+    So the policy lives here now, in one function, and the launchers call
+    it.
+    """
+    import json as _json
+    from src.utils.constants import (APP_VERSION, ENV_CACHE_SCHEMA,
+                                     ENV_CACHE_MIN_VERSION)
+    from src.utils.platform_utils import get_config_dir
+
+    def _say(msg, warn=False):
+        if log is not None:
+            try:
+                (log.warning if warn else log.info)(msg)
+            except Exception:
+                pass
+        return msg
+
+    try:
+        _cfg_dir = Path(get_config_dir())
+        _marker = _cfg_dir / ".venvstudio_last_version"
+        _cache_file = _cfg_dir / "env_cache.json"
+
+        _prev, _prev_schema = "", None
+        if _marker.exists():
+            try:
+                _raw = _marker.read_text(encoding="utf-8",
+                                         errors="replace").strip()
+                try:
+                    _d = _json.loads(_raw)
+                    _prev = str(_d.get("version", ""))
+                    _prev_schema = _d.get("cache_schema")
+                except Exception:
+                    _prev = _raw            # plain-text marker, pre-B213
+            except Exception:
+                pass
+
+        _why = env_cache_wipe_reason(_prev, _prev_schema,
+                                     ENV_CACHE_SCHEMA, ENV_CACHE_MIN_VERSION)
+        _out = ""
+        if _why:
+            if _cache_file.exists():
+                try:
+                    _cache_file.unlink()
+                    _out = _say(f"Dropped env cache ({_why})")
+                except Exception as _ce:
+                    _out = _say(f"Could not remove stale cache: {_ce}", True)
+            else:
+                _out = _say(f"Env cache not present ({_why})")
+        elif _prev and _prev != APP_VERSION:
+            _out = _say(f"Version change v{_prev} -> v{APP_VERSION}: env "
+                        f"cache kept (schema {ENV_CACHE_SCHEMA} unchanged)")
+        else:
+            _out = "env cache kept"
+
+        if _prev != APP_VERSION or _prev_schema != ENV_CACHE_SCHEMA:
+            try:
+                _cfg_dir.mkdir(parents=True, exist_ok=True)
+                _marker.write_text(
+                    _json.dumps({"version": APP_VERSION,
+                                 "cache_schema": ENV_CACHE_SCHEMA}),
+                    encoding="utf-8")
+            except Exception as _ve:
+                _say(f"Could not write version marker: {_ve}", True)
+        return _out
+    except Exception as _e:
+        return _say(f"Env cache policy skipped: {_e}", True)
+
+
 def is_inside(key: str, base_key: str) -> bool:
     """Is this cache key the base directory, or something under it?
 

@@ -286,7 +286,8 @@ def test_the_cache_age_is_shown(monkeypatch, root_install, capsys):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False, raising=False)
     cli._cmd_update(_Args())
     _out = capsys.readouterr().out
-    assert "8m 0s old" in _out
+    # B244 prints the age per endpoint: "the JSON API v9.9.9   cached 8m 0s"
+    assert "cached 8m 0s" in _out
 
 
 def test_disagreeing_endpoints_are_called_out(monkeypatch, root_install, capsys):

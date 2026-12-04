@@ -66,35 +66,25 @@ def main():
         except Exception as _qe:
             log.warning(f"Could not install the Qt message filter: {_qe}")
 
-        # ── Version-based cache invalidation (B187 follow-up) ──
-        # On version upgrade, drop the env cache so old buggy entries don't
-        # survive into the new version. See src_main.py for the rationale.
+        # ── Environment cache policy (B213, wired here by B240) ──
+        #
+        # This is the entry point `vs` and `venvstudio` actually run --
+        # pyproject.toml points both at src.main:main. B213 taught the
+        # repository's own main.py to keep the cache across a plain version
+        # change and to compare ENV_CACHE_SCHEMA instead; this file was not
+        # touched, so every pip-installed copy went on deleting the cache
+        # after every release and paying for a full rescan on the next
+        # launch. It also printed the marker raw, because the old code reads
+        # it as plain text and since B213 it is JSON:
+        #
+        #     Version change detected ({"version": "1.6.117",
+        #     "cache_schema": 2} -> 1.6.118) - removed stale cache
+        #
+        # One function decides now, in venv_manager_cache, and all three
+        # launchers call it.
         try:
-            from src.utils.platform_utils import get_config_dir
-            _cfg_dir = get_config_dir()
-            _version_marker = _cfg_dir / ".venvstudio_last_version"
-            _cache_file = _cfg_dir / "env_cache.json"
-            _prev_version = ""
-            if _version_marker.exists():
-                try:
-                    _prev_version = _version_marker.read_text(encoding="utf-8").strip()
-                except Exception:
-                    _prev_version = ""
-            if _prev_version != APP_VERSION:
-                if _cache_file.exists():
-                    try:
-                        _cache_file.unlink()
-                        log.info(
-                            f"Version change detected ({_prev_version or '<none>'} → {APP_VERSION}) — "
-                            f"removed stale cache at {_cache_file}"
-                        )
-                    except Exception as _ce:
-                        log.warning(f"Could not remove stale cache: {_ce}")
-                try:
-                    _cfg_dir.mkdir(parents=True, exist_ok=True)
-                    _version_marker.write_text(APP_VERSION, encoding="utf-8")
-                except Exception as _ve:
-                    log.warning(f"Could not write version marker: {_ve}")
+            from src.core.venv_manager_cache import apply_env_cache_policy
+            apply_env_cache_policy(log)
         except Exception as _e:
             try:
                 log.warning(f"Version-based cache invalidation skipped: {_e}")

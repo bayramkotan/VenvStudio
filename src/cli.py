@@ -660,7 +660,38 @@ def _install_method():
         _how = ["git", "pull"] if (_tree / ".git").exists() else []
         return "source", str(_tree), _how
 
-    _cmd = [_sys.executable, "-m", "pip", "install", "--upgrade", "venvstudio"]
+    # B239 (Bayram, 2026-12-04): --no-cache-dir, or pip never sees it.
+    #
+    # He ran `vs update` minutes after v1.6.119 went up. VenvStudio read
+    # 1.6.119 from both PyPI endpoints and ran this command, and pip
+    # answered
+    #
+    #     Requirement already satisfied: venvstudio in
+    #     C:\Users\bayram\AppData\Roaming\Python\Python314\site-packages
+    #     (1.6.118)
+    #
+    # with exit code 0. Under --upgrade, "already satisfied" means pip's
+    # RESOLVER decided 1.6.118 was the newest candidate -- so pip was
+    # looking at an older file list than the one VenvStudio had just read.
+    #
+    # It was pip's own cache. pip keeps an HTTP cache of every request it
+    # makes, the index included, and serves a stored response until it
+    # expires (pip docs, "Caching"). B203 already dealt with PyPI's CDN
+    # caching on OUR side by asking two independently cached endpoints;
+    # this is the same problem one layer further down, in the tool we then
+    # hand the work to, and our no-cache headers do nothing about it.
+    #
+    # pip documents no way to refresh the index cache alone -- `pip cache
+    # purge` clears the wheels too, and the cache layout is explicitly an
+    # implementation detail. --no-cache-dir is the documented switch. It
+    # costs one download of a 300 KB wheel: with pip's default
+    # --upgrade-strategy of only-if-needed, PySide6 and the other
+    # already-satisfied dependencies are not re-fetched.
+    #
+    # --disable-pip-version-check keeps pip's own "a new release of pip is
+    # available" notice out of an output that is about VenvStudio.
+    _cmd = [_sys.executable, "-m", "pip", "install", "--upgrade",
+            "--no-cache-dir", "--disable-pip-version-check", "venvstudio"]
 
     # B203: on a PEP 668 system this command does not run. Bayram's own
     # alias carries --break-system-packages because the bare command fails
@@ -828,56 +859,242 @@ def _run_upgrade(cmd, elevated=False) -> int:
     return _r.returncode
 
 
+def _python_for(cmd):
+    """The interpreter an upgrade command will run, or "" if it is not one.
+
+    The pip commands are built as [sys.executable, "-m", "pip", ...], so
+    the first element is the interpreter whose site-packages will change,
+    and therefore the one to ask afterwards what is installed. `pipx
+    upgrade` is not of that shape and gives "".
+    """
+    try:
+        _first = str(list(cmd)[0])
+    except Exception:
+        return ""
+    return _first if "-m" in list(cmd)[1:2] else ""
+
+
+def _installed_version(python_exe, timeout: float = 25.0):
+    """What `python_exe` says venvstudio's version is, or None.
+
+    B238. Asked in a CHILD process on purpose. This one has venvstudio
+    already imported, so its own APP_VERSION is the version that was
+    running when it started and will not change no matter what pip just
+    did. Only a fresh interpreter can answer the question being asked.
+    """
+    import subprocess
+    if not python_exe:
+        return None
+    _code = ("import importlib.metadata as _m;"
+             "print(_m.version('venvstudio'))")
+    try:
+        from src.utils.platform_utils import subprocess_args as _sa
+    except Exception:
+        def _sa(**kw):
+            return kw
+    try:
+        _r = subprocess.run([python_exe, "-c", _code],
+                            **_sa(capture_output=True, text=True,
+                                  timeout=timeout))
+    except Exception:
+        return None
+    if _r.returncode != 0:
+        return None
+    _lines = [l.strip() for l in (_r.stdout or "").splitlines() if l.strip()]
+    return _lines[-1] if _lines else None
+
+
+def _install_facts(method, where, cmd) -> dict:
+    """Everything `vs update` should be able to say about this copy.
+
+    B244. The old output was one line -- "Installed: pip (<path to
+    cli.py>)" -- which names a source file rather than the distribution,
+    the interpreter whose site-packages is about to change, or the copy
+    the `vs` command will actually run afterwards. When an upgrade goes
+    somewhere other than where it was expected, those three are the whole
+    answer, and none of them were on screen.
+    """
+    import os as _os
+    import shutil as _sh
+    import sys as _sys
+    from pathlib import Path as _P
+
+    _py = _python_for(cmd) or _sys.executable
+    _facts = {
+        "python": _py,
+        "python_version": "",
+        "dist_version": "",
+        "location": "",
+        "vs_path": "",
+        "shadowed": False,
+    }
+    try:
+        _facts["python_version"] = "%d.%d.%d" % _sys.version_info[:3]
+    except Exception:
+        pass
+    try:
+        import importlib.metadata as _md
+        _facts["dist_version"] = _md.version("venvstudio")
+        _facts["location"] = str(
+            _P(_md.distribution("venvstudio").locate_file("")).resolve())
+    except Exception:
+        pass
+    if not _facts["location"]:
+        # A source checkout has no distribution; `where` is already the
+        # tree, and taking .parent of it named a directory above the one
+        # the advice below tells the user to cd into.
+        _facts["location"] = str(where) if where else ""
+
+    # B245: which `vs` the shell will run after this. A per-user upgrade
+    # that lands behind a system copy on PATH leaves the user upgrading
+    # one thing and running another, with nothing on screen saying so.
+    try:
+        _w = _sh.which("vs") or _sh.which("venvstudio") or ""
+        _facts["vs_path"] = _w
+        if _w and _facts["location"]:
+            _root = _P(_facts["location"]).parent
+            try:
+                _P(_w).resolve().relative_to(_root)
+            except Exception:
+                _facts["shadowed"] = True
+    except Exception:
+        pass
+    return _facts
+
+
+def _report_upgrade(target, before, cmd) -> int:
+    """Check what is installed now and say so. Returns the exit code.
+
+    B238 (Bayram, 2026-12-04). This is the defect he hit twice in a row:
+
+        OK -- restart VenvStudio to use v1.6.119.
+        PS> vs --version
+        VenvStudio v1.6.118
+
+    `vs update` was reporting success on pip's exit code alone. pip had
+    exited 0 while printing "Requirement already satisfied" -- it upgraded
+    nothing, and said so plainly in its own output -- and VenvStudio
+    announced the new version anyway. An exit code says the command ran,
+    not that it did the thing.
+
+    So the version is read back, from a fresh interpreter, and the three
+    outcomes are reported as three different things.
+    """
+    _py = _python_for(cmd)
+    _now = _installed_version(_py)
+    print()
+    if _now is None:
+        print("  Could not read the installed version back"
+              + (f" from {_py}." if _py else "."))
+        print("  pip reported success. Check with:  vs --version")
+        return 0
+
+    if _version_key(_now) >= _version_key(target):
+        if before and _now != before:
+            print(f"  Installed now:  v{_now}   (was v{before})")
+        else:
+            print(f"  Installed now:  v{_now}")
+        print(f"  Upgraded. Restart VenvStudio to use v{_now}.")
+        return 0
+
+    # pip said nothing went wrong and nothing changed.
+    print(f"  Installed now:  v{_now}  --  unchanged.")
+    print()
+    print("  pip exited without an error and upgraded nothing. The usual")
+    print("  reasons, in the order worth checking:")
+    print()
+    print("   1. pip's own index cache still held the old file list. This")
+    print("      command already passes --no-cache-dir, so this should not")
+    print("      be it -- but if the command above was run by hand without")
+    print("      that flag, that is the reason.")
+    print("   2. The release is on PyPI's API but its files have not")
+    print(f"      finished propagating. Wait a minute and run `vs update`")
+    print("      again.")
+    print("   3. Another copy of venvstudio is ahead of this one and pip")
+    print("      upgraded that one. Check:")
+    print(f"        {_py or 'python'} -m pip show -f venvstudio")
+    print()
+    print(f"  Nothing is broken -- v{(before or _now)} is still installed and")
+    print("  working.")
+    return 1
+
+
 def _cmd_update(args) -> int:
     import subprocess
     from src.utils.constants import APP_VERSION
 
     _method, _where, _cmd = _install_method()
+    _facts = _install_facts(_method, _where, _cmd)
+
+    # B244: the copy, the interpreter and the command the shell resolves,
+    # because those three are the answer whenever an upgrade lands
+    # somewhere other than where it was expected.
     print(f"VenvStudio v{APP_VERSION}")
-    print(f"Installed:  {_method}  ({_where})")
+    print()
+    print("  This copy")
+    print(f"    installed by   {_method}")
+    if _facts["dist_version"]:
+        print(f"    distribution   venvstudio {_facts['dist_version']}")
+    if _facts["location"]:
+        print(f"    location       {_facts['location']}")
+    if _facts["python"]:
+        _pv = _facts["python_version"]
+        print(f"    interpreter    {_facts['python']}"
+              + (f"  (Python {_pv})" if _pv else ""))
+    if _facts["vs_path"]:
+        print(f"    `vs` runs      {_facts['vs_path']}")
+    if _facts["shadowed"]:
+        print("    note           that `vs` is NOT this installation -- "
+              "another copy is ahead of it on PATH")
+    print()
 
     _found = _latest_version()
     if _found is None:
-        print("Could not reach PyPI. Check your connection and try again.")
+        print("  Could not reach PyPI. Check your connection and try again.")
         return 1
     _latest, _age, _sources = _found
 
-    print(f"Latest:     v{_latest}")
-    # B203: say how old the answer is. PyPI asks CDNs to cache these for
-    # up to fifteen minutes, so "Already up to date" on its own can mean
-    # "nothing newer existed a quarter of an hour ago" -- which is what
-    # sent Bayram looking for a cache to clear.
-    _asked = ", ".join(f"{_l} v{_v}" for _l, _v, _a in _sources) or "nothing"
-    print(f"Checked:    {_asked}")
+    # B203: say how old the answer is, per endpoint. PyPI asks CDNs to
+    # cache these for up to fifteen minutes, so "Already up to date" on
+    # its own can mean "nothing newer existed a quarter of an hour ago" --
+    # which is what sent Bayram looking for a cache to clear.
+    print("  PyPI")
+    print(f"    latest         v{_latest}")
+    for _l, _v, _a in _sources:
+        _how = "fresh" if not _a else f"cached {_a // 60}m {_a % 60}s"
+        print(f"    {_l:<18} v{_v}   {_how}")
+    if not _sources:
+        print("    (no endpoint answered)")
     if _age:
-        print(f"            PyPI served that from its cache, "
-              f"{_age // 60}m {_age % 60}s old. It caches for up to 15 "
-              f"minutes, so a release made since then may not show yet.")
+        print("    PyPI caches these for up to 15 minutes, so a release "
+              "made since then may not show yet.")
     if len({_v for _l, _v, _a in _sources}) > 1:
-        print("            The two disagree, which means one is stale. "
-              "Taking the newer.")
+        print("    The two disagree, which means one is stale. Taking the "
+              "newer.")
+    print()
 
     if _version_key(_latest) <= _version_key(APP_VERSION):
-        print("Already up to date.")
+        print(f"  Already up to date (v{APP_VERSION}).")
         return 0
 
-    print(f"\nv{_latest} is available.")
+    print(f"  v{_latest} is available.")
+    print()
 
     if _method == "frozen":
-        print("This is a packaged build, so pip cannot upgrade it.")
-        print(f"Download the new one: {RELEASES_URL}")
+        print("  This is a packaged build, so pip cannot upgrade it.")
+        print(f"  Download the new one: {RELEASES_URL}")
         return 0
 
     if _method == "source":
-        print("This is a source checkout, not an installed copy, so there "
-              "is nothing here for pip to upgrade.")
+        print("  This is a source checkout, not an installed copy, so there")
+        print("  is nothing here for pip to upgrade.")
         if _cmd:
             print(f"    cd {_where} && {' '.join(_cmd)}")
         else:
             # B201: no .git, so `git pull` would fail in a way that looks
             # like VenvStudio's fault.
-            print(f"    {_where} is not a git checkout — update it the way "
-                  f"you obtained it.")
+            print(f"    {_where} is not a git checkout — update it")
+            print("    the way you obtained it.")
         return 0
 
     _shown = " ".join(_cmd)
@@ -895,8 +1112,8 @@ def _cmd_update(args) -> int:
         # on the machine asks the same way. So it offers, and the user can
         # still say no and run it himself.
         _elev = _elevation_cmd()
-        print("This copy was installed system-wide, so the upgrade needs "
-              "administrator rights:")
+        print("  This copy was installed system-wide, so the upgrade needs")
+        print("  administrator rights:")
         # Show the bare name -- the user types 'sudo', not its path.
         import os as _os217
         _elev_name = _os217.path.basename(_elev[0]) if _elev else "sudo"
@@ -921,11 +1138,20 @@ def _cmd_update(args) -> int:
                 print("Aborted.")
                 return 1
         _rc = _run_upgrade(_cmd, elevated=True)
-        if _rc == 0:
-            print(f"OK -- restart VenvStudio to use v{_latest}.")
-        return _rc
+        if _rc != 0:
+            return _rc
+        # B238: pip's exit code says the command ran, not that it did the
+        # thing. Read the version back.
+        return _report_upgrade(_latest, _facts.get("dist_version") or APP_VERSION,
+                               _cmd)
 
+    print("  Command")
     print(f"    {_shown}")
+    print()
+    print("    --no-cache-dir because pip keeps its own cache of the index")
+    print("    and will otherwise resolve against a file list older than")
+    print("    the one just read from PyPI.")
+    print()
     if getattr(args, "check", False):
         return 0
     if not getattr(args, "yes", False):
@@ -937,8 +1163,8 @@ def _cmd_update(args) -> int:
     _rc = _run_upgrade(_cmd)
     if _rc != 0:
         return _rc
-    print(f"OK -- restart VenvStudio to use v{_latest}.")
-    return 0
+    return _report_upgrade(_latest, _facts.get("dist_version") or APP_VERSION,
+                           _cmd)
 
 
 def _cmd_version(args) -> int:

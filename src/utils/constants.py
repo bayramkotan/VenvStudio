@@ -3,7 +3,7 @@ VenvStudio - Constants and Popular Package Catalog
 """
 
 APP_NAME = "VenvStudio"
-APP_VERSION = "1.6.117"
+APP_VERSION = "1.6.120"
 
 # ─── Environment cache schema ───────────────────────────────────────────────
 # B213. env_cache.json used to be deleted whenever APP_VERSION changed, so
@@ -17,19 +17,9 @@ ENV_CACHE_SCHEMA = 2
 # recorded schema says. v1.4.96 is where the pip-list race was fixed, which
 # is the reason the wipe existed in the first place.
 ENV_CACHE_MIN_VERSION = "1.4.96"
-
-# ─── Environment cache schema ───────────────────────────────────────────────
-# B213. env_cache.json used to be deleted whenever APP_VERSION changed, so
-# the first launch after every release did a full rescan of every
-# environment. What the cache holds -- python_version, package_count, size
-# -- has nothing to do with VenvStudio's version, so the comparison is made
-# against this number instead. Raise it ONLY when the meaning of a cached
-# field changes; the next launch then drops the cache once, as intended.
-ENV_CACHE_SCHEMA = 2
-# Caches written by a VenvStudio older than this are dropped whatever the
-# recorded schema says. v1.4.96 is where the pip-list race was fixed, which
-# is the reason the wipe existed in the first place.
-ENV_CACHE_MIN_VERSION = "1.4.96"
+# B243: this block used to appear twice, verbatim. Same values both times,
+# so nothing behaved differently -- but two definitions of one constant is
+# a thing to edit twice and remember to.
 
 # ─── Shared Package Cache ─────────────────────────────────────────────────────
 # Default path for pip/uv shared download cache.

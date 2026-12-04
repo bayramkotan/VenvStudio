@@ -171,10 +171,10 @@ class ToolchainMixin:
                     if tool == "uv":
                         r = subprocess.run([sys.executable, "-m", "pip", "install", "uv",
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120)
+                                           capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0:
                             r = subprocess.run(["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
-                                               capture_output=True, text=True, timeout=120)
+                                               capture_output=True, text=True, timeout=120, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:200]
                     elif tool == "pixi":
                         # Pixi: always use official installer, never pip
@@ -198,30 +198,30 @@ class ToolchainMixin:
                                 r = subprocess.run([_winget, "install", "prefix-dev.pixi",
                                                     "--accept-package-agreements",
                                                     "--accept-source-agreements"],
-                                                   capture_output=True, text=True, timeout=300)
+                                                   capture_output=True, text=True, timeout=300, **subprocess_args())
                                 if r.returncode != 0:
                                     # Fallback: PowerShell installer
                                     r = subprocess.run(
                                         ["powershell", "-NoProfile", "-Command",
                                          "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                        capture_output=True, text=True, timeout=300)
+                                        capture_output=True, text=True, timeout=300, **subprocess_args())
                             else:
                                 r = subprocess.run(
                                     ["powershell", "-NoProfile", "-Command",
                                      "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                    capture_output=True, text=True, timeout=300)
+                                    capture_output=True, text=True, timeout=300, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:300]
                         else:
                             r = subprocess.run(
                                 ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                                capture_output=True, text=True, timeout=300)
+                                capture_output=True, text=True, timeout=300, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:300]
                     elif tool == "poetry":
                         _pipx = shutil.which("pipx")
                         _done_poetry = False
                         if _pipx:
                             r = subprocess.run([_pipx, "install", "poetry"],
-                                               capture_output=True, text=True, timeout=180)
+                                               capture_output=True, text=True, timeout=180, **subprocess_args())
                             _done_poetry = r.returncode == 0
                         if not _done_poetry:
                             r = subprocess.run(["sh", "-c", "curl -sSL https://install.python-poetry.org | python3 -"],
@@ -231,12 +231,12 @@ class ToolchainMixin:
                     elif tool == "pipx":
                         r = subprocess.run([sys.executable, "-m", "pip", "install", "pipx",
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120)
+                                           capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0: return False, r.stderr[:200]
                     else:
                         r = subprocess.run([sys.executable, "-m", "pip", "install", pkg,
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120)
+                                           capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0: return False, r.stderr[:200]
             else:
                 r = subprocess.run([sys.executable, "-m", "pip", "install", pkg, "--user", "-q"],
@@ -326,8 +326,8 @@ class ToolchainMixin:
                         ["python3", "-", "--uninstall"],
                         input=subprocess.run(
                             ["curl", "-sSL", "https://install.python-poetry.org"],
-                            capture_output=True, timeout=30).stdout,
-                        capture_output=True, text=True, timeout=60)
+                            capture_output=True, timeout=30, **subprocess_args()).stdout,
+                        capture_output=True, text=True, timeout=60, **subprocess_args())
                     if r.returncode == 0:
                         return True
                 # fallback: pip uninstall
@@ -344,7 +344,7 @@ class ToolchainMixin:
                 try:
                     subprocess.run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                        capture_output=True, text=True, timeout=60)
+                        capture_output=True, text=True, timeout=60, **subprocess_args())
                 except Exception:
                     pass
                 # Remove ~/.pixi (official install location)
@@ -2067,7 +2067,7 @@ class ToolchainMixin:
                 if _pixi_exe:
                     # Already installed — self-update
                     r = subprocess.run([_pixi_exe, "self-update"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0:
                         return True, _pixi_exe
                     # self-update failed but pixi exists — not an error
@@ -2079,14 +2079,14 @@ class ToolchainMixin:
                     # Not installed — remove pip fake, then install
                     subprocess.run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                        capture_output=True, text=True, timeout=60)
+                        capture_output=True, text=True, timeout=60, **subprocess_args())
                     if sys.platform == "win32":
                         _winget = shutil.which("winget")
                         if _winget:
                             r = subprocess.run([_winget, "install", "prefix-dev.pixi",
                                                 "--accept-package-agreements",
                                                 "--accept-source-agreements"],
-                                               capture_output=True, text=True, timeout=300)
+                                               capture_output=True, text=True, timeout=300, **subprocess_args())
                             if r.returncode == 0:
                                 _new = os.path.join(os.environ.get("USERPROFILE", ""),
                                                     ".pixi", "bin", "pixi.exe")
@@ -2130,7 +2130,7 @@ class ToolchainMixin:
                     else:
                         r = subprocess.run(
                             ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, timeout=300, **subprocess_args())
                     if r.returncode == 0:
                         _new = os.path.expanduser("~/.pixi/bin/pixi")
                         if not os.path.isfile(_new):
@@ -2327,7 +2327,25 @@ class ToolchainMixin:
 
             # Post-install: ensurepath for pipx
             if tool == "pipx":
-                _pipx2 = _sh.which("pipx") or (py_exe.replace("python", "pipx") if "python" in py_exe else "")
+                # B236 (Bayram, 2026-12-04): replace the FILENAME, not every
+                # "python" in the path. str.replace rewrites all of them, so
+                # an interpreter in a directory whose name contains the word
+                # produced a path that does not exist:
+                #   /home/bayram/python-projects/env/bin/python
+                #     -> /home/bayram/pipx-projects/env/bin/pipx
+                # and on Windows C:\Python314\python.exe kept its directory
+                # only because of the capital P. The executable sits next to
+                # the interpreter, so build the path from the directory.
+                from src.core.tool_registry import find_tool as _find_tool
+                _pipx2 = _find_tool("pipx")
+                if not _pipx2 and py_exe:
+                    import os as _os_b236
+                    _dir = _os_b236.path.dirname(py_exe)
+                    for _n in ("pipx.exe", "pipx"):
+                        _cand = _os_b236.path.join(_dir, _n)
+                        if _os_b236.path.isfile(_cand):
+                            _pipx2 = _cand
+                            break
                 if _pipx2:
                     try:
                         subprocess.run([_pipx2, "ensurepath"],

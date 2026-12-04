@@ -1109,7 +1109,7 @@ class EnvStateMixin:
                                 if _pip:
                                     _r = subprocess.run(
                                         [_pip, "list", "--format=json"],
-                                        capture_output=True, text=True, timeout=30)
+                                        capture_output=True, text=True, timeout=30, **subprocess_args())
                                     if _r.returncode == 0:
                                         for p in _json.loads(_r.stdout):
                                             pkgs.append(_Pkg(p["name"], p["version"]))

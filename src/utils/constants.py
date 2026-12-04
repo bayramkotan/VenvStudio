@@ -3,7 +3,7 @@ VenvStudio - Constants and Popular Package Catalog
 """
 
 APP_NAME = "VenvStudio"
-APP_VERSION = "1.6.118"
+APP_VERSION = "1.6.117"
 
 # ─── Environment cache schema ───────────────────────────────────────────────
 # B213. env_cache.json used to be deleted whenever APP_VERSION changed, so
@@ -1335,15 +1335,12 @@ COMMAND_HINTS = {
 
 CONFLICT_RULES = {
     # ── PyQt5 ─────────────────────────────────────────────────────────────────
-    "pyqt5": {
-        "category": 'GUI toolkits',
-        "alternative": "PySide6",
-        "max_python": "3.12",
-        "min_python": None,
-        "blocked_envs": ['pipx'],
-        "note": "PyQt5 wheels are not available for Python 3.13+. Use PySide6 instead.",
-        "severity": "error",
-    },
+    # B235 (Bayram, 2026-12-04): the "pyqt5" rule that used to sit here was a
+    # DUPLICATE. A second one is defined further down under "GUI toolkits",
+    # and in a dict literal the later key simply replaces the earlier one --
+    # so this entry never took effect, and editing it changed nothing. The
+    # two differed in min_python (None here, "3.8" there); "3.8" is the one
+    # that has been running. The surviving rule is the one below.
     "pyqtwebengine": {
         "category": 'GUI toolkits',
         "alternative": "PySide6",
@@ -2559,15 +2556,12 @@ CONFLICT_RULES = {
         "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
         "severity": "warning",
     },
-    "opencv-python": {
-        "category": 'Popular packages',
-        "alternative": "opencv-python-headless",
-        "max_python": None,
-        "min_python": "3.6",
-        "blocked_envs": ['pipx', 'conda', 'pixi'],
-        "note": "Requires Python 3.6+ (PyPI-declared minimum, checked 2026-08-13).",
-        "severity": "warning",
-    },
+    # B235: "opencv-python" was defined here AND under "Computer Vision /
+    # Image Processing" below. The later definition won, so this one never
+    # applied -- which also means opencv-python has never actually been in
+    # the 'Popular packages' category this entry claimed, and the short note
+    # here was never shown. The surviving rule carries the real warning about
+    # the three OpenCV distributions sharing one cv2 namespace.
     "openpyxl": {
         "category": 'Popular packages',
         "max_python": None,

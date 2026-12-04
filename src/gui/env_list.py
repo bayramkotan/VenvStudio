@@ -1328,10 +1328,21 @@ class EnvListMixin:
         import shutil as _sh
         import subprocess as _sp
         from src.utils.platform_utils import subprocess_args
-        _poetry = _sh.which("poetry")
+        # B230: the shared lookup, not shutil.which. On Windows this is the
+        # line that answered "poetry is not on PATH" on a machine where
+        # poetry was installed and working -- the installer puts it in
+        # %APPDATA%\Python\Scripts, and a GUI started from the Start Menu
+        # does not have that on PATH until the next login.
+        from src.core.tool_registry import find_tool as _find_tool
+        _poetry = _find_tool("poetry")
         if not _poetry:
-            QMessageBox.warning(self, "poetry not found",
-                                "poetry is not on PATH.")
+            QMessageBox.warning(
+                self, "poetry not found",
+                "poetry could not be found.\n\n"
+                "Looked on PATH, in VenvStudio's tool registry, in "
+                "%APPDATA%\\Python\\Scripts, in ~/.local/bin and in "
+                "poetry's own install directory.\n\n"
+                "Settings \u2192 Toolchain can install it.")
             return ""
 
         _env_path = self._get_env_path(name) or ""

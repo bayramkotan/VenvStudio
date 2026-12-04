@@ -580,7 +580,7 @@ echo "OK"
                 try:
                     result = subprocess.run(
                         cmd, capture_output=True, text=True, timeout=120
-                    )
+                    , **subprocess_args())
                     if result.returncode == 0 and "OK" in result.stdout:
                         success = True
                         break

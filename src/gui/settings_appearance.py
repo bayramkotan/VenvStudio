@@ -617,7 +617,7 @@ class AppearanceMixin:
                     result = subprocess.run(
                         ["which", cmd],
                         capture_output=True, text=True, timeout=5
-                    )
+                    , **subprocess_args())
                     if result.returncode == 0:
                         which_path = result.stdout.strip()
                         if os.path.realpath(which_path) == real_selected:
@@ -776,7 +776,7 @@ class AppearanceMixin:
                             r = subprocess.run(
                                 sudo + cmd,
                                 capture_output=True, text=True, timeout=30
-                            )
+                            , **subprocess_args())
                             if r.returncode == 0:
                                 break
                         except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -819,7 +819,7 @@ class AppearanceMixin:
                 success = False
                 for sudo in [["pkexec", "bash", "-c"], ["sudo", "bash", "-c"]]:
                     try:
-                        r = subprocess.run(sudo + [script], capture_output=True, text=True, timeout=30)
+                        r = subprocess.run(sudo + [script], capture_output=True, text=True, timeout=30, **subprocess_args())
                         if r.returncode == 0:
                             success = True
                             break
@@ -860,7 +860,7 @@ class AppearanceMixin:
                     ["osascript", "-e",
                      f'do shell script "{script}" with administrator privileges'],
                     capture_output=True, text=True, timeout=60
-                )
+                , **subprocess_args())
                 if r.returncode == 0:
                     QMessageBox.information(
                         self, "✅ Success",
@@ -1086,7 +1086,7 @@ class AppearanceMixin:
                 result = subprocess.run(
                     sudo_cmd + ["apt-get", "install", "-y", pkg],
                     capture_output=True, text=True, timeout=120,
-                )
+                **subprocess_args())
                 if result.returncode == 0:
                     success = True
                     break

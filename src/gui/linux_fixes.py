@@ -2,6 +2,13 @@
 Linux venv module detection, distro detection, emoji-font fix
 (moved from main_window.py).
 """
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 from PySide6.QtWidgets import QMessageBox
 
 
@@ -168,7 +175,7 @@ class LinuxFixesMixin:
             result = subprocess.run(
                 ["fc-list", ":family=Noto Color Emoji"],
                 capture_output=True, text=True, timeout=5
-            )
+            , **subprocess_args())
             emoji_available = bool(result.stdout.strip())
         except Exception:
             emoji_available = False
@@ -188,7 +195,7 @@ class LinuxFixesMixin:
                         r = subprocess.run(
                             sudo + ["apt-get", "install", "-y", "fonts-noto-color-emoji"],
                             capture_output=True, text=True, timeout=120
-                        )
+                        , **subprocess_args())
                         if r.returncode == 0:
                             # Rebuild font cache
                             subprocess.run(["fc-cache", "-f"], timeout=30)

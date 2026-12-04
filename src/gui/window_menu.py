@@ -2,6 +2,13 @@
 Menu bar setup, desktop shortcut creation (Win/Linux/macOS), recent-envs
 menu (moved from main_window.py).
 """
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 import sys
 from pathlib import Path
 
@@ -375,14 +382,14 @@ class WindowMenuMixin:
                     [sys.executable, "-m", "pip", "install", "--upgrade",
                      "venvstudio", "--break-system-packages"],
                     capture_output=True, text=True, timeout=120
-                )
+                , **subprocess_args())
                 prog.close()
                 if result.returncode != 0:
                     # Try without --break-system-packages
                     result2 = subprocess.run(
                         [sys.executable, "-m", "pip", "install", "--upgrade", "venvstudio"],
                         capture_output=True, text=True, timeout=120
-                    )
+                    , **subprocess_args())
                     if result2.returncode != 0:
                         QMessageBox.critical(self, "Install Failed",
                             f"pip install failed:\n{result2.stderr[:500]}")
@@ -461,7 +468,7 @@ class WindowMenuMixin:
             f'$s.Save()'
         )
         subprocess.run(["powershell", "-NoProfile", "-Command", ps],
-                       check=True, timeout=15, capture_output=True)
+                       check=True, timeout=15, capture_output=True, **subprocess_args())
 
 
     def _install_xdg_icon(self) -> str:
@@ -550,7 +557,7 @@ class WindowMenuMixin:
         try:
             desktop_dir = subprocess.check_output(
                 ["xdg-user-dir", "DESKTOP"], text=True, timeout=5
-            ).strip()
+            , **subprocess_args()).strip()
         except Exception:
             pass
         if not desktop_dir or not os.path.isdir(desktop_dir):
@@ -567,7 +574,7 @@ class WindowMenuMixin:
             os.chmod(dest, 0o755)
             try:
                 subprocess.run(["gio", "set", dest, "metadata::trusted", "true"],
-                               timeout=5, capture_output=True)
+                               timeout=5, capture_output=True, **subprocess_args())
             except Exception:
                 pass
 

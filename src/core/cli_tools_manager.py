@@ -3,6 +3,13 @@ VenvStudio — CLI/TUI Tools Manager
 Manages installation of Starship, Oh My Posh, Rich, Textual, Prompt Toolkit.
 Also handles Nerd Font download and installation.
 """
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 
 import os
 import sys
@@ -259,7 +266,7 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
         if not exe_path:
             # Last resort: try running directly (may be in PATH via refresh)
             try:
-                r = subprocess.run(app["check_cmd"], capture_output=True, text=True, timeout=5)
+                r = subprocess.run(app["check_cmd"], capture_output=True, text=True, timeout=5, **subprocess_args())
                 if r.returncode == 0:
                     out = (r.stdout or r.stderr).strip().split("\n")[0]
                     return out if out else "installed"
@@ -268,7 +275,7 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
             return None
 
         cmd = [exe_path] + app["check_cmd"][1:]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=5, **subprocess_args())
         if r.returncode == 0:
             out = (r.stdout or r.stderr).strip().split("\n")[0]
             return out if out else "installed"
@@ -474,7 +481,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             # Try PATH first, then VenvStudio bin dir
             for cmd in ["starship", str(_get_bin_dir() / "starship")]:
                 try:
-                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5)
+                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5, **subprocess_args())
                     if r.returncode == 0:
                         return r.stdout.strip().split("\n")[0]
                 except (FileNotFoundError, OSError):
@@ -486,7 +493,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             # legacy ~/.local/bin location for backward compat.
             for cmd in [str(_get_omp_dir() / exe), exe, str(_get_bin_dir() / exe)]:
                 try:
-                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5)
+                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5, **subprocess_args())
                     if r.returncode == 0:
                         return r.stdout.strip()
                 except (FileNotFoundError, OSError):
@@ -509,7 +516,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
                 r = subprocess.run(
                     [sys.executable, "-m", "pip", "show", pkg_name],
                     capture_output=True, text=True, timeout=10
-                )
+                , **subprocess_args())
                 if r.returncode == 0:
                     for line in r.stdout.splitlines():
                         if line.startswith("Version:"):
@@ -543,7 +550,7 @@ def _get_shell_configs() -> list[Path]:
         r = subprocess.run(
             ["powershell", "-NoProfile", "-Command", "echo $PROFILE"],
             capture_output=True, text=True, timeout=5
-        )
+        , **subprocess_args())
         if r.returncode == 0 and r.stdout.strip():
             ps_profile = Path(r.stdout.strip())
             if not ps_profile.exists():
@@ -706,7 +713,7 @@ class CliToolWorker(QThread):
         r = subprocess.run(
             [python, "-m", "pip", "install", "--upgrade", pkg],
             capture_output=True, text=True, timeout=120
-        )
+        , **subprocess_args())
         if r.returncode == 0:
             self.finished.emit(True, f"✅ {pkg} installed successfully")
         else:
@@ -909,7 +916,7 @@ class CliToolWorker(QThread):
             r = subprocess.run(
                 [python, "-m", "pip", "uninstall", "-y", PIP_TOOLS[tool]["pip"]],
                 capture_output=True, text=True, timeout=60
-            )
+            , **subprocess_args())
             if r.returncode == 0:
                 self.finished.emit(True, f"✅ {tool} uninstalled")
             else:

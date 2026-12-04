@@ -39,6 +39,13 @@ running application.
 """
 
 from __future__ import annotations
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 
 import ast
 import os
@@ -440,7 +447,7 @@ def default_source_dir(version: str = "") -> Path:
         try:
             import subprocess
             out = subprocess.run(["xdg-user-dir", "DOCUMENTS"],
-                                 capture_output=True, text=True, timeout=5)
+                                 capture_output=True, text=True, timeout=5, **subprocess_args())
             if out.returncode == 0 and out.stdout.strip():
                 docs = Path(out.stdout.strip())
         except Exception:

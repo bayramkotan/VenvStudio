@@ -1,6 +1,13 @@
 """VenvStudio — Conflict Manager Dialog
 Tools → Conflict Manager: search packages for known compatibility issues.
 """
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTableWidget, QTableWidgetItem, QHeaderView,
@@ -291,7 +298,7 @@ class ConflictManagerDialog(QDialog):
                     [str(path), "-c",
                      "import sys; print('%d.%d' % sys.version_info[:2])"],
                     capture_output=True, text=True, timeout=5
-                )
+                , **subprocess_args())
                 if r.returncode == 0:
                     v = r.stdout.strip()
                     if v not in seen:

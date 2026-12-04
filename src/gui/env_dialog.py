@@ -1007,13 +1007,13 @@ class EnvCreateDialog(QDialog):
                 # installer below still covers the PEP 668 case.
                 r = subprocess.run([python_path, "-m", "pip", "install", "uv",
                                     "--break-system-packages", "--user", "-q"],
-                                   capture_output=True, text=True, timeout=120)
+                                   capture_output=True, text=True, timeout=120, **subprocess_args())
                 if r.returncode == 0: return True, ""
                 # 3. curl official installer (last resort)
                 try:
                     r = subprocess.run(
                         ["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
-                        capture_output=True, text=True, timeout=120)
+                        capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                     return False, r.stderr[:300]
                 except Exception as e:
@@ -1037,7 +1037,7 @@ class EnvCreateDialog(QDialog):
                 if _pipx:
                     try:
                         r = subprocess.run([_pipx, "install", "poetry"],
-                                           capture_output=True, text=True, timeout=180)
+                                           capture_output=True, text=True, timeout=180, **subprocess_args())
                         if r.returncode == 0:
                             return True, ""
                     except Exception:
@@ -1046,7 +1046,7 @@ class EnvCreateDialog(QDialog):
                 r = subprocess.run(
                     [python_path, "-m", "pip", "install", "poetry",
                      "--break-system-packages", "--user", "-q"],
-                    capture_output=True, text=True, timeout=180)
+                    capture_output=True, text=True, timeout=180, **subprocess_args())
                 if r.returncode == 0:
                     return True, ""
                 return False, r.stderr[:300]
@@ -1069,7 +1069,7 @@ class EnvCreateDialog(QDialog):
                 # installs per-user.
                 cmd = [python_path, "-m", "pip", "install", "pipx",
                        "--break-system-packages", "--user", "-q"]
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, **subprocess_args())
                 if r.returncode == 0: return True, ""
                 return False, r.stderr[:300]
 
@@ -1082,7 +1082,7 @@ class EnvCreateDialog(QDialog):
                         r = subprocess.run(
                             [_winget, "install", "prefix-dev.pixi", "--accept-package-agreements",
                              "--accept-source-agreements"],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, timeout=300, **subprocess_args())
                         if r.returncode == 0:
                             return True, ""
                     # Fallback: PowerShell installer
@@ -1090,7 +1090,7 @@ class EnvCreateDialog(QDialog):
                         r = subprocess.run(
                             ["powershell", "-NoProfile", "-Command",
                              "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, timeout=300, **subprocess_args())
                         if r.returncode == 0:
                             return True, ""
                         return False, r.stderr[:400]
@@ -1101,7 +1101,7 @@ class EnvCreateDialog(QDialog):
                     try:
                         r = subprocess.run(
                             ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, timeout=300, **subprocess_args())
                         if r.returncode == 0:
                             return True, ""
                         return False, r.stderr[:400]
@@ -1155,7 +1155,7 @@ class EnvCreateDialog(QDialog):
                 try:
                     subprocess.run(
                         [python_path, "-m", "pipx", "ensurepath"],
-                        capture_output=True, text=True, timeout=30)
+                        capture_output=True, text=True, timeout=30, **subprocess_args())
                 except Exception:
                     pass
 
@@ -2241,7 +2241,7 @@ class EnvCreateDialog(QDialog):
                     if os.path.isfile(_c) and os.access(_c, os.X_OK):
                         try:
                             _r = subprocess.run([_c, "--version"],
-                                                capture_output=True, text=True, timeout=5)
+                                                capture_output=True, text=True, timeout=5, **subprocess_args())
                             _out = (_r.stdout + _r.stderr).lower()
                             if "pixi" in _out and "pixiv" not in _out:
                                 return _c
@@ -2271,7 +2271,7 @@ class EnvCreateDialog(QDialog):
                 _r = subprocess.run(
                     [_sys.executable, "-m", env_type, "--version"],
                     capture_output=True, text=True, timeout=5
-                )
+                , **subprocess_args())
                 if _r.returncode == 0:
                     _tool_exe = _sys.executable
             except Exception:
@@ -2406,7 +2406,7 @@ class EnvCreateDialog(QDialog):
                     if _py:
                         try:
                             _pv = subprocess.run([_py, "--version"], capture_output=True,
-                                                 text=True, timeout=5)
+                                                 text=True, timeout=5, **subprocess_args())
                             _pv_str = (_pv.stdout.strip() or _pv.stderr.strip()).replace("Python ", "")
                             if _pv_str:
                                 _parts = _pv_str.split(".")
@@ -2432,7 +2432,7 @@ class EnvCreateDialog(QDialog):
                 if _py:
                     try:
                         _rv = subprocess.run([_py, "--version"],
-                                             capture_output=True, text=True, timeout=5)
+                                             capture_output=True, text=True, timeout=5, **subprocess_args())
                         _python_version = (_rv.stdout.strip() or _rv.stderr.strip()).replace("Python ", "")
                     except Exception:
                         pass

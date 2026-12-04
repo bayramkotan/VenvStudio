@@ -290,7 +290,7 @@ class RInstaller(BaseInstaller):
             elif plat == "macos":
                 result = subprocess.run(
                     ["sudo", "installer", "-pkg", str(installer), "-target", "/"],
-                    capture_output=True, text=True, timeout=300)
+                    capture_output=True, text=True, timeout=300, **subprocess_args())
                 if result.returncode != 0:
                     raise RuntimeError(f"R pkg install failed:\n{result.stderr[:300]}")
             if progress_cb:
@@ -330,7 +330,7 @@ class RInstaller(BaseInstaller):
                 if progress_cb:
                     progress_cb(f"  $ {' '.join(cmd)}")
                 result = subprocess.run(cmd, capture_output=True, text=True,
-                                        timeout=300)
+                                        timeout=300, **subprocess_args())
                 if result.returncode != 0:
                     raise RuntimeError(result.stderr[:400])
             if progress_cb:
@@ -442,14 +442,14 @@ class RStudioInstaller(BaseInstaller):
             elif plat == "linux":
                 result = subprocess.run(
                     ["sudo", "dpkg", "-i", str(installer)],
-                    capture_output=True, text=True, timeout=300)
+                    capture_output=True, text=True, timeout=300, **subprocess_args())
                 if result.returncode != 0:
                     subprocess.run(["sudo", "apt-get", "install", "-f", "-y"],
-                                   capture_output=True, timeout=120)
+                                   capture_output=True, timeout=120, **subprocess_args())
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(installer), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60)
+                    capture_output=True, text=True, timeout=60, **subprocess_args())
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -460,9 +460,9 @@ class RStudioInstaller(BaseInstaller):
                         dest_dir.mkdir(parents=True, exist_ok=True)
                     subprocess.run(
                         ["cp", "-R", f"{mount_point}/RStudio.app", app_dest],
-                        capture_output=True, timeout=120)
+                        capture_output=True, timeout=120, **subprocess_args())
                     subprocess.run(["hdiutil", "detach", mount_point, "-quiet"],
-                                   capture_output=True)
+                                   capture_output=True, **subprocess_args())
             if progress_cb:
                 progress_cb(f"RStudio {info['version']} installed!")
             return True
@@ -547,7 +547,7 @@ class OllamaInstaller(BaseInstaller):
                 app = next(extract_tmp.glob("*.app"), None)
                 if app:
                     subprocess.run(["cp", "-R", str(app), app_dest],
-                                   capture_output=True)
+                                   capture_output=True, **subprocess_args())
             if progress_cb:
                 progress_cb(f"Ollama {info['version']} installed!")
             return True
@@ -663,14 +663,14 @@ class DBeaverInstaller(BaseInstaller):
             elif plat == "linux":
                 result = subprocess.run(
                     ["sudo", "dpkg", "-i", str(dest)],
-                    capture_output=True, text=True, timeout=300)
+                    capture_output=True, text=True, timeout=300, **subprocess_args())
                 if result.returncode != 0:
                     subprocess.run(["sudo", "apt-get", "install", "-f", "-y"],
-                                   capture_output=True, timeout=120)
+                                   capture_output=True, timeout=120, **subprocess_args())
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60)
+                    capture_output=True, text=True, timeout=60, **subprocess_args())
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -681,9 +681,9 @@ class DBeaverInstaller(BaseInstaller):
                         tool_dir.mkdir(parents=True, exist_ok=True)
                     subprocess.run(
                         ["cp", "-R", f"{mount_point}/DBeaver.app", app_dest],
-                        capture_output=True, timeout=120)
+                        capture_output=True, timeout=120, **subprocess_args())
                     subprocess.run(["hdiutil", "detach", mount_point, "-quiet"],
-                                   capture_output=True)
+                                   capture_output=True, **subprocess_args())
 
             if progress_cb:
                 progress_cb(f"DBeaver {info['version']} installed!")
@@ -783,7 +783,7 @@ class JamoviInstaller(BaseInstaller):
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60)
+                    capture_output=True, text=True, timeout=60, **subprocess_args())
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -795,9 +795,9 @@ class JamoviInstaller(BaseInstaller):
                     apps = glob.glob(f"{mount_point}/*.app")
                     if apps:
                         subprocess.run(["cp", "-R", apps[0], app_dest],
-                                       capture_output=True, timeout=120)
+                                       capture_output=True, timeout=120, **subprocess_args())
                     subprocess.run(["hdiutil", "detach", mount_point, "-quiet"],
-                                   capture_output=True)
+                                   capture_output=True, **subprocess_args())
 
             if progress_cb:
                 progress_cb(f"jamovi {info['version']} installed!")
@@ -892,7 +892,7 @@ class JASPInstaller(BaseInstaller):
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60)
+                    capture_output=True, text=True, timeout=60, **subprocess_args())
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -904,9 +904,9 @@ class JASPInstaller(BaseInstaller):
                     apps = glob.glob(f"{mount_point}/*.app")
                     if apps:
                         subprocess.run(["cp", "-R", apps[0], app_dest],
-                                       capture_output=True, timeout=120)
+                                       capture_output=True, timeout=120, **subprocess_args())
                     subprocess.run(["hdiutil", "detach", mount_point, "-quiet"],
-                                   capture_output=True)
+                                   capture_output=True, **subprocess_args())
 
             if progress_cb:
                 progress_cb(f"JASP {info['version']} installed!")

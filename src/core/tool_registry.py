@@ -13,6 +13,40 @@ from datetime import datetime
 from pathlib import Path
 
 
+def find_tool(tool_name: str) -> str:
+    """Where this tool is, or "" -- the one lookup for the whole program.
+
+    B230/B231/B232 (Bayram, 2026-12-04): "poetry list yapinca hata veriyordu,
+    sag click den cikan menude poetry exe bulunamadi".
+
+    There were FOUR searches for the same thing. ToolRegistry.find() knows
+    the registry and the common locations; EnvDialogToolsMixin._find_tool_exe
+    knows a longer list but is a static method on a GUI dialog, so neither
+    the core nor the CLI can reach it; MainWindow._find_pipx_exe is a third,
+    shorter copy written for one button; and about thirty call sites simply
+    ask shutil.which, which answers only for what is on PATH at the moment
+    the window happened to be launched.
+
+    On Linux they mostly agree, because ~/.local/bin is on PATH. On Windows
+    they do not: a GUI started from the Start Menu inherits the PATH that
+    existed at login, and the directories these tools install into are
+    exactly the ones a fresh install has just added. The result was that the
+    same machine could create a poetry environment and then be told, by the
+    same program, that poetry was not installed.
+
+    One function, so there is one answer. The codebase's own rule, from
+    package_check.py: "Two places doing the same job differently is the
+    failure this codebase repeats most; one module, two callers."
+    """
+    if not tool_name:
+        return ""
+    try:
+        return ToolRegistry().find(tool_name) or ""
+    except Exception:
+        import shutil as _sh
+        return _sh.which(tool_name) or _sh.which(tool_name + ".exe") or ""
+
+
 def _get_registry_path() -> Path:
     """Return platform-appropriate registry file path."""
     system = _platform.system().lower()
@@ -128,14 +162,34 @@ class ToolRegistry:
         cands = []
         if sys.platform == "win32":
             base = os.path.join(os.environ.get("APPDATA", ""), "Python")
+            # B228 (Bayram, 2026-12-04): %APPDATA%\Python\Scripts itself,
+            # before the per-interpreter directories.
+            #
+            # This walked the SUBDIRECTORIES of %APPDATA%\Python -- Python313,
+            # Python314 and so on -- and never looked in %APPDATA%\Python\
+            # Scripts, which has no version in it. That is precisely where
+            # Poetry's own installer puts the poetry wrapper it tells the user
+            # to add to PATH (python-poetry.org/docs, "Add Poetry to your
+            # PATH": %APPDATA%\Python\Scripts on Windows, $HOME/.local/bin
+            # elsewhere). So on a Windows machine with Poetry installed the
+            # documented way, every lookup in VenvStudio missed it, and the
+            # context menu's `poetry show` and Manage Packages both answered
+            # that poetry was not installed.
+            cands += [os.path.join(base, "Scripts", tool_name + ".exe"),
+                      os.path.join(base, "Scripts", tool_name)]
             if os.path.isdir(base):
                 # Newest interpreter dir first; any of them beats a system copy.
                 for sub in sorted(os.listdir(base), reverse=True):
                     sc = os.path.join(base, sub, "Scripts")
                     cands += [os.path.join(sc, tool_name + ".exe"),
                               os.path.join(sc, tool_name)]
-        else:
-            cands.append(os.path.expanduser(f"~/.local/bin/{tool_name}"))
+        # B229: ~/.local/bin on EVERY platform, not only POSIX. pipx has
+        # installed its apps there on Windows as well since 1.5 -- the same
+        # release that moved its home to $XDG_DATA_HOME, which B212 already
+        # had to catch up with. A tool installed with `pipx install poetry`
+        # on Windows lives in %USERPROFILE%\.local\bin and was invisible here.
+        cands += [os.path.expanduser(f"~/.local/bin/{tool_name}"),
+                  os.path.expanduser(f"~/.local/bin/{tool_name}.exe")]
         return next((c for c in cands if os.path.isfile(c)), "")
 
     def find(self, tool_name: str) -> str:
@@ -178,11 +232,22 @@ class ToolRegistry:
         return ""
 
     def _common_paths(self, tool_name: str) -> list:
-        """Return common installation paths for a tool."""
+        """Return common installation paths for a tool.
+
+        B228/B229. This list is the last thing find() tries, and on Windows
+        it knew only the two Scripts directories that belong to a Python
+        installation. Every manager that installs itself -- Poetry through
+        its own installer, anything through pipx, uv and pixi through their
+        curl/iwr scripts -- puts its executable somewhere else entirely, and
+        none of those places were here. The locations below are the ones
+        each tool's own documentation names.
+        """
         import sys
         paths = []
+        _win = sys.platform == "win32"
+        _exe = ".exe" if _win else ""
         scripts = os.path.join(os.path.dirname(sys.executable),
-                               "Scripts" if sys.platform == "win32" else "bin")
+                               "Scripts" if _win else "bin")
         for name in (tool_name, tool_name + ".exe"):
             paths.append(os.path.join(scripts, name))
 
@@ -191,17 +256,59 @@ class ToolRegistry:
             import site
             user_scripts = os.path.join(
                 site.getusersitepackages(), "..", "..",
-                "Scripts" if sys.platform == "win32" else "bin")
+                "Scripts" if _win else "bin")
             for name in (tool_name, tool_name + ".exe"):
                 paths.append(os.path.normpath(os.path.join(user_scripts, name)))
         except Exception:
             pass
 
-        # ~/.local/bin (Linux/macOS)
-        if sys.platform != "win32":
-            paths.append(os.path.expanduser(f"~/.local/bin/{tool_name}"))
+        # B229: ~/.local/bin on every platform. pipx >= 1.5 installs its
+        # apps there on Windows too, and the POSIX installers of poetry, uv
+        # and pixi have always used it.
+        paths.append(os.path.expanduser(f"~/.local/bin/{tool_name}"))
+        if _win:
+            paths.append(os.path.expanduser(f"~/.local/bin/{tool_name}.exe"))
 
-        return paths
+        if _win:
+            # B228: the directory Poetry's installer tells the user to add
+            # to PATH. No version in the name, so the loop over
+            # %APPDATA%\Python\Python3xx\Scripts never reached it.
+            _appdata = os.environ.get("APPDATA", "")
+            if _appdata:
+                for name in (tool_name, tool_name + ".exe"):
+                    paths.append(os.path.join(_appdata, "Python", "Scripts", name))
+
+        # The managers' own install roots, as their documentation gives them.
+        #   poetry : %APPDATA%\pypoetry  /  ~/.local/share/pypoetry
+        #            ~/Library/Application Support/pypoetry on macOS,
+        #            or $POETRY_HOME when it is set.
+        if tool_name == "poetry":
+            _homes = []
+            _ph = os.environ.get("POETRY_HOME", "")
+            if _ph:
+                _homes.append(_ph)
+            if _win:
+                _appdata = os.environ.get("APPDATA", "")
+                if _appdata:
+                    _homes.append(os.path.join(_appdata, "pypoetry"))
+            else:
+                _homes.append(os.path.expanduser("~/.local/share/pypoetry"))
+                _homes.append(os.path.expanduser(
+                    "~/Library/Application Support/pypoetry"))
+            for _h in _homes:
+                paths.append(os.path.join(_h, "bin", "poetry" + _exe))
+                paths.append(os.path.join(
+                    _h, "venv", "Scripts" if _win else "bin", "poetry" + _exe))
+
+        if tool_name == "pixi":
+            paths.append(os.path.expanduser(
+                os.path.join("~", ".pixi", "bin", "pixi" + _exe)))
+
+        if tool_name == "uv":
+            paths.append(os.path.expanduser(
+                os.path.join("~", ".cargo", "bin", "uv" + _exe)))
+
+        return [p for p in paths if p]
 
     def get_path(self, tool_name: str) -> str:
         """Get registered path for a tool (no search)."""

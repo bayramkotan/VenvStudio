@@ -24,6 +24,13 @@ Usage examples:
     vs update --check
     vs version
 """
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 import argparse
 import sys
 
@@ -358,7 +365,7 @@ def _create_modern_env(name: str, path, env_type: str, python: str = None):
         if python:
             try:
                 _rv = subprocess.run([python, "--version"], capture_output=True,
-                                     text=True, timeout=5)
+                                     text=True, timeout=5, **subprocess_args())
                 _pyver = (_rv.stdout.strip() or _rv.stderr.strip()).replace("Python ", "")
             except Exception:
                 pass

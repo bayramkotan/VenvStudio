@@ -155,7 +155,17 @@ class EnvCreateMixin:
 
     def _create_alt_env(self, name, env_type):
         if env_type in ("uv", "poetry", "pipx"):
-            import os, shutil as _shutil
+            # B233 (Bayram, 2026-12-04): `sys` as well.
+            #
+            # Twelve lines down the pipx branch reads sys.platform to pick a
+            # default home -- and this module never imports sys at all. That
+            # line runs whenever get_pipx_home() comes back empty, which is
+            # exactly the machine that has no pipx yet and is creating its
+            # first pipx environment. Instead of a default path it raised
+            #     NameError: name 'sys' is not defined
+            # and the creation failed with a message about nothing the user
+            # had done.
+            import os, sys, shutil as _shutil
             location = self.location_label.text()
 
             if env_type == "pipx":
@@ -801,7 +811,7 @@ class EnvCreateMixin:
                 _r = subprocess.run(
                     [_sys.executable, "-m", env_type, "--version"],
                     capture_output=True, text=True, timeout=5
-                )
+                , **subprocess_args())
                 if _r.returncode == 0:
                     _tool_exe = _sys.executable  # will call via -m
             except Exception:

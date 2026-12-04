@@ -122,18 +122,18 @@ class EnvDialogToolsMixin:
                 # 1. pacman (Arch/CachyOS) — avoids cross-device move error
                 if shutil.which("pacman"):
                     r = subprocess.run(["sudo", "pacman", "-S", "--noconfirm", "uv"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                 # 2. pip --break-system-packages
                 r = subprocess.run([python_path, "-m", "pip", "install", "uv",
                                     "--break-system-packages", "--user", "-q"],
-                                   capture_output=True, text=True, timeout=120)
+                                   capture_output=True, text=True, timeout=120, **subprocess_args())
                 if r.returncode == 0: return True, ""
                 # 3. curl official installer (last resort)
                 try:
                     r = subprocess.run(
                         ["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
-                        capture_output=True, text=True, timeout=120)
+                        capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                     return False, r.stderr[:300]
                 except Exception as e:
@@ -157,7 +157,7 @@ class EnvDialogToolsMixin:
                 if _pipx:
                     try:
                         r = subprocess.run([_pipx, "install", "poetry"],
-                                           capture_output=True, text=True, timeout=180)
+                                           capture_output=True, text=True, timeout=180, **subprocess_args())
                         if r.returncode == 0:
                             return True, ""
                     except Exception:
@@ -166,7 +166,7 @@ class EnvDialogToolsMixin:
                 r = subprocess.run(
                     [python_path, "-m", "pip", "install", "poetry",
                      "--break-system-packages", "--user", "-q"],
-                    capture_output=True, text=True, timeout=180)
+                    capture_output=True, text=True, timeout=180, **subprocess_args())
                 if r.returncode == 0:
                     return True, ""
                 return False, r.stderr[:300]
@@ -183,25 +183,25 @@ class EnvDialogToolsMixin:
                 pm = _detect_pkg_manager()
                 if pm == "apt":
                     r = subprocess.run(["sudo", "apt", "install", "-y", "pipx"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                 elif pm == "pacman":
                     # Arch/CachyOS/Manjaro — python-pipx is in official repos
                     r = subprocess.run(["sudo", "pacman", "-S", "--noconfirm", "python-pipx"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                 elif pm == "dnf":
                     r = subprocess.run(["sudo", "dnf", "install", "-y", "pipx"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                 elif pm == "zypper":
                     r = subprocess.run(["sudo", "zypper", "install", "-y", "python3-pipx"],
-                                       capture_output=True, text=True, timeout=120)
+                                       capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0: return True, ""
                 # Fallback: pip with --break-system-packages
                 cmd = [python_path, "-m", "pip", "install", "pipx",
                        "--break-system-packages", "--user", "-q"]
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, **subprocess_args())
                 if r.returncode == 0: return True, ""
                 return False, r.stderr[:300]
 
@@ -281,12 +281,22 @@ class EnvDialogToolsMixin:
                 try:
                     subprocess.run(
                         [python_path, "-m", "pipx", "ensurepath"],
-                        capture_output=True, text=True, timeout=30)
+                        capture_output=True, text=True, timeout=30, **subprocess_args())
                 except Exception:
                     pass
 
             # Use shared search helper (covers PATH, registry, APPDATA)
-            found = EnvCreateDialog._find_tool_exe(env_type)
+            #
+            # B234 (Bayram, 2026-12-04): EnvDialogToolsMixin, not
+            # EnvCreateDialog. This module defines the mixin and never
+            # imports the dialog, so the name was looked up in module
+            # globals at call time and was not there:
+            #     NameError: name 'EnvCreateDialog' is not defined
+            # The install itself had already succeeded; this is the line that
+            # confirms where the tool landed, so every install of uv, poetry,
+            # pdm, pixi or hatch from the Create Environment dialog ended in
+            # an error after doing its job.
+            found = EnvDialogToolsMixin._find_tool_exe(env_type)
             if found:
                 return True, found
             return False, (

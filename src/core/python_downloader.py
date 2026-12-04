@@ -550,7 +550,7 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
                 result = subprocess.run(
                     ["tar", "-xf", tmp_file, "-C", str(install_dir)],
                     capture_output=True, text=True
-                )
+                , **subprocess_args())
                 if result.returncode != 0:
                     raise RuntimeError(
                         f"Cannot extract .tar.zst: install 'zstandard' package "
@@ -633,11 +633,11 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
                 subprocess.run(
                     [str(exe), "-m", "ensurepip", "--upgrade"],
                     capture_output=True, text=True, timeout=60,
-                )
+                **subprocess_args())
                 subprocess.run(
                     [str(exe), "-m", "pip", "install", "--upgrade", "pip"],
                     capture_output=True, text=True, timeout=60,
-                )
+                **subprocess_args())
             except Exception:
                 pass
 

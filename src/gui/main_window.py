@@ -272,6 +272,18 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         need the rest of that dialog’s machinery.
         """
         import shutil, os
+        # B232: ask the shared lookup first. This method was a third copy of
+        # the same search and the shortest of them, so the button offering to
+        # install pipx stayed on screen for a user who already had it --
+        # installed by pipx's own bootstrap into ~/.local/bin, which nothing
+        # here looked at.
+        try:
+            from src.core.tool_registry import find_tool as _find_tool
+            _shared = _find_tool("pipx")
+            if _shared:
+                return _shared
+        except Exception:
+            pass
         found = shutil.which("pipx") or shutil.which("pipx.exe")
         if found:
             return found

@@ -1175,7 +1175,12 @@ class PackageOpsMixin:
                         callback("\u26a0 Poetry project dir unknown; "
                                  "falling back to pip install")
                     return self.pip_manager.install_packages(_pkgs, callback)
-                _poetry = shutil.which("poetry")
+                # B231: the shared lookup. shutil.which only answers for
+                # what is on PATH, and on Windows poetry's own installer puts
+                # it where PATH will not mention it until the next login -- so
+                # this failed on a machine where poetry worked perfectly well.
+                from src.core.tool_registry import find_tool as _find_tool
+                _poetry = _find_tool("poetry")
                 if not _poetry:
                     return (False, "poetry executable not found")
                 if callback:
@@ -1218,7 +1223,7 @@ class PackageOpsMixin:
                 r = subprocess.run(
                     [_pip, "install"] + _pkgs,
                     capture_output=True, text=True, timeout=300,
-                )
+                **subprocess_args())
                 if r.returncode != 0:
                     return (False, f"hatch install failed: {(r.stderr or r.stdout or '').strip()[:400]}")
                 return (True, f"Installed: {', '.join(_pkgs)}")
@@ -1231,7 +1236,8 @@ class PackageOpsMixin:
             def _do_pdm_install(callback=None, _pkgs=_pkgs_pdm, _path=_pdm_path):
                 import subprocess, shutil
                 from src.utils.platform_utils import subprocess_args
-                _pdm = shutil.which("pdm")
+                from src.core.tool_registry import find_tool as _find_pdm
+                _pdm = _find_pdm("pdm")            # B231
                 if not _pdm:
                     return (False, "pdm executable not found")
                 if callback:
@@ -1600,7 +1606,12 @@ class PackageOpsMixin:
                         callback("\u26a0 Poetry project dir unknown; "
                                  "falling back to pip uninstall")
                     return self.pip_manager.uninstall_packages(_pkgs, callback)
-                _poetry = shutil.which("poetry")
+                # B231: the shared lookup. shutil.which only answers for
+                # what is on PATH, and on Windows poetry's own installer puts
+                # it where PATH will not mention it until the next login -- so
+                # this failed on a machine where poetry worked perfectly well.
+                from src.core.tool_registry import find_tool as _find_tool
+                _poetry = _find_tool("poetry")
                 if not _poetry:
                     return (False, "poetry executable not found")
                 if callback:

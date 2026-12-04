@@ -34,6 +34,13 @@ Windows Terminal (settings.json), iTerm2 (plist) — sonraki sprintte.
 """
 
 from __future__ import annotations
+# B237: console-flash suppression + UTF-8 decoding for every subprocess.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 
 import os
 import platform
@@ -360,7 +367,7 @@ def _setup_wezterm(font_family: str, profile_name: str,
 
 def _dconf_read(key: str) -> Optional[str]:
     try:
-        r = subprocess.run(["dconf", "read", key], capture_output=True, text=True, timeout=5)
+        r = subprocess.run(["dconf", "read", key], capture_output=True, text=True, timeout=5, **subprocess_args())
         if r.returncode == 0:
             return r.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
@@ -371,7 +378,7 @@ def _dconf_read(key: str) -> Optional[str]:
 def _dconf_write(key: str, value: str) -> bool:
     try:
         r = subprocess.run(["dconf", "write", key, value],
-                           capture_output=True, text=True, timeout=5)
+                           capture_output=True, text=True, timeout=5, **subprocess_args())
         return r.returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False

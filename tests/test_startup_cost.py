@@ -49,6 +49,25 @@ def no_subprocess(monkeypatch):
     return _boom
 
 
+def set_home(monkeypatch, path):
+    """Point "~" at a temporary directory on every platform.
+
+    These tests set HOME and then expect os.path.expanduser("~") to follow.
+    It does on POSIX; on Windows ntpath.expanduser reads USERPROFILE, so
+    HOME alone left expanduser pointing at the real user directory, the
+    candidate list was built from it, and the test either found the real
+    machine's pipx or fell through to the subprocess it had forbidden.
+
+    LOCALAPPDATA and APPDATA go with it: _pipx_home_candidates offers
+    %LOCALAPPDATA%\\pipx before ~/.local/pipx, so a developer who has pipx
+    installed for real would have had their own directory answer the test.
+    """
+    monkeypatch.setenv("HOME", str(path))
+    monkeypatch.setenv("USERPROFILE", str(path))
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("APPDATA", raising=False)
+
+
 def make_pipx_home(root, name, with_venvs=True):
     _p = root / name
     (_p / "venvs").mkdir(parents=True) if with_venvs else _p.mkdir(parents=True)
@@ -92,7 +111,7 @@ def test_the_old_layout_still_works(tmp_path, monkeypatch, no_subprocess):
     """Someone on pipx < 1.5 must not be broken by the new order."""
     _home = tmp_path / "home"
     _want = make_pipx_home(_home / ".local", "pipx")
-    monkeypatch.setenv("HOME", str(_home))
+    set_home(monkeypatch, _home)
     monkeypatch.delenv("PIPX_HOME", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setattr(pu, "_get_config_path_override", lambda *_a: None)
@@ -104,7 +123,7 @@ def test_the_modern_default_wins_when_both_exist(tmp_path, monkeypatch, no_subpr
     _home = tmp_path / "home"
     _old = make_pipx_home(_home / ".local", "pipx")
     _new = make_pipx_home(_home / ".local" / "share", "pipx")
-    monkeypatch.setenv("HOME", str(_home))
+    set_home(monkeypatch, _home)
     monkeypatch.delenv("PIPX_HOME", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setattr(pu, "_get_config_path_override", lambda *_a: None)
@@ -152,7 +171,7 @@ def test_a_missing_pipx_is_remembered_too(tmp_path, monkeypatch):
     time, on a machine that has no pipx at all."""
     _home = tmp_path / "home"
     _home.mkdir()
-    monkeypatch.setenv("HOME", str(_home))
+    set_home(monkeypatch, _home)
     monkeypatch.delenv("PIPX_HOME", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setattr(pu, "_get_config_path_override", lambda *_a: None)
@@ -197,10 +216,8 @@ def test_pipx_is_still_asked_when_the_disk_cannot_answer(tmp_path, monkeypatch):
 
 
 def test_candidate_order_is_what_pipx_would_pick(tmp_path, monkeypatch):
-    monkeypatch.setenv("HOME", "/h")
+    set_home(monkeypatch, "/h")
     monkeypatch.setenv("XDG_DATA_HOME", "/xdg")
-    monkeypatch.delenv("LOCALAPPDATA", raising=False)
-    monkeypatch.delenv("APPDATA", raising=False)
     _c = pu._pipx_home_candidates()
     assert _c[0] == os.path.join("/xdg", "pipx")
     assert os.path.join("/h", ".local", "pipx") in _c

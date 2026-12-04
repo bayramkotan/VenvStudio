@@ -351,8 +351,11 @@ class TestEnvDetailWorker:
             base_dir = Path("/base")
 
         _w = _EDW(_VM(), ["a", "b", "c"], ["/x/a", "/y/b", "/z/c"])
-        assert [str(_w._path_for(i, n)) for i, n in enumerate(_w.env_names)] \
-            == ["/x/a", "/y/b", "/z/c"]
+        # Compared as Paths, not as strings: str(Path("/x/a")) is "\\x\\a"
+        # on Windows, which says nothing about whether the right path was
+        # chosen.
+        assert [_w._path_for(i, n) for i, n in enumerate(_w.env_names)] \
+            == [Path("/x/a"), Path("/y/b"), Path("/z/c")]
 
     def test_it_can_be_asked_to_stop(self):
         """B219. The caller used to call quit(), which returns a QThread's

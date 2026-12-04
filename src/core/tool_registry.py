@@ -262,6 +262,21 @@ class ToolRegistry:
         except Exception:
             pass
 
+        # B250: and the user base directly. getusersitepackages() + "../.."
+        # lands on the same place on a normal install, but not on every
+        # layout -- a venv, or a Python built with a different scheme, puts
+        # them elsewhere. site.getuserbase() is the documented answer and
+        # was the one thing EnvDialogToolsMixin._find_tool_exe knew that
+        # this list did not.
+        try:
+            import site
+            _ub = os.path.join(site.getuserbase(),
+                               "Scripts" if _win else "bin")
+            for name in (tool_name, tool_name + ".exe"):
+                paths.append(os.path.join(_ub, name))
+        except Exception:
+            pass
+
         # B229: ~/.local/bin on every platform. pipx >= 1.5 installs its
         # apps there on Windows too, and the POSIX installers of poetry, uv
         # and pixi have always used it.
@@ -304,9 +319,11 @@ class ToolRegistry:
             paths.append(os.path.expanduser(
                 os.path.join("~", ".pixi", "bin", "pixi" + _exe)))
 
-        if tool_name == "uv":
-            paths.append(os.path.expanduser(
-                os.path.join("~", ".cargo", "bin", "uv" + _exe)))
+        # B250: ~/.cargo/bin for ANY tool, not just uv. The dialog's search
+        # had it unconditional and this one had it for uv alone -- and uv is
+        # not the only thing a developer installs with cargo.
+        paths.append(os.path.expanduser(
+            os.path.join("~", ".cargo", "bin", tool_name + _exe)))
 
         return [p for p in paths if p]
 

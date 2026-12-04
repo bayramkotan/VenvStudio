@@ -482,7 +482,7 @@ class AdvancedMixin:
                 from PySide6.QtWidgets import QApplication
                 # Find the main script
                 main_script = sys.argv[0] if sys.argv else "main.py"
-                subprocess.Popen([sys.executable, main_script])
+                subprocess.Popen([sys.executable, main_script], **subprocess_args())
                 QApplication.instance().quit()
 
     def _reset_all(self):
@@ -717,7 +717,7 @@ class AdvancedMixin:
             subprocess.Popen(
                 ["bash", "-c", install_cmd],
                 start_new_session=True,
-            )
+            **subprocess_args())
             QMessageBox.information(
                 self, "Noto Color Emoji",
                 "Install command launched in background.\n\n"

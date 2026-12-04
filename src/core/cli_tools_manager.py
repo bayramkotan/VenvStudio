@@ -617,7 +617,7 @@ def configure_starship(preset: Optional[str] = None) -> list[str]:
                 ["starship", "preset", preset, "-o",
                  str(get_starship_toml_path())],
                 timeout=10
-            )
+            , **subprocess_args())
         except Exception:
             pass
     return configured
@@ -1047,7 +1047,7 @@ class CliToolWorker(QThread):
             for ff in font_files:
                 shutil.copy2(ff, font_dir / ff.name)
             try:
-                subprocess.run(["fc-cache", "-fv"], timeout=30)
+                subprocess.run(["fc-cache", "-fv"], timeout=30, **subprocess_args())
             except Exception:
                 pass
             self.finished.emit(True, f"✅ {len(font_files)} fonts installed to {font_dir}")

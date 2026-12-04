@@ -19,6 +19,13 @@ Log directory:
   macOS   : ~/Library/Application Support/VenvStudio/logs/
   Linux   : ~/.local/share/VenvStudio/logs/
 """
+# B251: console-flash suppression + UTF-8 decoding + the AppImage clean env.
+try:
+    from src.utils.platform_utils import subprocess_args
+except Exception:                                    # pragma: no cover
+    def subprocess_args(**kw):
+        return kw
+
 
 import functools
 import logging
@@ -1331,9 +1338,9 @@ def open_log_directory():
         if sys.platform == "win32":
             os.startfile(str(log_dir))
         elif sys.platform == "darwin":
-            subprocess.Popen(["open", str(log_dir)])
+            subprocess.Popen(["open", str(log_dir)], **subprocess_args())
         else:
-            subprocess.Popen(["xdg-open", str(log_dir)])
+            subprocess.Popen(["xdg-open", str(log_dir)], **subprocess_args())
     except Exception as e:
         get_logger().warning(f"Could not open log dir: {e}")
 

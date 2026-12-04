@@ -853,6 +853,10 @@ def _run_upgrade(cmd, elevated=False) -> int:
     import subprocess
     _full = (_elevation_cmd() or []) + list(cmd) if elevated else list(cmd)
     print()
+    # No subprocess_args() here, deliberately (B251). This is the one call
+    # whose output the user is meant to watch: pip's progress and its errors
+    # go straight to the terminal `vs update` is already standing in, and
+    # sudo needs that terminal to ask for a password in.
     _r = subprocess.run(_full)
     if _r.returncode != 0:
         print("FAILED")

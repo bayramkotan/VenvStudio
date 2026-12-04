@@ -257,7 +257,8 @@ class TestEnvCachePolicy:
             encoding="utf-8")
         _msg = apply_env_cache_policy()
         assert not (_d / "env_cache.json").exists()
-        assert "schema" in _msg
+        # B247: "layout", and it says it is not a version number
+        assert "layout" in _msg and "not a version number" in _msg
 
     def test_a_plain_text_marker_earns_one_last_wipe(self, monkeypatch, tmp_path):
         _d = self._cfg(monkeypatch, tmp_path)
@@ -301,13 +302,19 @@ class TestEveryLauncherUsesIt:
     def test_the_installed_entry_point(self):
         assert _uses_the_shared_policy("main.py")
 
-    def test_the_third_copy(self):
-        assert _uses_the_shared_policy("src_main.py")
+    def test_the_third_copy_is_gone(self):
+        """B249. src/src_main.py was a third launcher that nothing imported
+        -- not pyproject.toml, not the spec, not the workflow, not another
+        module. It carried its own copy of the startup block, which is how
+        B240 happened in the first place: a fix goes into one launcher and
+        the one that actually runs keeps the old code. A copy nobody runs
+        is not harmless; it is the next version of that bug, waiting."""
+        assert not (_SRC / "src_main.py").exists()
 
     def test_none_of_them_still_compares_versions_by_hand(self):
         """The old block's own variable, so a comment quoting the message
         this replaced does not count as the code coming back."""
-        for _rel in ("main.py", "src_main.py"):
+        for _rel in ("main.py",):
             _src = (_SRC / _rel).read_text(encoding="utf-8")
             assert "_version_marker" not in _src, _rel
 

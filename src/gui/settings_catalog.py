@@ -322,9 +322,9 @@ class CatalogMixin:
         if get_platform() == "windows":
             os.startfile(str(log_dir))
         elif get_platform() == "macos":
-            subprocess.Popen(["open", str(log_dir)])
+            subprocess.Popen(["open", str(log_dir)], **subprocess_args())
         else:
-            subprocess.Popen(["xdg-open", str(log_dir)])
+            subprocess.Popen(["xdg-open", str(log_dir)], **subprocess_args())
 
     def _open_config_folder(self):
         """Open the config directory in file manager."""
@@ -334,9 +334,9 @@ class CatalogMixin:
         if get_platform() == "windows":
             os.startfile(str(config_dir))
         elif get_platform() == "macos":
-            subprocess.Popen(["open", str(config_dir)])
+            subprocess.Popen(["open", str(config_dir)], **subprocess_args())
         else:
-            subprocess.Popen(["xdg-open", str(config_dir)])
+            subprocess.Popen(["xdg-open", str(config_dir)], **subprocess_args())
 
     def _add_python_to_path(self):
         """Add a Python installation to system PATH automatically."""
@@ -473,7 +473,7 @@ class CatalogMixin:
                     tmp_path = tmp.name
                 os.chmod(tmp_path, 0o755)
                 try:
-                    result = subprocess.run(["pkexec", "bash", tmp_path], timeout=30)
+                    result = subprocess.run(["pkexec", "bash", tmp_path], timeout=30, **subprocess_args())
                     if result.returncode == 0:
                         QMessageBox.information(self, "✅ Success", f"Added to {file_choice} (admin).\n\nRun: source {file_choice}")
                     else:

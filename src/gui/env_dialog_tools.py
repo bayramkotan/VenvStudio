@@ -15,7 +15,29 @@ class EnvDialogToolsMixin:
 
     @staticmethod
     def _find_tool_exe(tool: str) -> str:
-        """Search for a tool executable in all known locations. Returns path or ''."""
+        """Where this tool is, or "".
+
+        B250 (Bayram, 2026-12-04). This was the fourth search for the same
+        thing, and the only one the core and the CLI could not reach,
+        because it is a static method on a GUI dialog. B230-B232 pointed
+        the other three at find_tool(); this one now goes there too, and
+        the two locations it alone knew -- site.getuserbase()'s scripts
+        directory and ~/.cargo/bin for any tool, not just uv -- were moved
+        into ToolRegistry._common_paths first, so nothing was lost on the
+        way.
+
+        The fallback below is kept deliberately: this runs in a dialog the
+        user is looking at, and an import error in the registry should not
+        turn into "the tool is not installed".
+        """
+        try:
+            from src.core.tool_registry import find_tool
+            _found = find_tool(tool)
+            if _found:
+                return _found
+        except Exception:
+            pass
+
         import shutil, os, sys, site
 
         candidates = []

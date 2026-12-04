@@ -772,6 +772,20 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         layout.addWidget(self.env_table)
 
+        # ── B252 (the open B197 item): what the page says when it is empty ─
+        #
+        # With no environments the table was simply blank and the only hint
+        # was one line in the status bar, which is the easiest thing on the
+        # window to miss. A first launch, a machine with nothing installed
+        # yet, or a base directory pointed somewhere wrong all look exactly
+        # the same: an empty grid that gives no reason and no next step.
+        self.env_empty_label = QLabel()
+        self.env_empty_label.setAlignment(Qt.AlignCenter)
+        self.env_empty_label.setWordWrap(True)
+        self.env_empty_label.setTextFormat(Qt.RichText)
+        self.env_empty_label.setVisible(False)
+        layout.addWidget(self.env_empty_label)
+
         # Loading indicator (shown during refresh)
         self.loading_label = QLabel(f"⏳ {tr('loading_environments')}")
         self.loading_label.setAlignment(Qt.AlignCenter)

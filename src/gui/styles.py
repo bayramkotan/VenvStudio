@@ -473,7 +473,7 @@ QComboBox::drop-down {{
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _DARK_CATPPUCCIN = {
-    'bg': '#1e1e2e', 'fg': '#cdd6f4', 'fg_muted': '#a6adc8',
+    'bg': '#1e1e2e', 'fg': '#cdd6f4', 'fg_muted': '#a6adc8',
     'warning': '#f9e2af',
     'sidebar': '#181825', 'border': '#313244',
     'hover': '#313244', 'active': '#45475a',
@@ -488,7 +488,7 @@ _DARK_CATPPUCCIN = {
 }
 
 _LIGHT_LATTE = {
-    'bg': '#eff1f5', 'fg': '#4c4f69', 'fg_muted': '#6c6f85',
+    'bg': '#eff1f5', 'fg': '#4c4f69', 'fg_muted': '#6c6f85',
     'warning': '#df8e1d',
     'sidebar': '#e6e9ef', 'border': '#ccd0da',
     'hover': '#dce0e8', 'active': '#bcc0cc',
@@ -503,7 +503,7 @@ _LIGHT_LATTE = {
 }
 
 _LIGHT_GITHUB = {
-    'bg': '#ffffff', 'fg': '#1f2328', 'fg_muted': '#656d76',
+    'bg': '#ffffff', 'fg': '#1f2328', 'fg_muted': '#656d76',
     'warning': '#9a6700',
     'sidebar': '#f6f8fa', 'border': '#d1d9e0',
     'hover': '#eaeef2', 'active': '#ddf4ff',
@@ -518,7 +518,7 @@ _LIGHT_GITHUB = {
 }
 
 _LIGHT_VSCODE = {
-    'bg': '#f3f3f3', 'fg': '#333333', 'fg_muted': '#616161',
+    'bg': '#f3f3f3', 'fg': '#333333', 'fg_muted': '#616161',
     'warning': '#b58900',
     'sidebar': '#e8e8e8', 'border': '#c8c8c8',
     'hover': '#e0e0e0', 'active': '#d6ebff',
@@ -533,7 +533,7 @@ _LIGHT_VSCODE = {
 }
 
 _DARK_DRACULA = {
-    'bg': '#282a36', 'fg': '#f8f8f2', 'fg_muted': '#6272a4',
+    'bg': '#282a36', 'fg': '#f8f8f2', 'fg_muted': '#6272a4',
     'warning': '#f1fa8c',
     'sidebar': '#21222c', 'border': '#44475a',
     'hover': '#44475a', 'active': '#44475a',
@@ -548,7 +548,7 @@ _DARK_DRACULA = {
 }
 
 _DARK_TOKYO_NIGHT = {
-    'bg': '#1a1b26', 'fg': '#c0caf5', 'fg_muted': '#565f89',
+    'bg': '#1a1b26', 'fg': '#c0caf5', 'fg_muted': '#565f89',
     'warning': '#e0af68',
     'sidebar': '#16161e', 'border': '#292e42',
     'hover': '#292e42', 'active': '#364a82',
@@ -563,7 +563,7 @@ _DARK_TOKYO_NIGHT = {
 }
 
 _DARK_ONE_DARK = {
-    'bg': '#282c34', 'fg': '#abb2bf', 'fg_muted': '#5c6370',
+    'bg': '#282c34', 'fg': '#abb2bf', 'fg_muted': '#5c6370',
     'warning': '#e5c07b',
     'sidebar': '#21252b', 'border': '#3e4451',
     'hover': '#2c313c', 'active': '#3e4451',
@@ -578,7 +578,7 @@ _DARK_ONE_DARK = {
 }
 
 _DARK_GRUVBOX = {
-    'bg': '#282828', 'fg': '#ebdbb2', 'fg_muted': '#a89984',
+    'bg': '#282828', 'fg': '#ebdbb2', 'fg_muted': '#a89984',
     'warning': '#fabd2f',
     'sidebar': '#1d2021', 'border': '#3c3836',
     'hover': '#3c3836', 'active': '#504945',
@@ -593,7 +593,7 @@ _DARK_GRUVBOX = {
 }
 
 _DARK_SOLARIZED = {
-    'bg': '#002b36', 'fg': '#839496', 'fg_muted': '#657b83',
+    'bg': '#002b36', 'fg': '#839496', 'fg_muted': '#657b83',
     'warning': '#b58900',
     'sidebar': '#073642', 'border': '#073642',
     'hover': '#073642', 'active': '#0d4f63',
@@ -608,7 +608,7 @@ _DARK_SOLARIZED = {
 }
 
 _DARK_MATERIAL = {
-    'bg': '#212121', 'fg': '#eeffff', 'fg_muted': '#546e7a',
+    'bg': '#212121', 'fg': '#eeffff', 'fg_muted': '#546e7a',
     'warning': '#ffcb6b',
     'sidebar': '#1a1a1a', 'border': '#2d2d2d',
     'hover': '#2d2d2d', 'active': '#3d3d3d',
@@ -623,7 +623,7 @@ _DARK_MATERIAL = {
 }
 
 _LIGHT_SOLARIZED = {
-    'bg': '#fdf6e3', 'fg': '#657b83', 'fg_muted': '#93a1a1',
+    'bg': '#fdf6e3', 'fg': '#657b83', 'fg_muted': '#93a1a1',
     'warning': '#b58900',
     'sidebar': '#eee8d5', 'border': '#ddd6bf',
     'hover': '#e8e2cf', 'active': '#cfc9b8',
@@ -638,7 +638,7 @@ _LIGHT_SOLARIZED = {
 }
 
 _DARK_ROSE_PINE = {
-    'bg': '#191724', 'fg': '#e0def4', 'fg_muted': '#6e6a86',
+    'bg': '#191724', 'fg': '#e0def4', 'fg_muted': '#6e6a86',
     'warning': '#f6c177',
     'sidebar': '#1f1d2e', 'border': '#26233a',
     'hover': '#26233a', 'active': '#403d52',
@@ -654,7 +654,7 @@ _DARK_ROSE_PINE = {
 
 
 _LIGHT_NORD = {
-    'bg': '#eceff4', 'fg': '#2e3440', 'fg_muted': '#4c566a',
+    'bg': '#eceff4', 'fg': '#2e3440', 'fg_muted': '#4c566a',
     'warning': '#b48c33',
     'sidebar': '#e5e9f0', 'border': '#d8dee9',
     'hover': '#dde1e9', 'active': '#d2d8e4',

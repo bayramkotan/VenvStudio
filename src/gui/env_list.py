@@ -738,7 +738,9 @@ class EnvListMixin:
         if not envs:
             self.loading_label.setVisible(False)
             self.statusBar().showMessage("No environments found")
+            self._show_env_empty_state()
             return
+        self._show_env_empty_state(False)
 
         # ── B218 (Bayram, 2026-12-04): column 3, not column 2 ────────────
         #
@@ -795,6 +797,54 @@ class EnvListMixin:
             self._detail_worker.start()
         else:
             self._on_all_details_done()
+
+    def _show_env_empty_state(self, show: bool = True):
+        """The panel that stands in for an empty table. B252.
+
+        It names the directory that was searched, because "no environments
+        found" and "no environments found HERE" are different problems and
+        only the second one has an obvious fix.
+        """
+        _lbl = getattr(self, "env_empty_label", None)
+        if _lbl is None:
+            return
+        _tbl = getattr(self, "env_table", None)
+        if not show:
+            _lbl.setVisible(False)
+            if _tbl is not None:
+                _tbl.setVisible(True)
+            return
+        # The table is hidden while the panel is up: an empty grid with
+        # eight headers and no rows, sitting above the explanation, is the
+        # thing the explanation is there to replace.
+        if _tbl is not None:
+            _tbl.setVisible(False)
+        try:
+            _c = self._c()
+            _base = str(self.venv_manager.base_dir)
+        except Exception:
+            _c, _base = {}, ""
+        _fg = _c.get("fg", "#cdd6f4")
+        _muted = _c.get("fg_muted", "#9399b2")
+        _accent = _c.get("accent", "#89b4fa")
+        _lbl.setStyleSheet(
+            f"padding: 28px 20px; "
+            f"border: 1px solid {_c.get('border', '#45475a')}; "
+            f"border-radius: 12px; "
+            f"background-color: {_c.get('card', 'transparent')};")
+        _lbl.setText(
+            f"<div style='font-size:{_c.get('fs_subheader', 15)}px; "
+            f"color:{_fg}; font-weight:bold;'>No environments yet</div>"
+            f"<div style='font-size:{_c.get('fs_base', 13)}px; color:{_muted}; "
+            f"margin-top:10px;'>Searched "
+            f"<span style='color:{_accent};'>{_base or 'the base directory'}</span>"
+            f" and the poetry, pipx, hatch, pdm, pixi and conda homes.</div>"
+            f"<div style='font-size:{_c.get('fs_base', 13)}px; color:{_muted}; "
+            f"margin-top:14px;'>Create one with <b>+ New Environment</b>, or "
+            f"point VenvStudio somewhere else in "
+            f"<b>Settings &#8594; Paths</b> if your environments live in "
+            f"another folder.</div>")
+        _lbl.setVisible(True)
 
     def _on_env_detail_ready(self, row, python_version, package_count, size):
         """Update a single row with detailed info from background thread."""

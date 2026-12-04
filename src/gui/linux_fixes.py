@@ -198,7 +198,7 @@ class LinuxFixesMixin:
                         , **subprocess_args())
                         if r.returncode == 0:
                             # Rebuild font cache
-                            subprocess.run(["fc-cache", "-f"], timeout=30)
+                            subprocess.run(["fc-cache", "-f"], timeout=30, **subprocess_args())
                             emoji_available = True
                             break
                     except (FileNotFoundError, subprocess.TimeoutExpired):

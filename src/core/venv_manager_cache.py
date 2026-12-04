@@ -64,8 +64,19 @@ def env_cache_wipe_reason(prev_version, prev_schema, schema, min_version) -> str
     A pure function so the decision can be tested without a config
     directory, an app version, or a launch.
     """
+    # B247 (Bayram, 2026-12-04): say what these numbers ARE.
+    #
+    # The log line read "Dropped env cache (cache schema None -> 2)" and he
+    # read the 2 as a version. It is ENV_CACHE_SCHEMA, a counter with no
+    # relation to APP_VERSION -- the whole point of B213 is that the two are
+    # different things -- but nothing on the line said so, and a bare
+    # "None -> 2" next to a version number in every other line reads as one.
     if prev_schema != schema:
-        return f"cache schema {prev_schema} -> {schema}"
+        if prev_schema is None:
+            return ("one-time: the marker was written by a build older than "
+                    "v1.6.116 and records no cache layout number")
+        return (f"the cache layout changed (layout {prev_schema} -> {schema}; "
+                f"this is not a version number)")
     if version_key(prev_version) < version_key(min_version):
         return f"written by v{prev_version or '<unknown>'}, older than v{min_version}"
     return ""
@@ -90,8 +101,9 @@ def apply_env_cache_policy(log=None) -> str:
     That line is also the marker being printed raw: the old code reads the
     marker as plain text, and since B213 it is JSON.
 
-    src/src_main.py holds a third copy of the same block. The comment in
-    src/main.py about the Qt font already says what went wrong here:
+    src/src_main.py held a third copy of the same block; B249 deleted it,
+    since nothing imported it. The comment in src/main.py about the Qt font
+    already says what went wrong here:
     "this file being a partial copy of that one is what caused the bug".
     So the policy lives here now, in one function, and the launchers call
     it.
@@ -135,14 +147,15 @@ def apply_env_cache_policy(log=None) -> str:
             if _cache_file.exists():
                 try:
                     _cache_file.unlink()
-                    _out = _say(f"Dropped env cache ({_why})")
+                    _out = _say(f"Env cache dropped -- {_why}. "
+                                f"From the next launch it survives releases.")
                 except Exception as _ce:
                     _out = _say(f"Could not remove stale cache: {_ce}", True)
             else:
-                _out = _say(f"Env cache not present ({_why})")
+                _out = _say(f"No env cache to drop -- {_why}")
         elif _prev and _prev != APP_VERSION:
-            _out = _say(f"Version change v{_prev} -> v{APP_VERSION}: env "
-                        f"cache kept (schema {ENV_CACHE_SCHEMA} unchanged)")
+            _out = _say(f"Env cache kept across v{_prev} -> v{APP_VERSION} "
+                        f"(cache layout {ENV_CACHE_SCHEMA} unchanged)")
         else:
             _out = "env cache kept"
 

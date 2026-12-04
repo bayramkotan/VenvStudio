@@ -61,18 +61,63 @@ class CloneWorker(QThread):
 class EnvDetailWorker(QThread):
     """Background worker to load env details only for envs missing cache.
     Uses ThreadPoolExecutor so large envs don't block each other.
+
+    B219 (Bayram, 2026-12-04): it can also be asked to stop.
+
+    The caller used to stop it with quit() + wait(2000). quit() asks a
+    QThread's EVENT LOOP to return, and this thread has no event loop --
+    run() is a plain loop -- so quit() did nothing at all, the wait timed
+    out after two seconds, and the old worker carried on emitting into a
+    table that had meanwhile been rebuilt. Row 3 of the old list is not
+    row 3 of the new one, so a refresh landed one environment's Python
+    version and package count on another environment's row.
+
+    A thread with no event loop is stopped by asking it to stop and having
+    it look: requestInterruption() sets the flag, and the loop below checks
+    it between results and before each fetch.
     """
     env_detail_ready = Signal(int, str, int, str)  # row, python_ver, pkg_count, size
     all_done = Signal()
 
-    def __init__(self, venv_manager, env_names, parent=None):
+    def __init__(self, venv_manager, env_names, env_paths=None, parent=None):
         super().__init__(parent)
         self.venv_manager = venv_manager
         self.env_names = env_names
+        # B220: where each env actually lives, in the same order as
+        # env_names. Without it this worker rebuilt the path as
+        # base_dir / name, which is true only for plain venvs created in
+        # the base directory -- a poetry env under ~/.cache/pypoetry, a
+        # pipx home, a hatch env under ~/.local/share/hatch or anything
+        # the user put somewhere else all resolved to a directory that
+        # does not exist. The marker check then found nothing, the cache
+        # lookup missed, and every refresh re-scanned them from scratch.
+        self.env_paths = list(env_paths or [])
+        # Qt's own requestInterruption() is only honoured while the thread
+        # is actually running -- it is a no-op before start() and after
+        # the run has ended -- so the flag is kept here as well and both
+        # are consulted. A stop asked for a moment too early must not be
+        # the one that gets lost.
+        self._stopped = False
+
+    def stop(self):
+        """Ask this worker to finish without emitting anything more."""
+        self._stopped = True
+        self.requestInterruption()
+
+    def _should_stop(self) -> bool:
+        return self._stopped or self.isInterruptionRequested()
+
+    def _path_for(self, i, name):
+        from pathlib import Path as _P
+        if i < len(self.env_paths) and self.env_paths[i]:
+            return _P(self.env_paths[i])
+        return self.venv_manager.base_dir / name
 
     def _fetch_one(self, args):
         i, name = args
-        venv_path = self.venv_manager.base_dir / name
+        if self._should_stop():
+            return None
+        venv_path = self._path_for(i, name)
         # Skip marker-based envs — already resolved by list_venvs_fast
         marker = venv_path / ".venvstudio_env"
         if marker.exists():
@@ -93,9 +138,12 @@ class EnvDetailWorker(QThread):
             futures = {executor.submit(self._fetch_one, a): a for a in args}
             for future in as_completed(futures):
                 result = future.result()
+                if self._should_stop():
+                    break
                 if result:
                     self.env_detail_ready.emit(*result)
-        self.all_done.emit()
+        if not self._should_stop():
+            self.all_done.emit()
 
 
 class DeleteWorker(QThread):

@@ -968,7 +968,7 @@ def write_conda_marker(env_path: Path, python_version: str = "",
     import json
     import datetime
     marker = env_path / ".venvstudio_env"
-    with open(marker, "w") as f:
+    with open(marker, "w", encoding="utf-8") as f:
         json.dump({
             "type": "conda",
             "name": env_path.name,

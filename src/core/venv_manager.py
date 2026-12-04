@@ -100,7 +100,19 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
     def __init__(self, base_dir: Path):
         self.base_dir = base_dir
         self.base_dir.mkdir(parents=True, exist_ok=True)
-        self._base_key = str(self.base_dir)
+        # B225 (Bayram, 2026-12-04): the SAME key every other cache entry
+        # uses. This was the raw str(base_dir) while _cache_key resolves the
+        # path and normalises the separators, so the in-memory list cache
+        # was filed under a different name than everything around it. Two
+        # VenvManagers for one directory -- "C:\\Users\\bayram\\venv" from the
+        # config file and "C:/Users/bayram/venv" from a browse dialog, or a
+        # path through a symlink -- each kept their own copy and neither saw
+        # the other's, so a list built by one was rebuilt from scratch by
+        # the other.
+        try:
+            self._base_key = self._cache_key(self.base_dir)
+        except Exception:
+            self._base_key = str(self.base_dir)
 
     def set_base_dir(self, new_dir: Path) -> None:
         """Change the base directory."""
@@ -388,7 +400,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                 "created_by": "VenvStudio",
             }
             meta_file = venv_path / ".venvstudio_meta.json"
-            with open(meta_file, "w") as f:
+            with open(meta_file, "w", encoding="utf-8") as f:
                 json.dump(meta, f, indent=2)
 
             # Build success details
@@ -588,7 +600,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         if _marker.exists():
                             try:
                                 import json as _json
-                                _data = _json.loads(_marker.read_text())
+                                _data = _json.loads(_marker.read_text(encoding="utf-8", errors="replace"))
                                 if (_data.get("type") == "hatch" and
                                         _data.get("name") == name):
                                     try:
@@ -607,7 +619,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                     if _marker.exists():
                         try:
                             import json as _json
-                            _data = _json.loads(_marker.read_text())
+                            _data = _json.loads(_marker.read_text(encoding="utf-8", errors="replace"))
                             if _data.get("poetry_venv_path", "") == str(env_path):
                                 try:
                                     _robust_rmtree(_item)
@@ -665,10 +677,13 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
         all_cache = self._load_all_cache()
         # Only remove entries that ARE inside base_dir but no longer exist
         # Keep entries outside base_dir (pipx, poetry, conda) untouched
+        from src.core.venv_manager_cache import is_inside
         base_key = self._cache_key(self.base_dir)
         cleaned = {}
         for k, v in all_cache.items():
-            if k.startswith(base_key):
+            # B223: inside the directory, not merely sharing its first
+            # characters -- see is_inside().
+            if is_inside(k, base_key):
                 # Inside base_dir — remove if dir no longer exists
                 if k in existing_keys:
                     cleaned[k] = v
@@ -817,7 +832,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                     _pycfg = _penv / "pyvenv.cfg"
                     if _pycfg.exists():
                         try:
-                            for _line in _pycfg.read_text().splitlines():
+                            for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
                                 if _line.strip().startswith("version"):
                                     _ver = _line.split("=", 1)[1].strip()
                                     # Clean: "3.14.3.final.0" → "3.14.3"
@@ -949,7 +964,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                                     try:
                                         _md0 = dict(marker_data)
                                         _md0["hatch_env_path"] = _hep
-                                        with open(item / ".venvstudio_env", "w") as _mf0:
+                                        with open(item / ".venvstudio_env", "w", encoding="utf-8") as _mf0:
                                             json.dump(_md0, _mf0, indent=2)
                                         marker_data = _md0
                                     except Exception:
@@ -1042,7 +1057,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                             _pycfg = _venv_dir / "pyvenv.cfg"
                             if _pycfg.exists():
                                 try:
-                                    for _line in _pycfg.read_text().splitlines():
+                                    for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
                                         if _line.strip().startswith("version"):
                                             info.python_version = _line.split("=", 1)[1].strip()
                                             break
@@ -1201,7 +1216,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                                             _marker_path = item / ".venvstudio_env"
                                             _md2 = dict(marker_data)
                                             _md2["hatch_env_path"] = _hatch_env_path
-                                            with open(_marker_path, "w") as _mf:
+                                            with open(_marker_path, "w", encoding="utf-8") as _mf:
                                                 json.dump(_md2, _mf, indent=2)
                                         except Exception:
                                             pass
@@ -1295,7 +1310,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                     _pycfg = item / "pyvenv.cfg"
                     if _pycfg.exists():
                         try:
-                            for _line in _pycfg.read_text().splitlines():
+                            for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
                                 if _line.strip().startswith("version"):
                                     _v = _line.split("=", 1)[1].strip()
                                     _parts = [p for p in _v.split(".") if p.isdigit()]
@@ -1394,7 +1409,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         import json as _json, datetime as _dt
                         marker = item / ".venvstudio_env"
                         if not marker.exists():
-                            with open(marker, "w") as _f:
+                            with open(marker, "w", encoding="utf-8") as _f:
                                 _json.dump({
                                     "type": "system_tools",
                                     "name": item.name,
@@ -1454,7 +1469,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                     _pycfg2 = _real_env / "pyvenv.cfg"
                     if _pycfg2.exists():
                         try:
-                            for _line in _pycfg2.read_text().splitlines():
+                            for _line in _pycfg2.read_text(encoding="utf-8", errors="replace").splitlines():
                                 if _line.strip().startswith("version"):
                                     _ver2 = _line.split("=", 1)[1].strip()
                                     _vp = [p for p in _ver2.split(".") if p.isdigit()]

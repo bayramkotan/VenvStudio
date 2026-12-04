@@ -541,7 +541,7 @@ class WindowMenuMixin:
         apps_dir = os.path.expanduser("~/.local/share/applications")
         os.makedirs(apps_dir, exist_ok=True)
         xdg_path = os.path.join(apps_dir, "venvstudio.desktop")
-        with open(xdg_path, "w") as f:
+        with open(xdg_path, "w", encoding="utf-8") as f:
             f.write(content)
         os.chmod(xdg_path, 0o755)
 
@@ -562,7 +562,7 @@ class WindowMenuMixin:
 
         if desktop_dir and os.path.isdir(desktop_dir):
             dest = os.path.join(desktop_dir, "venvstudio.desktop")
-            with open(dest, "w") as f:
+            with open(dest, "w", encoding="utf-8") as f:
                 f.write(content)
             os.chmod(dest, 0o755)
             try:
@@ -575,7 +575,7 @@ class WindowMenuMixin:
         """Create a .command launcher on macOS Desktop."""
         import os, stat
         script = os.path.expanduser(f"~/Desktop/{app_name}.command")
-        with open(script, "w") as f:
+        with open(script, "w", encoding="utf-8") as f:
             f.write("#!/bin/bash\n")
             f.write(f'"{vs_exe}"\n')
         os.chmod(script, stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP)

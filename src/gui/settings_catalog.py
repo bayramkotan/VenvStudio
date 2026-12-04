@@ -511,7 +511,7 @@ class CatalogMixin:
                 shutil.copy2(vs_bat_src, vs_bat_dst)
             else:
                 # Create vs.bat pointing to vs.py in same dir
-                with open(vs_bat_dst, "w") as f:
+                with open(vs_bat_dst, "w", encoding="utf-8") as f:
                     f.write(f'@echo off\npython "%~dp0vs.py" %*\n')
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to copy CLI files:\n{e}")

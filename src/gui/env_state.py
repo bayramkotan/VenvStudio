@@ -840,7 +840,7 @@ class EnvStateMixin:
                 if _marker.exists():
                     try:
                         import json as _j
-                        _created = _j.loads(_marker.read_text()).get("created", "")
+                        _created = _j.loads(_marker.read_text(encoding="utf-8", errors="replace")).get("created", "")
                     except Exception:
                         pass
                 if not _created:

@@ -377,7 +377,7 @@ class EnvCreateMixin:
                     except Exception:
                         pass
                     # Write marker
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump({"type": "uv", "name": _name,
                                    "python_version": _uv_pyver,
                                    "created": datetime.datetime.now().isoformat()}, f, indent=2)
@@ -589,7 +589,7 @@ class EnvCreateMixin:
                                 f"{_po_pyver} — check requires-python in "
                                 f"pyproject.toml")
 
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump({
                             "type": "poetry",
                             "name": _name,
@@ -670,7 +670,7 @@ class EnvCreateMixin:
 
                     # Create marker inside pipx home (not a subdir per name)
                     _env_path.mkdir(parents=True, exist_ok=True)
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump({
                             "type": "pipx",
                             "name": _name,
@@ -884,7 +884,7 @@ class EnvCreateMixin:
 
                 # Write marker
                 marker = os.path.join(_path, ".venvstudio_env")
-                with open(marker, "w") as f:
+                with open(marker, "w", encoding="utf-8") as f:
                     json.dump({
                         "type": "hatch",
                         "name": _name,
@@ -908,7 +908,7 @@ class EnvCreateMixin:
                     raise RuntimeError(r.stderr or r.stdout or "pdm init failed")
 
                 marker = os.path.join(_path, ".venvstudio_env")
-                with open(marker, "w") as f:
+                with open(marker, "w", encoding="utf-8") as f:
                     json.dump({
                         "type": "pdm",
                         "name": _name,
@@ -928,7 +928,7 @@ class EnvCreateMixin:
                     raise RuntimeError(r.stderr or r.stdout or "pixi init failed")
 
                 marker = os.path.join(_path, ".venvstudio_env")
-                with open(marker, "w") as f:
+                with open(marker, "w", encoding="utf-8") as f:
                     json.dump({
                         "type": "pixi",
                         "name": _name,

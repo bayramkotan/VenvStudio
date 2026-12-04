@@ -1694,7 +1694,7 @@ class EnvCreateDialog(QDialog):
                     except Exception:
                         pass
                     # Write marker
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump({"type": "uv", "name": _name,
                                    "python_version": _uv_pyver,
                                    "created": datetime.datetime.now().isoformat()}, f, indent=2)
@@ -1900,7 +1900,7 @@ class EnvCreateDialog(QDialog):
                         "poetry_project_dir": str(_env_path),
                         "created": datetime.datetime.now().isoformat()
                     }
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump(_po_marker, f, indent=2)
                     # Poetry's real venv lives under the pypoetry cache, far
                     # from pyproject.toml. Package ops resolve the env by its
@@ -1909,8 +1909,7 @@ class EnvCreateDialog(QDialog):
                     # and silently fall back to pip (which skips pyproject).
                     if _po_venv_path:
                         try:
-                            with open(Path(_po_venv_path) / ".venvstudio_env",
-                                      "w") as _vf:
+                            with open(Path(_po_venv_path) / ".venvstudio_env", "w", encoding="utf-8") as _vf:
                                 json.dump(_po_marker, _vf, indent=2)
                         except Exception:
                             pass
@@ -2001,7 +2000,7 @@ class EnvCreateDialog(QDialog):
 
                     # Create marker inside pipx home (not a subdir per name)
                     _env_path.mkdir(parents=True, exist_ok=True)
-                    with open(_env_path / ".venvstudio_env", "w") as f:
+                    with open(_env_path / ".venvstudio_env", "w", encoding="utf-8") as f:
                         json.dump({
                             "type": "pipx",
                             "name": _name,
@@ -2449,7 +2448,7 @@ class EnvCreateDialog(QDialog):
                 }
                 if _etype == "hatch" and _hatch_env_path:
                     _marker_data["hatch_env_path"] = _hatch_env_path
-                with open(marker, "w") as f:
+                with open(marker, "w", encoding="utf-8") as f:
                     json.dump(_marker_data, f, indent=2)
 
                 from PySide6.QtCore import QMetaObject, Qt

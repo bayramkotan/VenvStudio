@@ -71,6 +71,39 @@ def env_cache_wipe_reason(prev_version, prev_schema, schema, min_version) -> str
     return ""
 
 
+def is_inside(key: str, base_key: str) -> bool:
+    """Is this cache key the base directory, or something under it?
+
+    B223 (Bayram, 2026-12-04). sync_cache_with_disk asked
+    `key.startswith(base_key)`, and a plain string prefix does not mean
+    "inside a directory":
+
+        base_key   /home/bayram/venv
+        key        /home/bayram/venv-old/ml     startswith -> True
+
+    `venv-old`, `venv2`, `venvs`, `venv_backup` -- any sibling whose name
+    begins with the base directory's name. Those keys were then checked
+    against the names of the base directory's own children, never found,
+    and deleted. Every launch: the cache entry for each such environment
+    was thrown away, so the next list re-ran the interpreter and pip for
+    it from scratch, and then wrote a cache entry that the following
+    launch deleted again.
+
+    Keys come from _cache_key, which resolves the path and uses forward
+    slashes on every platform, so one separator is all that is needed to
+    tell a child from a sibling. Windows paths are compared case-folded
+    because the filesystem is: C:/Users/... and c:/users/... are the same
+    directory and must not produce two entries.
+    """
+    import platform as _p
+    if not key or not base_key:
+        return False
+    _k, _b = key, base_key.rstrip("/")
+    if _p.system().lower() == "windows":
+        _k, _b = _k.lower(), _b.lower()
+    return _k == _b or _k.startswith(_b + "/")
+
+
 class _CacheMixin:
     """Env cache persistence (env_cache.json). Mixed into VenvManager."""
 
@@ -95,8 +128,13 @@ class _CacheMixin:
             type(self)._all_cache = {}
             return type(self)._all_cache
         try:
-            type(self)._all_cache = json.load(open(f, encoding="utf-8"))
-        except (json.JSONDecodeError, IOError):
+            # B224: `with`, so the handle is closed here rather than
+            # whenever the garbage collector gets to it.
+            with open(f, encoding="utf-8") as _fh:
+                type(self)._all_cache = json.load(_fh)
+        except (json.JSONDecodeError, IOError, OSError, ValueError):
+            type(self)._all_cache = {}
+        if not isinstance(type(self)._all_cache, dict):
             type(self)._all_cache = {}
         return type(self)._all_cache
 
@@ -105,8 +143,44 @@ class _CacheMixin:
         try:
             cache_file = self._get_cache_file()
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(cache_file, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2)
+
+            # B224 (Bayram, 2026-12-04): write a new file and move it over
+            # the old one, rather than truncating the real file and filling
+            # it in.
+            #
+            # open(cache_file, "w") empties env_cache.json before the first
+            # byte of the new content is written. From that moment until
+            # json.dump returns, the file on disk is the wrong length --
+            # empty, or half an entry. Anything that interrupts the app in
+            # that window leaves it that way: closing the laptop lid, the
+            # process being killed, the machine losing power, or Windows
+            # ending the process at shutdown. The next launch reads it,
+            # gets a JSONDecodeError, falls back to {} and rescans every
+            # environment -- the 2.5-second startup instead of the 0.4-
+            # second one, with no indication of why.
+            #
+            # os.replace is atomic on POSIX and on Windows (MoveFileEx with
+            # MOVEFILE_REPLACE_EXISTING), so a reader sees either the whole
+            # old file or the whole new one and never a partial write. The
+            # temporary file is created in the same directory because a
+            # rename across filesystems is not atomic -- and on Linux the
+            # config directory and /tmp are routinely different mounts.
+            import os as _os
+            import tempfile as _tf
+            _fd, _tmp = _tf.mkstemp(dir=str(cache_file.parent),
+                                    prefix=".env_cache-", suffix=".tmp")
+            try:
+                with _os.fdopen(_fd, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2)
+                    f.flush()
+                    _os.fsync(f.fileno())
+                _os.replace(_tmp, str(cache_file))
+            except Exception:
+                try:
+                    _os.unlink(_tmp)
+                except OSError:
+                    pass
+                raise
         except Exception as e:
             _log.warning(f"⚠️ [Cache] Write error: {e}")
 

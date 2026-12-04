@@ -52,6 +52,7 @@ def subprocess_args(**kwargs):
     - Adds CREATE_NO_WINDOW on Windows to suppress console flashing.
     - On Linux inside an AppImage, strips AppImage env vars so subprocesses
       don't accidentally re-launch the AppImage instead of the intended binary.
+    - In text mode, decodes as UTF-8 and never raises on a stray byte.
     Use: subprocess.run(cmd, **subprocess_args(capture_output=True, text=True))
     """
     if sys.platform == "win32":
@@ -60,6 +61,32 @@ def subprocess_args(**kwargs):
         clean = appimage_clean_env()
         if clean is not None:
             kwargs.setdefault("env", clean)
+
+    # ── B221 (Bayram, 2026-12-04): decode as UTF-8, not as the locale ──
+    #
+    # `text=True` with no encoding makes Python decode the child's output
+    # with locale.getpreferredencoding(False). On a Turkish Windows that is
+    # cp1254, and cp1254 has no mapping for most bytes a modern tool emits:
+    # pip's progress bars and box drawing, uv's and poetry's coloured
+    # output, and any package summary with an accent in it.
+    #
+    # The failure is not a wrong character. subprocess decodes through a
+    # TextIOWrapper with errors='strict', so ONE such byte raises
+    # UnicodeDecodeError out of subprocess.run itself -- the install does
+    # not report a problem, it blows up, and the traceback names a codec
+    # rather than anything the user did.
+    #
+    # Every tool this app runs writes UTF-8 (pip forces it on its own
+    # streams), so UTF-8 is the right reading of these bytes on every
+    # platform, and errors='replace' means a genuinely odd byte costs one
+    # question mark instead of the whole command.
+    #
+    # Fixed here rather than at the call sites because there are 169 of
+    # them and they would drift apart again. setdefault throughout, so a
+    # caller that asks for a specific encoding still gets it.
+    if kwargs.get("text") or kwargs.get("universal_newlines"):
+        kwargs.setdefault("encoding", "utf-8")
+        kwargs.setdefault("errors", "replace")
     return kwargs
 
 
@@ -95,7 +122,7 @@ def _project_dir_for_env(env_path, env_type: str):
             if not marker.is_file():
                 continue
             try:
-                data = _json.loads(marker.read_text())
+                data = _json.loads(marker.read_text(encoding="utf-8", errors="replace"))
             except Exception:
                 continue
             if data.get("type") != env_type:
@@ -1655,7 +1682,7 @@ def open_terminal_at(path: Path, terminal_type: str = "",
             _proj_dir = ""
             if _marker.exists():
                 try:
-                    _mdata = _j.loads(_marker.read_text())
+                    _mdata = _j.loads(_marker.read_text(encoding="utf-8", errors="replace"))
                     _poetry_venv = _mdata.get("poetry_venv_path", "")
                     _proj_dir = _mdata.get("poetry_project_dir", "") or str(path)
                 except Exception:
@@ -1755,7 +1782,7 @@ def open_terminal_at(path: Path, terminal_type: str = "",
             _proj_dir = ""
             if _marker.exists():
                 try:
-                    _mdata = _j.loads(_marker.read_text())
+                    _mdata = _j.loads(_marker.read_text(encoding="utf-8", errors="replace"))
                     _poetry_venv = _mdata.get("poetry_venv_path", "")
                     _proj_dir = _mdata.get("poetry_project_dir", "") or str(path)
                 except Exception:

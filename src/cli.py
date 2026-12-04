@@ -364,7 +364,7 @@ def _create_modern_env(name: str, path, env_type: str, python: str = None):
                 pass
         if not _pyver:
             _pyver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-        with open(str(marker), "w") as f:
+        with open(str(marker), "w", encoding="utf-8") as f:
             json.dump({
                 "type": env_type, "name": name,
                 "created": datetime.datetime.now().isoformat(),
@@ -1031,12 +1031,48 @@ def run_cli(argv=None) -> int:
     # An unrecognised argument used to produce argparse's terse two-line
     # error. Bayram asked for the command list in that case, so the user can
     # see what IS available instead of having to run `vs -h` as a second step.
-    def _error(message):
-        sys.stderr.write(f"vs: error: {message}\n\n")
-        parser.print_help(sys.stderr)
-        sys.exit(2)
+    #
+    # B227 (Bayram, 2026-12-04): and for the SUBCOMMANDS too.
+    #
+    # Setting parser.error replaced the method on the top-level parser only.
+    # Every subcommand is its own ArgumentParser with its own error method,
+    # so `vs install` with the arguments missing still answered
+    #
+    #     usage: vs install [-h] env packages [packages ...]
+    #     vs install: error: the following arguments are required: env, packages
+    #
+    # while `vs blah` printed the full help. Same program, same kind of
+    # mistake, two different answers -- and the terse one does not say what
+    # `env` is or give an example to copy.
+    #
+    # Each parser prints ITS OWN help, which is the useful one: the help for
+    # `vs install` is about installing, not a list of every command.
+    def _make_error(_p):
+        def _error(message, _p=_p):
+            _prog = getattr(_p, "prog", "vs")
+            sys.stderr.write(f"{_prog}: error: {message}\n\n")
+            _p.print_help(sys.stderr)
+            sys.exit(2)
+        return _error
 
-    parser.error = _error
+    def _apply_error(_p):
+        _p.error = _make_error(_p)
+        for _act in getattr(_p, "_actions", []):
+            # A subparsers action holds the parser for each command, and a
+            # command with sub-commands of its own (`vs preset install`)
+            # nests one more level -- hence the recursion.
+            # `choices` is on every action: None on most, a LIST on an
+            # argument with a fixed set of values (`-t/--type`), and a dict
+            # of name -> parser only on a subparsers action. The dict check
+            # is what tells those three apart.
+            _choices = getattr(_act, "choices", None)
+            if not isinstance(_choices, dict):
+                continue
+            for _sub in _choices.values():
+                if hasattr(_sub, "print_help"):
+                    _apply_error(_sub)
+
+    _apply_error(parser)
 
     _argv = _normalize_argv(list(argv or sys.argv))
     args = parser.parse_args(_argv[1:])

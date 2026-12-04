@@ -139,7 +139,7 @@ class _CloneMixin:
                     if callback:
                         callback(f"Installing packages into '{target_name}'...")
                     req_file = target_path / "requirements_clone.txt"
-                    req_file.write_text(requirements)
+                    req_file.write_text(requirements, encoding="utf-8")
                     _inst_r = _run([poetry_bin, "run", "pip", "install", "-r", str(req_file)],
                                    capture_output=True, text=True, timeout=600,
                                    cwd=str(target_path))
@@ -168,7 +168,7 @@ class _CloneMixin:
 
                 # Write marker
                 import json as _json, datetime as _dt
-                with open(target_path / ".venvstudio_env", "w") as _f:
+                with open(target_path / ".venvstudio_env", "w", encoding="utf-8") as _f:
                     _json.dump({
                         "type": "poetry",
                         "name": target_name,
@@ -337,7 +337,7 @@ class _CloneMixin:
 
                 if requirements.strip():
                     req_file = target_path / "requirements_clone.txt"
-                    with open(req_file, "w") as f:
+                    with open(req_file, "w", encoding="utf-8") as f:
                         f.write(requirements)
 
                     target_py = get_python_executable(target_path)
@@ -438,7 +438,7 @@ class _CloneMixin:
 
             if requirements.strip():
                 req_file = target_path / "requirements_clone.txt"
-                with open(req_file, "w") as f:
+                with open(req_file, "w", encoding="utf-8") as f:
                     f.write(requirements)
 
                 target_pip = get_pip_executable(target_path)

@@ -65,6 +65,36 @@ def _broken_env_tooltip(env, reason: str) -> str:
     return "\n".join(_lines)
 
 
+def _under_base(env_path, base_dir) -> bool:
+    """Does this environment live in the base directory?
+
+    B226 (Bayram, 2026-12-04). The summary row asked
+    `str(e.path).startswith(_base_dir)`, which is true for a SIBLING whose
+    name merely begins the same way. With the base directory at
+    /home/bayram/venv, an environment in /home/bayram/venv-old was counted
+    under the base directory -- so the base chip claimed environments and
+    gigabytes that are not there, and the location chip that should have
+    named /home/bayram/venv-old never appeared, because the same test put
+    those environments in the wrong bucket at both ends.
+
+    Comparing the path's parts rather than its characters is what makes
+    "venv-old" a different directory from "venv" instead of a longer
+    spelling of it. Windows is compared case-folded, because the
+    filesystem is.
+    """
+    import os as _os
+    try:
+        _e = _os.path.normpath(str(env_path))
+        _b = _os.path.normpath(str(base_dir))
+    except Exception:
+        return False
+    if _os.name == "nt":
+        _e, _b = _os.path.normcase(_e), _os.path.normcase(_b)
+    if _e == _b:
+        return True
+    return _e.startswith(_b + _os.sep)
+
+
 def _location_chips(other_envs, fmt_size, max_chips: int = 3):
     """Build one summary chip per distinct location, plus a tooltip line.
 
@@ -167,7 +197,7 @@ class EnvListMixin:
             if not envs:
                 return
             _base_dir = str(self.venv_manager.base_dir)
-            _base_envs = [e for e in envs if str(e.path).startswith(_base_dir)
+            _base_envs = [e for e in envs if _under_base(e.path, _base_dir)
                           and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
             _poetry_envs = [e for e in envs if e.env_type == "poetry"]
             _pipx_envs   = [e for e in envs if e.env_type == "pipx"]
@@ -175,7 +205,7 @@ class EnvListMixin:
             _pdm_envs    = [e for e in envs if e.env_type == "pdm"]
             _pixi_envs   = [e for e in envs if e.env_type == "pixi"]
             _other_envs = [e for e in envs
-                           if not str(e.path).startswith(_base_dir)
+                           if not _under_base(e.path, _base_dir)
                            and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
 
             def _fmt_size(lst):
@@ -638,7 +668,7 @@ class EnvListMixin:
         # Group envs by location
         _base_dir = str(self.venv_manager.base_dir)
         _home = str(Path.home())
-        _base_envs = [e for e in envs if str(e.path).startswith(_base_dir)]
+        _base_envs = [e for e in envs if _under_base(e.path, _base_dir)]
         _poetry_envs = [e for e in envs if e.env_type == "poetry"]
         _pipx_envs   = [e for e in envs if e.env_type == "pipx"]
         _hatch_envs  = [e for e in envs if e.env_type == "hatch"]
@@ -654,7 +684,7 @@ class EnvListMixin:
         # missing from the summary row entirely even though their size
         # was already folded into the grand total (Bayram, 2026-08-16).
         _other_envs = [e for e in envs
-                       if not str(e.path).startswith(_base_dir)
+                       if not _under_base(e.path, _base_dir)
                        and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
 
         def _fmt_size(envs_list):
@@ -710,22 +740,55 @@ class EnvListMixin:
             self.statusBar().showMessage("No environments found")
             return
 
-        # Start background worker for any envs with missing data ("...")
+        # ── B218 (Bayram, 2026-12-04): column 3, not column 2 ────────────
+        #
+        # This asks "are any rows still waiting for their details", and it
+        # asked COLUMN 2. The columns are
+        #
+        #     0 Name   1 Type   2 Path   3 Runtime   4 Packages   5 Size
+        #
+        # and the "----" placeholder this looks for is written into the
+        # RUNTIME column, 20 lines above. Column 2 holds the path, which is
+        # never "", "..." or "----" for an environment that is in the list
+        # at all.
+        #
+        # So the condition was never true, missing_names was always empty,
+        # and the else branch below ran every single time: the background
+        # detail worker has not started since the column was added. An
+        # environment with no cache entry -- a freshly created one, or one
+        # whose cache was dropped -- therefore sat at "----", 0 packages
+        # and 0 MB until something forced a full rescan.
         missing_names = [
             self.env_table.item(i, 0).text().strip()
             for i in range(self.env_table.rowCount())
-            if self.env_table.item(i, 2) and self.env_table.item(i, 2).text().strip() in ("...", "", "----")
+            if self.env_table.item(i, 3) and self.env_table.item(i, 3).text().strip() in ("...", "", "----")
         ]
 
         if missing_names:
-            # Stop previous worker if running
+            # Stop previous worker if running.
+            #
+            # B219: requestInterruption(), not quit(). quit() returns a
+            # QThread's event loop; EnvDetailWorker.run() is a plain loop
+            # with no event loop, so quit() did nothing, the wait below
+            # timed out, and the old worker kept writing results into a
+            # table that had already been rebuilt underneath it.
             if hasattr(self, "_detail_worker") and self._detail_worker.isRunning():
-                self._detail_worker.quit()
+                self._detail_worker.stop()
+                try:
+                    self._detail_worker.env_detail_ready.disconnect(
+                        self._on_env_detail_ready)
+                    self._detail_worker.all_done.disconnect(
+                        self._on_all_details_done)
+                except (RuntimeError, TypeError):
+                    pass
                 self._detail_worker.wait(2000)
 
             self._detail_worker = EnvDetailWorker(
                 self.venv_manager,
-                [e.name for e in envs]  # pass all when force=True so worker checks needs_refresh
+                [e.name for e in envs],   # pass all when force=True so worker checks needs_refresh
+                # B220: and where each one lives, so an env outside the
+                # base directory is looked up where it actually is.
+                [str(e.path) for e in envs],
             )
             self._detail_worker.env_detail_ready.connect(self._on_env_detail_ready)
             self._detail_worker.all_done.connect(self._on_all_details_done)
@@ -1139,7 +1202,7 @@ class EnvListMixin:
 
         def _from_marker(d):
             try:
-                data = _json.loads((Path(d) / ".venvstudio_env").read_text())
+                data = _json.loads((Path(d) / ".venvstudio_env").read_text(encoding="utf-8", errors="replace"))
             except Exception:
                 return ""
             for key in self._PROJECT_DIR_KEYS:

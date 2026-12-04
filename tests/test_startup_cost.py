@@ -235,8 +235,14 @@ def test_a_plain_version_change_keeps_the_cache(tmp_path):
 
 
 def test_a_schema_change_drops_the_cache():
-    """What the wipe is actually for: a cached field changing meaning."""
-    assert "schema" in env_cache_wipe_reason("1.6.115", 2, 3, "1.4.96")
+    """What the wipe is actually for: a cached field changing meaning.
+
+    B247 renamed this in the message: the user reads the log, and "cache
+    schema None -> 2" next to a version number on every other line reads
+    as a version. It says "cache layout" now and says outright that it is
+    not one.
+    """
+    assert "layout" in env_cache_wipe_reason("1.6.115", 2, 3, "1.4.96")
 
 
 def test_a_marker_from_before_this_change_drops_the_cache_once():
@@ -262,7 +268,9 @@ def test_an_unreadable_version_drops_the_cache():
 
 def test_the_reason_says_which_it_was():
     """It is logged, and "why did my cache disappear" must be answerable."""
-    assert "schema" in env_cache_wipe_reason("1.6.115", 1, 2, "1.4.96")
+    _why = env_cache_wipe_reason("1.6.115", 1, 2, "1.4.96")
+    assert "layout" in _why
+    assert "not a version number" in _why
     assert "older than" in env_cache_wipe_reason("1.2.0", 2, 2, "1.4.96")
 
 

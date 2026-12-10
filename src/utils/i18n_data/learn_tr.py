@@ -2540,5 +2540,8 @@ LEARN_TEXT = {
     "matrisi getirir. Bunu olcumden sonra degil, once hesaba katin."
 ),
 
+"package_reference.title": "Paket Rehberi",
+"package_reference.desc": "VenvStudio'nun sundugu her paket, ne ise yaradigi ve belgelerinin nerede oldugu",
+
 
 }

@@ -263,6 +263,23 @@ class TabBuildersMixin:
                     return title
                 if alt_norm and alt_norm in subject_norm:
                     return title
+
+        # F226. A curriculum topic is the better answer when there is one --
+        # "NumPy — Fast N-Dimensional Arrays" teaches, the reference merely
+        # describes -- so this runs only after the search above fails.
+        #
+        # MEASURED before it existed: 434 of the 525 package names
+        # VenvStudio offers had no match here, 99 of them on preset cards.
+        # Those rendered as plain grey text beside the linked ones, which
+        # reads as "this one has nothing" when the truth was that nothing
+        # had been written yet.
+        try:
+            from src.gui.package_reference import section_for_package
+            _section = section_for_package(pkg_name)
+            if _section:
+                return _section
+        except Exception:
+            pass
         return None
 
     def _build_preset_pkg_html(self, packages):

@@ -205,6 +205,22 @@ def root_install(monkeypatch):
     _ran = []
     monkeypatch.setattr(cli, "_run_upgrade",
                         lambda cmd, elevated=False: _ran.append((list(cmd), elevated)) or 0)
+    # B260. The version read back after the upgrade has to be faked too.
+    # Without this the fixture stopped at the machine's own package
+    # database: B238 made `vs update` verify the upgrade by asking a fresh
+    # interpreter what version is installed, and _python_for() hands it
+    # the fixture's "/usr/bin/python" -- a real interpreter. On a machine
+    # with venvstudio installed system-wide that answered 1.6.x, the
+    # function correctly reported "pip upgraded nothing" and returned 1,
+    # and these tests failed for a reason that had nothing to do with
+    # what they are about. In a container with no venvstudio installed the
+    # read failed instead, took the "could not read it back" branch, and
+    # returned 0 -- so the suite passed in CI and failed on his laptop.
+    # The pip run is faked here, so the result of that run is fixture
+    # data like everything else; the real read-back has its own tests
+    # below (test_a_failed_upgrade_reports_its_exit_code) and in
+    # test_b238_b245.py.
+    monkeypatch.setattr(cli, "_installed_version", lambda *_a, **_kw: "9.9.9")
     return _ran
 
 

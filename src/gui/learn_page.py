@@ -47,6 +47,19 @@ def _md_to_html(text: str, c: dict) -> str:
         rf'font-family:Consolas,Monaco,monospace; font-size:12px;">\1</code>',
         html,
     )
+    # Markdown links [text](https://...), for the Package Reference (F226).
+    #
+    # Run BEFORE the italic rule: an underscore or asterisk inside a URL
+    # would otherwise be eaten as emphasis and the link would 404. Only
+    # http(s) is accepted -- these labels open external links, and a
+    # file:// or javascript: target in content is not something to render.
+    _link_fg = c.get("accent", "#89b4fa")
+    html = re.sub(
+        r"\[([^\]\n]+)\]\((https?://[^\s)]+)\)",
+        rf'<a href="\2" style="color:{_link_fg}; text-decoration:none;">\1</a>',
+        html,
+    )
+
     # Bold **xxx**
     html = re.sub(r"\*\*([^\*\n]+)\*\*", r"<b>\1</b>", html)
     # Italic *xxx*
@@ -263,6 +276,11 @@ class TopicCard(QFrame):
                     for cell in row:
                         clbl = QLabel(_md_to_html(str(cell), c))
                         clbl.setTextFormat(Qt.RichText)
+                        # F226: table cells carry links now, and a RichText
+                        # label without this swallows the click silently.
+                        clbl.setOpenExternalLinks(True)
+                        clbl.setTextInteractionFlags(
+                            Qt.TextBrowserInteraction)
                         clbl.setWordWrap(True)
                         clbl.setStyleSheet(
                             f"color: {c['fg']}; font-size: 13px; border: none; "

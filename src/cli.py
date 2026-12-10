@@ -692,7 +692,7 @@ def _install_method():
     # --disable-pip-version-check keeps pip's own "a new release of pip is
     # available" notice out of an output that is about VenvStudio.
     _cmd = [_sys.executable, "-m", "pip", "install", "--upgrade",
-            "--no-cache-dir", "--disable-pip-version-check", "venvstudio"]
+            "--no-cache-dir", "--disable-pip-version-check"]
 
     # B203: on a PEP 668 system this command does not run. Bayram's own
     # alias carries --break-system-packages because the bare command fails
@@ -708,6 +708,20 @@ def _install_method():
             _cmd.append("--break-system-packages")
     except Exception:
         pass
+
+    # B260. The package name goes on LAST, after every flag, and that is
+    # the whole point of appending it here rather than in the list above.
+    # This command is not only run -- a system-wide install prints it for
+    # the user to run under sudo, and
+    #
+    #     pip install --upgrade ... venvstudio --break-system-packages
+    #
+    # is what that line looked like on an externally managed system: pip
+    # accepts it, but it reads like the flag belongs to something else,
+    # and it is not the form anyone would type. It also made the suite
+    # environment-dependent -- the test that the package name is last
+    # passed on a non-PEP-668 machine and failed on his.
+    _cmd.append("venvstudio")
 
     # A system-wide install needs elevation, and a quiet permission error
     # part-way through an upgrade is worse than being told in advance.
@@ -1178,6 +1192,112 @@ def _cmd_version(args) -> int:
     return 0
 
 
+# ──────────────────────────────────────────────────────────────────────
+# F54 (completion half): `vs completion <shell>`
+# ──────────────────────────────────────────────────────────────────────
+
+COMMANDS = ("list", "create", "delete", "packages", "install", "uninstall",
+            "preset", "update", "version", "completion")
+PRESET_SUB = ("list", "install", "remove")
+GLOBAL_FLAGS = ("--help", "--version", "--verbose", "--quiet")
+
+COMPLETION_SHELLS = ("bash", "zsh", "fish")
+
+
+def completion_script(shell: str) -> str:
+    """The completion script for `shell`, as text.
+
+    Hand-written rather than argcomplete, because argcomplete is a runtime
+    dependency that would be installed for every user to serve the few who
+    wire up completion -- and it has to be activated per shell anyway, so
+    it buys no convenience here.
+
+    Scope is deliberately the command tree and the global flags: those are
+    fixed and can be completed with no work at all. Environment names are
+    NOT completed. Doing that means running VenvStudio on every Tab, and a
+    shell that pauses to scan ~/.cache/pypoetry before drawing the next
+    character is worse than one that completes a little less. The help text
+    says so rather than leaving the gap to be discovered.
+    """
+    _cmds = " ".join(COMMANDS)
+    _flags = " ".join(GLOBAL_FLAGS)
+    _pre = " ".join(PRESET_SUB)
+
+    if shell == "bash":
+        return f"""# VenvStudio completion for bash.
+# Install:  vs completion bash > ~/.local/share/bash-completion/completions/vs
+_venvstudio_complete() {{
+    local cur prev
+    cur="${{COMP_WORDS[COMP_CWORD]}}"
+    prev="${{COMP_WORDS[COMP_CWORD-1]}}"
+    if [ "$prev" = "preset" ]; then
+        COMPREPLY=( $(compgen -W "{_pre}" -- "$cur") )
+        return
+    fi
+    if [ "$COMP_CWORD" -eq 1 ]; then
+        COMPREPLY=( $(compgen -W "{_cmds} {_flags}" -- "$cur") )
+        return
+    fi
+    COMPREPLY=( $(compgen -W "{_flags}" -- "$cur") )
+}}
+complete -F _venvstudio_complete vs
+complete -F _venvstudio_complete venvstudio
+"""
+
+    if shell == "zsh":
+        return f"""#compdef vs venvstudio
+# VenvStudio completion for zsh.
+# Install:  vs completion zsh > ~/.zfunc/_vs    (with ~/.zfunc on $fpath)
+_venvstudio() {{
+    local -a cmds
+    cmds=({_cmds})
+    if (( CURRENT == 2 )); then
+        _describe 'command' cmds
+        _arguments '*:flag:({_flags})'
+        return
+    fi
+    if [[ "${{words[2]}}" == "preset" ]] && (( CURRENT == 3 )); then
+        local -a sub
+        sub=({_pre})
+        _describe 'preset command' sub
+        return
+    fi
+    _arguments '*:flag:({_flags})'
+}}
+compdef _venvstudio vs
+compdef _venvstudio venvstudio
+"""
+
+    if shell == "fish":
+        _lines = ["# VenvStudio completion for fish.",
+                  "# Install:  vs completion fish > ~/.config/fish/completions/vs.fish"]
+        for _bin in ("vs", "venvstudio"):
+            _lines.append(f"complete -c {_bin} -f")
+            for _c in COMMANDS:
+                _lines.append(
+                    f"complete -c {_bin} -n '__fish_use_subcommand' "
+                    f"-a '{_c}'")
+            for _p in PRESET_SUB:
+                _lines.append(
+                    f"complete -c {_bin} -n '__fish_seen_subcommand_from "
+                    f"preset' -a '{_p}'")
+            for _f in GLOBAL_FLAGS:
+                _lines.append(
+                    f"complete -c {_bin} -l '{_f.lstrip(chr(45))}'")
+        return "\n".join(_lines) + "\n"
+
+    raise ValueError(f"unknown shell: {shell}")
+
+
+def _cmd_completion(args) -> int:
+    try:
+        print(completion_script(args.shell), end="")
+    except ValueError as _e:
+        print(str(_e), file=sys.stderr)
+        return 2
+    return 0
+
+
 def run_cli(argv=None) -> int:
     """Parse arguments and run the requested subcommand. Returns exit code."""
     from src.utils.constants import APP_VERSION
@@ -1209,6 +1329,10 @@ def run_cli(argv=None) -> int:
             "  vs --quiet update                 Console silent; the log file still\n"
             "                                     records everything\n"
             "  (--verbose/--quiet go BEFORE the command, not after it)\n"
+            "\n"
+            "  vs completion bash > ~/.local/share/bash-completion/completions/vs\n"
+            "  vs completion zsh  > ~/.zfunc/_vs\n"
+            "  vs completion fish > ~/.config/fish/completions/vs.fish\n"
             "\n"
             "Every subcommand also works as --<command>, e.g.\n"
             "  vs --create NAME  is the same as  vs create NAME"
@@ -1292,6 +1416,13 @@ def run_cli(argv=None) -> int:
     p.set_defaults(func=_cmd_update)
 
     sub.add_parser("version", help="Show VenvStudio version").set_defaults(func=_cmd_version)
+
+    # F54: shell completion. The command tree and the global flags only --
+    # see completion_script for why environment names are left out.
+    p = sub.add_parser("completion",
+                       help="Print a shell completion script (bash/zsh/fish)")
+    p.add_argument("shell", choices=list(COMPLETION_SHELLS))
+    p.set_defaults(func=_cmd_completion)
 
     # An unrecognised argument used to produce argparse's terse two-line
     # error. Bayram asked for the command list in that case, so the user can

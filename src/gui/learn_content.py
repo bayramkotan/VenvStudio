@@ -3155,13 +3155,14 @@ def get_learn_categories(lang: str = "en") -> list:
     (bookmarks, expanded state), and handing out the module-level list would
     let one language's edits leak into another's.
     """
+    _cats = LEARN_CATEGORIES + _generated_categories(lang)
     _tx = _load_learn_translations(lang)
     if not _tx:
         return [dict(_c, topics=[dict(_t) for _t in _c.get("topics", [])])
-                for _c in LEARN_CATEGORIES]
+                for _c in _cats]
 
     _out = []
-    for _cat in LEARN_CATEGORIES:
+    for _cat in _cats:
         _cid = _cat.get("id", "")
         _new = dict(_cat)
         for _f in ("title", "desc"):
@@ -3196,6 +3197,32 @@ def get_learn_categories(lang: str = "en") -> list:
         _new["topics"] = _topics
         _out.append(_new)
     return _out
+
+
+def _generated_categories(lang: str = "en") -> list:
+    """Categories built from data rather than written out (F226).
+
+    Currently one: the Package Reference, assembled from PACKAGE_CATALOG so
+    that the 525 packages VenvStudio offers all have somewhere to go. Kept
+    out of LEARN_CATEGORIES on purpose -- that list is the curriculum, and
+    appending 39 generated topics to it would make every test and every
+    translation count treat generated rows as written content.
+
+    Only the category's own title and description are translatable; see
+    package_reference.build_category for why its table is not.
+    """
+    try:
+        from src.gui.package_reference import build_category
+        _cat = build_category()
+    except Exception:
+        return []
+
+    _tx = _load_learn_translations(lang)
+    for _f in ("title", "desc"):
+        _v = _tx.get(f"{_cat['id']}.{_f}")
+        if _v:
+            _cat[_f] = _v
+    return [_cat]
 
 
 def learn_translation_coverage(lang: str) -> tuple:

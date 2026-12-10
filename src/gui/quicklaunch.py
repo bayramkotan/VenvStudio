@@ -310,3 +310,17 @@ class QuickLaunchMixin:
             lbl.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 4px;")
             self.ql_buttons_layout.addWidget(lbl)
 
+        # B259. Until B254 this container sized itself to its contents, so
+        # the buttons sat together whatever their number. B254 put it inside
+        # a QScrollArea with setWidgetResizable(True), which stretches it to
+        # the viewport height -- and a QVBoxLayout with slack and no stretch
+        # shares that slack BETWEEN its items. Two buttons in a tall sidebar
+        # therefore drifted apart, which is what Bayram saw in v1.6.122.
+        #
+        # One stretch at the end takes all of it, so the buttons pack to the
+        # top and the scroll area still scrolls once they overflow. Added
+        # here rather than once at construction because the loop above
+        # empties the layout on every rebuild, which would take the spacer
+        # with it.
+        self.ql_buttons_layout.addStretch(1)
+

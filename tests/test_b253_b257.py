@@ -434,10 +434,19 @@ class TestThemeCustomisation:
 class TestLearnTranslation:
 
     def test_english_is_still_the_source_of_truth(self):
+        """LEARN_CATEGORIES is the written curriculum and stays first.
+
+        F226 appends generated categories (the Package Reference) after it,
+        so the returned list is longer -- but every written category is
+        still there, in order, and unchanged.
+        """
         from src.gui.learn_content import LEARN_CATEGORIES, get_learn_categories
         _en = get_learn_categories("en")
-        assert len(_en) == len(LEARN_CATEGORIES)
-        assert _en[0]["title"] == LEARN_CATEGORIES[0]["title"]
+        assert len(_en) >= len(LEARN_CATEGORIES)
+        for _w, _g in zip(LEARN_CATEGORIES, _en):
+            assert _w["title"] == _g["title"]
+        assert all(not _c.get("generated")
+                   for _c in _en[:len(LEARN_CATEGORIES)])
 
     def test_turkish_is_complete(self):
         from src.gui.learn_content import learn_translation_coverage

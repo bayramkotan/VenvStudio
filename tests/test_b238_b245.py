@@ -62,6 +62,25 @@ class TestTheUpgradeCommand:
         _m, _where, _cmd = _pip_method(monkeypatch, tmp_path)
         assert "--upgrade" in _cmd and _cmd[-1] == "venvstudio"
 
+    @pytest.mark.parametrize("managed", [True, False])
+    def test_the_package_name_stays_last(self, monkeypatch, tmp_path, managed):
+        """B260. It did not, on an externally managed system.
+
+        --break-system-packages was appended after the package name, so
+        on CachyOS the command ended in a flag. pip accepts that, but a
+        system-wide install PRINTS this command for the user to run under
+        sudo, and the printed line read as though the flag belonged to
+        something else. The test above asserted the package name was last
+        and so passed on a machine without a PEP 668 marker and failed on
+        his -- the flag's placement, not the marker, is what is being
+        asked about here, so both cases are run.
+        """
+        from src.utils import platform_utils as _pu
+        monkeypatch.setattr(_pu, "externally_managed", lambda *_a, **_kw: managed)
+        _m, _where, _cmd = _pip_method(monkeypatch, tmp_path)
+        assert _cmd[-1] == "venvstudio"
+        assert ("--break-system-packages" in _cmd) is managed
+
     def test_pips_own_version_notice_is_kept_out(self, monkeypatch, tmp_path):
         _m, _where, _cmd = _pip_method(monkeypatch, tmp_path)
         assert "--disable-pip-version-check" in _cmd

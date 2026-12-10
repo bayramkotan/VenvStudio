@@ -69,10 +69,29 @@ class TestIconSizes:
             _line = f'"share/icons/hicolor/{_s}x{_s}/apps"'
             assert _line in _t, _line
 
-    def test_find_app_icon_sizes_finds_them(self):
+    def test_find_app_icon_sizes_returns_sizes_that_exist(self):
+        """Whatever it finds must be real files keyed by their real size.
+
+        It deliberately does NOT assert all eight: the function prefers an
+        INSTALLED tree over the checkout, and a machine with an older
+        VenvStudio installed has only 512x512 there -- which is the right
+        answer for the application and was the wrong thing for this test to
+        measure. The checkout is covered by the two tests above, and the
+        fallback by the one below.
+        """
         from src.utils.platform_utils import find_app_icon_sizes
         _s = find_app_icon_sizes()
-        assert {48, 128, 256} <= set(_s), sorted(_s)
+        assert _s, "no icon found anywhere"
+        assert all(isinstance(_k, int) for _k in _s)
+        assert all(os.path.isfile(_p) for _p in _s.values())
+
+    def test_the_checkout_is_the_fallback_when_nothing_is_installed(self, monkeypatch):
+        """With no installed hicolor tree -- a fresh clone, or CI -- every
+        size the repository ships has to be reachable."""
+        import src.utils.platform_utils as _pu
+        monkeypatch.setattr(_pu, "icon_search_roots", lambda: [])
+        _s = _pu.find_app_icon_sizes()
+        assert {16, 24, 32, 48, 64, 128, 256, 512} <= set(_s), sorted(_s)
         assert all(os.path.isfile(_p) for _p in _s.values())
 
     def test_the_xdg_installer_no_longer_hardcodes_512(self):

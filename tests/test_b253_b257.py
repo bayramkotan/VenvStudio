@@ -577,3 +577,78 @@ def test_no_source_file_has_doubled_carriage_returns():
     _bad = [str(_f.relative_to(_SRC)) for _f in sorted(_SRC.rglob("*.py"))
             if b"\r\r\n" in _f.read_bytes()]
     assert _bad == [], _bad
+
+# ══════════════════════════════════════════════════════════════════════
+# B258 — every source file must parse on the oldest Python we claim
+# ══════════════════════════════════════════════════════════════════════
+
+def _oldest_supported():
+    """(major, minor) from pyproject's requires-python, e.g. (3, 10)."""
+    _t = (_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    _m = re.search(r'requires-python\s*=\s*"[^0-9]*(\d+)\.(\d+)', _t)
+    assert _m, "requires-python is gone from pyproject.toml"
+    return int(_m.group(1)), int(_m.group(2))
+
+
+def test_every_source_file_parses_on_the_oldest_supported_python():
+    """B258. settings_toolchain.py line 1435 reused the f-string's own
+    quote inside its expression -- `f"... {found or "(nothing)"} ..."`.
+    That is PEP 701, Python 3.12 and later, while pyproject declares
+    >=3.10. On 3.10 and 3.11 the file raised SyntaxError at import and took
+    the whole Settings toolchain page with it.
+
+    It survived because nothing in the suite imported that module: the
+    tests that read it read it as TEXT, and the GUI is not started here. It
+    surfaced only when a v1.6.122 test ran ast.parse over it on the CI
+    matrix's 3.10 leg.
+
+    Two mechanisms, because the check has to run everywhere:
+      * on the oldest supported Python, ast.parse IS the test -- a 3.12-only
+        construct raises there, which is exactly the failure to catch;
+      * on a newer interpreter it parses happily, so the f-strings are
+        examined at token level instead. 3.12+ emits FSTRING_START/END
+        around the literal and ordinary tokens for the expressions, so
+        "does an expression inside this f-string contain the quote that
+        opened it" has an exact answer.
+    """
+    _oldest = _oldest_supported()
+    _bad = []
+
+    if sys.version_info[:2] <= _oldest:
+        for _f in sorted(_SRC.rglob("*.py")):
+            try:
+                ast.parse(_f.read_text(encoding="utf-8"))
+            except SyntaxError as _e:                      # pragma: no cover
+                _bad.append(f"{_f.relative_to(_SRC)}:{_e.lineno}: {_e.msg}")
+        assert _bad == [], _bad
+        return
+
+    import tokenize
+    if not hasattr(tokenize, "FSTRING_START"):             # pragma: no cover
+        pytest.skip("needs either the oldest supported Python or 3.12+")
+
+    for _f in sorted(_SRC.rglob("*.py")):
+        with open(_f, "rb") as _fh:
+            try:
+                _toks = list(tokenize.tokenize(_fh.readline))
+            except Exception as _e:                        # pragma: no cover
+                _bad.append(f"{_f.relative_to(_SRC)}: {_e}")
+                continue
+        _stack = []
+        _skip = (tokenize.FSTRING_MIDDLE, tokenize.NL, tokenize.NEWLINE,
+                 tokenize.INDENT, tokenize.DEDENT)
+        for _t in _toks:
+            if _t.type == tokenize.FSTRING_START:
+                _stack.append([_t.string[-1], _t.start[0], False])
+            elif _t.type == tokenize.FSTRING_END:
+                if _stack:
+                    _q, _ln, _hit = _stack.pop()
+                    if _hit:
+                        _bad.append(
+                            f"{_f.relative_to(_SRC)}:{_ln}: f-string reuses "
+                            f"its own {_q} quote (PEP 701, needs 3.12+)")
+            elif _stack and _t.type not in _skip:
+                if _stack[-1][0] in _t.string:
+                    _stack[-1][2] = True
+
+    assert _bad == [], _bad

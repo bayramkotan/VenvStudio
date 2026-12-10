@@ -1432,7 +1432,12 @@ class ToolchainMixin:
         found = next((c for c in cands if c and os.path.isfile(c)), "")
         # Decisive logging: after a whole session of guessing why one row
         # resolved differently from its neighbours, show the actual search.
-        _log.debug(f"[TC] find {tool}: chose {found or "(nothing)"} from "
+        # B258: the inner quotes are single on purpose. Reusing the
+        # f-string's own quote inside its expression is PEP 701, which is
+        # Python 3.12 and later -- and pyproject declares >=3.10, so on 3.10
+        # and 3.11 this file raised SyntaxError at import and took the whole
+        # Settings toolchain page with it.
+        _log.debug(f"[TC] find {tool}: chose {found or '(nothing)'} from "
                    f"{[c for c in cands if c and os.path.isfile(c)]}")
         if found:
             # For pixi: verify it's the real prefix-dev pixi, not pip-installed fake

@@ -87,6 +87,16 @@ class PythonMixin:
         self.confirm_delete_cb.setChecked(self.config.get("confirm_delete", True))
         self.show_hidden_cb.setChecked(self.config.get("show_hidden_packages", False))
         self.show_commands_cb.setChecked(self.config.get("show_commands", True))
+        # F55
+        _d = str(self.config.get("ui_density", "normal") or "normal")
+        _d_idx = self.density_combo.findData(_d)
+        self.density_combo.blockSignals(True)
+        self.density_combo.setCurrentIndex(_d_idx if _d_idx >= 0 else 1)
+        self.density_combo.blockSignals(False)
+        # F135
+        _cl = str(self.config.get("console_logging", "auto") or "auto")
+        _cl_idx = self.console_log_combo.findData(_cl)
+        self.console_log_combo.setCurrentIndex(_cl_idx if _cl_idx >= 0 else 0)
         _log_mb = self.config.get("log_history_mb", 12)
         _log_idx = self.log_history_combo.findData(_log_mb)
         self.log_history_combo.setCurrentIndex(_log_idx if _log_idx >= 0 else 0)

@@ -203,6 +203,10 @@ class EnvStateMixin:
 
         if hasattr(self, "_env_bar_terminal_btn"):
             self._env_bar_terminal_btn.setEnabled(True)
+        # F118: same lifetime as Open Terminal -- both need an
+        # environment and neither means anything without one.
+        if hasattr(self, "_env_bar_folder_btn"):
+            self._env_bar_folder_btn.setEnabled(True)
         # Select in dropdown
         # B43: a project environment is always called ".venv", which is
         # true of every one of them and identifies none. When the caller
@@ -568,6 +572,8 @@ class EnvStateMixin:
             self.python_version_label.setText("")
         if hasattr(self, "_env_bar_terminal_btn"):
             self._env_bar_terminal_btn.setEnabled(False)
+        if hasattr(self, "_env_bar_folder_btn"):
+            self._env_bar_folder_btn.setEnabled(False)
         self.status_label.setText("Select an environment to manage packages")
         self._hide_env_info_bar()
 
@@ -686,6 +692,8 @@ class EnvStateMixin:
             # path.
             if hasattr(self, "_env_bar_terminal_btn"):
                 self._env_bar_terminal_btn.setEnabled(True)
+            if hasattr(self, "_env_bar_folder_btn"):
+                self._env_bar_folder_btn.setEnabled(True)
             self.status_label.setText("Loading packages...")
             self._update_env_info_bar(venv_path, backend)
             self._update_tabs_for_env_type()

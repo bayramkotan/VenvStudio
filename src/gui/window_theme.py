@@ -77,10 +77,12 @@ class WindowThemeMixin:
             primary_size = self.config.get("font_primary_size", 22)
             tertiary_family = self.config.get("font_tertiary_family", "")
             tertiary_size = self.config.get("font_tertiary_size", 11)
+            density = self.config.get("ui_density", "normal") or "normal"
             self.setStyleSheet(get_theme(
                 theme, font_family=font_family, font_size=font_size,
                 primary_family=primary_family, primary_size=primary_size,
-                tertiary_family=tertiary_family, tertiary_size=tertiary_size
+                tertiary_family=tertiary_family, tertiary_size=tertiary_size,
+                density=density
             ))
             if hasattr(self, "package_panel"):
                 if self.package_panel is not None: self.package_panel.apply_theme(theme)
@@ -304,4 +306,29 @@ class WindowThemeMixin:
     def _on_font_changed(self, family, size):
         """Handle font change from settings page — rebuild stylesheet with new font."""
         self._apply_theme()
+
+    def _on_language_changed(self, lang):
+        """Handle a language change from the settings page (phase 6).
+
+        tr() reads a module-level current language, so set_language has to be
+        told as well as the config -- a page built after this point would
+        otherwise still render in the old one.
+
+        Only Learn is rebuilt here. Every other page's strings come from tr()
+        at build time, and rebuilding all of them mid-session is a much
+        larger change than this release is making; those still follow on
+        restart, as they did before. Learn is the page where staying in the
+        old language is impossible to miss.
+        """
+        try:
+            from src.utils.i18n import set_language
+            set_language(lang)
+        except Exception:
+            pass
+        _learn = getattr(self, "learn_page", None)
+        if _learn is not None and hasattr(_learn, "reload_language"):
+            try:
+                _learn.reload_language()
+            except Exception:
+                self._log.warning("[Learn] language reload failed", exc_info=True)
 

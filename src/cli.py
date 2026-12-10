@@ -32,6 +32,7 @@ except Exception:                                    # pragma: no cover
         return kw
 
 import argparse
+import os
 import sys
 
 COMMANDS = ("list", "create", "delete", "packages", "install", "uninstall",
@@ -1204,6 +1205,11 @@ def run_cli(argv=None) -> int:
             "  vs update --check                 Only report what is available\n"
             "  vs version                        Show version\n"
             "\n"
+            "  vs --verbose install ENV PKG      Show every command on the console\n"
+            "  vs --quiet update                 Console silent; the log file still\n"
+            "                                     records everything\n"
+            "  (--verbose/--quiet go BEFORE the command, not after it)\n"
+            "\n"
             "Every subcommand also works as --<command>, e.g.\n"
             "  vs --create NAME  is the same as  vs create NAME"
         ),
@@ -1213,6 +1219,28 @@ def run_cli(argv=None) -> int:
         "-V", "--version", action="version",
         version=f"VenvStudio v{APP_VERSION}",
     )
+
+    # F135. Console logging was all-or-nothing and decided for you: on when
+    # stdout is a terminal, off otherwise, with VENVSTUDIO_QUIET=1 as the
+    # only escape -- an environment variable, which is a poor thing to have
+    # to remember for one command. These are the two flags every CLI has.
+    #
+    # They are mutually exclusive, and argparse says so rather than silently
+    # picking one. Both are read before the logger is configured, which is
+    # why they live on the top-level parser and not on each subcommand.
+    # No -v short form: `vs -v` has printed the version since the beginning
+    # (_FLAG_ALIASES folds it to -V), and quietly turning a version flag into
+    # a logging flag is the kind of change that breaks somebody's script.
+    _noise = parser.add_mutually_exclusive_group()
+    _noise.add_argument(
+        "--verbose", action="store_true",
+        help="Show every command and event on the console, TTY or not",
+    )
+    _noise.add_argument(
+        "-q", "--quiet", action="store_true",
+        help="Console output off; the log file still records everything",
+    )
+
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("list", help="List all environments").set_defaults(func=_cmd_list)
@@ -1313,6 +1341,19 @@ def run_cli(argv=None) -> int:
 
     _argv = _normalize_argv(list(argv or sys.argv))
     args = parser.parse_args(_argv[1:])
+
+    # F135. The logger decides what the console gets by reading these when it
+    # configures itself, so they have to be in the environment BEFORE the
+    # command runs and not merely parsed. Setting the same variables the
+    # environment already understands means one rule, not two: a flag and an
+    # exported variable cannot now disagree about what verbose means.
+    if getattr(args, "verbose", False):
+        os.environ["VENVSTUDIO_DEBUG"] = "1"
+        os.environ.pop("VENVSTUDIO_QUIET", None)
+    elif getattr(args, "quiet", False):
+        os.environ["VENVSTUDIO_QUIET"] = "1"
+        os.environ.pop("VENVSTUDIO_DEBUG", None)
+
     try:
         return args.func(args)
     except KeyboardInterrupt:

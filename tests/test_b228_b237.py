@@ -24,6 +24,25 @@ def _tree(rel):
     return _p, ast.parse(_p.read_text(encoding="utf-8"))
 
 
+def _norm(path):
+    """One spelling of a path, so a separator is not what a test fails on.
+
+    These tests patch sys.platform to exercise the POSIX and the Windows
+    branches of _common_paths. os.path does NOT follow: on Windows it stays
+    ntpath whatever sys.platform says, so expanduser("~/.pixi/bin/pixi")
+    returns C:\\Users\\bayram/.pixi/bin/pixi while os.path.join builds
+    C:\\Users\\bayram\\.pixi\\bin\\pixi. Same directory, two spellings, and
+    the first version of these tests compared them as strings and failed on
+    his Windows machine while passing on Linux and in CI.
+    """
+    return os.path.normcase(os.path.normpath(str(path)))
+
+
+def _has(paths, wanted):
+    _w = _norm(wanted)
+    return any(_norm(_p) == _w for _p in paths)
+
+
 # ══════════════════════════════════════════════════════════════════════
 # B228 / B229 — where the managers install themselves
 # ══════════════════════════════════════════════════════════════════════
@@ -43,25 +62,26 @@ class TestToolSearchPaths:
         _p = ToolRegistry()._common_paths("poetry")
         _want = os.path.join(r"C:\Users\bayram\AppData\Roaming",
                              "Python", "Scripts", "poetry.exe")
-        assert _want in _p
+        assert _has(_p, _want)
 
     def test_the_same_directory_for_any_tool_not_just_poetry(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "win32")
         monkeypatch.setenv("APPDATA", r"C:\x")
         _p = ToolRegistry()._common_paths("pdm")
-        assert os.path.join(r"C:\x", "Python", "Scripts", "pdm.exe") in _p
+        assert _has(_p, os.path.join(r"C:\x", "Python", "Scripts", "pdm.exe"))
 
     def test_poetrys_install_root_is_searched(self, monkeypatch):
         """The venv the official installer creates, as the docs describe it."""
         monkeypatch.setattr(sys, "platform", "linux")
         _p = ToolRegistry()._common_paths("poetry")
-        assert os.path.expanduser("~/.local/share/pypoetry/venv/bin/poetry") in _p
+        assert _has(_p, os.path.expanduser(
+            "~/.local/share/pypoetry/venv/bin/poetry"))
 
     def test_poetry_home_is_honoured(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "linux")
         monkeypatch.setenv("POETRY_HOME", "/opt/poetry")
         _p = ToolRegistry()._common_paths("poetry")
-        assert "/opt/poetry/bin/poetry" in _p
+        assert _has(_p, "/opt/poetry/bin/poetry")
 
     def test_local_bin_is_searched_on_windows_too(self, monkeypatch):
         """B229. pipx >= 1.5 installs its apps into ~/.local/bin on every
@@ -70,17 +90,17 @@ class TestToolSearchPaths:
         monkeypatch.setattr(sys, "platform", "win32")
         monkeypatch.setenv("APPDATA", r"C:\x")
         _p = ToolRegistry()._common_paths("poetry")
-        assert os.path.expanduser("~/.local/bin/poetry.exe") in _p
+        assert _has(_p, os.path.expanduser("~/.local/bin/poetry.exe"))
 
     def test_local_bin_is_still_searched_on_posix(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "linux")
         _p = ToolRegistry()._common_paths("uv")
-        assert os.path.expanduser("~/.local/bin/uv") in _p
+        assert _has(_p, os.path.expanduser("~/.local/bin/uv"))
 
     def test_pixis_own_directory(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "linux")
-        assert os.path.expanduser("~/.pixi/bin/pixi") in \
-            ToolRegistry()._common_paths("pixi")
+        assert _has(ToolRegistry()._common_paths("pixi"),
+                    os.path.expanduser("~/.pixi/bin/pixi"))
 
     def test_no_empty_candidates(self, monkeypatch):
         """An unset APPDATA used to produce a bare "pipx" relative path."""

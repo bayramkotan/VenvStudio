@@ -4,7 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "venvstudio"
+<<<<<<< Updated upstream
 version = "1.6.121"
+=======
+version = "1.6.122"
+>>>>>>> Stashed changes
 description = "Lightweight Python Virtual Environment Manager with modern GUI"
 readme = "README_PYPI.md"
 license = {text = "LGPL-3.0-or-later"}
@@ -93,7 +97,25 @@ packages = ["src", "src.core", "src.gui", "src.utils"]
 # pip generated, carrying PYTHON's icon. That is what Bayram's desktop
 # showed.
 "share/pixmaps" = ["assets/icon.png", "assets/icon.ico"]
-"share/icons/hicolor/512x512/apps" = ["assets/icon.png"]
+
+# B253 (the open half of B186). The icon used to be installed at 512x512 and
+# nowhere else. MEASURED on CachyOS: ~/.local/share/icons/hicolor/ held only
+# 512x512/apps/venvstudio.png and MATE never drew it -- most icon themes look
+# for 48, 128 or 256 and do not scan 512 even as a last resort, so the icon
+# was on disk and invisible.
+#
+# data-files copies, it does not rename, so each size needs its own source
+# file with the name it must land under. assets/icons/<size>x<size>/icon.png
+# mirrors the installed layout exactly; find_app_icon() already globs the
+# hicolor directory largest-first and keeps working unchanged.
+"share/icons/hicolor/16x16/apps" = ["assets/icons/16x16/icon.png"]
+"share/icons/hicolor/24x24/apps" = ["assets/icons/24x24/icon.png"]
+"share/icons/hicolor/32x32/apps" = ["assets/icons/32x32/icon.png"]
+"share/icons/hicolor/48x48/apps" = ["assets/icons/48x48/icon.png"]
+"share/icons/hicolor/64x64/apps" = ["assets/icons/64x64/icon.png"]
+"share/icons/hicolor/128x128/apps" = ["assets/icons/128x128/icon.png"]
+"share/icons/hicolor/256x256/apps" = ["assets/icons/256x256/icon.png"]
+"share/icons/hicolor/512x512/apps" = ["assets/icons/512x512/icon.png"]
 
 # The launcher card icons -- Jupyter, Orange3, Spyder and the rest. Same
 # fault as the application icon: they were listed under package-data, which

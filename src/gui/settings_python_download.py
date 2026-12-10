@@ -464,6 +464,29 @@ class PythonDownloadDialog(QDialog):
 
         self.progress_label.setText(f"Installing to {target}...")
 
+        # B255 (the open half of F222). N82 gave the download and the removal
+        # a banner; moving a downloaded Python into a system directory stayed
+        # silent, and it is the step that asks for the admin password -- the
+        # one moment the user most deserves to be told what is about to run
+        # as root. There is no single command here either: a script is
+        # written and elevated. So the equivalent is spelled out as the
+        # commands that would do the same by hand, which is what N82 settled
+        # on for the same reason.
+        try:
+            from src.utils.logger import banner_command
+            if plat == "windows":
+                _equiv = (f'Move-Item "{actual_source}" "{target}"'
+                          f'   # elevated')
+            else:
+                _ver_short = ".".join(str(ver).split(".")[:2])
+                _equiv = (f'sudo mkdir -p "{target.parent}" && '
+                          f'sudo mv "{actual_source}" "{target}" && '
+                          f'sudo ln -sf "{target}/bin/python3" '
+                          f'/usr/local/bin/python{_ver_short}')
+            banner_command(_equiv, context=f"Install Python {ver} system-wide")
+        except Exception:
+            pass
+
         try:
             if plat == "windows":
                 self._system_install_windows(actual_source, target, ver, source)

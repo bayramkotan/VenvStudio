@@ -3082,3 +3082,1098 @@ LEARN_CATEGORIES = [
         ],
     },
 ]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Translation (Learn multi-language, phase 1)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# LEARN_CATEGORIES above stays ENGLISH and stays the source of truth. A
+# translation is an overlay: a flat dict of key -> text that replaces the
+# fields it names and leaves everything else alone.
+#
+# Key format:   <category id>.title
+#               <category id>.desc
+#               <category id>.topic<N>.title        (N is the index, from 0)
+#               <category id>.topic<N>.body
+#               <category id>.topic<N>.tip
+#               <category id>.topic<N>.note
+#               <category id>.topic<N>.warning
+#               <category id>.topic<N>.table.<R>.<C>
+#
+# Flat keys, not nested dicts, for one reason: a translator (or a future me)
+# can see at a glance which fields exist and which are missing, and a missing
+# key is a fallback rather than a KeyError three levels down.
+#
+# What is NOT translated, deliberately:
+#   snippet   -- code. Translating identifiers breaks the copy button, which
+#                is the only reason the snippet is there.
+#   links     -- URLs, and the label is already an icon plus a proper noun.
+#   diagram   -- ASCII art whose alignment is counted in characters; a
+#                translated label of a different width tears the drawing. A
+#                translation MAY override it with its own aligned art, and
+#                that is why the key exists, but it is never the default.
+#   packages  -- package names.
+#   icon, color, id -- not text.
+
+_LEARN_TRANSLATIONS = {}
+
+
+def _load_learn_translations(lang: str) -> dict:
+    """The overlay for `lang`, or {} when there is none.
+
+    Imported on demand and cached: the Turkish overlay alone is a few
+    hundred kilobytes, and importing eleven of them at start-up to use one
+    would be paid by every user on every launch.
+    """
+    lang = (lang or "en").lower()
+    if lang in _LEARN_TRANSLATIONS:
+        return _LEARN_TRANSLATIONS[lang]
+    _data = {}
+    if lang not in ("", "en"):
+        try:
+            _mod = __import__(f"src.utils.i18n_data.learn_{lang}",
+                              fromlist=["LEARN_TEXT"])
+            _data = dict(getattr(_mod, "LEARN_TEXT", {}) or {})
+        except Exception:
+            _data = {}
+    _LEARN_TRANSLATIONS[lang] = _data
+    return _data
+
+
+_TOPIC_TEXT_FIELDS = ("title", "body", "tip", "note", "warning", "diagram")
+
+
+def get_learn_categories(lang: str = "en") -> list:
+    """LEARN_CATEGORIES in `lang`, falling back field by field to English.
+
+    Field by field, not topic by topic: a half-finished translation should
+    show its finished sentences and the English original for the rest, not
+    drop a whole topic back to English because one tip is missing.
+
+    Returns a fresh structure every call. The UI mutates what it is handed
+    (bookmarks, expanded state), and handing out the module-level list would
+    let one language's edits leak into another's.
+    """
+    _tx = _load_learn_translations(lang)
+    if not _tx:
+        return [dict(_c, topics=[dict(_t) for _t in _c.get("topics", [])])
+                for _c in LEARN_CATEGORIES]
+
+    _out = []
+    for _cat in LEARN_CATEGORIES:
+        _cid = _cat.get("id", "")
+        _new = dict(_cat)
+        for _f in ("title", "desc"):
+            _v = _tx.get(f"{_cid}.{_f}")
+            if _v:
+                _new[_f] = _v
+        _topics = []
+        for _i, _topic in enumerate(_cat.get("topics", [])):
+            _nt = dict(_topic)
+            _prefix = f"{_cid}.topic{_i}"
+            for _f in _TOPIC_TEXT_FIELDS:
+                _v = _tx.get(f"{_prefix}.{_f}")
+                if _v and _f in _nt:
+                    _nt[_f] = _v
+                elif _v and _f == "title":
+                    _nt[_f] = _v
+            # Tables are rows of cells; translate the cells that have a key
+            # and leave the rest, so a header can be translated without
+            # retyping every row of data under it.
+            _tbl = _nt.get("table")
+            if isinstance(_tbl, (list, tuple)) and _tbl:
+                _rows = []
+                for _r, _row in enumerate(_tbl):
+                    if not isinstance(_row, (list, tuple)):
+                        _rows.append(_row)
+                        continue
+                    _rows.append([
+                        _tx.get(f"{_prefix}.table.{_r}.{_c}", _cell)
+                        for _c, _cell in enumerate(_row)])
+                _nt["table"] = _rows
+            _topics.append(_nt)
+        _new["topics"] = _topics
+        _out.append(_new)
+    return _out
+
+
+def learn_translation_coverage(lang: str) -> tuple:
+    """(translated, total) text fields, for the tests and the TODO.
+
+    A number worth having: "Turkish is done" is a claim, and this is the
+    thing that checks it.
+    """
+    _tx = _load_learn_translations(lang)
+    _done = _total = 0
+    for _cat in LEARN_CATEGORIES:
+        _cid = _cat.get("id", "")
+        for _f in ("title", "desc"):
+            _total += 1
+            _done += 1 if _tx.get(f"{_cid}.{_f}") else 0
+        for _i, _topic in enumerate(_cat.get("topics", [])):
+            for _f in _TOPIC_TEXT_FIELDS:
+                if _f == "diagram" or _f not in _topic:
+                    continue
+                _total += 1
+                _done += 1 if _tx.get(f"{_cid}.topic{_i}.{_f}") else 0
+    return _done, _total
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Topics added in v1.6.122
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Four categories were thin enough to look unfinished next to the others --
+# ai_concepts had six topics, async_concurrency and web_scraping three each,
+# data_engineering four, against a median of eight. A category a reader opens
+# and exhausts in two minutes reads as a stub, whatever is in it.
+#
+# APPENDED, not merged into the literals above, for one reason that matters:
+# the translation keys are positional (`<cat>.topic<N>.body`). Inserting a
+# topic in the middle would silently re-point every key after it, and the
+# Turkish overlay would start captioning the wrong topics -- the kind of
+# fault that renders perfectly and is wrong everywhere. Appending leaves
+# every existing index exactly where it was.
+
+_EXTRA_TOPICS = {
+
+"ai_concepts": [
+    {
+        "title": "Overfitting — When a Model Memorises",
+        "body": (
+            "A model that scores 99% on its training data and 70% on new data has not "
+            "learned the pattern — it has **memorised the examples**. That gap is "
+            "overfitting, and it is the single most common way a promising model turns "
+            "out to be worthless.\n\n"
+            "The three cures, in the order worth trying them:\n"
+            "1. **More data** — almost always the strongest, and almost always the hardest\n"
+            "2. **A simpler model** — fewer parameters have less room to memorise\n"
+            "3. **Regularisation** — penalise complexity (L1/L2), drop units (dropout), "
+            "or stop early"
+        ),
+        "tip": (
+            "Watch the two curves, not the final number. Training loss falling while "
+            "validation loss rises is overfitting happening in front of you — that "
+            "crossing point is where early stopping belongs."
+        ),
+        "snippet": (
+            "from sklearn.model_selection import learning_curve\n"
+            "import numpy as np\n\n"
+            "sizes, train, val = learning_curve(\n"
+            "    model, X, y, cv=5, scoring=\"accuracy\",\n"
+            "    train_sizes=np.linspace(0.1, 1.0, 10))\n\n"
+            "print(\"train:\", train.mean(axis=1).round(3))\n"
+            "print(\"valid:\", val.mean(axis=1).round(3))\n"
+            "# a widening gap = overfitting\n"
+            "# both low and close = underfitting"
+        ),
+        "links": [
+            ("\U0001f4d6 scikit-learn", "https://scikit-learn.org/stable/modules/learning_curve.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=overfitting+explained"),
+        ],
+        "packages": ["scikit-learn"],
+    },
+    {
+        "title": "Metrics — Why Accuracy Lies",
+        "body": (
+            "Take a dataset where 1% of transactions are fraud. A model that answers "
+            "\"not fraud\" every single time scores **99% accuracy** and catches nothing. "
+            "Accuracy is the wrong question whenever the classes are unbalanced — which "
+            "is most of the interesting ones.\n\n"
+            "• **Precision** — of what I flagged, how much was right? (cost of a false alarm)\n"
+            "• **Recall** — of what was there, how much did I find? (cost of a miss)\n"
+            "• **F1** — their harmonic mean, when both matter\n"
+            "• **ROC-AUC** — ranking quality across every threshold"
+        ),
+        "tip": (
+            "Decide which mistake is worse BEFORE you pick a metric. Missing a tumour and "
+            "flagging a healthy patient are not the same error, and no single number "
+            "knows that."
+        ),
+        "snippet": (
+            "from sklearn.metrics import classification_report, confusion_matrix\n\n"
+            "y_pred = model.predict(X_test)\n"
+            "print(confusion_matrix(y_test, y_pred))\n"
+            "print(classification_report(y_test, y_pred, digits=3))\n\n"
+            "# shift the threshold when recall matters more\n"
+            "proba = model.predict_proba(X_test)[:, 1]\n"
+            "y_pred = (proba > 0.30).astype(int)"
+        ),
+        "links": [
+            ("\U0001f4d6 scikit-learn", "https://scikit-learn.org/stable/modules/model_evaluation.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=precision+recall+f1+explained"),
+        ],
+        "packages": ["scikit-learn"],
+    },
+    {
+        "title": "Embeddings — Meaning as Coordinates",
+        "body": (
+            "An **embedding** is a list of numbers that stands for a piece of text, an "
+            "image or a user. The useful property is that *closeness in that space means "
+            "closeness in meaning*: \"dog\" and \"puppy\" land near each other, \"dog\" and "
+            "\"tax return\" do not.\n\n"
+            "Everything built on top follows from that one property — semantic search, "
+            "recommendations, clustering, deduplication, and the retrieval half of RAG."
+        ),
+        "tip": (
+            "Compare with **cosine similarity**, not Euclidean distance. Embedding models "
+            "care about direction, and two vectors can point the same way at very "
+            "different lengths."
+        ),
+        "snippet": (
+            "from sentence_transformers import SentenceTransformer\n"
+            "import numpy as np\n\n"
+            "m = SentenceTransformer(\"all-MiniLM-L6-v2\")\n"
+            "v = m.encode([\"a small dog\", \"a puppy\", \"a tax return\"])\n\n"
+            "def cos(a, b):\n"
+            "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\n\n"
+            "print(round(cos(v[0], v[1]), 3))   # high\n"
+            "print(round(cos(v[0], v[2]), 3))   # low"
+        ),
+        "links": [
+            ("\U0001f310 SBERT", "https://www.sbert.net"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=text+embeddings+explained"),
+        ],
+        "packages": ["sentence-transformers"],
+    },
+    {
+        "title": "Prompting, RAG or Fine-tuning — Which One",
+        "body": (
+            "Three ways to make a general model do your job, and they are usually tried "
+            "in the wrong order. Start at the top and stop as soon as it works:\n\n"
+            "1. **Prompting** — minutes, free, no infrastructure. Often enough.\n"
+            "2. **RAG** — the model cannot know your documents, so hand them to it at "
+            "question time. Fixes *missing knowledge*.\n"
+            "3. **Fine-tuning** — changes the weights. Fixes *format, tone and behaviour*, "
+            "and costs a dataset, a GPU and a retrain every time the data moves."
+        ),
+        "tip": (
+            "The common mistake is fine-tuning to teach facts. Facts move; weights do not. "
+            "Fine-tune for how to answer, retrieve for what to answer with."
+        ),
+        "snippet": (
+            "# 1. prompting\n"
+            "msg = [{\"role\": \"system\", \"content\": \"Answer in one sentence.\"},\n"
+            "       {\"role\": \"user\", \"content\": question}]\n\n"
+            "# 2. RAG -- the same call, with context fetched first\n"
+            "docs = store.search(question, k=4)\n"
+            "ctx = \"\\n\\n\".join(d.text for d in docs)\n"
+            "msg = [{\"role\": \"system\",\n"
+            "        \"content\": f\"Answer ONLY from:\\n{ctx}\"},\n"
+            "       {\"role\": \"user\", \"content\": question}]\n\n"
+            "# 3. fine-tuning -- a dataset, not a prompt\n"
+            "# {\"messages\": [...]} x thousands, then a training run"
+        ),
+        "links": [
+            ("\U0001f4d6 LangChain RAG", "https://python.langchain.com/docs/tutorials/rag/"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=rag+vs+fine+tuning"),
+        ],
+        "packages": ["langchain"],
+    },
+    {
+        "title": "Diffusion Models — How Image Generation Works",
+        "body": (
+            "A diffusion model is trained to do one small thing well: **take a slightly "
+            "noisy image and make it slightly less noisy**. Training adds noise to real "
+            "images in steps and teaches the network to undo one step.\n\n"
+            "Generation then starts from pure noise and runs that same step twenty to "
+            "fifty times. There is no \"draw a cat\" operation anywhere in it — the text "
+            "prompt simply steers which direction each denoising step takes. Stable "
+            "Diffusion, Midjourney and DALL-E are all this idea."
+        ),
+        "tip": (
+            "Fewer steps is faster and blurrier; more steps hits diminishing returns "
+            "around 30-50 for most samplers. The seed fixes the starting noise, which is "
+            "why the same seed and prompt reproduce the same picture."
+        ),
+        "snippet": (
+            "from diffusers import StableDiffusionPipeline\n"
+            "import torch\n\n"
+            "pipe = StableDiffusionPipeline.from_pretrained(\n"
+            "    \"stabilityai/stable-diffusion-2-1\",\n"
+            "    torch_dtype=torch.float16).to(\"cuda\")\n\n"
+            "g = torch.Generator(\"cuda\").manual_seed(42)\n"
+            "img = pipe(\"a lighthouse in fog, oil painting\",\n"
+            "           num_inference_steps=30,\n"
+            "           generator=g).images[0]\n"
+            "img.save(\"out.png\")"
+        ),
+        "links": [
+            ("\U0001f4d6 Diffusers", "https://huggingface.co/docs/diffusers/index"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=diffusion+models+explained"),
+        ],
+        "packages": ["diffusers", "torch"],
+    },
+    {
+        "title": "Reinforcement Learning & RLHF",
+        "body": (
+            "Reinforcement learning has no labelled answers. An **agent** acts in an "
+            "**environment**, receives a **reward**, and adjusts so that future actions "
+            "earn more of it. That is how game engines, robot controllers and trading "
+            "agents are trained.\n\n"
+            "**RLHF** is the version that shaped the assistants you use. Humans rank model "
+            "answers, a reward model learns to predict those rankings, and the language "
+            "model is then tuned to score well against it — which is how \"helpful\" gets "
+            "turned into a number a machine can optimise."
+        ),
+        "tip": (
+            "Reward is the whole specification. An agent will find the cheapest thing that "
+            "scores well, which is rarely what you meant — reward a cleaning robot for "
+            "dirt collected and it will tip the bin over and sweep it up again."
+        ),
+        "snippet": (
+            "import gymnasium as gym\n\n"
+            "env = gym.make(\"CartPole-v1\")\n"
+            "obs, info = env.reset(seed=0)\n\n"
+            "total = 0.0\n"
+            "for _ in range(500):\n"
+            "    action = env.action_space.sample()   # a real agent decides here\n"
+            "    obs, reward, done, truncated, info = env.step(action)\n"
+            "    total += reward\n"
+            "    if done or truncated:\n"
+            "        break\n"
+            "print(\"return:\", total)"
+        ),
+        "links": [
+            ("\U0001f4d6 Gymnasium", "https://gymnasium.farama.org"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=reinforcement+learning+rlhf+explained"),
+        ],
+        "packages": ["gymnasium"],
+    },
+],
+
+}
+
+_EXTRA_TOPICS["async_concurrency"] = [
+    {
+        "title": "Running Coroutines Together — gather & TaskGroup",
+        "body": (
+            "Writing `await` three times in a row runs three things **in sequence**. "
+            "That is the commonest async mistake: all the machinery is there and none "
+            "of the benefit, because nothing overlaps.\n\n"
+            "`asyncio.gather()` starts them all and waits for the lot. "
+            "`asyncio.TaskGroup` (3.11+) does the same with one important difference: if "
+            "one task raises, the rest are cancelled and the error reaches you, instead "
+            "of being swallowed while its siblings carry on."
+        ),
+        "tip": (
+            "Prefer TaskGroup on 3.11 and newer. gather(..., return_exceptions=True) "
+            "hands you exceptions as RESULTS, which is useful exactly once and a silent "
+            "bug every other time."
+        ),
+        "snippet": (
+            "import asyncio\n\n"
+            "async def work(n):\n"
+            "    await asyncio.sleep(1)\n"
+            "    return n * 2\n\n"
+            "async def main():\n"
+            "    # sequential: 3 seconds\n"
+            "    a = [await work(i) for i in range(3)]\n\n"
+            "    # concurrent: 1 second\n"
+            "    b = await asyncio.gather(*(work(i) for i in range(3)))\n\n"
+            "    # 3.11+: one failure cancels the rest\n"
+            "    async with asyncio.TaskGroup() as tg:\n"
+            "        t = [tg.create_task(work(i)) for i in range(3)]\n"
+            "    c = [x.result() for x in t]\n"
+            "    return a, b, c\n\n"
+            "asyncio.run(main())"
+        ),
+        "links": [
+            ("\U0001f4d6 asyncio", "https://docs.python.org/3/library/asyncio-task.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=asyncio+gather+taskgroup"),
+        ],
+    },
+    {
+        "title": "Threads, Processes or Async — Choosing",
+        "body": (
+            "Three tools, one question: **what is the program waiting for?**\n\n"
+            "• **Waiting on the network or disk** → async. Thousands of waits, one thread, "
+            "no locks.\n"
+            "• **Waiting on the CPU** → processes. The GIL lets only one thread run Python "
+            "bytecode at a time, so threads buy nothing here.\n"
+            "• **Blocking library with no async version** → threads. A thread can sit in "
+            "a C call that would otherwise freeze the event loop."
+        ),
+        "tip": (
+            "Measure before choosing. If the profile says the time goes to `recv` you want "
+            "async; if it says it goes to your own loops you want multiprocessing, and no "
+            "amount of async will help."
+        ),
+        "snippet": (
+            "import asyncio, time\n"
+            "from concurrent.futures import ProcessPoolExecutor\n\n"
+            "def crunch(n):           # CPU-bound\n"
+            "    return sum(i * i for i in range(n))\n\n"
+            "async def main():\n"
+            "    loop = asyncio.get_running_loop()\n"
+            "    with ProcessPoolExecutor() as pool:\n"
+            "        out = await asyncio.gather(*[\n"
+            "            loop.run_in_executor(pool, crunch, 5_000_000)\n"
+            "            for _ in range(4)])\n"
+            "    return out\n\n"
+            "asyncio.run(main())"
+        ),
+        "links": [
+            ("\U0001f4d6 concurrent.futures", "https://docs.python.org/3/library/concurrent.futures.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=python+threads+vs+processes+vs+async"),
+        ],
+    },
+    {
+        "title": "Blocking Calls — asyncio.to_thread",
+        "body": (
+            "One `time.sleep(5)` or `requests.get()` inside a coroutine stops the **entire "
+            "event loop** for its duration. Every other task freezes, including the ones "
+            "that were only waiting on a socket. This is the failure that makes people "
+            "conclude async \"does not work\".\n\n"
+            "`asyncio.to_thread()` hands the blocking call to a worker thread and awaits "
+            "it, so the loop keeps turning."
+        ),
+        "tip": (
+            "Run with `PYTHONASYNCIODEBUG=1` during development: asyncio then logs any "
+            "callback that held the loop too long, and the line it names is the blocking "
+            "call you did not know about."
+        ),
+        "snippet": (
+            "import asyncio, time, requests\n\n"
+            "def slow():                       # blocking, no async version\n"
+            "    return requests.get(\"https://example.com\").status_code\n\n"
+            "async def bad():\n"
+            "    return slow()                 # freezes the whole loop\n\n"
+            "async def good():\n"
+            "    return await asyncio.to_thread(slow)\n\n"
+            "async def main():\n"
+            "    t0 = time.perf_counter()\n"
+            "    await asyncio.gather(good(), good(), good())\n"
+            "    print(round(time.perf_counter() - t0, 2), \"s\")\n\n"
+            "asyncio.run(main())"
+        ),
+        "links": [
+            ("\U0001f4d6 to_thread", "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=asyncio+blocking+call+to_thread"),
+        ],
+    },
+    {
+        "title": "Timeouts & Cancellation",
+        "body": (
+            "A network call with no timeout is a hang waiting to happen — the default in "
+            "most clients is to wait forever. `asyncio.timeout()` (3.11+) wraps any block "
+            "and cancels what is inside it when the clock runs out.\n\n"
+            "Cancellation in asyncio is **an exception**, not a kill: the task gets "
+            "`CancelledError` at its next await and can clean up. Which also means a "
+            "`try/except Exception` that swallows everything will swallow a cancellation "
+            "and leave a task that refuses to die."
+        ),
+        "tip": (
+            "Never catch CancelledError to ignore it. Catch it to close a file or a "
+            "connection, then re-raise — CancelledError inherits from BaseException "
+            "in 3.8+ precisely so that a blanket `except Exception` misses it."
+        ),
+        "snippet": (
+            "import asyncio\n\n"
+            "async def slow():\n"
+            "    try:\n"
+            "        await asyncio.sleep(10)\n"
+            "    except asyncio.CancelledError:\n"
+            "        print(\"cleaning up\")\n"
+            "        raise                      # always re-raise\n\n"
+            "async def main():\n"
+            "    try:\n"
+            "        async with asyncio.timeout(1.0):\n"
+            "            await slow()\n"
+            "    except TimeoutError:\n"
+            "        print(\"gave up after 1s\")\n\n"
+            "asyncio.run(main())"
+        ),
+        "links": [
+            ("\U0001f4d6 asyncio.timeout", "https://docs.python.org/3/library/asyncio-task.html#asyncio.timeout"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=asyncio+timeout+cancellation"),
+        ],
+    },
+    {
+        "title": "Async Context Managers & Iterators",
+        "body": (
+            "`with` and `for` have async twins, and they exist because setup and teardown "
+            "can themselves wait. `async with` runs `__aenter__`/`__aexit__` as "
+            "coroutines — which is how an HTTP client closes its connection pool without "
+            "blocking. `async for` pulls items as they arrive rather than building the "
+            "whole list first, which is what makes streaming a large response possible "
+            "at all."
+        ),
+        "tip": (
+            "An async generator is just a function with both `async def` and `yield`. "
+            "Reach for one whenever results trickle in — paginated APIs, server-sent "
+            "events, a tailed log file."
+        ),
+        "snippet": (
+            "import asyncio, httpx\n\n"
+            "async def pages(url):              # async generator\n"
+            "    async with httpx.AsyncClient() as client:\n"
+            "        while url:\n"
+            "            r = await client.get(url)\n"
+            "            data = r.json()\n"
+            "            for item in data[\"items\"]:\n"
+            "                yield item\n"
+            "            url = data.get(\"next\")\n\n"
+            "async def main():\n"
+            "    async for item in pages(\"https://api.example.com/items\"):\n"
+            "        print(item[\"id\"])\n\n"
+            "asyncio.run(main())"
+        ),
+        "links": [
+            ("\U0001f4d6 async for / with", "https://docs.python.org/3/reference/compound_stmts.html#the-async-for-statement"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=python+async+generator+context+manager"),
+        ],
+        "packages": ["httpx"],
+    },
+    {
+        "title": "Structured Concurrency — anyio & Trio",
+        "body": (
+            "Structured concurrency is one rule: **a task cannot outlive the block that "
+            "started it.** No orphans running after the function returned, no errors "
+            "disappearing into a task nobody awaited.\n\n"
+            "Trio built the idea; asyncio borrowed it as TaskGroup in 3.11. **anyio** sits "
+            "on top of both, so a library written against anyio runs on either backend — "
+            "which is why FastAPI and HTTPX use it rather than picking a side."
+        ),
+        "tip": (
+            "If you are writing a LIBRARY, target anyio: your users choose the event loop, "
+            "not you. For an application, asyncio's own TaskGroup is one less dependency."
+        ),
+        "snippet": (
+            "import anyio\n\n"
+            "async def worker(n):\n"
+            "    await anyio.sleep(n)\n"
+            "    print(\"done\", n)\n\n"
+            "async def main():\n"
+            "    # the block does not exit until every task has finished\n"
+            "    async with anyio.create_task_group() as tg:\n"
+            "        for n in (1, 2, 3):\n"
+            "            tg.start_soon(worker, n)\n"
+            "    print(\"all finished\")\n\n"
+            "anyio.run(main)"
+        ),
+        "links": [
+            ("\U0001f4d6 anyio", "https://anyio.readthedocs.io"),
+            ("\U0001f310 Trio", "https://trio.readthedocs.io"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=structured+concurrency+python+trio+anyio"),
+        ],
+        "packages": ["anyio"],
+    },
+]
+
+_EXTRA_TOPICS["web_scraping"] = [
+    {
+        "title": "Scrape Politely — robots.txt, Rate Limits, Identity",
+        "body": (
+            "Before the first request: read `/robots.txt`, read the terms, and check "
+            "whether an API exists. Most sites that are worth scraping have one, and it "
+            "is faster, stable and permitted.\n\n"
+            "Then behave like a guest. Identify yourself in the User-Agent with a way to "
+            "be contacted, leave a delay between requests, and back off when you see 429 "
+            "or 503. A scraper that hammers a small site is a denial of service whatever "
+            "it was written for."
+        ),
+        "tip": (
+            "Cache everything you fetch during development. You will run the parser fifty "
+            "times while getting the selectors right, and there is no reason for the site "
+            "to serve the same page fifty times."
+        ),
+        "snippet": (
+            "import time, urllib.robotparser as rp\n"
+            "import requests\n\n"
+            "r = rp.RobotFileParser()\n"
+            "r.set_url(\"https://example.com/robots.txt\")\n"
+            "r.read()\n\n"
+            "UA = \"my-research-bot/1.0 (+mailto:me@example.com)\"\n"
+            "url = \"https://example.com/products\"\n\n"
+            "if r.can_fetch(UA, url):\n"
+            "    resp = requests.get(url, headers={\"User-Agent\": UA}, timeout=20)\n"
+            "    time.sleep(r.crawl_delay(UA) or 1.0)\n"
+            "else:\n"
+            "    print(\"disallowed by robots.txt\")"
+        ),
+        "links": [
+            ("\U0001f4d6 robots.txt", "https://developers.google.com/search/docs/crawling-indexing/robots/intro"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=ethical+web+scraping+robots+txt"),
+        ],
+        "packages": ["requests"],
+    },
+    {
+        "title": "Find the JSON Behind the Page",
+        "body": (
+            "Before writing a single selector, open the browser's Network tab and filter "
+            "to **Fetch/XHR**. Modern pages fetch their data as JSON and draw it with "
+            "JavaScript — and that JSON endpoint is usually callable directly.\n\n"
+            "When it is, the whole problem changes: no HTML parsing, no browser "
+            "automation, clean typed fields, and a response that does not break the next "
+            "time somebody renames a CSS class. Always look for this first."
+        ),
+        "tip": (
+            "Right-click the request in the Network tab and choose Copy as cURL, then "
+            "translate it to Python. That carries the headers and cookies the endpoint "
+            "actually requires, instead of guessing them."
+        ),
+        "snippet": (
+            "import requests\n\n"
+            "# found in the Network tab, not in the HTML\n"
+            "api = \"https://example.com/api/v2/products\"\n"
+            "params = {\"page\": 1, \"per_page\": 100}\n"
+            "headers = {\"Accept\": \"application/json\",\n"
+            "           \"User-Agent\": \"my-bot/1.0\"}\n\n"
+            "rows = []\n"
+            "while True:\n"
+            "    d = requests.get(api, params=params,\n"
+            "                     headers=headers, timeout=20).json()\n"
+            "    rows += d[\"items\"]\n"
+            "    if not d.get(\"has_more\"):\n"
+            "        break\n"
+            "    params[\"page\"] += 1\n"
+            "print(len(rows), \"rows, no HTML parsed\")"
+        ),
+        "links": [
+            ("\U0001f4d6 DevTools Network", "https://developer.chrome.com/docs/devtools/network"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=find+hidden+api+web+scraping"),
+        ],
+        "packages": ["requests"],
+    },
+    {
+        "title": "selectolax & lxml — When BeautifulSoup Is the Bottleneck",
+        "body": (
+            "BeautifulSoup is the friendliest HTML parser and the slowest. On one page "
+            "that does not matter; on fifty thousand it is the whole runtime.\n\n"
+            "`lxml` is a C library with full XPath support. `selectolax` wraps a browser's "
+            "own parser and is faster again for plain CSS selection. Both read the same "
+            "messy real-world HTML — the difference is the API, and in selectolax's case, "
+            "that there is less of one."
+        ),
+        "tip": (
+            "Profile before switching. If the time goes to the network, a faster parser "
+            "changes nothing and you have swapped a comfortable API for an awkward one."
+        ),
+        "snippet": (
+            "from selectolax.parser import HTMLParser\n\n"
+            "tree = HTMLParser(html)\n"
+            "for card in tree.css(\"div.product\"):\n"
+            "    name = card.css_first(\"h3\").text(strip=True)\n"
+            "    price = card.css_first(\".price\").text(strip=True)\n"
+            "    print(name, price)\n\n"
+            "# lxml, when you need XPath\n"
+            "from lxml import html as lh\n"
+            "doc = lh.fromstring(html)\n"
+            "print(doc.xpath('//div[@class=\"product\"]/h3/text()'))"
+        ),
+        "links": [
+            ("\U0001f4d6 selectolax", "https://selectolax.readthedocs.io"),
+            ("\U0001f4d6 lxml", "https://lxml.de"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=selectolax+lxml+fast+html+parsing"),
+        ],
+        "packages": ["selectolax", "lxml"],
+    },
+    {
+        "title": "Sessions, Cookies & Pagination",
+        "body": (
+            "A fresh connection per request is slow and often logged out. A `Session` "
+            "keeps the TCP connection alive and carries cookies, so a login survives into "
+            "the next call — which is most of what \"it works in the browser but not in "
+            "my script\" turns out to mean.\n\n"
+            "Pagination comes in three shapes: a page number, an offset, or a cursor in "
+            "the response. Only the cursor is safe while the data changes under you; the "
+            "other two can skip or repeat rows when something is inserted mid-crawl."
+        ),
+        "tip": (
+            "Stop on the data, not on a guessed page count: loop until the page returns "
+            "no rows. A hard-coded `range(1, 50)` breaks the day a 51st page appears, and "
+            "silently."
+        ),
+        "snippet": (
+            "import requests\n"
+            "from requests.adapters import HTTPAdapter, Retry\n\n"
+            "s = requests.Session()\n"
+            "s.headers[\"User-Agent\"] = \"my-bot/1.0\"\n"
+            "s.mount(\"https://\", HTTPAdapter(max_retries=Retry(\n"
+            "    total=5, backoff_factor=1.0,\n"
+            "    status_forcelist=[429, 500, 502, 503, 504])))\n\n"
+            "s.post(\"https://example.com/login\",\n"
+            "       data={\"user\": \"x\", \"pass\": \"y\"}, timeout=20)\n\n"
+            "page = 1\n"
+            "while True:\n"
+            "    rows = s.get(\"https://example.com/data\",\n"
+            "                 params={\"page\": page}, timeout=20).json()\n"
+            "    if not rows:\n"
+            "        break\n"
+            "    page += 1"
+        ),
+        "links": [
+            ("\U0001f4d6 requests Session", "https://requests.readthedocs.io/en/latest/user/advanced/"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=requests+session+retry+pagination"),
+        ],
+        "packages": ["requests"],
+    },
+    {
+        "title": "Where the Scraped Data Should Land",
+        "body": (
+            "Appending rows to a CSV as you go loses everything if the run dies at 90%, "
+            "and gives you no way to resume. Two better habits:\n\n"
+            "• **SQLite** while crawling — write each row as it arrives, with the source "
+            "URL as a unique key. A re-run then skips what it already has instead of "
+            "fetching it again.\n"
+            "• **Parquet** for the finished dataset — typed columns, a fraction of the "
+            "size, and it loads in seconds rather than minutes."
+        ),
+        "tip": (
+            "Keep the raw HTML of anything expensive to fetch. Selectors are wrong on the "
+            "first attempt about half the time, and re-parsing a local file costs nothing "
+            "while re-crawling costs an afternoon."
+        ),
+        "snippet": (
+            "import sqlite3, pandas as pd\n\n"
+            "db = sqlite3.connect(\"scrape.db\")\n"
+            "db.execute(\"\"\"CREATE TABLE IF NOT EXISTS pages (\n"
+            "  url TEXT PRIMARY KEY, title TEXT, price REAL)\"\"\")\n\n"
+            "# INSERT OR IGNORE makes the crawl resumable\n"
+            "db.execute(\"INSERT OR IGNORE INTO pages VALUES (?,?,?)\",\n"
+            "           (url, title, price))\n"
+            "db.commit()\n\n"
+            "# once finished, hand it to pandas\n"
+            "df = pd.read_sql(\"SELECT * FROM pages\", db)\n"
+            "df.to_parquet(\"pages.parquet\", index=False)"
+        ),
+        "links": [
+            ("\U0001f4d6 sqlite3", "https://docs.python.org/3/library/sqlite3.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=store+scraped+data+sqlite+parquet"),
+        ],
+        "packages": ["pandas", "pyarrow"],
+    },
+    {
+        "title": "Blocked — What Helps, and When to Stop",
+        "body": (
+            "Most blocks are not clever defences; they are a missing header, a request "
+            "rate no human could produce, or a session that never keeps a cookie. Fix "
+            "those three and the majority of 403s go away.\n\n"
+            "But a CAPTCHA, a login wall or a terms-of-service clause is an answer, not "
+            "an obstacle. Working around those moves the question from technical to "
+            "legal, and the right next step is to ask for an API key or permission — "
+            "which is often granted, and always cheaper than the alternative."
+        ),
+        "tip": (
+            "Read the response body on a 403 before changing anything. It frequently "
+            "names the reason — rate limit, missing header, region — and saves a day of "
+            "guessing at proxies you did not need."
+        ),
+        "snippet": (
+            "import time, random, requests\n\n"
+            "def polite_get(s, url, tries=4):\n"
+            "    for i in range(tries):\n"
+            "        r = s.get(url, timeout=20)\n"
+            "        if r.status_code == 200:\n"
+            "            return r\n"
+            "        if r.status_code in (429, 503):\n"
+            "            wait = float(r.headers.get(\"Retry-After\", 2 ** i))\n"
+            "            time.sleep(wait + random.random())\n"
+            "            continue\n"
+            "        print(r.status_code, r.text[:200])   # read the reason\n"
+            "        break\n"
+            "    return None"
+        ),
+        "links": [
+            ("\U0001f4d6 HTTP 429", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=web+scraping+429+blocked+retry+after"),
+        ],
+        "packages": ["requests"],
+    },
+]
+
+_EXTRA_TOPICS["data_engineering"] = [
+    {
+        "title": "Idempotent Loads — Running It Twice Must Be Safe",
+        "body": (
+            "Pipelines fail halfway. The network drops, the pod is evicted, somebody "
+            "re-runs yesterday's job to fill a gap. A load that appends blindly turns "
+            "every one of those into duplicated rows that nobody notices until a total "
+            "is wrong.\n\n"
+            "**Idempotent** means running it twice leaves the same result as running it "
+            "once. The usual shapes: delete-and-reload the partition you are writing, or "
+            "upsert on a natural key. Both let you re-run without thinking."
+        ),
+        "tip": (
+            "Give every row the time it was loaded and the run that loaded it. When a "
+            "number looks wrong six months later, that column is the difference between "
+            "an answer in minutes and an archaeology project."
+        ),
+        "snippet": (
+            "import duckdb\n\n"
+            "con = duckdb.connect(\"warehouse.db\")\n"
+            "con.execute(\"\"\"CREATE TABLE IF NOT EXISTS sales (\n"
+            "  day DATE, region TEXT, amount DOUBLE,\n"
+            "  loaded_at TIMESTAMP, run_id TEXT)\"\"\")\n\n"
+            "# replace the partition instead of appending to it\n"
+            "con.execute(\"DELETE FROM sales WHERE day = ?\", [day])\n"
+            "con.execute(\"\"\"INSERT INTO sales\n"
+            "  SELECT *, now(), ? FROM read_parquet(?)\"\"\",\n"
+            "  [run_id, f\"raw/sales/{day}.parquet\"])"
+        ),
+        "links": [
+            ("\U0001f4d6 DuckDB", "https://duckdb.org/docs/"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=idempotent+data+pipeline+upsert"),
+        ],
+        "packages": ["duckdb"],
+    },
+    {
+        "title": "Validate at the Door — Pandera & Great Expectations",
+        "body": (
+            "Bad data does not announce itself. A column silently becomes text, a price "
+            "arrives negative, a join quietly drops a third of the rows — and the "
+            "pipeline reports success, because nothing raised.\n\n"
+            "A schema check at the entrance turns that into a loud failure at the right "
+            "moment. **Pandera** writes the contract in Python next to the code; **Great "
+            "Expectations** is a heavier suite with profiling and a report for people who "
+            "do not read Python."
+        ),
+        "tip": (
+            "Check the things that are true about your BUSINESS, not just the types: a "
+            "date in the future, a negative quantity, a 40% drop in row count against "
+            "yesterday. Those catch the faults that a type check never will."
+        ),
+        "snippet": (
+            "import pandera.pandas as pa\n"
+            "from pandera.typing import Series\n\n"
+            "class Sales(pa.DataFrameModel):\n"
+            "    day: Series[pa.DateTime]\n"
+            "    region: Series[str] = pa.Field(isin=[\"EU\", \"US\", \"APAC\"])\n"
+            "    amount: Series[float] = pa.Field(ge=0)\n\n"
+            "    class Config:\n"
+            "        strict = True          # no unexpected columns\n\n"
+            "df = Sales.validate(df)        # raises with the offending rows"
+        ),
+        "links": [
+            ("\U0001f4d6 Pandera", "https://pandera.readthedocs.io"),
+            ("\U0001f310 Great Expectations", "https://greatexpectations.io"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=pandera+data+validation+python"),
+        ],
+        "packages": ["pandera"],
+    },
+    {
+        "title": "Partitioning — How the Files Are Laid Out",
+        "body": (
+            "One enormous Parquet file means every query reads all of it. Split by the "
+            "column people filter on — nearly always a date — and the engine skips whole "
+            "directories without opening them.\n\n"
+            "The trap at the other end is too many tiny files: thousands of 2 KB parts "
+            "cost more in listing and opening than they save in skipping. Aim for parts "
+            "in the low hundreds of megabytes."
+        ),
+        "tip": (
+            "Partition by what the WHERE clause says, not by what is convenient to write. "
+            "Partitioning by customer id when every query filters on date gives you all "
+            "of the small-file cost and none of the skipping."
+        ),
+        "snippet": (
+            "import polars as pl\n\n"
+            "df.write_parquet(\n"
+            "    \"warehouse/sales\",\n"
+            "    use_pyarrow=True,\n"
+            "    pyarrow_options={\"partition_cols\": [\"year\", \"month\"]})\n\n"
+            "# warehouse/sales/year=2026/month=11/part-0.parquet\n\n"
+            "# the scan now reads one month, not the whole table\n"
+            "out = (pl.scan_parquet(\"warehouse/sales/**/*.parquet\",\n"
+            "                       hive_partitioning=True)\n"
+            "         .filter((pl.col(\"year\") == 2026) &\n"
+            "                 (pl.col(\"month\") == 11))\n"
+            "         .group_by(\"region\")\n"
+            "         .agg(pl.col(\"amount\").sum())\n"
+            "         .collect())"
+        ),
+        "links": [
+            ("\U0001f4d6 Hive partitioning", "https://duckdb.org/docs/stable/data/partitioning/hive_partitioning"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=parquet+partitioning+small+files+problem"),
+        ],
+        "packages": ["polars", "pyarrow"],
+    },
+    {
+        "title": "SQLAlchemy — Talking to the Database",
+        "body": (
+            "`pandas.read_sql` is fine until you need a connection pool, a transaction, or "
+            "the same code against both SQLite and PostgreSQL. SQLAlchemy is the layer "
+            "underneath nearly every Python tool that touches a database.\n\n"
+            "Two halves: **Core**, which builds SQL and manages connections, and the "
+            "**ORM**, which maps rows to objects. Data work usually wants Core — you are "
+            "moving sets of rows, not editing one customer at a time."
+        ),
+        "tip": (
+            "Never build SQL with f-strings. Bound parameters are not only how injection "
+            "is prevented, they also let the database reuse its query plan instead of "
+            "parsing a new statement every call."
+        ),
+        "snippet": (
+            "from sqlalchemy import create_engine, text\n"
+            "import pandas as pd\n\n"
+            "eng = create_engine(\"postgresql+psycopg://user:pw@host/db\",\n"
+            "                    pool_size=5, pool_pre_ping=True)\n\n"
+            "with eng.begin() as con:                  # one transaction\n"
+            "    df = pd.read_sql(\n"
+            "        text(\"SELECT * FROM sales WHERE day >= :d\"),\n"
+            "        con, params={\"d\": \"2026-01-01\"})\n\n"
+            "    df.to_sql(\"sales_clean\", con,\n"
+            "              if_exists=\"append\", index=False)"
+        ),
+        "links": [
+            ("\U0001f4d6 SQLAlchemy", "https://docs.sqlalchemy.org"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=sqlalchemy+core+pandas+tutorial"),
+        ],
+        "packages": ["sqlalchemy", "pandas"],
+    },
+    {
+        "title": "Orchestrators — Airflow, Prefect, Dagster",
+        "body": (
+            "cron runs a script at a time. An orchestrator knows that step B needs step A, "
+            "retries what failed, shows you which run broke and why, and does not start "
+            "tomorrow's load on top of a job that is still running.\n\n"
+            "• **Airflow** — the incumbent; everywhere, heaviest to operate\n"
+            "• **Prefect** — plain Python functions with decorators; lightest to start\n"
+            "• **Dagster** — built around the data ASSETS produced rather than the tasks "
+            "run, which fits analytics work well"
+        ),
+        "tip": (
+            "Do not reach for one until a plain script genuinely hurts. Two steps and a "
+            "cron entry do not need a scheduler, a database and a web server to babysit."
+        ),
+        "snippet": (
+            "from prefect import flow, task\n\n"
+            "@task(retries=3, retry_delay_seconds=30)\n"
+            "def extract(day):\n"
+            "    return fetch_sales(day)\n\n"
+            "@task\n"
+            "def load(rows, day):\n"
+            "    write_partition(rows, day)\n\n"
+            "@flow(name=\"daily-sales\")\n"
+            "def daily(day: str):\n"
+            "    load(extract(day), day)        # the dependency is the call\n\n"
+            "if __name__ == \"__main__\":\n"
+            "    daily(\"2026-12-10\")"
+        ),
+        "links": [
+            ("\U0001f4d6 Prefect", "https://docs.prefect.io"),
+            ("\U0001f310 Dagster", "https://dagster.io"),
+            ("\U0001f310 Airflow", "https://airflow.apache.org"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=airflow+vs+prefect+vs+dagster"),
+        ],
+        "packages": ["prefect"],
+    },
+    {
+        "title": "Batch or Stream — and What Changes",
+        "body": (
+            "Batch processes a bounded set on a schedule: yesterday's orders, at 02:00. "
+            "Streaming processes events as they arrive and never finishes.\n\n"
+            "Streaming is not batch made faster — it brings problems batch does not have. "
+            "Events arrive out of order and late, so \"the 10:00 window\" is never truly "
+            "closed; state has to live somewhere between events; and exactly-once "
+            "delivery is a design decision rather than a default. Most teams want a "
+            "shorter batch interval and think they want Kafka."
+        ),
+        "tip": (
+            "Ask what the data is worth at each age. If a five-minute-old answer is as "
+            "good as a one-second-old one, run batch every five minutes and keep your "
+            "evenings."
+        ),
+        "snippet": (
+            "from confluent_kafka import Consumer\n\n"
+            "c = Consumer({\"bootstrap.servers\": \"localhost:9092\",\n"
+            "              \"group.id\": \"sales-etl\",\n"
+            "              \"auto.offset.reset\": \"earliest\",\n"
+            "              \"enable.auto.commit\": False})\n"
+            "c.subscribe([\"orders\"])\n\n"
+            "while True:\n"
+            "    msg = c.poll(1.0)\n"
+            "    if msg is None or msg.error():\n"
+            "        continue\n"
+            "    handle(msg.value())\n"
+            "    c.commit(msg)        # commit AFTER the work, not before"
+        ),
+        "links": [
+            ("\U0001f4d6 Kafka Python", "https://docs.confluent.io/kafka-clients/python/current/overview.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=batch+vs+streaming+data+pipeline"),
+        ],
+        "packages": ["confluent-kafka"],
+    },
+]
+
+_EXTRA_TOPICS["rust"] = [
+    {
+        "title": "Releasing the GIL — Real Parallelism from Rust",
+        "body": (
+            "A Rust extension is fast, but by default it still holds the GIL while it "
+            "runs, so four Python threads calling it still take turns. "
+            "`Python::allow_threads` hands the GIL back for the duration of a "
+            "computation that touches no Python objects — and only then do those four "
+            "threads actually run at the same time.\n\n"
+            "This is the real reason libraries like Polars scale across cores from "
+            "ordinary Python code: the heavy loop is Rust, and while it runs the "
+            "interpreter is free."
+        ),
+        "tip": (
+            "The rule is absolute: no Python object may be touched inside the released "
+            "block. Copy what you need into plain Rust types first — PyO3's borrow "
+            "checker enforces it, which is why this is safe rather than merely fast."
+        ),
+        "snippet": (
+            "use pyo3::prelude::*;\n\n"
+            "#[pyfunction]\n"
+            "fn sum_squares(py: Python<'_>, data: Vec<f64>) -> f64 {\n"
+            "    // GIL released: other Python threads keep running\n"
+            "    py.allow_threads(|| {\n"
+            "        data.iter().map(|x| x * x).sum()\n"
+            "    })\n"
+            "}\n\n"
+            "#[pymodule]\n"
+            "fn fastmath(m: &Bound<'_, PyModule>) -> PyResult<()> {\n"
+            "    m.add_function(wrap_pyfunction!(sum_squares, m)?)\n"
+            "}"
+        ),
+        "links": [
+            ("\U0001f4d6 PyO3 GIL", "https://pyo3.rs/latest/parallelism.html"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=pyo3+allow_threads+gil"),
+        ],
+    },
+    {
+        "title": "When Rust Is Not the Answer",
+        "body": (
+            "Rewriting in Rust is the most expensive optimisation available, and it is "
+            "often the third-best one. Before reaching for it:\n\n"
+            "• **Profile.** The slow part is rarely where it feels. `py-spy top -- python "
+            "x.py` answers in seconds and needs no code changes.\n"
+            "• **Vectorise.** A NumPy or Polars expression is already C or Rust. Rewriting "
+            "a Python loop as an array operation often wins the same 50x for an hour's "
+            "work.\n"
+            "• **Cache.** `functools.lru_cache` on the right function has ended more "
+            "performance projects than any rewrite.\n\n"
+            "Rust earns its keep when the hot loop is genuinely scalar, genuinely yours, "
+            "and genuinely the bottleneck."
+        ),
+        "tip": (
+            "A Rust extension also costs you a build toolchain, wheels for three "
+            "platforms and a CI matrix. Count that before the benchmark, not after."
+        ),
+        "snippet": (
+            "# 1. find out where the time actually goes\n"
+            "#    pip install py-spy && py-spy top -- python slow.py\n\n"
+            "# 2. try the cheap fix first\n"
+            "import numpy as np\n\n"
+            "def slow(xs):                 # 1.2 s for 10M\n"
+            "    return [x * x for x in xs]\n\n"
+            "def fast(xs):                 # 0.02 s for 10M\n"
+            "    return np.square(xs)\n\n"
+            "# 3. only now consider Rust"
+        ),
+        "links": [
+            ("\U0001f4d6 py-spy", "https://github.com/benfred/py-spy"),
+            ("\u25b6 YouTube", "https://www.youtube.com/results?search_query=python+profiling+before+optimizing"),
+        ],
+        "packages": ["py-spy", "numpy"],
+    },
+]
+
+
+# Appended last, so the indices above stay put (see the note on _EXTRA_TOPICS).
+for _c in LEARN_CATEGORIES:
+    _c["topics"].extend(_EXTRA_TOPICS.get(_c.get("id", ""), []))

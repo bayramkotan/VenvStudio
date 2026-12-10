@@ -379,6 +379,24 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         self._env_bar_terminal_btn.setEnabled(False)
         row1.addWidget(self._env_bar_terminal_btn)
 
+        # F118. The Environments page has had Open Folder on its right-click
+        # menu for a while; the Packages page, which is where the user spends
+        # the time, had no way to reach the folder at all. Same action, same
+        # resolved path -- pipx and poetry keep their environments somewhere
+        # the name on screen does not tell you, which is exactly when "show me
+        # where this actually is" is worth a click.
+        #
+        # Plain folder glyph, not a colour emoji: the same font trap the
+        # terminal button above documents.
+        self._env_bar_folder_btn = QPushButton("\U0001f4c1 Open Folder")
+        self._env_bar_folder_btn.setObjectName("secondary")
+        _fit_w(self._env_bar_folder_btn, 110)
+        self._env_bar_folder_btn.setToolTip(
+            "Open this environment's folder in your file manager")
+        self._env_bar_folder_btn.clicked.connect(self._open_env_folder_here)
+        self._env_bar_folder_btn.setEnabled(False)
+        row1.addWidget(self._env_bar_folder_btn)
+
         self.env_pkg_count = QLabel("")
         self.env_pkg_count.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px; font-weight: bold; padding-left: 12px;")
         row1.addWidget(self.env_pkg_count)
@@ -802,6 +820,43 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             "🖥️ Open a terminal with this env activated.\n\n"
             f"💡 Equivalent command ({et}):\n  {cmd}"
         )
+
+    def _open_env_folder_here(self):
+        """Open the selected environment's folder (F118).
+
+        The Packages page knows the resolved path already -- it is what every
+        pip command here runs against -- so this does not re-derive it from
+        the name. That matters for pipx and poetry, where the folder on disk
+        has nothing to do with the label on screen; sending the user to
+        ~/venv/<name> would open the wrong directory, or none.
+
+        It does NOT delegate to MainWindow._open_env_folder, tempting as that
+        is: that method reads the selection in the Environments TABLE, and
+        this page has an environment selector of its own. The two disagree
+        the moment the user switches environments here, and the button would
+        quietly open the other environment's folder.
+        """
+        _p = getattr(self, "_current_venv_path", None)
+        if not _p:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(self, "No Environment",
+                                "Please select an environment first.")
+            return
+        try:
+            import sys as _sys
+            from src.utils.platform_utils import open_folder
+            _ok, _msg = open_folder(_p)
+            if not _ok:
+                from PySide6.QtWidgets import QMessageBox
+                QMessageBox.warning(self, "Open Folder", _msg)
+                return
+            _opener = ("explorer" if _sys.platform == "win32"
+                       else "open" if _sys.platform == "darwin"
+                       else "xdg-open")
+            self._show_command_hint("Open Folder", f'{_opener} "{_p}"')
+        except Exception as _e:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.critical(self, "Error", f"Could not open folder:\n{_e}")
 
     def _open_terminal_here(self):
         """Open terminal with current venv activated."""

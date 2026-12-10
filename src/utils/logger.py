@@ -837,7 +837,35 @@ def setup_logging() -> logging.Logger:
         _has_tty = False
     _debug_env = bool(os.environ.get("VENVSTUDIO_DEBUG"))
 
-    if (_has_tty or _debug_env) and not _quiet:
+    # F135. Until now the only way to answer this question was an environment
+    # variable, which is a strange thing to ask of someone who runs the GUI
+    # from a terminal and simply wants it quieter. The setting is read here
+    # and nowhere else, and the two environment variables still outrank it:
+    # a `vs --quiet` on one command must not be overruled by a preference set
+    # months ago, and VENVSTUDIO_DEBUG is what you reach for when something
+    # is wrong and you want everything.
+    #
+    # Read defensively: this runs during start-up, before the GUI exists, and
+    # a config file that cannot be read must not stop the logger coming up.
+    _console_pref = "auto"
+    try:
+        from src.core.config_manager import ConfigManager as _CM
+        _console_pref = str(_CM().get("console_logging", "auto") or "auto").lower()
+    except Exception:
+        _console_pref = "auto"
+
+    if _debug_env:
+        _want_console = True
+    elif _quiet:
+        _want_console = False
+    elif _console_pref == "on":
+        _want_console = True
+    elif _console_pref == "off":
+        _want_console = False
+    else:
+        _want_console = _has_tty
+
+    if _want_console:
         # ── Try Rich first (pretty colors + syntax highlighting + tracebacks) ──
         _console_handler = None
         try:

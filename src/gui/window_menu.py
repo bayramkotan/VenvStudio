@@ -485,17 +485,43 @@ class WindowMenuMixin:
         """
         import os
         import shutil as _sh
-        from src.utils.platform_utils import find_app_icon
-        _src = find_app_icon()
-        if not _src:
-            return ""
-        _dest_dir = os.path.expanduser(
-            "~/.local/share/icons/hicolor/512x512/apps")
-        try:
-            os.makedirs(_dest_dir, exist_ok=True)
-            _sh.copyfile(_src, os.path.join(_dest_dir, "venvstudio.png"))
-        except OSError:
-            return ""
+        from src.utils.platform_utils import find_app_icon, find_app_icon_sizes
+
+        # B253 (the open half of B186). This used to copy whatever single
+        # file find_app_icon() returned into 512x512/apps and stop there, so
+        # the user's icon theme was handed one size and the largest one at
+        # that. MEASURED on CachyOS: the file was in ~/.local/share/icons and
+        # MATE drew nothing, because most themes look for 48, 128 or 256 and
+        # do not fall back to 512.
+        #
+        # Install every size the package shipped, each in its own directory.
+        # A theme that wants 48 now finds 48 instead of guessing.
+        _sizes = find_app_icon_sizes()
+        _written = 0
+        for _size, _path in sorted(_sizes.items()):
+            _d = os.path.expanduser(
+                f"~/.local/share/icons/hicolor/{_size}x{_size}/apps")
+            try:
+                os.makedirs(_d, exist_ok=True)
+                _sh.copyfile(_path, os.path.join(_d, "venvstudio.png"))
+                _written += 1
+            except OSError:
+                continue
+
+        if not _written:
+            # Nothing shipped a hicolor tree -- an old install, or a layout
+            # this code does not know. One file is better than none, and
+            # 512x512 is where it has always gone.
+            _src = find_app_icon()
+            if not _src:
+                return ""
+            _dest_dir = os.path.expanduser(
+                "~/.local/share/icons/hicolor/512x512/apps")
+            try:
+                os.makedirs(_dest_dir, exist_ok=True)
+                _sh.copyfile(_src, os.path.join(_dest_dir, "venvstudio.png"))
+            except OSError:
+                return ""
         # Refresh the theme cache when the tool is there; without it some
         # desktops keep showing the old (missing) icon until next login.
         try:

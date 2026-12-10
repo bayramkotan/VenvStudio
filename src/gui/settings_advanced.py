@@ -420,6 +420,9 @@ class AdvancedMixin:
         self.config.set("confirm_delete", self.confirm_delete_cb.isChecked())
         self.config.set("show_hidden_packages", self.show_hidden_cb.isChecked())
         self.config.set("show_commands", self.show_commands_cb.isChecked())
+        # F135
+        self.config.set("console_logging",
+                        self.console_log_combo.currentData() or "auto")
         self.config.set("log_history_mb",
                         self.log_history_combo.currentData())
         self.config.set("check_updates", self.check_updates_cb.isChecked())
@@ -526,7 +529,7 @@ class AdvancedMixin:
         general_keys = [
             "auto_upgrade_pip", "confirm_delete", "show_hidden_packages",
             "check_updates", "remember_window", "default_terminal",
-            "show_commands", "log_history_mb",
+            "show_commands", "console_logging", "log_history_mb",
         ]
         for key in general_keys:
             if key in DEFAULT_SETTINGS:

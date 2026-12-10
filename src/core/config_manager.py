@@ -22,11 +22,30 @@ DEFAULT_SETTINGS = {
     # True while the theme is whatever the desktop says. Choosing a theme
     # anywhere in the app turns it off -- see set() below.
     "theme_follows_system": True,
+    # F55. How much room everything gets. Separate from font size on
+    # purpose: wanting bigger text and wanting fewer rows on screen are two
+    # different wishes and were previously the same control.
+    "ui_density": "normal",         # compact | normal | wide
+    # F55. The user's own palette: {"base": "<theme id>", "colors": {...}}.
+    # Empty until they open Customise Colours; see styles.custom_palette.
+    "custom_theme": {},
     "auto_upgrade_pip": True,
     "show_hidden_packages": False,
     # Educational side of VenvStudio: show the terminal command behind each
     # action. On by default; power users can quiet the log.
     "show_commands": True,
+    # F135. Whether the LOG goes to the console as well as the file. This is
+    # a different question from show_commands, which is about the educational
+    # command banner: a user can want the banner and not want a terminal full
+    # of DEBUG, or the reverse.
+    #
+    # "auto" keeps the behaviour that has always been there -- on when stdout
+    # is a terminal, off in a packaged GUI with no stdout to write to. "on"
+    # and "off" say so outright, for the common case of starting the GUI from
+    # a terminal and wanting it either chatty or silent. VENVSTUDIO_DEBUG and
+    # VENVSTUDIO_QUIET still win over all three, so one `vs --quiet` cannot
+    # be overruled by a setting the user forgot they changed.
+    "console_logging": "auto",      # auto | on | off
     # Total size of venvstudio.log plus its rotated backups, in MB.
     # 12 MB holds roughly six weeks of ordinary use.
     "log_history_mb": 12,

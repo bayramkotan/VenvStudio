@@ -24,8 +24,78 @@ from pathlib import Path
 from .settings_common import NoScrollComboBox
 
 
+def _shown_run(_argv, *_a, _vs_context="", **_kw):
+    """subprocess.run that first shows the command (B256, the open F223).
+
+    MEASURED: `grep -c show_command settings_toolchain.py` was 0. Every
+    other page in VenvStudio puts the terminal command it is about to run in
+    front of the user -- that is the whole educational premise -- and the one
+    page that installs Starship, Oh My Posh, Nerd Fonts, uv, pixi, poetry and
+    pipx ran twenty-one subprocesses without showing a single one. A user
+    watching Settings saw a spinner and then a result.
+
+    A wrapper rather than twenty-one call sites, because the install paths
+    here are a thicket of fallbacks -- pip, then the official installer, then
+    winget, then PowerShell -- and a banner added per call site would be
+    missed by the next fallback somebody adds. Routing through one function
+    means a new branch is shown by construction.
+
+    Honours "Show equivalent commands" in Settings, like every other caller.
+    Never raises: the banner is a courtesy and must not break an install.
+    """
+    try:
+        from src.core.config_manager import ConfigManager as _CM
+        if _CM().get("show_commands", True):
+            from src.utils.logger import banner_command as _bc
+            _bc(_argv, context=_vs_context or "Toolchain")
+    except Exception:
+        pass
+    return subprocess.run(_argv, *_a, **_kw)
+
+
 class ToolchainMixin:
     """Mixin for SettingsPage."""
+
+    # Tools whose presence changes WHICH ENVIRONMENTS EXIST, as opposed to
+    # tools that only change how a terminal looks. Installing poetry makes a
+    # whole class of environments discoverable that the scanner skipped a
+    # moment ago; removing pipx takes one away. starship and oh-my-posh do
+    # neither, so they do not force a rescan.
+    _ENV_TOOLS = ("uv", "poetry", "pipx", "pixi", "conda", "hatch", "pdm")
+
+    def _tc_env_tools_changed(self, tool: str) -> None:
+        """Rescan environments after a backend was installed or removed (B257).
+
+        B119, open since v1.4.53. Installing poetry from Settings left the
+        Environments page exactly as it was: the user came back to it, saw
+        none of their poetry environments, and had no way to know that only a
+        refresh stood between them and the list. The tool registry is dropped
+        too -- it caches "not installed", and that answer is now wrong.
+
+        Walks up to whichever window owns the environment list rather than
+        holding a reference, the same way _create_desktop_shortcut_from_
+        settings does: this page is built by SettingsPage and does not own
+        the main window.
+        """
+        if tool not in self._ENV_TOOLS:
+            return
+        # The tool registry needs no invalidation of its own: it reads its
+        # JSON on construction, so the next lookup already sees the
+        # registration _done made a moment ago.
+        try:
+            _w = self
+            while _w is not None:
+                if hasattr(_w, "_refresh_env_list"):
+                    _w._refresh_env_list()
+                    return
+                _w = _w.parent() if hasattr(_w, "parent") else None
+            from PySide6.QtWidgets import QApplication
+            for _t in QApplication.topLevelWidgets():
+                if hasattr(_t, "_refresh_env_list"):
+                    _t._refresh_env_list()
+                    return
+        except Exception as _e:
+            _log.debug(f"[TC] env refresh after {tool}: {_e}")
     def _make_pm_tool_row(self, tool: str, pkg: str, label: str):
         from PySide6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QLabel
         row = QWidget()
@@ -169,11 +239,11 @@ class ToolchainMixin:
                 if True:   # user scope is the only scope now
                     # USER install — never use sudo/pkexec, just pip --user or official installer
                     if tool == "uv":
-                        r = subprocess.run([sys.executable, "-m", "pip", "install", "uv",
+                        r = _shown_run([sys.executable, "-m", "pip", "install", "uv",
                                             "--break-system-packages", "--user", "-q"],
                                            capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0:
-                            r = subprocess.run(["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
+                            r = _shown_run(["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
                                                capture_output=True, text=True, timeout=120, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:200]
                     elif tool == "pixi":
@@ -195,24 +265,24 @@ class ToolchainMixin:
                         if sys.platform == "win32":
                             _winget = _sh2.which("winget")
                             if _winget:
-                                r = subprocess.run([_winget, "install", "prefix-dev.pixi",
+                                r = _shown_run([_winget, "install", "prefix-dev.pixi",
                                                     "--accept-package-agreements",
                                                     "--accept-source-agreements"],
                                                    capture_output=True, text=True, timeout=300, **subprocess_args())
                                 if r.returncode != 0:
                                     # Fallback: PowerShell installer
-                                    r = subprocess.run(
+                                    r = _shown_run(
                                         ["powershell", "-NoProfile", "-Command",
                                          "iwr -useb https://pixi.sh/install.ps1 | iex"],
                                         capture_output=True, text=True, timeout=300, **subprocess_args())
                             else:
-                                r = subprocess.run(
+                                r = _shown_run(
                                     ["powershell", "-NoProfile", "-Command",
                                      "iwr -useb https://pixi.sh/install.ps1 | iex"],
                                     capture_output=True, text=True, timeout=300, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:300]
                         else:
-                            r = subprocess.run(
+                            r = _shown_run(
                                 ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
                                 capture_output=True, text=True, timeout=300, **subprocess_args())
                             if r.returncode != 0: return False, r.stderr[:300]
@@ -220,30 +290,30 @@ class ToolchainMixin:
                         _pipx = shutil.which("pipx")
                         _done_poetry = False
                         if _pipx:
-                            r = subprocess.run([_pipx, "install", "poetry"],
+                            r = _shown_run([_pipx, "install", "poetry"],
                                                capture_output=True, text=True, timeout=180, **subprocess_args())
                             _done_poetry = r.returncode == 0
                         if not _done_poetry:
-                            r = subprocess.run(["sh", "-c", "curl -sSL https://install.python-poetry.org | python3 -"],
+                            r = _shown_run(["sh", "-c", "curl -sSL https://install.python-poetry.org | python3 -"],
                                                capture_output=True, text=True, timeout=180,
                                                env={**os.environ, "POETRY_HOME": os.path.expanduser("~/.local/share/pypoetry")})
                             if r.returncode != 0: return False, r.stderr[:200]
                     elif tool == "pipx":
-                        r = subprocess.run([sys.executable, "-m", "pip", "install", "pipx",
+                        r = _shown_run([sys.executable, "-m", "pip", "install", "pipx",
                                             "--break-system-packages", "--user", "-q"],
                                            capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0: return False, r.stderr[:200]
                     else:
-                        r = subprocess.run([sys.executable, "-m", "pip", "install", pkg,
+                        r = _shown_run([sys.executable, "-m", "pip", "install", pkg,
                                             "--break-system-packages", "--user", "-q"],
                                            capture_output=True, text=True, timeout=120, **subprocess_args())
                         if r.returncode != 0: return False, r.stderr[:200]
             else:
-                r = subprocess.run([sys.executable, "-m", "pip", "install", pkg, "--user", "-q"],
+                r = _shown_run([sys.executable, "-m", "pip", "install", pkg, "--user", "-q"],
                                    **subprocess_args(capture_output=True, text=True, timeout=120))
                 if r.returncode != 0: return False, (r.stderr or "failed")[:200]
             if tool == "pipx":
-                try: subprocess.run([sys.executable, "-m", "pipx", "ensurepath"], **subprocess_args(capture_output=True, timeout=30))
+                try: _shown_run([sys.executable, "-m", "pipx", "ensurepath"], **subprocess_args(capture_output=True, timeout=30))
                 except Exception: pass
             candidates = []
             for n in (tool, tool + ".exe"):
@@ -276,6 +346,7 @@ class ToolchainMixin:
                     from src.core.tool_registry import ToolRegistry
                     ToolRegistry().register(tool, result, installed_by="venvstudio")
                 except Exception: pass
+                self._tc_env_tools_changed(tool)
             else:
                 status_label.setText(f"❌ {result}")
                 status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
@@ -310,7 +381,7 @@ class ToolchainMixin:
                         except Exception:
                             pass
                 # fallback: pip uninstall --break-system-packages
-                r = subprocess.run(
+                r = _shown_run(
                     [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
                      "--break-system-packages"],
                     **subprocess_args(capture_output=True, text=True, timeout=60))
@@ -322,16 +393,16 @@ class ToolchainMixin:
                     os.path.expanduser("~"), ".local", "share", "pypoetry",
                     "venv", "bin", "poetry")
                 if os.path.exists(_poetry_uninstall):
-                    r = subprocess.run(
+                    r = _shown_run(
                         ["python3", "-", "--uninstall"],
-                        input=subprocess.run(
+                        input=_shown_run(
                             ["curl", "-sSL", "https://install.python-poetry.org"],
                             capture_output=True, timeout=30, **subprocess_args()).stdout,
                         capture_output=True, text=True, timeout=60, **subprocess_args())
                     if r.returncode == 0:
                         return True
                 # fallback: pip uninstall
-                r = subprocess.run(
+                r = _shown_run(
                     [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
                      "--break-system-packages"],
                     **subprocess_args(capture_output=True, text=True, timeout=60))
@@ -342,7 +413,7 @@ class ToolchainMixin:
                 import shutil as _sh
                 # Remove pip-installed fake pixi
                 try:
-                    subprocess.run(
+                    _shown_run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
                         capture_output=True, text=True, timeout=60, **subprocess_args())
                 except Exception:
@@ -359,11 +430,11 @@ class ToolchainMixin:
                 return True
 
             # Default: pip uninstall with --break-system-packages fallback
-            r = subprocess.run(
+            r = _shown_run(
                 [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q"],
                 **subprocess_args(capture_output=True, text=True, timeout=60))
             if r.returncode != 0 and "externally-managed" in (r.stderr or r.stdout):
-                r = subprocess.run(
+                r = _shown_run(
                     [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
                      "--break-system-packages"],
                     **subprocess_args(capture_output=True, text=True, timeout=60))
@@ -378,6 +449,9 @@ class ToolchainMixin:
                 ToolRegistry().remove(tool)
             except Exception:
                 pass
+            # B257: the list still shows environments this backend owned,
+            # and they are gone.
+            self._tc_env_tools_changed(tool)
         else:
             status_label.setText(f"❌ Remove failed")
             status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
@@ -2066,7 +2140,7 @@ class ToolchainMixin:
                 import subprocess, shutil, os, sys
                 if _pixi_exe:
                     # Already installed — self-update
-                    r = subprocess.run([_pixi_exe, "self-update"],
+                    r = _shown_run([_pixi_exe, "self-update"],
                                        capture_output=True, text=True, timeout=120, **subprocess_args())
                     if r.returncode == 0:
                         return True, _pixi_exe
@@ -2077,13 +2151,13 @@ class ToolchainMixin:
                     return False, r.stderr[:300] or r.stdout[:300]
                 else:
                     # Not installed — remove pip fake, then install
-                    subprocess.run(
+                    _shown_run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
                         capture_output=True, text=True, timeout=60, **subprocess_args())
                     if sys.platform == "win32":
                         _winget = shutil.which("winget")
                         if _winget:
-                            r = subprocess.run([_winget, "install", "prefix-dev.pixi",
+                            r = _shown_run([_winget, "install", "prefix-dev.pixi",
                                                 "--accept-package-agreements",
                                                 "--accept-source-agreements"],
                                                capture_output=True, text=True, timeout=300, **subprocess_args())
@@ -2123,12 +2197,12 @@ class ToolchainMixin:
                         if not _ps:
                             return False, ("Could not find a usable PowerShell to "
                                            "run the pixi installer")
-                        r = subprocess.run(
+                        r = _shown_run(
                             [_ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
                              "iwr -useb https://pixi.sh/install.ps1 | iex"],
                             **subprocess_args(capture_output=True, text=True, timeout=300))
                     else:
-                        r = subprocess.run(
+                        r = _shown_run(
                             ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
                             capture_output=True, text=True, timeout=300, **subprocess_args())
                     if r.returncode == 0:
@@ -2226,7 +2300,10 @@ class ToolchainMixin:
             # behind a silent subprocess.
             def _log_run(argv, **kw):
                 _log.debug(f"[TC] run: {' '.join(str(a) for a in argv)}")
-                _r = subprocess.run(argv, **kw)
+                # B256 (F223): a DEBUG line is for us, not for the user. The
+                # command the user could have typed belongs in the banner,
+                # where every other page in the app puts it.
+                _r = _shown_run(argv, _vs_context=f"Install {tool}", **kw)
                 _log.debug(f"[TC]   -> exit={_r.returncode}"
                            + (f" err={(_r.stderr or '').strip()[:200]}"
                               if _r.returncode else ""))
@@ -2348,7 +2425,7 @@ class ToolchainMixin:
                             break
                 if _pipx2:
                     try:
-                        subprocess.run([_pipx2, "ensurepath"],
+                        _shown_run([_pipx2, "ensurepath"],
                             **subprocess_args(capture_output=True, timeout=30), cwd=_home)
                     except Exception:
                         pass
@@ -2552,11 +2629,11 @@ class ToolchainMixin:
 
             # 4. Fallback: pip uninstall with --break-system-packages
             cmd = [py_exe, "-m", "pip", "uninstall", pkg, "-y", "-q"]
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=60,
+            r = _shown_run(cmd, capture_output=True, text=True, timeout=60,
                                cwd=_home, **subprocess_args())
             if r.returncode != 0 and "externally-managed" in (r.stderr or r.stdout or ""):
                 cmd += ["--break-system-packages"]
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=60,
+                r = _shown_run(cmd, capture_output=True, text=True, timeout=60,
                                    cwd=_home, **subprocess_args())
             if r.returncode != 0:
                 return False, (r.stderr or r.stdout)[:200]

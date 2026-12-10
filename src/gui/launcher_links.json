@@ -4,14 +4,16 @@
         "docs": "https://jupyterlab.readthedocs.io",
         "github": "https://github.com/jupyterlab/jupyterlab",
         "twitter": "https://twitter.com/ProjectJupyter",
-        "pypi": "https://pypi.org/project/jupyterlab/"
+        "pypi": "https://pypi.org/project/jupyterlab/",
+        "youtube": "https://www.youtube.com/results?search_query=JupyterLab+tutorial"
     },
     "Jupyter Notebook": {
         "site": "https://jupyter.org",
         "docs": "https://jupyter-notebook.readthedocs.io",
         "github": "https://github.com/jupyter/notebook",
         "twitter": "https://twitter.com/ProjectJupyter",
-        "pypi": "https://pypi.org/project/notebook/"
+        "pypi": "https://pypi.org/project/notebook/",
+        "youtube": "https://www.youtube.com/results?search_query=Jupyter+Notebook+tutorial"
     },
     "Orange Data Mining": {
         "site": "https://orangedatamining.com",
@@ -26,13 +28,15 @@
         "docs": "https://docs.spyder-ide.org",
         "github": "https://github.com/spyder-ide/spyder",
         "twitter": "https://twitter.com/spyder_ide",
-        "pypi": "https://pypi.org/project/spyder/"
+        "pypi": "https://pypi.org/project/spyder/",
+        "youtube": "https://www.youtube.com/results?search_query=Spyder+IDE+tutorial"
     },
     "IPython": {
         "site": "https://ipython.org",
         "docs": "https://ipython.readthedocs.io",
         "github": "https://github.com/ipython/ipython",
-        "pypi": "https://pypi.org/project/ipython/"
+        "pypi": "https://pypi.org/project/ipython/",
+        "youtube": "https://www.youtube.com/results?search_query=IPython+tutorial"
     },
     "Streamlit": {
         "site": "https://streamlit.io",
@@ -41,7 +45,8 @@
         "twitter": "https://twitter.com/streamlit",
         "linkedin": "https://www.linkedin.com/company/streamlit/",
         "discord": "https://discord.gg/streamlit",
-        "pypi": "https://pypi.org/project/streamlit/"
+        "pypi": "https://pypi.org/project/streamlit/",
+        "youtube": "https://www.youtube.com/results?search_query=Streamlit+tutorial"
     },
     "Gradio": {
         "site": "https://www.gradio.app",
@@ -49,7 +54,8 @@
         "github": "https://github.com/gradio-app/gradio",
         "twitter": "https://twitter.com/Gradio",
         "discord": "https://discord.gg/feTf9x3ZSB",
-        "pypi": "https://pypi.org/project/gradio/"
+        "pypi": "https://pypi.org/project/gradio/",
+        "youtube": "https://www.youtube.com/results?search_query=Gradio+tutorial"
     },
     "Dash": {
         "site": "https://plotly.com/dash",
@@ -67,13 +73,15 @@
         "github": "https://github.com/holoviz/panel",
         "twitter": "https://twitter.com/HoloViz_dev",
         "discord": "https://discord.gg/AXRHnJU6sP",
-        "pypi": "https://pypi.org/project/panel/"
+        "pypi": "https://pypi.org/project/panel/",
+        "youtube": "https://www.youtube.com/results?search_query=Panel+tutorial"
     },
     "Voilà": {
         "site": "https://voila.readthedocs.io",
         "docs": "https://voila.readthedocs.io/en/stable/",
         "github": "https://github.com/voila-dashboards/voila",
-        "pypi": "https://pypi.org/project/voila/"
+        "pypi": "https://pypi.org/project/voila/",
+        "youtube": "https://www.youtube.com/results?search_query=Voil%C3%A0+tutorial"
     },
     "MLflow UI": {
         "site": "https://mlflow.org",
@@ -81,7 +89,8 @@
         "github": "https://github.com/mlflow/mlflow",
         "twitter": "https://twitter.com/mlflow",
         "linkedin": "https://www.linkedin.com/company/mlflow-org/",
-        "pypi": "https://pypi.org/project/mlflow/"
+        "pypi": "https://pypi.org/project/mlflow/",
+        "youtube": "https://www.youtube.com/results?search_query=MLflow+UI+tutorial"
     },
     "TensorBoard": {
         "site": "https://www.tensorflow.org/tensorboard",
@@ -97,14 +106,16 @@
         "github": "https://github.com/fastapi/fastapi",
         "twitter": "https://twitter.com/tiangolo",
         "discord": "https://discord.gg/VQjSZaeJmf",
-        "pypi": "https://pypi.org/project/fastapi/"
+        "pypi": "https://pypi.org/project/fastapi/",
+        "youtube": "https://www.youtube.com/results?search_query=FastAPI+tutorial"
     },
     "Datasette": {
         "site": "https://datasette.io",
         "docs": "https://docs.datasette.io",
         "github": "https://github.com/simonw/datasette",
         "twitter": "https://twitter.com/datasetteproj",
-        "pypi": "https://pypi.org/project/datasette/"
+        "pypi": "https://pypi.org/project/datasette/",
+        "youtube": "https://www.youtube.com/results?search_query=Datasette+tutorial"
     },
     "Marimo": {
         "site": "https://marimo.io",
@@ -112,7 +123,8 @@
         "github": "https://github.com/marimo-team/marimo",
         "twitter": "https://twitter.com/marimo_io",
         "discord": "https://discord.gg/JE7nhX6mD8",
-        "pypi": "https://pypi.org/project/marimo/"
+        "pypi": "https://pypi.org/project/marimo/",
+        "youtube": "https://www.youtube.com/results?search_query=Marimo+tutorial"
     },
     "R Console": {
         "site": "https://www.r-project.org",
@@ -133,7 +145,8 @@
         "docs": "https://github.com/ollama/ollama/tree/main/docs",
         "github": "https://github.com/ollama/ollama",
         "twitter": "https://twitter.com/ollama",
-        "discord": "https://discord.gg/ollama"
+        "discord": "https://discord.gg/ollama",
+        "youtube": "https://www.youtube.com/results?search_query=Ollama+tutorial"
     },
     "DBeaver": {
         "site": "https://dbeaver.io",
@@ -148,7 +161,8 @@
         "docs": "https://quarto.org/docs/guide/",
         "github": "https://github.com/quarto-dev/quarto-cli",
         "twitter": "https://twitter.com/quarto_pub",
-        "discord": "https://discord.gg/9z9GgCHXAR"
+        "discord": "https://discord.gg/9z9GgCHXAR",
+        "youtube": "https://www.youtube.com/results?search_query=Quarto+tutorial"
     },
     "jamovi": {
         "site": "https://www.jamovi.org",
@@ -169,7 +183,8 @@
         "docs": "https://shiny.posit.co/py/docs/overview.html",
         "github": "https://github.com/posit-dev/py-shiny",
         "discord": "https://discord.gg/yMGCamUMnS",
-        "pypi": "https://pypi.org/project/shiny/"
+        "pypi": "https://pypi.org/project/shiny/",
+        "youtube": "https://www.youtube.com/results?search_query=Shiny+tutorial"
     },
     "NiceGUI": {
         "site": "https://nicegui.io",
@@ -185,13 +200,113 @@
         "github": "https://github.com/bokeh/bokeh",
         "twitter": "https://twitter.com/bokeh",
         "discord": "https://discord.gg/K3fHfBQBzP",
-        "pypi": "https://pypi.org/project/bokeh/"
+        "pypi": "https://pypi.org/project/bokeh/",
+        "youtube": "https://www.youtube.com/results?search_query=Bokeh+tutorial"
     },
     "Chainlit": {
         "site": "https://chainlit.io",
         "docs": "https://docs.chainlit.io",
         "github": "https://github.com/Chainlit/chainlit",
         "discord": "https://discord.gg/k73SQ3FyUh",
-        "pypi": "https://pypi.org/project/chainlit/"
+        "pypi": "https://pypi.org/project/chainlit/",
+        "youtube": "https://www.youtube.com/results?search_query=Chainlit+tutorial"
+    },
+    "Prefect": {
+        "site": "https://www.prefect.io",
+        "docs": "https://www.prefect.io/docs",
+        "github": "https://github.com/PrefectHQ/prefect",
+        "pypi": "https://pypi.org/project/prefect/",
+        "youtube": "https://www.youtube.com/results?search_query=Prefect+tutorial"
+    },
+    "Evidently": {
+        "site": "https://www.evidentlyai.com",
+        "github": "https://github.com/evidentlyai/evidently",
+        "pypi": "https://pypi.org/project/evidently/",
+        "youtube": "https://www.youtube.com/results?search_query=Evidently+tutorial"
+    },
+    "Notebook (classic)": {
+        "site": "https://jupyter.org",
+        "github": "https://github.com/jupyter/nbclassic",
+        "pypi": "https://pypi.org/project/nbclassic/",
+        "youtube": "https://www.youtube.com/results?search_query=jupyter+notebook+tutorial"
+    },
+    "napari": {
+        "site": "https://napari.org",
+        "docs": "https://napari.org",
+        "github": "https://github.com/napari/napari",
+        "pypi": "https://pypi.org/project/napari/",
+        "youtube": "https://www.youtube.com/results?search_query=napari+tutorial"
+    },
+    "Glue": {
+        "site": "https://www.glueviz.org/",
+        "docs": "https://docs.glueviz.org",
+        "github": "https://github.com/glue-viz",
+        "pypi": "https://pypi.org/project/glueviz/",
+        "youtube": "https://www.youtube.com/results?search_query=glueviz+tutorial"
+    },
+    "Veusz": {
+        "site": "https://veusz.github.io/",
+        "github": "https://github.com/veusz/veusz",
+        "pypi": "https://pypi.org/project/veusz/",
+        "youtube": "https://www.youtube.com/results?search_query=Veusz+tutorial"
+    },
+    "JupyterHub": {
+        "site": "https://jupyter.org/hub",
+        "docs": "https://jupyterhub.readthedocs.io",
+        "github": "https://github.com/jupyterhub/jupyterhub",
+        "pypi": "https://pypi.org/project/jupyterhub/",
+        "youtube": "https://www.youtube.com/results?search_query=JupyterHub+tutorial"
+    },
+    "GPT4All": {
+        "site": "https://gpt4all.io/",
+        "docs": "https://docs.gpt4all.io/gpt4all_python.html",
+        "github": "https://github.com/nomic-ai/gpt4all",
+        "pypi": "https://pypi.org/project/gpt4all/",
+        "youtube": "https://www.youtube.com/results?search_query=GPT4All+tutorial"
+    },
+    "OpenRefine": {
+        "site": "https://openrefine.org",
+        "docs": "https://openrefine.org/docs",
+        "github": "https://github.com/OpenRefine/OpenRefine",
+        "youtube": "https://www.youtube.com/results?search_query=OpenRefine+tutorial"
+    },
+    "ParaView": {
+        "site": "https://www.paraview.org",
+        "docs": "https://docs.paraview.org",
+        "github": "https://github.com/Kitware/ParaView",
+        "youtube": "https://www.youtube.com/results?search_query=ParaView+tutorial"
+    },
+    "MinIO": {
+        "site": "https://min.io",
+        "docs": "https://min.io/docs",
+        "github": "https://github.com/minio/minio",
+        "youtube": "https://www.youtube.com/results?search_query=MinIO+tutorial"
+    },
+    "Visual Studio Code": {
+        "site": "https://code.visualstudio.com",
+        "docs": "https://code.visualstudio.com/docs",
+        "github": "https://github.com/microsoft/vscode",
+        "youtube": "https://www.youtube.com/results?search_query=Visual+Studio+Code+tutorial"
+    },
+    "KNIME": {
+        "site": "https://www.knime.com",
+        "docs": "https://docs.knime.com",
+        "github": "https://github.com/knime",
+        "youtube": "https://www.youtube.com/results?search_query=KNIME+tutorial"
+    },
+    "Git": {
+        "site": "https://git-scm.com",
+        "docs": "https://git-scm.com/doc",
+        "github": "https://github.com/git/git",
+        "youtube": "https://www.youtube.com/results?search_query=git+tutorial"
+    },
+    "Code::Blocks": {
+        "site": "https://www.codeblocks.org",
+        "docs": "https://www.codeblocks.org/docs/",
+        "youtube": "https://www.youtube.com/results?search_query=code+blocks+ide+tutorial"
+    },
+    "Antigravity": {
+        "site": "https://antigravity.google",
+        "youtube": "https://www.youtube.com/results?search_query=google+antigravity+tutorial"
     }
 }

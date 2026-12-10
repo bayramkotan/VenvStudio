@@ -72,6 +72,44 @@ class AppearanceMixin:
             self.theme_changed.emit(theme)
             self._refresh_styles()
 
+    def _on_density_changed(self, _idx=None):
+        """F55: spacing applies at once, like the theme dropdown above it.
+
+        No checkbox guarding this one. The theme and font controls have one
+        because an unticked box means "leave this alone, follow the system";
+        spacing has no system to follow, so the control is always live and
+        its value is always the answer.
+        """
+        _d = self.density_combo.currentData() or "normal"
+        if _d == (self.config.get("ui_density", "normal") or "normal"):
+            return
+        self.config.set("ui_density", _d)
+        from src.gui.styles import invalidate_style_cache
+        invalidate_style_cache()
+        self.theme_changed.emit(self.config.get("theme", "dark"))
+        self._refresh_styles()
+
+    def _open_theme_editor(self):
+        """F55: the colour editor, with this window as the live preview."""
+        from src.gui.theme_editor import ThemeEditorDialog
+
+        def _repaint():
+            self.theme_changed.emit("custom")
+            self._refresh_styles()
+
+        _dlg = ThemeEditorDialog(self, apply_cb=_repaint)
+        if _dlg.exec():
+            # Saved: the palette is already written and the window already
+            # wears it -- _preview() did both on every change. All that is
+            # left is to make the dropdown agree with what is on screen.
+            _i = self.theme_combo.findData("custom")
+            if _i >= 0:
+                self.theme_combo.blockSignals(True)
+                self.theme_combo.setCurrentIndex(_i)
+                self.theme_combo.blockSignals(False)
+                self.theme_cb.setChecked(True)
+        _repaint()
+
     def _cli_log_append(self, text: str):
         # B181: cli_log widget may not exist on every code path that mixes
         # in AppearanceMixin (some entry points don't build the log pane).

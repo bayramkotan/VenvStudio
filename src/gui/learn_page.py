@@ -76,7 +76,23 @@ def _md_to_html(text: str, c: dict) -> str:
 
 # ── Learn Content ──────────────────────────────────────────────────────────────
 
-from src.gui.learn_content import LEARN_CATEGORIES
+from src.gui.learn_content import LEARN_CATEGORIES, get_learn_categories
+
+
+def _categories():
+    """The Learn tree in the language the user picked (phase 1/6).
+
+    A function, not a module-level constant, because the language can
+    change while the app is running -- and because the English list is
+    still the source of truth that the translation overlays. Reading the
+    language here rather than caching it is what makes _reload_language
+    below a three-line method instead of a rebuild of the whole page.
+    """
+    try:
+        from src.utils.i18n import get_language
+        return get_learn_categories(get_language())
+    except Exception:
+        return LEARN_CATEGORIES
 
 
 # ── UI Widgets ─────────────────────────────────────────────────────────────────
@@ -652,6 +668,10 @@ class LearnPage(QWidget):
         self._config = config
         _raw = (config.get("bookmarked_topics", []) if config else []) or []
         self._bookmarks = set(_raw)
+        # Phase 1: the tree in the current language. Held on the
+        # instance so a language change can swap it (see
+        # _reload_language) without every call site having to ask.
+        self._cats = _categories()
         # B183: snapshot current palette so the next apply_theme call knows
         # which colours to swap out of inline stylesheets across the entire
         # Learn page (sidebar, topic cards, category panels, code blocks).
@@ -728,7 +748,7 @@ class LearnPage(QWidget):
 
     def _jump_to_topic(self, topic_title: str):
         """Switch to the category containing this topic and expand the card."""
-        for i, cat in enumerate(LEARN_CATEGORIES):
+        for i, cat in enumerate(self._cats):
             for topic in cat.get("topics", []):
                 if topic["title"] == topic_title:
                     self._switch_cat(i)
@@ -816,7 +836,7 @@ class LearnPage(QWidget):
         # N85: which category panels have been filled in yet.
         self._cat_built = []
 
-        for i, cat in enumerate(LEARN_CATEGORIES):
+        for i, cat in enumerate(self._cats):
             btn = QPushButton(f"  {cat['icon']}   {cat['title']}")
             btn.setCheckable(True)
             btn.setFixedHeight(42)
@@ -882,7 +902,7 @@ class LearnPage(QWidget):
         adds the "did it exist" answer, so a wrong title is reported rather than
         silently doing nothing.
         """
-        for cat in LEARN_CATEGORIES:
+        for cat in self._cats:
             for topic in cat.get("topics", []):
                 if topic.get("title") == topic_title:
                     self._jump_to_topic(topic_title)
@@ -895,7 +915,7 @@ class LearnPage(QWidget):
             return
         self._cat_built[idx] = True
         try:
-            cat = LEARN_CATEGORIES[idx]
+            cat = self._cats[idx]
             panel = self._stack.widget(idx)
             content = CategoryPanel(cat, self._c(), bookmarks=self._bookmarks)
             content.install_requested.connect(self.install_packages_requested)
@@ -917,6 +937,43 @@ class LearnPage(QWidget):
         self._stack.setCurrentIndex(idx)
         for i, btn in enumerate(self._nav_btns):
             btn.setChecked(i == idx)
+
+    def reload_language(self):
+        """Re-read the Learn tree in the new language (phase 6).
+
+        The language used to be settled when this page was built, so changing
+        it in Settings left Learn in whatever language the app started in --
+        the one page where that is most obvious, because it is nothing but
+        text. Nobody was connected to the language_changed signal at all.
+
+        The panels are thrown away rather than re-labelled: a category panel
+        holds a tree of cards whose every string came from the old language,
+        and walking it to swap text would be a second renderer to keep in
+        step with the first. They are built lazily anyway (N85), so dropping
+        them costs the rebuild of ONE category -- the one on screen.
+
+        Bookmarks are keyed on the English title and deliberately left
+        untouched; losing a reader's bookmarks because they switched
+        language would be a poor trade.
+        """
+        self._cats = _categories()
+        _idx = max(0, self._stack.currentIndex())
+
+        for _i, _cat in enumerate(self._cats):
+            if _i < len(self._nav_btns):
+                self._nav_btns[_i].setText(f"  {_cat['icon']}   {_cat['title']}")
+
+        from PySide6.QtWidgets import QScrollArea
+        for _i in range(self._stack.count()):
+            _panel = self._stack.widget(_i)
+            if isinstance(_panel, QScrollArea) and _panel.widget() is not None:
+                _old = _panel.takeWidget()
+                if _old is not None:
+                    _old.deleteLater()
+            if _i < len(self._cat_built):
+                self._cat_built[_i] = False
+
+        self._switch_cat(min(_idx, len(self._cats) - 1))
 
     def refresh_theme(self):
         """Re-apply theme colors."""

@@ -540,6 +540,75 @@ def icon_search_roots(start=None) -> list:
     return _roots
 
 
+def find_app_icon_sizes(ext: str = ".png") -> dict:
+    """Every hicolor size this installation shipped: {48: path, 128: path, ...}.
+
+    B253 (the open half of B186). find_app_icon() answers "give me ONE icon",
+    which is the right question for a window icon and the wrong one for
+    installing into an icon theme. A theme picks the size it wants; handing it
+    a single 512x512 file and hoping is what left the icon on disk and
+    invisible on MATE -- MEASURED on CachyOS, ~/.local/share/icons/hicolor/
+    contained 512x512/apps/venvstudio.png and nothing else.
+
+    Roots are searched in order and the first root that has a given size wins,
+    so a venv install does not get a stray size from /usr. Returns {} when the
+    package shipped no hicolor tree at all, and the caller then falls back to
+    the single-file path.
+    """
+    from pathlib import Path as _P
+    _n = f"icon{ext}"
+    _out = {}
+
+    def _collect(_hicolor):
+        try:
+            _dirs = [_d for _d in _hicolor.iterdir() if _d.is_dir()]
+        except OSError:
+            return
+        for _d in _dirs:
+            _w = _d.name.split("x")[0]
+            if not _w.isdigit():
+                continue
+            _size = int(_w)
+            if _size in _out:
+                continue
+            _f = _d / "apps" / _n
+            try:
+                if _f.is_file():
+                    _out[_size] = str(_f)
+            except OSError:
+                continue
+
+    for _root in icon_search_roots():
+        _collect(_P(_root) / "share" / "icons" / "hicolor")
+
+    # A source checkout, for development: assets/icons/<size>x<size>/icon.png
+    # is laid out the same way on purpose, so this function and data-files
+    # read one structure rather than two.
+    if not _out:
+        _here = _P(__file__).resolve()
+        for _a in (_here.parent.parent.parent / "assets" / "icons",
+                   _here.parent.parent / "assets" / "icons"):
+            if _out:
+                break
+            # The checkout has no apps/ level: assets/icons/48x48/icon.png
+            try:
+                _dirs = sorted(_a.iterdir()) if _a.is_dir() else ()
+            except OSError:
+                continue
+            for _d in _dirs:
+                _w = _d.name.split("x")[0]
+                if not (_d.is_dir() and _w.isdigit()):
+                    continue
+                _f = _d / _n
+                try:
+                    if _f.is_file():
+                        _out.setdefault(int(_w), str(_f))
+                except OSError:
+                    continue
+
+    return _out
+
+
 def find_app_icon(ext: str = ".png") -> str:
     """Where this installation's icon actually is, or "" (B132, B185).
 

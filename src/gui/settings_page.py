@@ -436,7 +436,34 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.theme_combo.setEnabled(False)
         self.theme_combo.currentIndexChanged.connect(self._on_theme_live_preview)
         theme_row.addWidget(self.theme_combo, 1)
+        # F55: the fourteen built-in themes are somebody else's taste.
+        self.theme_edit_btn = QPushButton("🎛️  Customise…")
+        self.theme_edit_btn.setObjectName("secondary")
+        self.theme_edit_btn.setFixedHeight(ROW_H)
+        self.theme_edit_btn.setToolTip(
+            "Start from any theme and change the colours yourself.\n"
+            "The window updates as you go, and the result can be "
+            "exported as a .json file.")
+        self.theme_edit_btn.clicked.connect(self._open_theme_editor)
+        theme_row.addWidget(self.theme_edit_btn)
         appearance_layout.addWidget(_make_row(f"{tr('theme')}:", theme_row))
+
+        # F55: density. Deliberately next to the theme and above the font
+        # controls, because it is the other half of "how much fits on
+        # screen" and people look for it here.
+        _dens_row = QHBoxLayout()
+        _dens_row.setSpacing(6)
+        self.density_combo = NoScrollComboBox()
+        self.density_combo.setFixedHeight(ROW_H)
+        from src.gui.styles import DENSITY_OPTIONS
+        for _did, _dlabel in DENSITY_OPTIONS:
+            self.density_combo.addItem(_dlabel, _did)
+        self.density_combo.setToolTip(
+            "How much space around rows, buttons and panels.\n"
+            "Font size is set separately below.")
+        self.density_combo.currentIndexChanged.connect(self._on_density_changed)
+        _dens_row.addWidget(self.density_combo, 1)
+        appearance_layout.addWidget(_make_row("Spacing:", _dens_row))
 
         # ── 3-Level Font System ──
         font_levels = [
@@ -1320,6 +1347,22 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             "log."
         )
         general_layout.addRow(self.show_commands_cb)
+
+        # F135: the console half of the same question. Separate control,
+        # because "show me the command" and "mirror the whole log into my
+        # terminal" are different wants and were tangled in one env var.
+        self.console_log_combo = NoScrollComboBox()
+        self.console_log_combo.addItem(
+            "Automatic — on when started from a terminal", "auto")
+        self.console_log_combo.addItem("Always on", "on")
+        self.console_log_combo.addItem("Always off", "off")
+        self.console_log_combo.setToolTip(
+            "Whether the log is mirrored to the console.\n"
+            "The log FILE always records everything either way.\n"
+            "Applies after restarting VenvStudio.\n"
+            "vs --verbose and vs --quiet override this for one command."
+        )
+        general_layout.addRow("Console log:", self.console_log_combo)
 
         self.check_updates_cb = QCheckBox(tr("check_updates"))
         general_layout.addRow(self.check_updates_cb)

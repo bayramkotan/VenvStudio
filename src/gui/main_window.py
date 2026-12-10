@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QPushButton, QFrame, QTableWidget, QTableWidgetItem,
     QHeaderView, QMessageBox, QFileDialog,
     QStackedWidget, QInputDialog, QApplication, QProgressDialog,
-    QMenu, QComboBox, QStyledItemDelegate,
+    QMenu, QComboBox, QStyledItemDelegate, QScrollArea,
 )
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QFont, QAction, QColor
@@ -507,14 +507,41 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.ql_env_selector.currentIndexChanged.connect(self._on_ql_env_changed)
         ql_layout.addWidget(self.ql_env_selector)
 
-        # App buttons container
+        # App buttons container.
+        #
+        # B254 (F221). This widget used to be added straight to ql_layout, so
+        # an environment with more launchable apps than the sidebar is tall
+        # pushed the last buttons off the bottom with no way to reach them --
+        # not clipped visibly, just gone. The catalog has grown past twenty
+        # launchers, so on a 768-high screen it was the common case, not the
+        # edge one.
+        #
+        # The scroll area takes the stretch so the list uses whatever height
+        # is left under the selector, and the horizontal bar stays off: these
+        # buttons are full-width by design and a sideways scrollbar on a
+        # sidebar is a layout bug, not a feature.
         self.ql_buttons_widget = QWidget()
         self.ql_buttons_layout = QVBoxLayout(self.ql_buttons_widget)
         self.ql_buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.ql_buttons_layout.setSpacing(2)
-        ql_layout.addWidget(self.ql_buttons_widget)
 
-        sidebar_layout.addWidget(self.quick_launch_frame)
+        self.ql_scroll = QScrollArea()
+        self.ql_scroll.setWidget(self.ql_buttons_widget)
+        self.ql_scroll.setWidgetResizable(True)
+        self.ql_scroll.setFrameShape(QFrame.NoFrame)
+        self.ql_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.ql_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.ql_scroll.setStyleSheet("QScrollArea { background: transparent; }"
+                                     "QScrollArea > QWidget > QWidget "
+                                     "{ background: transparent; }")
+        ql_layout.addWidget(self.ql_scroll, 1)
+
+        # Stretch 1, so the scroll area added above gets the height the
+        # sidebar has left rather than its own sizeHint -- without it the
+        # list would scroll inside a box a few buttons tall while empty
+        # sidebar sat below it. A hidden frame takes no space, so the
+        # addStretch() further down still governs the other pages.
+        sidebar_layout.addWidget(self.quick_launch_frame, 1)
 
         # ── Bookmark frame — shown only on Learn page ─────────────────────────
         self.bookmark_frame = QFrame()
@@ -1325,6 +1352,12 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 self.settings_page.theme_changed.connect(self._on_theme_changed)
                 self.settings_page.font_changed.connect(self._on_font_changed)
                 self.settings_page.settings_saved.connect(self._on_settings_saved)
+                # Learn multi-language, phase 6. language_changed has been
+                # emitted since the language picker was added and NOTHING was
+                # connected to it -- so changing the language left the one
+                # page that is nothing but text in the old one until restart.
+                self.settings_page.language_changed.connect(
+                    self._on_language_changed)
                 self.stack.removeWidget(self._settings_placeholder)
                 self.stack.insertWidget(2, self.settings_page)
                 self._settings_placeholder.deleteLater()

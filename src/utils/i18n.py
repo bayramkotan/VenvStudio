@@ -50,3 +50,49 @@ def tr(key: str) -> str:
     """Translate a key to the current language. Falls back to English."""
     lang_dict = TRANSLATIONS.get(_current_lang, TRANSLATIONS["en"])
     return lang_dict.get(key, TRANSLATIONS["en"].get(key, key))
+
+
+def apply_saved_language(config, log=None) -> str:
+    """Set the runtime language from the saved setting. Returns the code used.
+
+    B261 (Bayram, 2026-12-11: "Hicbir sekilde dil degismedi"). Picking
+    Turkish, saving, and restarting left every screen in English -- Learn
+    included, with all 629 of its fields translated and sitting on disk.
+
+    The reason was the one this file has now seen four times: src/main.py is
+    a partial copy of the repository's main.py, and pyproject.toml points
+    `vs` and `venvstudio` at src.main:main. main.py read config["language"]
+    and called set_language; src/main.py never did. So _current_lang stayed
+    "en" for the whole life of every pip-installed copy, tr() answered in
+    English, and get_learn_categories(get_language()) asked for the English
+    tree. Nothing was broken in the picker, in the config or in the
+    translations -- the saved answer was simply never read.
+
+    Which is why this is a function rather than two lines copied into the
+    second launcher, exactly as B240 did for the cache policy: one place
+    decides, every launcher calls it, and a test asserts that both of them
+    do.
+
+    An unknown code falls back to English instead of being handed on. tr()
+    already tolerates one, but get_learn_categories would try to import
+    src.utils.i18n_data.learn_<code>, and a config edited by hand should not
+    be able to reach that.
+    """
+    try:
+        lang = config.get("language", "en") or "en"
+    except Exception:
+        lang = "en"
+    if lang not in TRANSLATIONS:
+        if log is not None:
+            try:
+                log.warning(f"Unknown language {lang!r} in settings -- using en")
+            except Exception:
+                pass
+        lang = "en"
+    set_language(lang)
+    if log is not None:
+        try:
+            log.info(f"Language: {lang}")
+        except Exception:
+            pass
+    return lang

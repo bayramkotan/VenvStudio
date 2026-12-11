@@ -154,7 +154,22 @@ def main():
         # The detection lives in main.py rather than being copied here, because
         # this file being a partial copy of that one is what caused the bug.
 
+        # ── Load config and language ──
+        #
+        # B261. The language has to be set BEFORE MainWindow is built, not
+        # after: every page reads tr() while it is being constructed, and
+        # MainWindow pre-builds Settings and Learn during startup. Applying
+        # it one line later would leave both of them in English until
+        # something rebuilt them.
+        #
+        # This entry point had no language line at all, which is why
+        # choosing Turkish changed nothing in any installed copy. The
+        # function lives in i18n so that main.py and this file cannot drift
+        # apart again.
         config = ConfigManager()
+        from src.utils.i18n import apply_saved_language
+        apply_saved_language(config, log)
+
         window = MainWindow()
         window.show()
 

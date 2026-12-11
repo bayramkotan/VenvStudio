@@ -537,7 +537,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             "Change the interface language of VenvStudio.\n"
             "• Enable the checkbox to unlock the language selector\n"
             "• 11 languages supported: EN, TR, DE, FR, ES, PT, RU, ZH, JA, KO, AR\n"
-            "• The application will restart automatically after saving",
+            "• Takes effect when you press Save Settings, which then offers to restart\n"
+            "• The Learn pages are fully translated; the rest of the interface is "
+            "still being translated screen by screen",
             "Reset Language", self._reset_language,
         ))
         lang_group = QGroupBox()

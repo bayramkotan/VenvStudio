@@ -542,7 +542,7 @@ def main():
         from src.gui.main_window import MainWindow
         from src.utils.constants import APP_NAME, APP_VERSION
         from src.core.config_manager import ConfigManager
-        from src.utils.i18n import set_language
+        from src.utils.i18n import apply_saved_language
         from src.utils.logger import setup_logging, get_logger
 
         # ── Initialize logging FIRST ──
@@ -699,10 +699,10 @@ def main():
             pass
 
         # ── Load config and language ──
+        # B261: one shared function for both launchers, so this file and
+        # src/main.py cannot drift apart again (see apply_saved_language).
         config = ConfigManager()
-        lang = config.get("language", "en")
-        set_language(lang)
-        logger.info(f"Language: {lang}")
+        apply_saved_language(config, logger)
 
         # ── Linux: check Qt xcb dependencies before creating QApplication ──
         if sys.platform == "linux":

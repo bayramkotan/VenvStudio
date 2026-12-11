@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame,
     QScrollArea, QWidget, QMessageBox,
 )
+from src.utils.i18n import tr
 from PySide6.QtCore import Qt
 
 from src.utils.logger import get_logger
@@ -48,7 +49,7 @@ class ExternalAppsDialog(QDialog):
 
     def __init__(self, app_defs, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("\U0001f4ca  External Apps")
+        self.setWindowTitle("📊  " + tr("external_apps_2"))
         # Qt.Window rather than an OR onto windowFlags(): a dialog that keeps
         # minimise but is not a real top-level window drags the main window
         # down with it on Windows.
@@ -58,13 +59,7 @@ class ExternalAppsDialog(QDialog):
 
         root = QVBoxLayout(self)
         intro = QLabel(
-            "Applications VenvStudio cannot install, because they are not "
-            "published in any conda channel or on PyPI as the application "
-            "itself.\n\n"
-            "These open the vendor's download page. Detecting which of them "
-            "are already on this machine is a separate job \u2014 the "
-            "executable name is not the application name on Windows, and "
-            "guessing it reported installed software as missing.")
+            tr("applications_venvstudio_cannot_install_because_t"))
         intro.setWordWrap(True)
         root.addWidget(intro)
 
@@ -77,7 +72,7 @@ class ExternalAppsDialog(QDialog):
 
         btns = QHBoxLayout()
         btns.addStretch()
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(self.close)
         btns.addWidget(close_btn)
         root.addLayout(btns)
@@ -111,7 +106,7 @@ class ExternalAppsDialog(QDialog):
                 rl.addWidget(nl)
 
             act = QHBoxLayout()
-            b = QPushButton(f"\u2b07\ufe0f Download {app['name']}")
+            b = QPushButton("⬇️ " + tr("download").format(p0=app['name']))
             b.clicked.connect(lambda _=None, a=app: self._download(a))
             act.addWidget(b)
             act.addStretch()
@@ -125,8 +120,8 @@ class ExternalAppsDialog(QDialog):
         if not url:
             return
         if QMessageBox.question(
-                self, f"Download {app_def['name']}",
-                f"Open the download page?\n\n{url}",
+                self, tr("download").format(p0=app_def['name']),
+                tr("open_the_download_page").format(url=url),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
         from src.utils.platform_utils import open_url

@@ -25,13 +25,12 @@ class EditorsMixin:
 
     def _setup_vscode_ui_section(self, layout):
         # ── 6. EDITOR INTEGRATION (VS Code, Cursor, Windsurf, Zed, PyCharm...) ──
-        ed_group = QGroupBox("📝 Editor Integration")
+        ed_group = QGroupBox("📝 " + tr("editor_integration"))
         ed_layout = QVBoxLayout()
         ed_layout.setSpacing(10)
 
         info = QLabel(
-            "Register VenvStudio's default venv folder with installed editors so "
-            "they can discover your environments automatically."
+            tr("register_venvstudio_s_default_venv_folder")
         )
         info.setWordWrap(True)
         info.setStyleSheet(
@@ -41,13 +40,13 @@ class EditorsMixin:
 
         # Venv directory row: shows what will be registered
         dir_row = QHBoxLayout()
-        dir_lbl = QLabel(f"📁 Venv directory:")
+        dir_lbl = QLabel("📁 " + tr("venv_directory"))
         dir_lbl.setStyleSheet(
             f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px; "
             f"border: none; padding: 0;"
         )
         dir_row.addWidget(dir_lbl)
-        self._ed_venv_dir_lbl = QLabel("(detecting...)")
+        self._ed_venv_dir_lbl = QLabel(tr("detecting"))
         self._ed_venv_dir_lbl.setStyleSheet(
             f"color: {self._c()['accent']}; font-size: {self._c()['fs_small']}px; "
             f"border: none; padding: 0; "
@@ -55,12 +54,12 @@ class EditorsMixin:
         )
         dir_row.addWidget(self._ed_venv_dir_lbl, 1)
         refresh_btn = QPushButton("🔄")
-        refresh_btn.setToolTip("Re-detect installed editors")
+        refresh_btn.setToolTip(tr("re_detect_installed_editors"))
         refresh_btn.setFixedWidth(36)
         refresh_btn.clicked.connect(self._refresh_editor_list)
         dir_row.addWidget(refresh_btn)
 
-        reg_all_btn = QPushButton("Register all installed")
+        reg_all_btn = QPushButton(tr("register_all_installed"))
         reg_all_btn.setObjectName("secondary")
         reg_all_btn.clicked.connect(self._register_all_editors)
         dir_row.addWidget(reg_all_btn)
@@ -76,7 +75,7 @@ class EditorsMixin:
         # answer to "which editor opens my files" belongs beside the name
         # anyway, not past two action buttons.
         self._ed_table.setHorizontalHeaderLabels(
-            ["Editor", "Default", "Status", "Current Path", "", ""]
+            [tr("editor"), tr("default"), tr("status"), tr("current_path"), "", ""]
         )
         hdr = self._ed_table.horizontalHeader()
         hdr.setSectionResizeMode(0, QHeaderView.Fixed)
@@ -101,11 +100,7 @@ class EditorsMixin:
 
         # Help line
         help_lbl = QLabel(
-            "Registering writes to the editor's user settings file. "
-            "A backup (.vs-backup) is created before any change. "
-            "Unregister cleanly removes the entries VenvStudio added.\n"
-            "The default editor is the one VenvStudio opens files with — "
-            "for example the \"Open in Editor\" button on a Learn snippet."
+            tr("registering_writes_to_the_editor_s")
         )
         help_lbl.setWordWrap(True)
         help_lbl.setStyleSheet(
@@ -155,7 +150,7 @@ class EditorsMixin:
         try:
             from src.core.editor_integration import detect_editors, current_registered_path
         except Exception as e:
-            self._ed_venv_dir_lbl.setText(f"(error: {e})")
+            self._ed_venv_dir_lbl.setText(tr("error_3").format(e=e))
             return
 
         editors = detect_editors()
@@ -185,7 +180,7 @@ class EditorsMixin:
             # -- you may register every editor you own and still want files to
             # land in one of them.
             if ed.id == _default_id:
-                def_lbl = QLabel("\u2605 Default")
+                def_lbl = QLabel("★ " + tr("default"))
                 def_lbl.setAlignment(Qt.AlignCenter)
                 def_lbl.setStyleSheet(
                     f"color: {c['accent']}; font-weight: bold; border: none;")
@@ -193,7 +188,7 @@ class EditorsMixin:
             else:
                 # "Set Default" rather than "Make Default": same meaning, two
                 # characters shorter, and it stops fighting the column width.
-                def_btn = QPushButton("Set Default")
+                def_btn = QPushButton(tr("set_default"))
                 def_btn.setObjectName("secondary")
                 def_btn.setMinimumWidth(124)
                 def_btn.setEnabled(ed.installed)
@@ -228,7 +223,7 @@ class EditorsMixin:
             self._ed_table.setItem(row, 3, path_item)
 
             # Col 4: Register button (disabled if editor not installed)
-            reg_btn = QPushButton("Register")
+            reg_btn = QPushButton(tr("register"))
             reg_btn.setEnabled(ed.installed)
             reg_btn.setMinimumWidth(110)
             reg_btn.setToolTip(
@@ -239,7 +234,7 @@ class EditorsMixin:
             self._ed_table.setCellWidget(row, 4, reg_btn)
 
             # Col 5: Unregister button
-            unreg_btn = QPushButton("Unregister")
+            unreg_btn = QPushButton(tr("unregister_2"))
             unreg_btn.setEnabled(ed.installed and current is not None)
             unreg_btn.setObjectName("danger")
             unreg_btn.setMinimumWidth(110)
@@ -264,8 +259,8 @@ class EditorsMixin:
                 _lg.info(f"created venv dir: {venv_dir}")
             except Exception as e:
                 QMessageBox.warning(
-                    self, f"{editor.name} — Failed",
-                    f"Venv directory doesn't exist and could not be created:\n{venv_dir}\n\n{e}"
+                    self, tr("failed_6").format(name=editor.name),
+                    tr("venv_directory_doesn_t_exist_and").format(venv_dir=venv_dir, e=e)
                 )
                 return
 
@@ -274,16 +269,16 @@ class EditorsMixin:
         except Exception as e:
             _lg.exception("register raised")
             QMessageBox.critical(
-                self, f"{editor.name} — Error",
+                self, tr("error_4").format(name=editor.name),
                 f"{type(e).__name__}: {e}"
             )
             return
 
         _lg.info(f"register result: ok={result.ok} msg={result.message}")
         if result.ok:
-            QMessageBox.information(self, f"{editor.name} — Registered", result.message)
+            QMessageBox.information(self, tr("registered").format(name=editor.name), result.message)
         else:
-            QMessageBox.warning(self, f"{editor.name} — Failed", result.message)
+            QMessageBox.warning(self, tr("failed_6").format(name=editor.name), result.message)
         self._refresh_editor_list()
 
     def _unregister_editor(self, editor):
@@ -293,10 +288,8 @@ class EditorsMixin:
 
         reply = QMessageBox.question(
             self,
-            f"Unregister {editor.name}?",
-            f"Remove VenvStudio's entries from {editor.name} settings?\n\n"
-            f"A backup (.vs-backup) will be made before any change. "
-            f"Other settings stay untouched.",
+            tr("unregister").format(name=editor.name),
+            tr("remove_venvstudio_s_entries_from_settings").format(name=editor.name),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -306,15 +299,15 @@ class EditorsMixin:
             result = unregister(editor)
         except Exception as e:
             QMessageBox.critical(
-                self, f"{editor.name} — Error",
+                self, tr("error_4").format(name=editor.name),
                 f"{type(e).__name__}: {e}"
             )
             return
 
         if result.ok:
-            QMessageBox.information(self, f"{editor.name} — Unregistered", result.message)
+            QMessageBox.information(self, tr("unregistered").format(name=editor.name), result.message)
         else:
-            QMessageBox.warning(self, f"{editor.name} — Failed", result.message)
+            QMessageBox.warning(self, tr("failed_6").format(name=editor.name), result.message)
         self._refresh_editor_list()
 
     def _set_default_editor(self, editor):
@@ -337,8 +330,8 @@ class EditorsMixin:
                 pass
         except Exception as e:
             QMessageBox.warning(
-                self, "Could not save",
-                f"The default editor setting could not be written:\n{e}")
+                self, tr("could_not_save_2"),
+                tr("the_default_editor_setting_could_not").format(e=e))
             return
         self._refresh_editor_list()
 
@@ -354,16 +347,16 @@ class EditorsMixin:
                 venv_dir.mkdir(parents=True, exist_ok=True)
             except Exception as e:
                 QMessageBox.warning(
-                    self, "Venv directory error",
-                    f"Could not create {venv_dir}:\n{e}"
+                    self, tr("venv_directory_error"),
+                    tr("could_not_create").format(venv_dir=venv_dir, e=e)
                 )
                 return
 
         results = register_all(venv_dir)
         if not results:
             QMessageBox.information(
-                self, "No editors",
-                "No supported editors detected on this machine."
+                self, tr("no_editors"),
+                tr("no_supported_editors_detected_on_this")
             )
             return
 
@@ -381,6 +374,6 @@ class EditorsMixin:
                 "\n".join(f"  ✗ {r.editor_id}: {r.message}" for r in fail)
             )
         QMessageBox.information(
-            self, "Register all — Results", "\n".join(msg_parts)
+            self, tr("register_all_results"), "\n".join(msg_parts)
         )
         self._refresh_editor_list()

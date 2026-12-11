@@ -19,6 +19,7 @@ immediately and fills when the reading is done.
 """
 
 import os
+from src.utils.i18n import tr
 from pathlib import Path
 
 from PySide6.QtWidgets import (
@@ -85,7 +86,7 @@ class CodeMapDialog(QDialog):
 
     def __init__(self, parent=None, project_paths=None):
         super().__init__(parent)
-        self.setWindowTitle("🗺️ Code Map")
+        self.setWindowTitle("🗺️ " + tr("code_map"))
         # Qt.Window rather than OR-ing onto windowFlags(): a dialog that owns
         # minimise/maximise but is not an independent top-level window drags
         # the main window down with it when minimised on Windows. That was
@@ -101,12 +102,12 @@ class CodeMapDialog(QDialog):
 
         # ── target row ────────────────────────────────────────────────────
         top = QHBoxLayout()
-        top.addWidget(QLabel("Read:"))
+        top.addWidget(QLabel(tr("read_2")))
         self.target_combo = QComboBox()
         self._fill_targets(project_paths or [])
         top.addWidget(self.target_combo, 1)
 
-        self.browse_btn = QPushButton("📁  Browse…")
+        self.browse_btn = QPushButton("📁  " + tr("browse_2"))
         self.browse_btn.setObjectName("secondary")
         self.browse_btn.clicked.connect(self._browse)
         top.addWidget(self.browse_btn)
@@ -115,20 +116,19 @@ class CodeMapDialog(QDialog):
         # site-packages -- read-only, and possibly not the whole repository.
         # Telling them to clone it assumes they know what that means and that
         # git is installed. This fetches it for them.
-        self.fetch_btn = QPushButton("⬇  Download source…")
+        self.fetch_btn = QPushButton("⬇  " + tr("download_source"))
         self.fetch_btn.setObjectName("secondary")
         self.fetch_btn.setToolTip(
-            "Download VenvStudio's own source from GitHub so you can read "
-            "and edit it. About 26 MB.")
+            tr("download_venvstudio_s_own_source_from"))
         self.fetch_btn.clicked.connect(self._download_source)
         top.addWidget(self.fetch_btn)
 
-        self.scan_btn = QPushButton("🔍  Read")
+        self.scan_btn = QPushButton("🔍  " + tr("read"))
         self.scan_btn.clicked.connect(self._start_scan)
         top.addWidget(self.scan_btn)
         root.addLayout(top)
 
-        self.status = QLabel("Choose what to read, then press Read.")
+        self.status = QLabel(tr("choose_what_to_read_then_press"))
         self.status.setWordWrap(True)
         root.addWidget(self.status)
 
@@ -141,13 +141,13 @@ class CodeMapDialog(QDialog):
         _tl.setContentsMargins(0, 0, 0, 0)
         self.filter_edit = QLineEdit()
         self.filter_edit.setPlaceholderText(
-            "Filter by file or definition name…")
+            tr("filter_by_file_or_definition_name"))
         self.filter_edit.textChanged.connect(self._apply_filter)
         _tl.addWidget(self.filter_edit)
 
         _split = QSplitter(Qt.Horizontal)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Name", "Lines", "What it is for"])
+        self.tree.setHeaderLabels([tr("name_2"), tr("lines"), tr("what_it_is_for")])
         self.tree.setColumnWidth(0, 340)
         self.tree.setColumnWidth(1, 70)
         self.tree.itemSelectionChanged.connect(self._show_connections)
@@ -158,22 +158,22 @@ class CodeMapDialog(QDialog):
         _split.addWidget(self.detail)
         _split.setSizes([700, 380])
         _tl.addWidget(_split)
-        self.tabs.addTab(_tree_page, "Tree")
+        self.tabs.addTab(_tree_page, tr("tree"))
 
         self.findings = QTextEdit()
         self.findings.setReadOnly(True)
-        self.tabs.addTab(self.findings, "Findings")
+        self.tabs.addTab(self.findings, tr("findings"))
         root.addWidget(self.tabs, 1)
 
         # ── buttons ───────────────────────────────────────────────────────
         btns = QHBoxLayout()
-        self.save_btn = QPushButton("💾  Save as Markdown…")
+        self.save_btn = QPushButton("💾  " + tr("save_as_markdown"))
         self.save_btn.setObjectName("secondary")
         self.save_btn.setEnabled(False)
         self.save_btn.clicked.connect(self._save)
         btns.addWidget(self.save_btn)
         btns.addStretch()
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(self.close)
         btns.addWidget(close_btn)
         root.addLayout(btns)
@@ -214,7 +214,7 @@ class CodeMapDialog(QDialog):
         except Exception:
             _v = ""
         self.fetch_btn.setEnabled(False)
-        self.status.setText("Downloading the source…")
+        self.status.setText(tr("downloading_the_source"))
         self._fetch = _FetchWorker(str(_v), self)
         self._fetch.progress.connect(self._fetch_progress)
         self._fetch.done.connect(self._fetch_finished)
@@ -230,7 +230,7 @@ class CodeMapDialog(QDialog):
     def _fetch_finished(self, folder, err):
         self.fetch_btn.setEnabled(True)
         if not folder:
-            self.status.setText(f"Could not download the source: {err}")
+            self.status.setText(tr("could_not_download_the_source").format(err=err))
             return
         src = Path(folder) / "src"
         target = src if src.is_dir() else Path(folder)
@@ -240,8 +240,7 @@ class CodeMapDialog(QDialog):
             self.target_combo.addItem(label)
         self.target_combo.setCurrentText(label)
         self.status.setText(
-            f"Downloaded to {folder}. Press Read to map it — you can also "
-            f"open that folder in any editor.")
+            tr("downloaded_to_press_read_to_map").format(folder=folder))
 
     def _browse(self):
         d = QFileDialog.getExistingDirectory(self, "Folder to read")
@@ -256,12 +255,12 @@ class CodeMapDialog(QDialog):
     def _start_scan(self):
         root = self._targets.get(self.target_combo.currentText(), "")
         if not root or not os.path.isdir(root):
-            QMessageBox.warning(self, "Code Map",
-                                "That folder is not there any more.")
+            QMessageBox.warning(self, tr("code_map"),
+                                tr("that_folder_is_not_there_any"))
             return
         self.scan_btn.setEnabled(False)
         self.save_btn.setEnabled(False)
-        self.status.setText(f"Reading {root} …")
+        self.status.setText(tr("reading").format(root=root))
         self.tree.clear()
         self.detail.clear()
         self.findings.clear()
@@ -276,18 +275,14 @@ class CodeMapDialog(QDialog):
     def _scan_finished(self, cmap, err):
         self.scan_btn.setEnabled(True)
         if cmap is None:
-            self.status.setText(f"Could not read that folder: {err}")
+            self.status.setText(tr("could_not_read_that_folder").format(err=err))
             return
         self._cmap = cmap
         self.save_btn.setEnabled(True)
         n_defs = sum(len(f.defs) for f in cmap.files)
         drift = len([d for d in cmap.duplicates if not d["identical"]])
         self.status.setText(
-            f"{len(cmap.files)} files · {cmap.total_loc:,} lines · "
-            f"{n_defs} definitions   —   {drift} drifted duplicate(s), "
-            f"{len(cmap.shadowed)} shadowed, "
-            f"{len(cmap.twin_constants)} twin constant(s), "
-            f"{len(cmap.unreached)} with no static caller")
+            tr("files_lines_definitions_drifted_duplicate_s").format(len=len(cmap.files), total_loc=cmap.total_loc, n_defs=n_defs, drift=drift, p4=len(cmap.shadowed), p5=len(cmap.twin_constants), p6=len(cmap.unreached)))
         self._fill_tree(cmap)
         self._fill_findings(cmap)
 
@@ -406,9 +401,9 @@ class CodeMapDialog(QDialog):
         try:
             from src.core.code_map import to_markdown
             Path(path).write_text(to_markdown(self._cmap), encoding="utf-8")
-            self.status.setText(f"Saved to {path}")
+            self.status.setText(tr("saved_to").format(path=path))
         except OSError as e:
-            QMessageBox.warning(self, "Code Map", f"Could not save: {e}")
+            QMessageBox.warning(self, tr("code_map"), tr("could_not_save").format(e=e))
 
     def closeEvent(self, event):
         """Let a running scan finish before the object goes away."""

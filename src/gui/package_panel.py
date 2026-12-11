@@ -35,7 +35,7 @@ from src.utils.constants import (
     PACKAGE_CATALOG, PRESETS, COMMAND_HINTS,
     PRESET_DESCRIPTIONS, LAUNCHER_TOOLTIPS, UI_TOOLTIPS,
 )
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args, open_terminal_at
 from src.utils.platform_utils import fit_button_width as _fit_w
 
@@ -351,7 +351,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             "}"
         )
         self.env_selector.addItem(tr("select_environment"), "")
-        self.env_selector.setToolTip(UI_TOOLTIPS.get("env_selector", ""))
+        self.env_selector.setToolTip(trd(UI_TOOLTIPS, "tip", "env_selector", ""))
         self.env_selector.currentIndexChanged.connect(self._on_env_selector_changed)
         row1.addWidget(self.env_selector)
 
@@ -374,7 +374,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         self._env_bar_terminal_btn = QPushButton(f"{_term_icon()}{tr('open_terminal')}")
         self._env_bar_terminal_btn.setObjectName("secondary")
         _fit_w(self._env_bar_terminal_btn, 110)
-        self._env_bar_terminal_btn.setToolTip(UI_TOOLTIPS.get("btn_open_terminal", "Open terminal with this environment activated"))
+        self._env_bar_terminal_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_open_terminal", "Open terminal with this environment activated"))
         self._env_bar_terminal_btn.clicked.connect(self._open_terminal_here)
         self._env_bar_terminal_btn.setEnabled(False)
         row1.addWidget(self._env_bar_terminal_btn)
@@ -515,11 +515,11 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
 
         # Tab definitions — widgets built lazily on first visit
         self._tab_defs = [
-            ("launcher",  f"🚀 {tr('app_launcher')}",   None, UI_TOOLTIPS.get("tab_launch", "")),
-            ("installed", f"📦 {tr('installed')}",       None, UI_TOOLTIPS.get("tab_installed", "")),
-            ("catalog",   f"🛒 {tr('catalog')}",         None, UI_TOOLTIPS.get("tab_catalog", "")),
-            ("presets",   f"⚡ {tr('presets')}",         None, UI_TOOLTIPS.get("tab_presets", "")),
-            ("manual",    f"⌨️ {tr('manual_install')}",  None, UI_TOOLTIPS.get("tab_manual", "")),
+            ("launcher",  f"🚀 {tr('app_launcher')}",   None, trd(UI_TOOLTIPS, "tip", "tab_launch", "")),
+            ("installed", f"📦 {tr('installed')}",       None, trd(UI_TOOLTIPS, "tip", "tab_installed", "")),
+            ("catalog",   f"🛒 {tr('catalog')}",         None, trd(UI_TOOLTIPS, "tip", "tab_catalog", "")),
+            ("presets",   f"⚡ {tr('presets')}",         None, trd(UI_TOOLTIPS, "tip", "tab_presets", "")),
+            ("manual",    f"⌨️ {tr('manual_install')}",  None, trd(UI_TOOLTIPS, "tip", "tab_manual", "")),
         ]
         self._tab_built = {}
 
@@ -698,9 +698,8 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             self.output_log.clear()
             return
         if QMessageBox.question(
-                self, "Clear install history",
-                f"Forget the {_n} saved run(s) for this environment?\n\n"
-                f"The application log keeps its own copy.",
+                self, tr("clear_install_history"),
+                tr("forget_the_saved_run_s_for").format(n=_n),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
         clear_env(_env)
@@ -817,8 +816,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         else:
             cmd = f"source {p}/bin/activate"
         btn.setToolTip(
-            "🖥️ Open a terminal with this env activated.\n\n"
-            f"💡 Equivalent command ({et}):\n  {cmd}"
+            "🖥️ " + tr("open_a_terminal_with_this_env").format(et=et, cmd=cmd)
         )
 
     def _open_env_folder_here(self):
@@ -839,8 +837,8 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         _p = getattr(self, "_current_venv_path", None)
         if not _p:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, "No Environment",
-                                "Please select an environment first.")
+            QMessageBox.warning(self, tr("no_environment"),
+                                tr("please_select_an_environment_first"))
             return
         try:
             import sys as _sys
@@ -848,7 +846,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             _ok, _msg = open_folder(_p)
             if not _ok:
                 from PySide6.QtWidgets import QMessageBox
-                QMessageBox.warning(self, "Open Folder", _msg)
+                QMessageBox.warning(self, tr("open_folder"), _msg)
                 return
             _opener = ("explorer" if _sys.platform == "win32"
                        else "open" if _sys.platform == "darwin"
@@ -856,13 +854,13 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             self._show_command_hint("Open Folder", f'{_opener} "{_p}"')
         except Exception as _e:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.critical(self, "Error", f"Could not open folder:\n{_e}")
+            QMessageBox.critical(self, tr("error"), tr("could_not_open_folder").format(e=_e))
 
     def _open_terminal_here(self):
         """Open terminal with current venv activated."""
         if not hasattr(self, "_current_venv_path") or not self._current_venv_path:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, "No Environment", "Please select an environment first.")
+            QMessageBox.warning(self, tr("no_environment"), tr("please_select_an_environment_first"))
             return
         try:
             from src.utils.platform_utils import open_terminal_at, list_pipx_apps
@@ -931,7 +929,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
                 f"⚠️ [Terminal] Could not open terminal: {e}"
             )
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, "Error", f"Could not open terminal:\n{e}")
+            QMessageBox.warning(self, tr("error"), tr("could_not_open_terminal").format(e=e))
 
     def _c(self) -> dict:
         """Return current theme color palette with font hierarchy."""

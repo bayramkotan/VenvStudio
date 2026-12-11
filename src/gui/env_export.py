@@ -4,6 +4,7 @@ conda env.yml, clipboard, or JSON (moved from main_window.py).
 """
 from src.utils.platform_utils import (  # B149
     env_context as _ectx, panel_env_label as _plbl)
+from src.utils.i18n import tr
 from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
@@ -36,7 +37,7 @@ class EnvExportMixin:
         """
         name = self._get_selected_env_name()
         if not name:
-            QMessageBox.warning(self, "Warning", "No environment selected.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return None
         from src.core.pip_manager import PipManager
         venv_path = self._get_env_path(name) or (self.venv_manager.base_dir / name)
@@ -82,8 +83,8 @@ class EnvExportMixin:
         freeze = pm.freeze()
         if not freeze:
             QMessageBox.information(
-                self, "Nothing to export",
-                "This environment has no packages installed yet.")
+                self, tr("nothing_to_export"),
+                tr("this_environment_has_no_packages_installed"))
             return None, None
         py_ver = "3.12"
         try:
@@ -130,9 +131,9 @@ class EnvExportMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(freeze)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_dockerfile(self):
         freeze, py_ver = self._get_env_freeze_and_version()
@@ -163,12 +164,11 @@ class EnvExportMixin:
                 with open(req_path, "w", encoding="utf-8") as f:
                     f.write(freeze)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported:\n  📄 {filepath}\n  📄 {req_path}\n\n"
-                    f"Build: docker build -t myapp ."
+                    self, "✅ " + tr("success"),
+                    tr("exported_build_docker_build_t_myapp").format(filepath=filepath, req_path=req_path)
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_docker_compose(self):
         freeze, py_ver = self._get_env_freeze_and_version()
@@ -211,11 +211,11 @@ class EnvExportMixin:
                 with open(base / "requirements.txt", "w", encoding="utf-8") as f:
                     f.write(freeze)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported 3 files to {base}\n\nRun: docker-compose up --build"
+                    self, "✅ " + tr("success"),
+                    tr("exported_3_files_to_run_docker").format(base=base)
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_pyproject(self):
         freeze, py_ver = self._get_env_freeze_and_version()
@@ -239,9 +239,9 @@ class EnvExportMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(content)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_conda_yml(self):
         freeze, py_ver = self._get_env_freeze_and_version()
@@ -263,11 +263,11 @@ class EnvExportMixin:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(content)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported to:\n{filepath}\n\nCreate: conda env create -f environment.yml"
+                    self, "✅ " + tr("success"),
+                    tr("exported_to_create_conda_env_create").format(filepath=filepath)
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_clipboard(self):
         freeze, _ = self._get_env_freeze_and_version()
@@ -276,8 +276,8 @@ class EnvExportMixin:
         self._export_cmd("Copy package list", self._freeze_command_for_env())
         QApplication.clipboard().setText(freeze)
         count = len(freeze.strip().splitlines())
-        self.statusBar().showMessage(f"📋 {count} packages copied to clipboard!")
-        QMessageBox.information(self, "✅ Copied", f"{count} packages copied to clipboard.")
+        self.statusBar().showMessage("📋 " + tr("packages_copied_to_clipboard").format(count=count))
+        QMessageBox.information(self, "✅ " + tr("copied_2"), tr("packages_copied_to_clipboard_2").format(count=count))
 
     def _export_frozen(self):
         """Export requirements with SHA-256 hashes (--require-hashes compatible)."""
@@ -292,7 +292,7 @@ class EnvExportMixin:
         else:
             pip_exe = venv_path / "bin" / "pip"
         if not pip_exe.exists():
-            QMessageBox.warning(self, "Error", "pip not found in this environment.")
+            QMessageBox.warning(self, tr("error"), tr("pip_not_found_in_this_environment"))
             return
 
         # Step 1: get plain freeze list
@@ -303,10 +303,10 @@ class EnvExportMixin:
             )
             freeze_lines = [l for l in result.stdout.strip().splitlines() if l and not l.startswith("#")]
         except Exception as e:
-            QMessageBox.critical(self, "Error", str(e))
+            QMessageBox.critical(self, tr("error"), str(e))
             return
         if not freeze_lines:
-            QMessageBox.information(self, "Info", "No packages installed.")
+            QMessageBox.information(self, tr("info"), tr("no_packages_installed"))
             return
         self._export_cmd(
             "Export requirements-frozen.txt",
@@ -314,8 +314,8 @@ class EnvExportMixin:
 
         # Step 2: download wheels into tmp dir and hash them
         progress = QMessageBox(self)
-        progress.setWindowTitle("Generating Hashes")
-        progress.setText(f"Downloading {len(freeze_lines)} packages to compute hashes...\nThis may take a moment.")
+        progress.setWindowTitle(tr("generating_hashes"))
+        progress.setText(tr("downloading_packages_to_compute_hashes_this").format(len=len(freeze_lines)))
         progress.setStandardButtons(QMessageBox.NoButton)
         progress.show()
         from PySide6.QtWidgets import QApplication
@@ -368,9 +368,9 @@ class EnvExportMixin:
                 msg = f"Exported {len(freeze_lines)} packages to:\n{filepath}"
                 if failed:
                     msg += f"\n\n⚠️ {len(failed)} package(s) could not be hashed (marked in file)."
-                QMessageBox.information(self, "✅ Success", msg)
+                QMessageBox.information(self, "✅ " + tr("success"), msg)
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
 
 
@@ -404,7 +404,7 @@ class EnvExportMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 

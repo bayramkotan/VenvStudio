@@ -83,7 +83,7 @@ class PythonDownloadDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("⬇️ Download Python")
+        self.setWindowTitle("⬇️ " + tr("download_python"))
         self.setMinimumSize(550, 420)
         self._versions = []
         self._setup_ui()
@@ -94,7 +94,7 @@ class PythonDownloadDialog(QDialog):
 
         # Header
         header = QLabel(
-            "Download standalone Python builds for local use"
+            tr("download_standalone_python_builds_for_local")
         )
         header.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         header.setWordWrap(True)
@@ -102,7 +102,7 @@ class PythonDownloadDialog(QDialog):
 
         # ── Mirror selector ─────────────────────────────────────────
         mirror_row = QHBoxLayout()
-        mirror_label = QLabel("🌐 Source:")
+        mirror_label = QLabel("🌐 " + tr("source_2"))
         mirror_label.setStyleSheet(f"color: {self._c()['fg']}; font-size: {self._c()['fs_base']}px;")
         mirror_row.addWidget(mirror_label)
 
@@ -130,7 +130,7 @@ class PythonDownloadDialog(QDialog):
         mirror_row.addWidget(self.mirror_combo, 1)
 
         self.refetch_btn = QPushButton("🔄")
-        self.refetch_btn.setToolTip("Re-fetch versions from selected source")
+        self.refetch_btn.setToolTip(tr("re_fetch_versions_from_selected_source"))
         self.refetch_btn.setFixedWidth(36)
         self.refetch_btn.clicked.connect(self._fetch_versions)
         mirror_row.addWidget(self.refetch_btn)
@@ -140,7 +140,7 @@ class PythonDownloadDialog(QDialog):
         self.custom_url_row = QWidget()
         custom_layout = QHBoxLayout(self.custom_url_row)
         custom_layout.setContentsMargins(0, 0, 0, 0)
-        cu_label = QLabel("🔗 URL:")
+        cu_label = QLabel("🔗 " + tr("url"))
         cu_label.setStyleSheet(f"color: {self._c()['fg']}; font-size: {self._c()['fs_base']}px;")
         custom_layout.addWidget(cu_label)
         self.custom_url_input = QLineEdit()
@@ -181,7 +181,7 @@ class PythonDownloadDialog(QDialog):
         layout.addWidget(self.version_list)
 
         # Progress
-        self.progress_label = QLabel("Fetching available versions...")
+        self.progress_label = QLabel(tr("fetching_available_versions"))
         self.progress_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         layout.addWidget(self.progress_label)
 
@@ -199,8 +199,7 @@ class PythonDownloadDialog(QDialog):
         else:
             system_dir = "/usr/local/bin"
         loc_label = QLabel(
-            f"🖥️ System location: {system_dir}\n"
-            f"👤 User location: {user_dir}"
+            "🖥️ " + tr("system_location_user_location").format(system_dir=system_dir, user_dir=user_dir)
         )
         loc_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         loc_label.setWordWrap(True)
@@ -209,19 +208,19 @@ class PythonDownloadDialog(QDialog):
         # Buttons
         btn_layout = QHBoxLayout()
 
-        self.download_btn = QPushButton("👤 User Install")
-        self.download_btn.setToolTip("Install to VenvStudio pythons folder (no admin)")
+        self.download_btn = QPushButton("👤 " + tr("user_install"))
+        self.download_btn.setToolTip(tr("install_to_venvstudio_pythons_folder_no"))
         self.download_btn.setEnabled(False)
         self.download_btn.clicked.connect(lambda: self._start_download("user"))
         btn_layout.addWidget(self.download_btn)
 
-        self.system_download_btn = QPushButton("🖥️ System Install")
-        self.system_download_btn.setToolTip("Install to Program Files (admin required)")
+        self.system_download_btn = QPushButton("🖥️ " + tr("system_install"))
+        self.system_download_btn.setToolTip(tr("install_to_program_files_admin_required"))
         self.system_download_btn.setEnabled(False)
         self.system_download_btn.clicked.connect(lambda: self._start_download("system"))
         btn_layout.addWidget(self.system_download_btn)
 
-        self.remove_btn = QPushButton("🗑️ Remove")
+        self.remove_btn = QPushButton("🗑️ " + tr("remove_2"))
         self.remove_btn.setObjectName("danger")
         self.remove_btn.setEnabled(False)
         self.remove_btn.clicked.connect(self._remove_selected)
@@ -229,7 +228,7 @@ class PythonDownloadDialog(QDialog):
 
         btn_layout.addStretch()
 
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(self.accept)
         btn_layout.addWidget(close_btn)
 
@@ -265,7 +264,7 @@ class PythonDownloadDialog(QDialog):
 
         # Re-fetch unless custom (without URL yet)
         if mirror == "custom" and not self._get_current_custom_url():
-            self.progress_label.setText("Enter a URL above, then press 🔄")
+            self.progress_label.setText(tr("enter_a_url_above_then_press"))
             self.version_list.clear()
             return
 
@@ -289,7 +288,7 @@ class PythonDownloadDialog(QDialog):
 
         # Reset UI
         self.progress_bar.setRange(0, 0)
-        self.progress_label.setText(f"Fetching versions from {mirror}...")
+        self.progress_label.setText(tr("fetching_versions_from").format(mirror=mirror))
         self.version_list.clear()
 
         # For custom, no fallbacks (the user picked that URL deliberately)
@@ -307,7 +306,7 @@ class PythonDownloadDialog(QDialog):
         self.progress_bar.setValue(100)
 
         if not versions:
-            self.progress_label.setText("❌ Could not fetch versions. Check your internet connection.")
+            self.progress_label.setText("❌ " + tr("could_not_fetch_versions_check_your"))
             return
 
         # Also get installed versions
@@ -330,7 +329,7 @@ class PythonDownloadDialog(QDialog):
                 item.setForeground(QColor(self._c()['success']))
             self.version_list.addItem(item)
 
-        self.progress_label.setText(f"Found {len(versions)} available versions.")
+        self.progress_label.setText(tr("found_available_versions").format(len=len(versions)))
         self.download_btn.setEnabled(True)
         self.system_download_btn.setEnabled(True)
 
@@ -384,11 +383,8 @@ class PythonDownloadDialog(QDialog):
                 target_dir = f"/opt/python/{version}"
 
             confirm = QMessageBox.question(
-                self, "🖥️ System Install",
-                f"Install Python {version} to:\n\n"
-                f"  📂 {target_dir}\n\n"
-                f"This requires {'admin' if plat == 'windows' else 'sudo'} permission.\n"
-                f"Continue?",
+                self, "🖥️ " + tr("system_install"),
+                tr("install_python_to_this_requires_permission").format(version=version, target_dir=target_dir, p2='admin' if plat == 'windows' else 'sudo'),
                 QMessageBox.Yes | QMessageBox.No
             )
             if confirm != QMessageBox.Yes:
@@ -413,13 +409,13 @@ class PythonDownloadDialog(QDialog):
                 self._move_to_system(message)
             else:
                 self.progress_bar.setValue(100)
-                self.progress_label.setText("✅ Download complete!")
-                QMessageBox.information(self, "✅ Success", f"Python installed to:\n{message}")
+                self.progress_label.setText("✅ " + tr("download_complete"))
+                QMessageBox.information(self, "✅ " + tr("success"), tr("python_installed_to").format(message=message))
                 self._fetch_versions()
         else:
             self.progress_bar.setValue(0)
-            self.progress_label.setText(f"❌ Download failed")
-            QMessageBox.critical(self, "Error", f"Download failed:\n{message}")
+            self.progress_label.setText("❌ " + tr("download_failed"))
+            QMessageBox.critical(self, tr("error"), tr("download_failed_2").format(message=message))
             self.download_btn.setEnabled(True)
             self.system_download_btn.setEnabled(True)
 
@@ -436,7 +432,7 @@ class PythonDownloadDialog(QDialog):
         from src.core.python_downloader import get_python_exe
         exe = get_python_exe(source)
         if not exe:
-            QMessageBox.critical(self, "Error", "Could not find python executable in downloaded files.")
+            QMessageBox.critical(self, tr("error"), tr("could_not_find_python_executable_in_2"))
             return
 
         try:
@@ -462,7 +458,7 @@ class PythonDownloadDialog(QDialog):
         else:  # linux
             target = Path(f"/opt/python/{ver}")
 
-        self.progress_label.setText(f"Installing to {target}...")
+        self.progress_label.setText(tr("installing_to").format(target=target))
 
         # B255 (the open half of F222). N82 gave the download and the removal
         # a banner; moving a downloaded Python into a system directory stayed
@@ -495,8 +491,8 @@ class PythonDownloadDialog(QDialog):
         except Exception as e:
             self.progress_bar.setRange(0, 100)
             self.progress_bar.setValue(0)
-            self.progress_label.setText("❌ System install failed")
-            QMessageBox.critical(self, "Error", f"System install failed:\n{e}")
+            self.progress_label.setText("❌ " + tr("system_install_failed"))
+            QMessageBox.critical(self, tr("error"), tr("system_install_failed_2").format(e=e))
 
     def _system_install_windows(self, actual_source, target, ver, source):
         """Windows system install via PowerShell admin elevation."""
@@ -632,11 +628,10 @@ echo "OK"
         """Show success message after system install."""
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(100)
-        self.progress_label.setText("✅ System install complete!")
+        self.progress_label.setText("✅ " + tr("system_install_complete"))
         QMessageBox.information(
-            self, "✅ Success",
-            f"Python {ver} installed to:\n{target}{extra_note}\n\n"
-            f"You may want to add it to PATH or use 'Set System Default'."
+            self, "✅ " + tr("success"),
+            tr("python_installed_to_you_may_want").format(ver=ver, target=target, extra_note=extra_note)
         )
         self._fetch_versions()
 
@@ -650,8 +645,8 @@ echo "OK"
         version = version_info["version"]
 
         confirm = QMessageBox.question(
-            self, "Remove Python",
-            f"Remove Python {version}?\nThis will delete the standalone installation.",
+            self, tr("remove_python"),
+            tr("remove_python_this_will_delete_the").format(version=version),
             QMessageBox.Yes | QMessageBox.No
         )
         if confirm != QMessageBox.Yes:

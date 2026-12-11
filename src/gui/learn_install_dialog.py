@@ -11,6 +11,7 @@ Options:
 Returns a decision describing the target env (existing path OR new env spec).
 """
 from __future__ import annotations
+from src.utils.i18n import tr
 from pathlib import Path
 from typing import List, Optional
 
@@ -73,7 +74,7 @@ class LearnInstallDialog(QDialog):
         self._c = colors or self._default_colors()
         self.decision: Optional[LearnInstallDecision] = None  # set on accept
 
-        self.setWindowTitle("Install Packages")
+        self.setWindowTitle(tr("install_packages"))
         self.setMinimumSize(560, 460)
         self._setup_ui()
 
@@ -97,7 +98,7 @@ class LearnInstallDialog(QDialog):
         layout.setSpacing(14)
 
         # ── Header ─────────────────────────────────────────────────
-        header_lbl = QLabel(f"Install {len(self._packages)} package(s)")
+        header_lbl = QLabel(tr("install_package_s").format(len=len(self._packages)))
         header_lbl.setStyleSheet(
             f"color: {c['fg']}; font-size: 18px; font-weight: bold; border: none;"
         )
@@ -121,9 +122,7 @@ class LearnInstallDialog(QDialog):
         )
         if self._is_pipx_friendly:
             pipx_lbl = QLabel(
-                "💡 One or more of these packages are standalone CLI tools. "
-                "Consider installing with <b>pipx</b> for system-wide access "
-                "without polluting a venv."
+                "💡 " + tr("one_or_more_of_these_packages")
             )
             pipx_lbl.setWordWrap(True)
             pipx_lbl.setStyleSheet(
@@ -134,7 +133,7 @@ class LearnInstallDialog(QDialog):
             layout.addWidget(pipx_lbl)
 
         # ── Choice header ──────────────────────────────────────────
-        choice_lbl = QLabel("Where should we install?")
+        choice_lbl = QLabel(tr("where_should_we_install"))
         choice_lbl.setStyleSheet(
             f"color: {c['fg']}; font-size: 14px; font-weight: bold; "
             f"border: none; padding-top: 6px;"
@@ -149,7 +148,7 @@ class LearnInstallDialog(QDialog):
 
         # Radio: Pick from existing env (dropdown)
         pick_row = QHBoxLayout()
-        self.rb_pick = QRadioButton("Install into existing env:")
+        self.rb_pick = QRadioButton(tr("install_into_existing_env"))
         self.rb_pick.setStyleSheet(self._radio_style())
         self.rb_pick.setChecked(True)
         self._group.addButton(self.rb_pick, 2)
@@ -173,7 +172,7 @@ class LearnInstallDialog(QDialog):
         layout.addWidget(self.env_dropdown)
 
         # Radio: Create new env
-        self.rb_new = QRadioButton("➕ Create a new env:")
+        self.rb_new = QRadioButton("➕ " + tr("create_a_new_env"))
         self.rb_new.setStyleSheet(self._radio_style())
         self._group.addButton(self.rb_new, 3)
         layout.addWidget(self.rb_new)
@@ -192,23 +191,23 @@ class LearnInstallDialog(QDialog):
         )
 
         self.new_name_input = QLineEdit()
-        self.new_name_input.setPlaceholderText("e.g. ml-project")
+        self.new_name_input.setPlaceholderText(tr("e_g_ml_project"))
         self.new_name_input.setStyleSheet(_input_style)
         self.new_name_input.textEdited.connect(lambda _: self.rb_new.setChecked(True))
-        _new_form.addRow("Name:", self.new_name_input)
+        _new_form.addRow(tr("name_2") + ":", self.new_name_input)
 
         self.new_type_combo = QComboBox()
         self.new_type_combo.setStyleSheet(_input_style)
         for _t in ("venv", "uv", "conda", "poetry"):
             self.new_type_combo.addItem(_t, _t)
         self.new_type_combo.currentIndexChanged.connect(lambda _: self.rb_new.setChecked(True))
-        _new_form.addRow("Type:", self.new_type_combo)
+        _new_form.addRow(tr("type") + ":", self.new_type_combo)
 
         layout.addWidget(_new_form_widget)
 
         # Radio: pipx (only if friendly)
         if self._is_pipx_friendly:
-            self.rb_pipx = QRadioButton("📦 Install as pipx app (isolated, system-wide)")
+            self.rb_pipx = QRadioButton("📦 " + tr("install_as_pipx_app_isolated_system"))
             self.rb_pipx.setStyleSheet(self._radio_style())
             self._group.addButton(self.rb_pipx, 4)
             layout.addWidget(self.rb_pipx)
@@ -218,7 +217,7 @@ class LearnInstallDialog(QDialog):
         layout.addStretch()
 
         # ── Options row ────────────────────────────────────────────
-        self.switch_check = QCheckBox("Switch to Packages tab after install")
+        self.switch_check = QCheckBox(tr("switch_to_packages_tab_after_install"))
         self.switch_check.setChecked(True)
         self.switch_check.setStyleSheet(
             f"QCheckBox {{ color: {c['fg_muted']}; font-size: 13px; }}"
@@ -234,9 +233,9 @@ class LearnInstallDialog(QDialog):
         btn_row = QHBoxLayout()
 
         # Copy Command button (left side — utility action)
-        copy_btn = QPushButton("📋 Copy Command")
+        copy_btn = QPushButton("📋 " + tr("copy_command"))
         copy_btn.setFixedHeight(34)
-        copy_btn.setToolTip("Copy the install command to clipboard")
+        copy_btn.setToolTip(tr("copy_install_command_tip"))
         copy_btn.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {c['fg_muted']}; "
             f"border: 1px solid {c['border']}; border-radius: 6px; padding: 0 14px; "
@@ -248,7 +247,7 @@ class LearnInstallDialog(QDialog):
 
         btn_row.addStretch()
 
-        cancel_btn = QPushButton("Cancel")
+        cancel_btn = QPushButton(tr("cancel"))
         cancel_btn.setFixedHeight(34)
         cancel_btn.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {c['fg_muted']}; "
@@ -259,7 +258,7 @@ class LearnInstallDialog(QDialog):
         cancel_btn.clicked.connect(self.reject)
         btn_row.addWidget(cancel_btn)
 
-        self.install_btn = QPushButton(f"⬇ Install to selected")
+        self.install_btn = QPushButton("⬇ " + tr("install_to_selected"))
         self.install_btn.setFixedHeight(34)
         self.install_btn.setStyleSheet(
             f"QPushButton {{ background: {c['accent']}; color: {c['accent_fg']}; "
@@ -355,7 +354,7 @@ class LearnInstallDialog(QDialog):
         sender = self.sender()
         if sender is not None:
             original_text = sender.text()
-            sender.setText("✓ Copied!")
+            sender.setText("✓ " + tr("copied"))
             sender.setEnabled(False)
             from PySide6.QtCore import QTimer
             QTimer.singleShot(

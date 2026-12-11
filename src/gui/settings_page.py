@@ -284,7 +284,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         """Return a small 'Reset' QPushButton for a settings section."""
         btn = QPushButton(f"↩ {label}")
         btn.setObjectName("secondary")
-        btn.setToolTip(f"Reset {label.lower()} to defaults")
+        btn.setToolTip(tr("reset_to_defaults").format(p0=label.lower()))
         btn.clicked.connect(callback)
         return btn
 
@@ -391,11 +391,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # ── 1. APPEARANCE ──
         layout.addWidget(self._make_group_title_row(
             f"🎨 {tr('appearance')}",
-            "Control the visual look of VenvStudio: theme, fonts, and display scaling.\n"
-            "• Theme: Switch between dark/light colour schemes\n"
-            "• Fonts: Set separate sizes for headings, UI elements and detail labels\n"
-            "• Changes take effect immediately (no restart needed)",
-            "Reset Appearance", self._reset_appearance,
+            tr("settings_appearance_desc"),
+            tr("reset_appearance"), self._reset_appearance,
         ))
         appearance_group = QGroupBox()
         appearance_layout = QVBoxLayout()
@@ -437,16 +434,14 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.theme_combo.currentIndexChanged.connect(self._on_theme_live_preview)
         theme_row.addWidget(self.theme_combo, 1)
         # F55: the fourteen built-in themes are somebody else's taste.
-        self.theme_edit_btn = QPushButton("🎛️  Customise…")
+        self.theme_edit_btn = QPushButton("🎛️  " + tr("customise"))
         self.theme_edit_btn.setObjectName("secondary")
         self.theme_edit_btn.setFixedHeight(ROW_H)
         self.theme_edit_btn.setToolTip(
-            "Start from any theme and change the colours yourself.\n"
-            "The window updates as you go, and the result can be "
-            "exported as a .json file.")
+            tr("start_from_any_theme_and_change"))
         self.theme_edit_btn.clicked.connect(self._open_theme_editor)
         theme_row.addWidget(self.theme_edit_btn)
-        appearance_layout.addWidget(_make_row(f"{tr('theme')}:", theme_row))
+        appearance_layout.addWidget(_make_row(tr("theme"), theme_row))
 
         # F55: density. Deliberately next to the theme and above the font
         # controls, because it is the other half of "how much fits on
@@ -459,17 +454,19 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         for _did, _dlabel in DENSITY_OPTIONS:
             self.density_combo.addItem(_dlabel, _did)
         self.density_combo.setToolTip(
-            "How much space around rows, buttons and panels.\n"
-            "Font size is set separately below.")
+            tr("how_much_space_around_rows_buttons"))
         self.density_combo.currentIndexChanged.connect(self._on_density_changed)
         _dens_row.addWidget(self.density_combo, 1)
-        appearance_layout.addWidget(_make_row("Spacing:", _dens_row))
+        appearance_layout.addWidget(_make_row(tr("spacing"), _dens_row))
 
         # ── 3-Level Font System ──
+        # The label and the hint are built here and handed to _make_row()
+        # further down, which is why extract.py did not see them: they go
+        # through the dictionaries by name instead. N29 phase 2b.
         font_levels = [
-            ("primary",   "🔤 Headings",   "Page titles, section headers, group labels",        22),
-            ("secondary", "🔡 UI & Menus",  "Buttons, menus, tables, inputs, normal text",       13),
-            ("tertiary",  "🔹 Details",     "Info labels, hints, status text, tooltips",         11),
+            ("primary",   tr("font_headings"), tr("font_headings_hint"),  22),
+            ("secondary", tr("font_ui"),       tr("font_ui_hint"),        13),
+            ("tertiary",  tr("font_details"),  tr("font_details_hint"),   11),
         ]
         for level_id, label, hint, default_size in font_levels:
             row = QHBoxLayout()
@@ -513,16 +510,16 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
         # Reset Fonts button
         reset_row = QHBoxLayout()
-        reset_font_btn = QPushButton("↩️ Reset Fonts to Default")
+        reset_font_btn = QPushButton("↩️ " + tr("reset_fonts_to_default"))
         reset_font_btn.setObjectName("secondary")
-        reset_font_btn.setToolTip("Reset all font settings to system defaults")
+        reset_font_btn.setToolTip(tr("reset_all_font_settings_to_system"))
         reset_font_btn.clicked.connect(self._reset_fonts)
         reset_row.addWidget(reset_font_btn)
         reset_row.addStretch()
         appearance_layout.addLayout(reset_row)
 
         # UI Scale info
-        scale_label = QLabel("UI scaling follows your system display settings.")
+        scale_label = QLabel(tr("ui_scaling_follows_your_system_display"))
         scale_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         appearance_layout.addWidget(scale_label)
 
@@ -534,13 +531,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # ── 2. LANGUAGE ──
         layout.addWidget(self._make_group_title_row(
             f"🌍 {tr('language')}",
-            "Change the interface language of VenvStudio.\n"
-            "• Enable the checkbox to unlock the language selector\n"
-            "• 11 languages supported: EN, TR, DE, FR, ES, PT, RU, ZH, JA, KO, AR\n"
-            "• Takes effect when you press Save Settings, which then offers to restart\n"
-            "• The Learn pages are fully translated; the rest of the interface is "
-            "still being translated screen by screen",
-            "Reset Language", self._reset_language,
+            tr("settings_language_desc"),
+            tr("reset_language"), self._reset_language,
         ))
         lang_group = QGroupBox()
         lang_layout = QFormLayout()
@@ -572,12 +564,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # ── 3. PYTHON VERSIONS ──
         layout.addWidget(self._make_group_title_row(
             f"🐍 {tr('python_versions')}",
-            "Manage Python installations used for creating virtual environments.\n"
-            "• Scan: Auto-detect all Python versions on your system\n"
-            "• Add Custom Path: Register a Python executable not found by scan\n"
-            "• Download Python: Fetch a standalone Python from python-build-standalone\n"
-            "• Set as default: The selected Python is used when creating new environments\n"
-            "• Verify pip & venv: Check modules are present and functional",
+            tr("settings_python_desc"),
         ))
         python_group = QGroupBox()
         python_layout = QVBoxLayout()
@@ -591,7 +578,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # Python versions table
         self.python_table = QTableWidget()
         self.python_table.setColumnCount(3)
-        self.python_table.setHorizontalHeaderLabels(["Version", "Path", "Source"])
+        self.python_table.setHorizontalHeaderLabels([tr("version"), tr("path"), tr("source")])
         self.python_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
         self.python_table.setColumnWidth(0, 100)
         self.python_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -610,9 +597,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # Python action buttons
         py_btn_layout = QHBoxLayout()
 
-        download_py_btn = QPushButton("⬇️ Download Python")
+        download_py_btn = QPushButton("⬇️ " + tr("download_python"))
         download_py_btn.setObjectName("secondary")
-        download_py_btn.setToolTip("Download standalone Python from python-build-standalone")
+        download_py_btn.setToolTip(tr("download_standalone_python_from_python_build"))
         download_py_btn.clicked.connect(self._download_python)
         py_btn_layout.addWidget(download_py_btn)
 
@@ -631,21 +618,21 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         remove_py_btn.clicked.connect(self._remove_custom_python)
         py_btn_layout.addWidget(remove_py_btn)
 
-        set_user_btn = QPushButton("👤 Set User Default")
+        set_user_btn = QPushButton("👤 " + tr("set_user_default"))
         set_user_btn.setObjectName("secondary")
-        set_user_btn.setToolTip("Add selected Python to User PATH (no admin required)")
+        set_user_btn.setToolTip(tr("add_selected_python_to_user_path"))
         set_user_btn.clicked.connect(lambda: self._set_python_default("user"))
         py_btn_layout.addWidget(set_user_btn)
 
-        set_system_btn = QPushButton("🖥️ Set System Default")
+        set_system_btn = QPushButton("🖥️ " + tr("set_system_default"))
         set_system_btn.setObjectName("secondary")
-        set_system_btn.setToolTip("Add selected Python to System PATH (requires admin)")
+        set_system_btn.setToolTip(tr("add_selected_python_to_system_path"))
         set_system_btn.clicked.connect(lambda: self._set_python_default("system"))
         py_btn_layout.addWidget(set_system_btn)
 
-        verify_btn = QPushButton("🔍 Verify pip & venv")
+        verify_btn = QPushButton("🔍 " + tr("verify_pip_venv"))
         verify_btn.setObjectName("secondary")
-        verify_btn.setToolTip("Check if pip and venv are installed and working for selected Python")
+        verify_btn.setToolTip(tr("check_if_pip_and_venv_are"))
         verify_btn.clicked.connect(self._verify_pip_venv)
         py_btn_layout.addWidget(verify_btn)
 
@@ -674,10 +661,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # ── 4. PATHS ──
         layout.addWidget(self._make_group_title_row(
             f"📂 {tr('paths')}",
-            "Configure where VenvStudio stores virtual environments.\n"
-            "• Environment Directory: All new venvs are created inside this folder\n"
-            "• Browse: Pick any folder on your system\n"
-            "• Reset: Restore the default location (~/.venvstudio/envs)",
+            tr("settings_paths_desc"),
         ))
         paths_group = QGroupBox()
         paths_layout = QFormLayout()
@@ -689,21 +673,21 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.venv_dir_input.setReadOnly(True)
         venv_dir_layout.addWidget(self.venv_dir_input, 1)
 
-        browse_btn = QPushButton("Browse...")
+        browse_btn = QPushButton(tr("browse_3"))
         browse_btn.setObjectName("secondary")
         _fit_w(browse_btn, 100)
         browse_btn.clicked.connect(self._browse_venv_dir)
         venv_dir_layout.addWidget(browse_btn)
 
-        reset_dir_btn = QPushButton("Reset")
+        reset_dir_btn = QPushButton(tr("reset"))
         reset_dir_btn.setObjectName("secondary")
         _fit_w(reset_dir_btn, 70)
         reset_dir_btn.clicked.connect(self._reset_venv_dir)
         venv_dir_layout.addWidget(reset_dir_btn)
 
-        paths_layout.addRow("Environment Directory:", venv_dir_layout)
+        paths_layout.addRow(tr("environment_directory") + ":", venv_dir_layout)
 
-        path_info = QLabel("All new virtual environments will be created in this directory.")
+        path_info = QLabel(tr("all_new_virtual_environments_will_be"))
         path_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         paths_layout.addRow("", path_info)
 
@@ -711,12 +695,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         from src.utils.constants import DEFAULT_SHARED_CACHE_DIR
 
         _cache_header = QHBoxLayout()
-        self.shared_cache_cb = QCheckBox("Enable shared package cache (pip / uv)")
+        self.shared_cache_cb = QCheckBox(tr("enable_shared_package_cache_pip_uv"))
         self.shared_cache_cb.setToolTip(
-            "When enabled, pip and uv will use a single shared download cache.\n"
-            "Downloaded packages are stored here and reused across all pip/uv environments,\n"
-            "saving bandwidth and speeding up installs.\n\n"
-            "Only applies to pip and uv environments — conda/poetry/pipx are unaffected."
+            tr("when_enabled_pip_and_uv_will")
         )
         _cache_header.addWidget(self.shared_cache_cb)
         _cache_header.addStretch()
@@ -729,33 +710,32 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.shared_cache_input.setEnabled(False)
         _cache_path_layout.addWidget(self.shared_cache_input, 1)
 
-        self._cache_browse_btn = QPushButton("Browse...")
+        self._cache_browse_btn = QPushButton(tr("browse_3"))
         self._cache_browse_btn.setObjectName("secondary")
         _fit_w(self._cache_browse_btn, 100)
         self._cache_browse_btn.setEnabled(False)
         self._cache_browse_btn.clicked.connect(self._browse_cache_dir)
         _cache_path_layout.addWidget(self._cache_browse_btn)
 
-        self._cache_reset_btn = QPushButton("Reset")
+        self._cache_reset_btn = QPushButton(tr("reset"))
         self._cache_reset_btn.setObjectName("secondary")
         _fit_w(self._cache_reset_btn, 70)
         self._cache_reset_btn.setEnabled(False)
         self._cache_reset_btn.clicked.connect(self._reset_cache_dir)
         _cache_path_layout.addWidget(self._cache_reset_btn)
 
-        self._cache_clear_btn = QPushButton("Clear Cache")
+        self._cache_clear_btn = QPushButton(tr("clear_cache"))
         self._cache_clear_btn.setObjectName("danger")
         _fit_w(self._cache_clear_btn, 130)
         self._cache_clear_btn.setEnabled(False)
-        self._cache_clear_btn.setToolTip("Delete all cached packages from the shared cache directory.")
+        self._cache_clear_btn.setToolTip(tr("delete_all_cached_packages_from_the"))
         self._cache_clear_btn.clicked.connect(self._clear_cache_dir)
         _cache_path_layout.addWidget(self._cache_clear_btn)
 
-        paths_layout.addRow("Cache Directory:", _cache_path_layout)
+        paths_layout.addRow(tr("cache_directory") + ":", _cache_path_layout)
 
         _cache_note = QLabel(
-            "Shared cache speeds up repeated installs and saves disk space on downloads. "
-            "pip/uv environments only — conda, poetry, pipx, hatch, pdm and pixi are not affected."
+            tr("shared_cache_speeds_up_repeated_installs")
         )
         _cache_note.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         _cache_note.setWordWrap(True)
@@ -774,25 +754,19 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.pipx_py_cb = QCheckBox()
         self.pipx_py_cb.setChecked(False)
         self.pipx_py_cb.setToolTip(
-            "Tick to change the pipx interpreter.\n"
-            "Locked by default so scrolling cannot alter it by accident."
+            tr("tick_to_change_the_pipx_interpreter")
         )
         self.pipx_py_cb.toggled.connect(
             lambda on: self.pipx_python_combo.setEnabled(on))
         _pipx_py_layout.addWidget(self.pipx_py_cb)
-        _pipx_py_layout.addWidget(QLabel("pipx Python:"))
+        _pipx_py_layout.addWidget(QLabel(tr("pipx_python")))
 
         self.pipx_python_combo = _RefreshOnOpenComboBox(
             lambda: self._load_pipx_python_choices())
         self.pipx_python_combo.setEnabled(False)
-        self.pipx_python_combo.addItem("System default", "")
+        self.pipx_python_combo.addItem(tr("system_default_2"), "")
         self.pipx_python_combo.setToolTip(
-            "Python used when pipx installs an app "
-            "(pipx install --python ...).\n"
-            "pipx gives every app its own environment, so this is the "
-            "default for new installs.\n"
-            "Useful when the newest Python is ahead of the packages you "
-            "need."
+            tr("python_used_when_pipx_installs_an")
         )
         self.pipx_python_combo.currentIndexChanged.connect(
             self._on_pipx_python_changed)
@@ -803,9 +777,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         paths_layout.addRow(_pipx_py_layout)
 
         _pipx_py_note = QLabel(
-            "Applies to apps installed into the pipx environment from now "
-            "on. Existing apps keep the Python they were installed with. "
-            "Deleting the pipx environment no longer resets this choice."
+            tr("applies_to_apps_installed_into_the")
         )
         _pipx_py_note.setStyleSheet(
             f"color: {self._c()['fg_muted']}; "
@@ -817,26 +789,23 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self._load_pipx_python_choices()
 
         # ── Conda Mirrors ───────────────────────────────────────────────
-        _mirror_label = QLabel("Conda Mirrors:")
+        _mirror_label = QLabel(tr("conda_mirrors"))
         _mirror_box = QVBoxLayout()
 
         self.conda_mirror_list = QListWidget()
         self.conda_mirror_list.setFixedHeight(120)
         self.conda_mirror_list.setToolTip(
-            "conda-forge mirrors, tried top to bottom.\n"
-            "All mirrors serve the same packages — only the download "
-            "server differs.\n"
-            "Put the fastest one for your network first."
+            tr("conda_forge_mirrors_tried_top_to")
         )
         _mirror_box.addWidget(self.conda_mirror_list)
 
         _mirror_btns = QHBoxLayout()
         for _txt, _w, _fn, _obj in (
-            ("Add...", 110, self._add_conda_mirror, "secondary"),
-            ("Move Up", 110, self._move_conda_mirror_up, "secondary"),
-            ("Move Down", 120, self._move_conda_mirror_down, "secondary"),
-            ("Remove", 110, self._remove_conda_mirror, "secondary"),
-            ("Defaults", 110, self._reset_conda_mirrors, "secondary"),
+            (tr("add") + "...", 110, self._add_conda_mirror, "secondary"),
+            (tr("move_up"), 110, self._move_conda_mirror_up, "secondary"),
+            (tr("move_down"), 120, self._move_conda_mirror_down, "secondary"),
+            (tr("remove_2"), 110, self._remove_conda_mirror, "secondary"),
+            (tr("defaults"), 110, self._reset_conda_mirrors, "secondary"),
         ):
             _b = QPushButton(_txt)
             _b.setObjectName(_obj)
@@ -850,10 +819,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         paths_layout.addRow(_mirror_label, _mirror_box)
 
         _mirror_note = QLabel(
-            "Used for conda environments only. Tried in order — if one is "
-            "slow or serves broken metadata, VenvStudio moves to the next. "
-            "During an install you can also press Skip Mirror to jump "
-            "ahead immediately."
+            tr("used_for_conda_environments_only_tried")
         )
         _mirror_note.setStyleSheet(
             f"color: {self._c()['fg_muted']}; "
@@ -874,16 +840,14 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         )
         paths_layout.addRow(_pm_sep)
 
-        _pm_title = QLabel("📦 Package Manager Custom Paths")
+        _pm_title = QLabel("📦 " + tr("package_manager_custom_paths"))
         _pm_title.setStyleSheet(
             f"color: {self._c()['fg']}; font-size: {self._c()['fs_small']}px; font-weight: bold;"
         )
         paths_layout.addRow(_pm_title)
 
         _pm_desc = QLabel(
-            "By default, each tool stores environments in its own standard location. "
-            "Enable a row to override that location — the tool will be directed to "
-            "use your chosen path instead."
+            tr("by_default_each_tool_stores_environments")
         )
         _pm_desc.setWordWrap(True)
         _pm_desc.setStyleSheet(
@@ -917,13 +881,13 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
                 edit.setText(_saved_path)
             row.addWidget(edit, 1)
 
-            browse_btn = QPushButton("Browse…")
+            browse_btn = QPushButton(tr("browse_2"))
             browse_btn.setObjectName("secondary")
             _fit_w(browse_btn, 90)
             browse_btn.setEnabled(False)
             row.addWidget(browse_btn)
 
-            reset_btn = QPushButton("Reset")
+            reset_btn = QPushButton(tr("reset"))
             reset_btn.setObjectName("secondary")
             _fit_w(reset_btn, 65)
             reset_btn.setEnabled(False)
@@ -971,8 +935,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
                 self.config.set(config_key_path, _t)
                 self.config.save()
                 if _t and not Path(_t).is_dir():
-                    edit.setToolTip(f"{_t}\n\nThis directory does not exist "
-                                    f"yet. It will be used once it does.")
+                    edit.setToolTip(tr("this_directory_does_not_exist_yet").format(t=_t))
                 else:
                     edit.setToolTip("")
 
@@ -990,8 +953,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
                     # three rows. The override does nothing in that state and
                     # said so nowhere.
                     edit.setPlaceholderText(
-                        "Enabled, but no path set \u2014 the default is still "
-                        "in use")
+                        tr("enabled_but_no_path_set_the"))
                 browse_btn.setEnabled(True)
                 reset_btn.setEnabled(True)
 
@@ -1018,7 +980,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             "poetry_venvs_path",
             f"{_gd_poetry()}  (platform default)",
         )
-        paths_layout.addRow("🎭 Poetry virtualenvs:", _poetry_row)
+        paths_layout.addRow("🎭 " + tr("poetry_virtualenvs") + ":", _poetry_row)
 
         # Pipx home path
         _pipx_row = _make_pm_path_row(
@@ -1026,7 +988,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             "pipx_home",
             f"{_gd_pipx()}  (platform default)",
         )
-        paths_layout.addRow("📦 Pipx home:", _pipx_row)
+        paths_layout.addRow("📦 " + tr("pipx_home") + ":", _pipx_row)
 
         # Conda envs dir
         _conda_row = _make_pm_path_row(
@@ -1034,12 +996,10 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             "conda_envs_dir",
             f"{_gd_conda()}  (platform default)",
         )
-        paths_layout.addRow("🐍 Conda envs dir:", _conda_row)
+        paths_layout.addRow("🐍 " + tr("conda_envs_dir") + ":", _conda_row)
 
         _pm_note = QLabel(
-            "Changes take effect immediately for new environments. "
-            "Existing environments are not moved — they remain in their original locations "
-            "and will still appear in the list."
+            tr("changes_take_effect_immediately_for_new")
         )
         _pm_note.setWordWrap(True)
         _pm_note.setStyleSheet(
@@ -1064,7 +1024,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             pass
         _combo.blockSignals(True)
         _combo.clear()
-        _combo.addItem("System default", "")
+        _combo.addItem(tr("system_default_2"), "")
         _seen = set()
         try:
             for _row in range(self.python_table.rowCount()):
@@ -1102,7 +1062,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
                 # Saved interpreter is no longer in the detected list (moved
                 # or uninstalled); keep showing it so the setting is visible
                 # rather than silently falling back to the system default.
-                _combo.addItem(f"{_saved}  (not detected)", _saved)
+                _combo.addItem(tr("not_detected_2").format(saved=_saved), _saved)
                 _combo.setCurrentIndex(_combo.count() - 1)
         _combo.blockSignals(False)
 
@@ -1191,17 +1151,16 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         if not _ok or not _url:
             return
         if not _url.startswith(("http://", "https://")):
-            QMessageBox.warning(self, "Invalid URL",
-                                "The mirror URL must start with http:// or "
-                                "https://")
+            QMessageBox.warning(self, tr("invalid_url"),
+                                tr("the_mirror_url_must_start_with"))
             return
         _existing = [
             self.conda_mirror_list.item(i).text()
             for i in range(self.conda_mirror_list.count())
         ]
         if _url in _existing:
-            QMessageBox.information(self, "Already Listed",
-                                    "That mirror is already in the list.")
+            QMessageBox.information(self, tr("already_listed"),
+                                    tr("that_mirror_is_already_in_the"))
             return
         self.conda_mirror_list.addItem(_url)
         self._save_conda_mirrors()
@@ -1229,8 +1188,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         if _row < 0:
             return
         if self.conda_mirror_list.count() <= 1:
-            QMessageBox.warning(self, "Cannot Remove",
-                                "At least one mirror must remain.")
+            QMessageBox.warning(self, tr("cannot_remove"),
+                                tr("at_least_one_mirror_must_remain"))
             return
         self.conda_mirror_list.takeItem(_row)
         self._save_conda_mirrors()
@@ -1255,8 +1214,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             if forget_mirror_preference():
                 try:
                     self.status_label.setText(
-                        "\u2713 Mirrors reset, and the saved preference for "
-                        "the prefix.dev mirror was forgotten.")
+                        "✓ " + tr("mirrors_reset_and_the_saved_preference"))
                 except Exception:
                     pass
         except Exception:
@@ -1273,15 +1231,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # ── 6. GENERAL ──
         layout.addWidget(self._make_group_title_row(
             f"⚙️ {tr('general')}",
-            "Miscellaneous behaviour settings for VenvStudio.\n"
-            "• Auto-upgrade pip: Runs pip install --upgrade pip after each env is created\n"
-            "• Confirm delete: Shows a dialog before permanently removing an environment\n"
-            "• Show hidden packages: Includes pip/setuptools/wheel in the package list\n"
-            "• Show equivalent commands: Displays the terminal command behind each action\n"
-            "• Check updates: Polls PyPI for a new VenvStudio release on startup\n"
-            "• Remember window: Saves and restores window size/position between sessions\n"
-            "• Default terminal: Terminal app used by Open Terminal buttons",
-            "Reset General", self._reset_general,
+            tr("settings_general_desc"),
+            tr("reset_general"), self._reset_general,
         ))
         general_group = QGroupBox(f"⚙️ {tr('general')}")
         general_layout = QFormLayout()
@@ -1304,11 +1255,11 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.log_history_cb = QCheckBox()
         self.log_history_cb.setChecked(False)
         self.log_history_cb.setToolTip(
-            "Tick to change how much log history is kept.")
+            tr("tick_to_change_how_much_log"))
         self.log_history_cb.toggled.connect(
             lambda on: self.log_history_combo.setEnabled(on))
         _log_row.addWidget(self.log_history_cb)
-        _log_row.addWidget(QLabel("Log history:"))
+        _log_row.addWidget(QLabel(tr("log_history")))
 
         self.log_history_combo = NoScrollComboBox()
         self.log_history_combo.setEnabled(False)
@@ -1320,19 +1271,13 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         ):
             self.log_history_combo.addItem(_label, _mb)
         self.log_history_combo.setToolTip(
-            "Total size of venvstudio.log and its rotated backups.\n"
-            "Older entries are dropped automatically once the limit is "
-            "reached.\n"
-            "Takes effect on the next start."
+            tr("total_size_of_venvstudio_log_and")
         )
         _log_row.addWidget(self.log_history_combo, 1)
         general_layout.addRow(_log_row)
 
         _log_note = QLabel(
-            "Logs rotate automatically and never exceed this total. A busy "
-            "session writes roughly 200 KB, so the default holds about six "
-            "weeks. Applies after restarting VenvStudio; "
-            "Tools \u203a View Logs can delete entries at any time."
+            tr("logs_rotate_automatically_and_never_exceed")
         )
         _log_note.setStyleSheet(
             f"color: {self._c()['fg_muted']}; "
@@ -1341,12 +1286,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         _log_note.setWordWrap(True)
         general_layout.addRow("", _log_note)
 
-        self.show_commands_cb = QCheckBox("Show equivalent commands")
+        self.show_commands_cb = QCheckBox(tr("show_equivalent_commands"))
         self.show_commands_cb.setToolTip(
-            "Show the terminal command behind each action, in the command "
-            "panel and the log.\n"
-            "Turn off if you already know the commands and want a quieter "
-            "log."
+            tr("show_the_terminal_command_behind_each")
         )
         general_layout.addRow(self.show_commands_cb)
 
@@ -1355,16 +1297,13 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # terminal" are different wants and were tangled in one env var.
         self.console_log_combo = NoScrollComboBox()
         self.console_log_combo.addItem(
-            "Automatic — on when started from a terminal", "auto")
-        self.console_log_combo.addItem("Always on", "on")
-        self.console_log_combo.addItem("Always off", "off")
+            tr("automatic_on_when_started_from_a"), tr("auto"))
+        self.console_log_combo.addItem(tr("always_on"), "on")
+        self.console_log_combo.addItem(tr("always_off"), tr("off"))
         self.console_log_combo.setToolTip(
-            "Whether the log is mirrored to the console.\n"
-            "The log FILE always records everything either way.\n"
-            "Applies after restarting VenvStudio.\n"
-            "vs --verbose and vs --quiet override this for one command."
+            tr("whether_the_log_is_mirrored_to")
         )
-        general_layout.addRow("Console log:", self.console_log_combo)
+        general_layout.addRow(tr("console_log") + ":", self.console_log_combo)
 
         self.check_updates_cb = QCheckBox(tr("check_updates"))
         general_layout.addRow(self.check_updates_cb)
@@ -1373,9 +1312,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         general_layout.addRow(self.save_window_cb)
 
         # ── Desktop Shortcut ──
-        shortcut_btn = QPushButton("🖥️  Create Desktop Shortcut")
+        shortcut_btn = QPushButton("🖥️  " + tr("create_shortcut"))
         shortcut_btn.setObjectName("secondary")
-        shortcut_btn.setToolTip("Create a shortcut on your Desktop to launch VenvStudio without a terminal")
+        shortcut_btn.setToolTip(tr("create_a_shortcut_on_your_desktop"))
         shortcut_btn.clicked.connect(self._create_desktop_shortcut_from_settings)
         general_layout.addWidget(shortcut_btn)
 
@@ -1405,12 +1344,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
     def _setup_catalog_ui_section(self, layout):
         # ── 7. CUSTOM CATEGORIES ──
-        cat_mgr_group = QGroupBox("📂 Custom Categories")
+        cat_mgr_group = QGroupBox("📂 " + tr("custom_categories"))
         cat_mgr_layout = QVBoxLayout()
         cat_mgr_layout.setSpacing(8)
 
         # Show built-in categories checkbox
-        self.show_builtin_cats_cb = QCheckBox("Show built-in categories (editable — changes saved to config)")
+        self.show_builtin_cats_cb = QCheckBox(tr("show_built_in_categories_editable_changes"))
         self.show_builtin_cats_cb.setChecked(False)
         self.show_builtin_cats_cb.toggled.connect(self._toggle_builtin_categories)
         cat_mgr_layout.addWidget(self.show_builtin_cats_cb)
@@ -1419,7 +1358,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.builtin_cats_table = QTableWidget()
         self.builtin_cats_table.setStyleSheet(self._table_style(12))
         self.builtin_cats_table.setColumnCount(3)
-        self.builtin_cats_table.setHorizontalHeaderLabels(["Icon", "Category Name", "Packages"])
+        self.builtin_cats_table.setHorizontalHeaderLabels([tr("icon"), tr("category_name"), tr("packages")])
         self.builtin_cats_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
         self.builtin_cats_table.setColumnWidth(0, 50)
         self.builtin_cats_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -1445,7 +1384,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             self.builtin_cats_table.setItem(i, 2, count_item)
         cat_mgr_layout.addWidget(self.builtin_cats_table)
 
-        cat_mgr_info = QLabel("Add your own categories below. These appear in the Catalog dropdown.")
+        cat_mgr_info = QLabel(tr("add_your_own_categories_below_these"))
         cat_mgr_info.setWordWrap(True)
         cat_mgr_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         cat_mgr_layout.addWidget(cat_mgr_info)
@@ -1453,7 +1392,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.custom_categories_list = QTableWidget()
         self.custom_categories_list.setStyleSheet(self._table_style(13))
         self.custom_categories_list.setColumnCount(2)
-        self.custom_categories_list.setHorizontalHeaderLabels(["Icon", "Category Name"])
+        self.custom_categories_list.setHorizontalHeaderLabels([tr("icon"), tr("category_name")])
         self.custom_categories_list.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
         self.custom_categories_list.setColumnWidth(0, 60)
         self.custom_categories_list.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -1466,12 +1405,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         cat_mgr_layout.addWidget(self.custom_categories_list)
 
         cat_mgr_btns = QHBoxLayout()
-        add_category_btn = QPushButton("+ Add Category")
+        add_category_btn = QPushButton("+ " + tr("add_category"))
         add_category_btn.setObjectName("secondary")
         add_category_btn.clicked.connect(self._add_custom_category)
         cat_mgr_btns.addWidget(add_category_btn)
 
-        remove_category_btn = QPushButton("Remove Category")
+        remove_category_btn = QPushButton(tr("remove_category"))
         remove_category_btn.setObjectName("danger")
         remove_category_btn.clicked.connect(self._remove_custom_category)
         cat_mgr_btns.addWidget(remove_category_btn)
@@ -1482,23 +1421,23 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         layout.addWidget(cat_mgr_group)
 
         # ── PRESET MANAGER ──
-        preset_group = QGroupBox("⚡ Preset Manager")
+        preset_group = QGroupBox("⚡ " + tr("preset_manager"))
         preset_layout = QVBoxLayout()
         preset_layout.setSpacing(8)
 
-        preset_info = QLabel("Add, edit or remove package presets. Built-in presets are shown read-only. Custom presets appear in the Packages → Presets tab.")
+        preset_info = QLabel(tr("add_edit_or_remove_package_presets"))
         preset_info.setWordWrap(True)
         preset_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         preset_layout.addWidget(preset_info)
 
         # Built-in presets (read-only)
-        self.show_builtin_presets_cb = QCheckBox("Show built-in presets (read-only)")
+        self.show_builtin_presets_cb = QCheckBox(tr("show_built_in_presets_read_only"))
         self.show_builtin_presets_cb.setChecked(False)
         self.show_builtin_presets_cb.toggled.connect(self._toggle_builtin_presets)
         preset_layout.addWidget(self.show_builtin_presets_cb)
 
         self.builtin_presets_table = QTableWidget(0, 2)
-        self.builtin_presets_table.setHorizontalHeaderLabels(["Preset Name", "Packages"])
+        self.builtin_presets_table.setHorizontalHeaderLabels([tr("preset_name"), tr("packages")])
         self.builtin_presets_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.builtin_presets_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.builtin_presets_table.setMaximumHeight(150)
@@ -1515,12 +1454,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         preset_layout.addWidget(self.builtin_presets_table)
 
         # Custom presets table
-        custom_preset_lbl = QLabel("Custom Presets:")
+        custom_preset_lbl = QLabel(tr("custom_presets"))
         custom_preset_lbl.setStyleSheet(f"color: {self._c()['fg']}; font-size: {self._c()['fs_small']}px; font-weight: bold;")
         preset_layout.addWidget(custom_preset_lbl)
 
         self.custom_presets_table = QTableWidget(0, 2)
-        self.custom_presets_table.setHorizontalHeaderLabels(["Preset Name", "Packages (comma separated)"])
+        self.custom_presets_table.setHorizontalHeaderLabels([tr("preset_name"), tr("packages_comma_separated")])
         self.custom_presets_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.custom_presets_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.custom_presets_table.setMaximumHeight(160)
@@ -1532,13 +1471,13 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         preset_layout.addWidget(self.custom_presets_table)
 
         preset_btn_row = QHBoxLayout()
-        add_preset_btn = QPushButton("➕ Add Preset")
+        add_preset_btn = QPushButton("➕ " + tr("add_preset"))
         add_preset_btn.setObjectName("secondary")
         add_preset_btn.clicked.connect(self._add_custom_preset)
-        edit_preset_btn = QPushButton("✏️ Edit")
+        edit_preset_btn = QPushButton("✏️ " + tr("edit"))
         edit_preset_btn.setObjectName("secondary")
         edit_preset_btn.clicked.connect(self._edit_custom_preset)
-        del_preset_btn = QPushButton("🗑️ Remove")
+        del_preset_btn = QPushButton("🗑️ " + tr("remove_2"))
         del_preset_btn.setObjectName("danger")
         del_preset_btn.clicked.connect(self._remove_custom_preset)
         preset_btn_row.addWidget(add_preset_btn)
@@ -1551,11 +1490,11 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         layout.addWidget(preset_group)
 
         # ── 8. CUSTOM CATALOG PACKAGES ──
-        catalog_group = QGroupBox("📚 Custom Catalog Packages")
+        catalog_group = QGroupBox("📚 " + tr("custom_catalog_packages"))
         catalog_layout = QVBoxLayout()
         catalog_layout.setSpacing(10)
 
-        catalog_info = QLabel("Add custom packages. Category column uses a dropdown from built-in + custom categories.")
+        catalog_info = QLabel(tr("add_custom_packages_category_column_uses"))
         catalog_info.setWordWrap(True)
         catalog_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         catalog_layout.addWidget(catalog_info)
@@ -1563,7 +1502,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.custom_catalog_table = QTableWidget()
         self.custom_catalog_table.setStyleSheet(self._table_style(13))
         self.custom_catalog_table.setColumnCount(3)
-        self.custom_catalog_table.setHorizontalHeaderLabels(["Package Name", "Description", "Category"])
+        self.custom_catalog_table.setHorizontalHeaderLabels([tr("package_name"), tr("description"), tr("category_2")])
         self.custom_catalog_table.setStyleSheet(self._table_style(13))
         self.custom_catalog_table.verticalHeader().setDefaultSectionSize(34)
         self.custom_catalog_table.setSelectionBehavior(QTableWidget.SelectRows)
@@ -1579,12 +1518,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         catalog_layout.addWidget(self.custom_catalog_table)
 
         cat_btn_layout = QHBoxLayout()
-        add_cat_btn = QPushButton("+ Add Package")
+        add_cat_btn = QPushButton("+ " + tr("add_package"))
         add_cat_btn.setObjectName("secondary")
         add_cat_btn.clicked.connect(self._add_custom_catalog_pkg)
         cat_btn_layout.addWidget(add_cat_btn)
 
-        remove_cat_btn = QPushButton("Remove Selected")
+        remove_cat_btn = QPushButton(tr("remove_selected"))
         remove_cat_btn.setObjectName("danger")
         remove_cat_btn.clicked.connect(self._remove_custom_catalog_pkg)
         cat_btn_layout.addWidget(remove_cat_btn)
@@ -1597,26 +1536,26 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
     def _setup_diagnostics_section(self, layout):
         # ── 8. DIAGNOSTICS & LOGGING ──
-        diag_group = QGroupBox("🔧 Diagnostics")
+        diag_group = QGroupBox("🔧 " + tr("diagnostics"))
         diag_layout = QVBoxLayout()
 
         diag_btn_layout = QHBoxLayout()
-        open_log_btn = QPushButton("📄 Open Log Folder")
+        open_log_btn = QPushButton("📄 " + tr("open_log_folder"))
         open_log_btn.setObjectName("secondary")
         open_log_btn.clicked.connect(self._open_log_folder)
         diag_btn_layout.addWidget(open_log_btn)
 
-        open_config_btn = QPushButton("📁 Open Config Folder")
+        open_config_btn = QPushButton("📁 " + tr("open_config_folder"))
         open_config_btn.setObjectName("secondary")
         open_config_btn.clicked.connect(self._open_config_folder)
         diag_btn_layout.addWidget(open_config_btn)
 
-        add_path_btn = QPushButton("🔗 Add Python to System PATH")
+        add_path_btn = QPushButton("🔗 " + tr("add_python_to_system_path"))
         add_path_btn.setObjectName("secondary")
         add_path_btn.clicked.connect(self._add_python_to_path)
         diag_btn_layout.addWidget(add_path_btn)
 
-        add_vs_path_btn = QPushButton("🖥️ Enable 'vs' CLI Commands")
+        add_vs_path_btn = QPushButton("🖥️ " + tr("enable_vs_cli_commands"))
         add_vs_path_btn.setObjectName("secondary")
         add_vs_path_btn.clicked.connect(self._toggle_vs_cli)
         diag_btn_layout.addWidget(add_vs_path_btn)
@@ -1626,21 +1565,21 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
         # Second row — destructive actions
         diag_btn_layout2 = QHBoxLayout()
-        clear_all_btn = QPushButton("🗑️ Remove All Settings & Cache")
+        clear_all_btn = QPushButton("🗑️ " + tr("remove_all_settings_cache"))
         clear_all_btn.setObjectName("danger")
         clear_all_btn.clicked.connect(self._clear_all_data)
         diag_btn_layout2.addWidget(clear_all_btn)
 
-        export_settings_btn = QPushButton("📤 Export Settings")
+        export_settings_btn = QPushButton("📤 " + tr("export_settings"))
         export_settings_btn.setObjectName("secondary")
         export_settings_btn.clicked.connect(self._export_settings)
         diag_btn_layout2.addWidget(export_settings_btn)
 
         # Environment Export button (also in Settings for discoverability)
         from PySide6.QtWidgets import QMenu as _QMenu
-        env_export_btn = QPushButton("📤 Export Environment ▾")
+        env_export_btn = QPushButton("📤 " + tr("export_environment"))
         env_export_btn.setObjectName("secondary")
-        env_export_btn.setToolTip("Export selected environment's packages in various formats")
+        env_export_btn.setToolTip(tr("export_selected_environment_s_packages_in"))
         env_export_menu = _QMenu(env_export_btn)
         env_export_menu.addAction("📄 requirements.txt", self._export_env_requirements)
         env_export_menu.addAction("🐳 Dockerfile", self._export_env_dockerfile)
@@ -1648,11 +1587,11 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         env_export_menu.addAction("📦 pyproject.toml", self._export_env_pyproject)
         env_export_menu.addAction("🐍 environment.yml (Conda)", self._export_env_conda_yml)
         env_export_menu.addSeparator()
-        env_export_menu.addAction("📋 Copy to Clipboard", self._export_env_clipboard)
+        env_export_menu.addAction("📋 " + tr("copy_to_clipboard"), self._export_env_clipboard)
         env_export_btn.setMenu(env_export_menu)
         diag_btn_layout2.addWidget(env_export_btn)
 
-        import_settings_btn = QPushButton("📥 Import Settings")
+        import_settings_btn = QPushButton("📥 " + tr("import_settings"))
         import_settings_btn.setObjectName("secondary")
         import_settings_btn.clicked.connect(self._import_settings)
         diag_btn_layout2.addWidget(import_settings_btn)
@@ -1684,18 +1623,16 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
                     return
         except Exception as e:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.critical(self, "Error", str(e))
+            QMessageBox.critical(self, tr("error"), str(e))
 
     def _setup_launch_section(self, layout):
         # ── Command Line ──
-        cli_group = QGroupBox("⌨️ Command Line")
+        cli_group = QGroupBox("⌨️ " + tr("command_line"))
         cli_layout = QVBoxLayout()
         cli_layout.setSpacing(8)
 
         cli_info = QLabel(
-            "Use VenvStudio from the terminal: <code>venvstudio list</code>, "
-            "<code>venvstudio create ml</code>, <code>venvstudio install ml numpy</code>, "
-            "<code>venvstudio delete ml</code> … (see <code>venvstudio --help</code>)"
+            tr("use_venvstudio_from_the_terminal_code")
         )
         cli_info.setWordWrap(True)
         cli_info.setTextFormat(Qt.RichText)
@@ -1722,7 +1659,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.cli_status_label.setStyleSheet(f"font-size: {self._c()['fs_small']}px;")
         cli_row.addWidget(self.cli_status_label, 1)
 
-        cli_install_btn = QPushButton("🔗 Install 'venvstudio' command")
+        cli_install_btn = QPushButton("🔗 " + tr("install_venvstudio_command"))
         cli_install_btn.setObjectName("secondary")
         cli_install_btn.clicked.connect(self._install_cli_command)
         cli_row.addWidget(cli_install_btn)
@@ -1732,17 +1669,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         layout.addWidget(cli_group)
         self._refresh_cli_status()
 
-        about_group = QGroupBox(f"ℹ️ About {APP_NAME}")
+        about_group = QGroupBox(tr("about_3").format(app_name=APP_NAME))
         about_layout = QVBoxLayout()
         about_layout.setSpacing(8)
 
         about_text = QLabel(
-            f"<h3>{APP_NAME} v{APP_VERSION}</h3>"
-            f"<p>Lightweight Python Virtual Environment Manager</p>"
-            f"<p>Create, manage, and organize your Python environments with ease.</p>"
-            f"<p><b>License:</b> LGPL-3.0</p>"
-            f"<p><b>Platform:</b> {get_platform().title()}</p>"
-            f"<p><b>Built with:</b> PySide6 (Qt for Python)</p>"
+            tr("h3_v_h3_p_lightweight_python").format(app_name=APP_NAME, app_version=APP_VERSION, p2=get_platform().title())
         )
         about_text.setWordWrap(True)
         about_text.setTextFormat(Qt.RichText)
@@ -1753,7 +1685,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.update_status_label.setStyleSheet(f"font-size: {self._c()['fs_small']}px;")
         update_row.addWidget(self.update_status_label, 1)
 
-        check_update_btn = QPushButton("🔄 Check for Updates")
+        check_update_btn = QPushButton("🔄 " + tr("check_outdated"))
         check_update_btn.setObjectName("secondary")
         check_update_btn.clicked.connect(self._check_for_updates)
         update_row.addWidget(check_update_btn)

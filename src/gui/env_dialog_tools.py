@@ -2,6 +2,7 @@
 Tool detection & installation for EnvCreateDialog (moved from env_dialog.py):
 _find_tool_exe, _install_tool.
 """
+from src.utils.i18n import tr
 
 # B151: suppress Windows console flash on all subprocess calls
 try:
@@ -119,7 +120,7 @@ class EnvDialogToolsMixin:
                 btn.setEnabled(False)
         if hasattr(self, "tool_status_label"):
             self.tool_status_label.setText(
-                f"⏳ Installing {env_type} ({'user' if scope == 'user' else 'system-wide'})...")
+                "⏳ " + tr("installing_2").format(env_type=env_type, p1='user' if scope == 'user' else 'system-wide'))
             self.tool_status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
 
         def _do_install(callback=None):
@@ -331,7 +332,7 @@ class EnvDialogToolsMixin:
         def _on_done(success, result):
             if success:
                 if hasattr(self, "tool_status_label"):
-                    self.tool_status_label.setText(f"✅ {env_type} installed")
+                    self.tool_status_label.setText("✅ " + tr("installed_2").format(env_type=env_type))
                     self.tool_status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
                 for btn_name in ("tool_install_user_btn", "tool_install_system_btn"):
                     btn = getattr(self, btn_name, None)

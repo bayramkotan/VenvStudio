@@ -246,7 +246,7 @@ class PythonMixin:
         import shutil
         self.python_table.setRowCount(0)
         self.default_python_combo.clear()
-        self.default_python_combo.addItem("System Default", "")
+        self.default_python_combo.addItem(tr("system_default"), "")
 
         excluded_pythons = {
             os.path.normcase(os.path.normpath(p))
@@ -308,7 +308,7 @@ class PythonMixin:
             source_item = QTableWidgetItem("System Default")
             source_item.setForeground(QColor(c['success']))
             self.python_table.setItem(row, 2, source_item)
-            self.default_python_combo.addItem(f"Python {sys_version} (System Default)", _dn_norm)
+            self.default_python_combo.addItem(tr("python_system_default").format(sys_version=sys_version), _dn_norm)
             listed_paths.add(default_norm)
             # Also add realpath to prevent symlink duplicates (e.g. python vs python3)
             try:
@@ -416,7 +416,7 @@ class PythonMixin:
             source_item.setForeground(QColor(c['accent']))
             self.python_table.setItem(row, 2, source_item)
             self.default_python_combo.addItem(
-                f"Python {entry.get('version', '?')} (Custom)", norm_path
+                tr("python_custom").format(p0=entry.get('version', '?')), norm_path
             )
 
         if len(cleaned_custom) != len(custom_pythons):
@@ -438,7 +438,7 @@ class PythonMixin:
                 source_item.setForeground(QColor(c['success']))
                 self.python_table.setItem(row, 2, source_item)
                 self.default_python_combo.addItem(
-                    f"Python {py['version']} (Downloaded)", exe_path
+                    tr("python_downloaded").format(p0=py['version']), exe_path
                 )
         except Exception:
             pass
@@ -507,7 +507,7 @@ class PythonMixin:
                     found = c
                     break
             if not found:
-                QMessageBox.warning(self, "Error", f"Could not find python executable in:\n{filepath}")
+                QMessageBox.warning(self, tr("error"), tr("could_not_find_python_executable_in").format(filepath=filepath))
                 return
             filepath = os.path.normpath(found)
 
@@ -531,31 +531,31 @@ class PythonMixin:
                 **subprocess_args(capture_output=True, text=True, timeout=5)
             )
             if result.returncode != 0:
-                QMessageBox.critical(self, "Error", f"Not a valid Python executable:\n{filepath}")
+                QMessageBox.critical(self, tr("error"), tr("not_a_valid_python_executable").format(filepath=filepath))
                 return
             version = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Not a valid Python executable:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("not_a_valid_python_executable_2").format(e=e))
             return
 
         # Save to config
         custom_pythons = self.config.get("custom_pythons", [])
         for entry in custom_pythons:
             if os.path.normpath(entry.get("path", "")) == filepath:
-                QMessageBox.information(self, "Info", "This Python path is already added.")
+                QMessageBox.information(self, tr("info"), tr("this_python_path_is_already_added"))
                 return
 
         custom_pythons.append({"version": version, "path": filepath})
         self.config.set("custom_pythons", custom_pythons)
         self._scan_pythons()
 
-        QMessageBox.information(self, "Success", f"Added Python {version}\n{filepath}")
+        QMessageBox.information(self, tr("success"), tr("added_python").format(version=version, filepath=filepath))
 
     def _remove_custom_python(self):
         """Remove a custom or downloaded Python path."""
         rows = self.python_table.selectionModel().selectedRows()
         if not rows:
-            QMessageBox.information(self, "Info", "Select a Python version to remove.")
+            QMessageBox.information(self, tr("info"), tr("select_a_python_version_to_remove"))
             return
 
         row = rows[0].row()
@@ -565,19 +565,15 @@ class PythonMixin:
 
         if source == "System":
             QMessageBox.information(
-                self, "Info",
-                "System-detected Python installations cannot be removed here.\n"
-                "Use your system package manager to uninstall them."
+                self, tr("info"),
+                tr("system_detected_python_installations_cannot_be")
             )
             return
 
         if source == "User Install":
             reply = QMessageBox.question(
-                self, "Remove User Install",
-                f"Remove Python {version} from the list?\n\n"
-                f"  {path}\n\n"
-                f"Note: This only removes it from VenvStudio's list.\n"
-                f"To fully uninstall, use: pip uninstall python (or your package manager).",
+                self, tr("remove_user_install"),
+                tr("remove_python_from_the_list_note").format(version=version, path=path),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:
@@ -591,10 +587,8 @@ class PythonMixin:
 
         if source == "Downloaded":
             reply = QMessageBox.question(
-                self, "Remove Downloaded Python",
-                f"Permanently delete Python {version}?\n\n"
-                f"  {path}\n\n"
-                f"This will remove the downloaded files from disk.",
+                self, tr("remove_downloaded_python"),
+                tr("permanently_delete_python_this_will_remove").format(version=version, path=path),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
@@ -607,7 +601,7 @@ class PythonMixin:
                         break
                 self._scan_pythons()
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to remove Python {version}:\n{e}")
+                QMessageBox.critical(self, tr("error"), tr("failed_to_remove_python").format(version=version, e=e))
             return
 
         # source == "Custom"
@@ -628,7 +622,7 @@ class PythonMixin:
 
         rows = self.python_table.selectionModel().selectedRows()
         if not rows:
-            QMessageBox.information(self, "Info", "Select a Python version first.")
+            QMessageBox.information(self, tr("info"), tr("select_a_python_version_first"))
             return
 
         row = rows[0].row()
@@ -682,7 +676,7 @@ class PythonMixin:
                 capture_output=True, text=True, timeout=10, **subprocess_args()
             ).stdout.strip() or ""
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to read PATH:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_read_path").format(e=e))
             return
 
         # Find ALL Python dirs in a PATH string (excluding our target)
@@ -732,7 +726,7 @@ class PythonMixin:
         admin_note = "\n\n🔒 Admin permission required." if needs_admin else ""
 
         confirm = QMessageBox.question(
-            self, f"Set {scope_label} Default",
+            self, tr("set_default_2").format(scope_label=scope_label),
             f"Set Python {version} as {scope_label} default?\n\n" +
             "\n\n".join(changes) + admin_note,
             QMessageBox.Yes | QMessageBox.No
@@ -864,15 +858,8 @@ try {{
                     pip_status = f"\n\n✅ pip.exe found in Scripts folder."
 
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Python {version} is now the {scope_label} default!\n\n"
-                    f"📂 Added to PATH:\n"
-                    f"   {python_dir}\n"
-                    f"   {scripts_dir}"
-                    f"{pip_status}\n\n"
-                    f"Open a new terminal and type:\n"
-                    f"  python --version\n"
-                    f"  pip --version"
+                    self, "✅ " + tr("success"),
+                    tr("python_is_now_the_default_added").format(version=version, scope_label=scope_label, python_dir=python_dir, scripts_dir=scripts_dir, pip_status=pip_status)
                 )
                 self.config.set("system_default_python", python_path)
                 # Save as system default so _scan_pythons shows correct Source
@@ -880,15 +867,13 @@ try {{
                 self._scan_pythons()
             else:
                 QMessageBox.warning(
-                    self, "⚠️ Partial",
-                    f"Could not verify the change.\n"
-                    f"Admin permission may have been denied.\n\n"
-                    f"Check Environment Variables manually."
+                    self, "⚠️ " + tr("partial"),
+                    tr("could_not_verify_the_change_admin")
                 )
                 self._scan_pythons()
 
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to update PATH:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_update_path_2").format(e=e))
         finally:
             for fp in [ps_file, result_file]:
                 try:

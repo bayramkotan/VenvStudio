@@ -178,7 +178,16 @@ def test_the_panel_names_the_directory_that_was_searched():
     _src = (_SRC / "gui" / "env_list.py").read_text(encoding="utf-8")
     _fn = _src.split("def _show_env_empty_state")[1][:2000]
     assert "base_dir" in _fn
-    assert "New Environment" in _fn
+    # N29 phase 2 moved the panel's prose into the dictionaries, so the
+    # text is no longer a literal in this function -- the function now
+    # names the key and fills the searched path into it. Both halves are
+    # still checked, just in their new places.
+    _key = "div_style_font_size_px_color"
+    assert f'tr("{_key}")' in _fn
+    from src.utils import i18n
+    _panel = i18n.TRANSLATIONS["en"][_key]
+    assert "New Environment" in _panel
+    assert "{p5}" in _panel
 
 
 # conftest stubs PySide6 when it is absent, and a stub answers hasattr() for

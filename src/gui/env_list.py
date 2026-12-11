@@ -833,17 +833,7 @@ class EnvListMixin:
             f"border-radius: 12px; "
             f"background-color: {_c.get('card', 'transparent')};")
         _lbl.setText(
-            f"<div style='font-size:{_c.get('fs_subheader', 15)}px; "
-            f"color:{_fg}; font-weight:bold;'>No environments yet</div>"
-            f"<div style='font-size:{_c.get('fs_base', 13)}px; color:{_muted}; "
-            f"margin-top:10px;'>Searched "
-            f"<span style='color:{_accent};'>{_base or 'the base directory'}</span>"
-            f" and the poetry, pipx, hatch, pdm, pixi and conda homes.</div>"
-            f"<div style='font-size:{_c.get('fs_base', 13)}px; color:{_muted}; "
-            f"margin-top:14px;'>Create one with <b>+ New Environment</b>, or "
-            f"point VenvStudio somewhere else in "
-            f"<b>Settings &#8594; Paths</b> if your environments live in "
-            f"another folder.</div>")
+            tr("div_style_font_size_px_color").format(p0=_c.get('fs_subheader', 15), fg=_fg, p2=_c.get('fs_base', 13), muted=_muted, accent=_accent, p5=_base or 'the base directory', p6=_c.get('fs_base', 13), p7=_muted))
         _lbl.setVisible(True)
 
     def _on_env_detail_ready(self, row, python_version, package_count, size):
@@ -1338,15 +1328,8 @@ class EnvListMixin:
         """
         if tool != "poetry":
             QMessageBox.information(
-                self, f"{tool} needs a project",
-                f"'{name}' has no project directory, and {tool} reads and "
-                f"writes pyproject.toml with the project rather than with "
-                f"the environment.\n\n"
-                f"For {tool}, a new project comes with its own environment "
-                f"rather than adopting this one, so creating it here would "
-                f"leave you with two. Use the Projects tab \u2192 New "
-                f"Project, or Open Terminal to work in this environment "
-                f"directly.")
+                self, tr("needs_a_project").format(tool=tool),
+                tr("has_no_project_directory_and_reads").format(name=name, tool=tool, p2=tool))
             return ""
 
         try:
@@ -1356,18 +1339,8 @@ class EnvListMixin:
         _suggest = str(Path(_base) / name)
 
         if QMessageBox.question(
-                self, "Create a project?",
-                f"'{name}' is a poetry environment with no project.\n\n"
-                f"poetry keeps environments in a cache and the project "
-                f"somewhere else; this one's project is gone \u2014 deleted, "
-                f"moved, or never made.\n\n"
-                f"Create one at\n  {_suggest}?\n\n"
-                f"Note: poetry will build its OWN environment for the new "
-                f"project the first time you install into it. This one "
-                f"cannot be adopted \u2014 `poetry env use` takes an "
-                f"interpreter and makes a fresh environment from it, which "
-                f"was measured rather than assumed. You will want to delete "
-                f"'{name}' afterwards.",
+                self, tr("create_a_project"),
+                tr("is_a_poetry_environment_with_no").format(name=name, suggest=_suggest, p2=name),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return ""
 
@@ -1389,12 +1362,8 @@ class EnvListMixin:
         _poetry = _find_tool("poetry")
         if not _poetry:
             QMessageBox.warning(
-                self, "poetry not found",
-                "poetry could not be found.\n\n"
-                "Looked on PATH, in VenvStudio's tool registry, in "
-                "%APPDATA%\\Python\\Scripts, in ~/.local/bin and in "
-                "poetry's own install directory.\n\n"
-                "Settings \u2192 Toolchain can install it.")
+                self, tr("poetry_not_found"),
+                tr("poetry_could_not_be_found_looked"))
             return ""
 
         _env_path = self._get_env_path(name) or ""
@@ -1412,7 +1381,7 @@ class EnvListMixin:
                              **subprocess_args())
             if _r.returncode != 0:
                 QMessageBox.warning(
-                    self, "Could not create the project",
+                    self, tr("could_not_create_the_project"),
                     (_r.stdout or "") + (_r.stderr or ""))
                 return ""
 
@@ -1442,7 +1411,7 @@ class EnvListMixin:
             # So the orphaned environment cannot be adopted. Saying that
             # plainly is better than quietly leaving the user with two.
         except Exception as _e:
-            QMessageBox.warning(self, "Could not create the project", str(_e))
+            QMessageBox.warning(self, tr("could_not_create_the_project"), str(_e))
             return ""
 
         # Leave a marker so the next lookup does not have to search at all.
@@ -1462,11 +1431,8 @@ class EnvListMixin:
             pass
 
         QMessageBox.information(
-            self, "Project created",
-            f"{_target}\n\nThe command will run there.\n\n"
-            f"poetry will create its own environment for this project on the "
-            f"first install; '{name}' is now an orphan and can be deleted "
-            f"from this page.")
+            self, tr("project_created"),
+            tr("the_command_will_run_there_poetry").format(target=_target, name=name))
         return str(_target)
 
     def _run_env_command(self, name: str, env_type: str, command: str):
@@ -1479,7 +1445,7 @@ class EnvListMixin:
             return
         real_path = self._get_env_path(name)
         if not real_path:
-            QMessageBox.warning(self, "Environment Not Found", f"Could not resolve a path for '{name}'.")
+            QMessageBox.warning(self, tr("environment_not_found"), tr("could_not_resolve_a_path_for").format(name=name))
             return
 
         # Project-scoped tools need the project, not the venv (see N59).
@@ -1522,10 +1488,8 @@ class EnvListMixin:
                                    env_type=env_type, run_after=_to_run)
             if _ok is False:
                 QMessageBox.warning(
-                    self, "Terminal Failed",
-                    f"Could not open a terminal to run '{command}'.\n\n"
-                    f"Check Settings \u2192 Default Terminal, and see the log "
-                    f"for the underlying error.")
+                    self, tr("terminal_failed"),
+                    tr("could_not_open_a_terminal_to").format(command=command))
                 return
             # Show the SHORT form: the absolute path is an implementation
             # detail, and these menus double as teaching material.
@@ -1561,7 +1525,7 @@ class EnvListMixin:
             except Exception:
                 pass
         except Exception as e:
-            QMessageBox.warning(self, "Command Failed", f"Could not run '{command}' in '{name}':\n{e}")
+            QMessageBox.warning(self, tr("command_failed"), tr("could_not_run_in").format(command=command, name=name, e=e))
 
     def _make_default_env(self):
         name = self._get_selected_env_name()
@@ -1569,11 +1533,11 @@ class EnvListMixin:
             return
         current_default = self.config.get("default_env", "")
         if name == current_default:
-            QMessageBox.information(self, "Default Env", f"'{name}' is already the default environment.")
+            QMessageBox.information(self, tr("default_env"), tr("is_already_the_default_environment").format(name=name))
             return
         reply = QMessageBox.question(
-            self, "Make Default Environment",
-            f"Set '{name}' as the default environment?\n\nVenvStudio will open this environment on startup.",
+            self, tr("make_default_environment"),
+            tr("set_as_the_default_environment_venvstudio").format(name=name),
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:

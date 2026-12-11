@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QComboBox, QCheckBox, QPushButton, QGroupBox, QFormLayout,
     QProgressBar, QSizePolicy, QWidget, QTextEdit,
 )
+from src.utils.i18n import tr
 from PySide6.QtCore import Qt
 
 # B151: suppress Windows console flash on all subprocess calls
@@ -64,7 +65,7 @@ class EnvDialogUIMixin:
             if os.path.normcase(norm) in listed_paths:
                 continue
             listed_paths.add(os.path.normcase(norm))
-            self.python_combo.addItem(f"Python {entry.get('version','?')} (Custom)", norm)
+            self.python_combo.addItem(tr("python_custom").format(p0=entry.get('version','?')), norm)
 
         try:
             from src.core.python_downloader import get_installed_pythons
@@ -74,7 +75,7 @@ class EnvDialogUIMixin:
                     continue
                 listed_paths.add(os.path.normcase(exe_path))
                 self.python_combo.addItem(
-                    f"Python {py.get('version','?')} (Downloaded)", exe_path)
+                    tr("python_downloaded").format(p0=py.get('version','?')), exe_path)
         except Exception:
             pass
 
@@ -86,11 +87,11 @@ class EnvDialogUIMixin:
         root.setContentsMargins(24, 20, 24, 20)
 
         # Title
-        title = QLabel("Create New Environment")
+        title = QLabel(tr("create_new_environment"))
         title.setObjectName("header")
         root.addWidget(title)
 
-        self.subtitle_label = QLabel("Set up a fresh Python virtual environment")
+        self.subtitle_label = QLabel(tr("setup_fresh_venv"))
         subtitle = self.subtitle_label
         subtitle.setObjectName("subheader")
         root.addWidget(subtitle)
@@ -103,21 +104,21 @@ class EnvDialogUIMixin:
         left = QVBoxLayout()
         left.setSpacing(10)
 
-        form_group = QGroupBox("Environment Settings")
+        form_group = QGroupBox(tr("env_settings"))
         form_layout = QFormLayout()
         form_layout.setSpacing(10)
         form_layout.setLabelAlignment(Qt.AlignLeft)
         form_layout.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
 
         self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("e.g., my-project, data-science, web-api")
+        self.name_input.setPlaceholderText(tr("e_g_my_project_data_science"))
         self.name_input.returnPressed.connect(self._create)
         # Live-refresh the example commands card as the user types the name
         self.name_input.textChanged.connect(
             lambda _t: self._on_env_type_changed(self.env_type_combo.currentIndex())
             if hasattr(self, "env_type_combo") else None
         )
-        self._name_form_label = QLabel("Name:")
+        self._name_form_label = QLabel(tr("name"))
         form_layout.addRow(self._name_form_label, self.name_input)
 
         loc_layout = QHBoxLayout()
@@ -126,42 +127,35 @@ class EnvDialogUIMixin:
         self.location_label.setStyleSheet("color: #a6adc8; font-size: 12px;")
         self.location_label.setMinimumWidth(120)
         loc_layout.addWidget(self.location_label, 1)
-        change_btn = QPushButton("Browse")
+        change_btn = QPushButton(tr("browse"))
         change_btn.setObjectName("secondary")
         change_btn.setFixedHeight(28)
         change_btn.setFixedWidth(80)
-        change_btn.setToolTip("Browse for a different folder")
+        change_btn.setToolTip(tr("browse_for_a_different_folder"))
         change_btn.setFocusPolicy(Qt.NoFocus)
         change_btn.setDefault(False)
         change_btn.setAutoDefault(False)
         change_btn.clicked.connect(self._change_location)
         loc_layout.addWidget(change_btn)
-        form_layout.addRow("Location:", loc_layout)
+        form_layout.addRow(tr("location_2") + ":", loc_layout)
 
         # ── Environment Type ──────────────────────────────────────────────
         from PySide6.QtWidgets import QComboBox as _QCB
         self.env_type_combo = _QCB()
-        self.env_type_combo.addItem("🐍 Python Virtual Environment", "venv")
-        self.env_type_combo.addItem("⚡ uv Environment", "uv")
-        self.env_type_combo.addItem("📜 Poetry Environment", "poetry")
+        self.env_type_combo.addItem("🐍 " + tr("python_virtual_environment"), "venv")
+        self.env_type_combo.addItem("⚡ " + tr("uv_environment"), "uv")
+        self.env_type_combo.addItem("📜 " + tr("poetry_environment"), "poetry")
         # pipx removed from Create dialog — auto-detected and managed automatically
-        self.env_type_combo.addItem("🦎 Conda Environment (micromamba)", "conda")
-        self.env_type_combo.addItem("🏗️ Hatch Environment", "hatch")
-        self.env_type_combo.addItem("📦 PDM Environment", "pdm")
-        self.env_type_combo.addItem("🌊 Pixi Environment", "pixi")
+        self.env_type_combo.addItem("🦎 " + tr("conda_environment_micromamba"), "conda")
+        self.env_type_combo.addItem("🏗️ " + tr("hatch_environment"), "hatch")
+        self.env_type_combo.addItem("📦 " + tr("pdm_environment"), "pdm")
+        self.env_type_combo.addItem("🌊 " + tr("pixi_environment"), "pixi")
         # Tool Environment removed — system apps accessible from all env types
         self.env_type_combo.setToolTip(
-            "Python venv: isolated Python environment with pip\n"
-            "uv: fast Rust-powered environment (10-100× faster)\n"
-            "Poetry: dependency management with pyproject.toml\n"
-            "Conda: micromamba-powered — R, RStudio, scientific packages\n"
-            "Hatch: modern project manager by PyPA (pyproject.toml)\n"
-            "PDM: PEP 582 / pyproject.toml based package manager\n"
-            "Pixi: conda-forge + PyPI, blazing fast (Rust-powered)\n"
-            "pipx: auto-detected and shown automatically if installed"
+            tr("python_venv_isolated_python_environment_with")
         )
         self.env_type_combo.currentIndexChanged.connect(self._on_env_type_changed)
-        form_layout.addRow("Type:", self.env_type_combo)
+        form_layout.addRow(tr("type") + ":", self.env_type_combo)
         # ─────────────────────────────────────────────────────────────────
 
         # Pre-select default env type from settings
@@ -186,7 +180,7 @@ class EnvDialogUIMixin:
         _conda_py_label.setMinimumWidth(80)
         _conda_py_row.addWidget(_conda_py_label)
         self.conda_python_combo = _QCB()
-        self.conda_python_combo.addItem("No Python (tools only)", "")
+        self.conda_python_combo.addItem(tr("no_python_tools_only"), "")
         for pyver in ("3.13", "3.12", "3.11", "3.10", "3.9"):
             self.conda_python_combo.addItem(f"Python {pyver}", pyver)
         self.conda_python_combo.setCurrentIndex(1)  # default 3.13
@@ -195,9 +189,7 @@ class EnvDialogUIMixin:
 
         # Conda channels info
         _conda_note = QLabel(
-            "📦 Uses conda-forge channel — installs R, RStudio, jamovi,\n"
-            "JASP, DBeaver and 25,000+ scientific packages.\n"
-            "micromamba (~10 MB) will be downloaded automatically."
+            "📦 " + tr("uses_conda_forge_channel_installs_r")
         )
         _conda_note.setStyleSheet("color: #a6adc8; font-size: 11px;")
         _conda_note.setWordWrap(True)
@@ -211,7 +203,7 @@ class EnvDialogUIMixin:
 
         self.python_combo = QComboBox()
         self.python_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.python_combo.addItem("Loading Python installations...", "")
+        self.python_combo.addItem(tr("loading_python_installations"), "")
 
         # Python row
         from PySide6.QtWidgets import QWidget as _QW
@@ -245,7 +237,7 @@ class EnvDialogUIMixin:
         self.tool_status_label.setStyleSheet("font-size: 11px; color: #f9e2af;")
         _ts_layout.addWidget(self.tool_status_label, 1)
 
-        self.tool_install_user_btn = QPushButton("Install for User")
+        self.tool_install_user_btn = QPushButton(tr("install_for_user"))
         self.tool_install_user_btn.setObjectName("secondary")
         self.tool_install_user_btn.setFixedHeight(26)
         self.tool_install_user_btn.setFocusPolicy(Qt.NoFocus)
@@ -256,7 +248,7 @@ class EnvDialogUIMixin:
             lambda: self._install_tool("user"))
         _ts_layout.addWidget(self.tool_install_user_btn)
 
-        self.tool_install_system_btn = QPushButton("Install for System 🔒")
+        self.tool_install_system_btn = QPushButton(tr("install_for_system"))
         self.tool_install_system_btn.setObjectName("secondary")
         self.tool_install_system_btn.setFixedHeight(26)
         self.tool_install_system_btn.setFocusPolicy(Qt.NoFocus)
@@ -264,7 +256,7 @@ class EnvDialogUIMixin:
         self.tool_install_system_btn.setAutoDefault(False)
         self.tool_install_system_btn.setVisible(False)
         self.tool_install_system_btn.setToolTip(
-            "Install system-wide — requires Administrator privileges")
+            tr("install_system_wide_requires_administrator_privi"))
         self.tool_install_system_btn.clicked.connect(
             lambda: self._install_tool("system"))
         _ts_layout.addWidget(self.tool_install_system_btn)
@@ -276,24 +268,19 @@ class EnvDialogUIMixin:
         self.python_combo.currentIndexChanged.connect(self._on_python_changed)
         self._on_python_changed(0)  # İlk seçimi göster
 
-        self.options_group = QGroupBox("Options")
+        self.options_group = QGroupBox(tr("options"))
         options_layout = QVBoxLayout()
-        self.upgrade_pip_cb = QCheckBox("Upgrade pip after creation")
+        self.upgrade_pip_cb = QCheckBox(tr("upgrade_pip"))
         self.upgrade_pip_cb.setChecked(True)
         options_layout.addWidget(self.upgrade_pip_cb)
-        self.system_packages_cb = QCheckBox("Include system site-packages")
+        self.system_packages_cb = QCheckBox(tr("include_system_packages"))
         self.system_packages_cb.setChecked(False)
         self.system_packages_cb.setToolTip(
-            "Passes --system-site-packages to venv.\n"
-            "The new environment will see all packages installed in the\n"
-            "base Python (e.g. numpy installed system-wide).\n"
-            "Useful when you want to reuse heavy system packages without\n"
-            "reinstalling them. Not supported for conda/uv/pipx."
+            tr("passes_system_site_packages_to_venv")
         )
         options_layout.addWidget(self.system_packages_cb)
         _sys_pkg_desc = QLabel(
-            "Allow access to system-installed packages inside this env "
-            "(passes <code>--system-site-packages</code> to venv)."
+            tr("allow_access_to_system_installed_packages")
         )
         _sys_pkg_desc.setWordWrap(True)
         _sys_pkg_desc.setTextFormat(Qt.RichText)
@@ -308,11 +295,11 @@ class EnvDialogUIMixin:
         body.addLayout(left, stretch=3)
 
         # RIGHT: terminal (always visible, never causes resize)
-        right_group = QGroupBox("Progress")
+        right_group = QGroupBox(tr("progress"))
         right_inner = QVBoxLayout()
         right_inner.setSpacing(8)
 
-        self.status_label = QLabel("Ready.")
+        self.status_label = QLabel(tr("ready_2"))
         self.status_label.setStyleSheet("color: #585b70; font-size: 14px; font-weight: bold; padding: 2px 0;")
         right_inner.addWidget(self.status_label)
 
@@ -355,13 +342,13 @@ class EnvDialogUIMixin:
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
-        self.cancel_btn = QPushButton("Cancel")
+        self.cancel_btn = QPushButton(tr("cancel"))
         self.cancel_btn.setObjectName("secondary")
         self.cancel_btn.setAutoDefault(False)
         self.cancel_btn.clicked.connect(self._on_cancel)
         btn_layout.addWidget(self.cancel_btn)
 
-        self.create_btn = QPushButton("  Create Environment  ")
+        self.create_btn = QPushButton("    " + tr("create_environment") + "  ")
         self.create_btn.setDefault(True)
         self.create_btn.clicked.connect(self._create)
         btn_layout.addWidget(self.create_btn)
@@ -384,23 +371,22 @@ class EnvDialogUIMixin:
         # ── Name label + placeholder per env type ─────────────────────────
         if is_pipx:
             if hasattr(self, "_name_form_label"):
-                self._name_form_label.setText("Name:")
-            self.name_input.setPlaceholderText("e.g., my-pipx-apps, cli-tools, dev-tools")
+                self._name_form_label.setText(tr("name"))
+            self.name_input.setPlaceholderText(tr("e_g_my_pipx_apps_cli"))
             self.name_input.setToolTip(
-                "Enter an environment name for managing pipx apps.\n"
-                "You can install CLI apps later from the Installed/Catalog tabs."
+                tr("enter_an_environment_name_for_managing")
             )
         elif env_type == "pixi":
             if hasattr(self, "_name_form_label"):
-                self._name_form_label.setText("Name:")
-            self.name_input.setPlaceholderText("e.g., my-pixi-project, data-env")
+                self._name_form_label.setText(tr("name"))
+            self.name_input.setPlaceholderText(tr("e_g_my_pixi_project_data"))
             self.name_input.setToolTip(
-                "Pixi project name — a new folder will be created with pixi.toml inside."
+                tr("pixi_project_name_a_new_folder")
             )
         else:
             if hasattr(self, "_name_form_label"):
-                self._name_form_label.setText("Name:")
-            self.name_input.setPlaceholderText("e.g., my-project, data-science, web-api")
+                self._name_form_label.setText(tr("name"))
+            self.name_input.setPlaceholderText(tr("e_g_my_project_data_science"))
             self.name_input.setToolTip("")
 
         # Python row (venv + uv + hatch + pdm)
@@ -586,19 +572,19 @@ class EnvDialogUIMixin:
             except Exception:
                 pass
         if found:
-            self.tool_status_label.setText(f"✅ {env_type} found")
+            self.tool_status_label.setText("✅ " + tr("found").format(env_type=env_type))
             self.tool_status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
             if hasattr(self, "tool_install_user_btn"):
                 self.tool_install_user_btn.setVisible(False)
             if hasattr(self, "tool_install_system_btn"):
                 self.tool_install_system_btn.setVisible(False)
         else:
-            self.tool_status_label.setText(f"⚠️ {env_type} not found")
+            self.tool_status_label.setText("⚠️ " + tr("not_found").format(env_type=env_type))
             self.tool_status_label.setStyleSheet("font-size: 11px; color: #f9e2af;")
             if hasattr(self, "tool_install_user_btn"):
-                self.tool_install_user_btn.setText(f"Install {env_type} (User)")
+                self.tool_install_user_btn.setText(tr("install_user").format(env_type=env_type))
                 self.tool_install_user_btn.setVisible(True)
             if hasattr(self, "tool_install_system_btn"):
-                self.tool_install_system_btn.setText(f"Install {env_type} (System 🔒)")
+                self.tool_install_system_btn.setText(tr("install_system").format(env_type=env_type))
                 self.tool_install_system_btn.setVisible(True)
 

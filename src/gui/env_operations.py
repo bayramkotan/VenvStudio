@@ -4,6 +4,7 @@ Create/rename/delete/clone environment logic (moved from main_window.py).
 from PySide6.QtWidgets import (
     QMessageBox, QInputDialog, QProgressDialog, QTableWidgetItem,
 )
+from src.utils.i18n import tr
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QColor
 
@@ -51,7 +52,7 @@ class EnvOperationsMixin:
         new_name = new_name.strip()
         invalid_chars = set(' /\\:*?"<>|')
         if any(c in invalid_chars for c in new_name):
-            QMessageBox.warning(self, "Warning", "Name contains invalid characters.")
+            QMessageBox.warning(self, tr("warning"), tr("invalid_characters"))
             return None
         return new_name
 
@@ -85,7 +86,7 @@ class EnvOperationsMixin:
         self.rename_progress = QProgressDialog(
             f"Renaming '{name}' → '{new_name}'...", None, 0, 0, self
         )
-        self.rename_progress.setWindowTitle("Renaming Environment")
+        self.rename_progress.setWindowTitle(tr("renaming_environment"))
         self.rename_progress.setMinimumWidth(400)
         self.rename_progress.setWindowModality(Qt.WindowModal)
         self.rename_progress.show()
@@ -112,9 +113,8 @@ class EnvOperationsMixin:
             return
 
         reply = QMessageBox.question(
-            self, "Rename (Full)",
-            f"This will create '{new_name}' with all packages from '{name}', then delete '{name}'.\n\n"
-            f"This may take a while. Continue?",
+            self, tr("rename_full"),
+            tr("this_will_create_with_all_packages").format(new_name=new_name, name=name, p2=name),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -139,7 +139,7 @@ class EnvOperationsMixin:
         self.rename_progress = QProgressDialog(
             f"Renaming '{name}' → '{new_name}'...", "Cancel", 0, 0, self
         )
-        self.rename_progress.setWindowTitle("Renaming Environment (Full)")
+        self.rename_progress.setWindowTitle(tr("renaming_environment_full"))
         self.rename_progress.setMinimumWidth(400)
         self.rename_progress.setWindowModality(Qt.WindowModal)
         self.rename_progress.show()
@@ -169,7 +169,7 @@ class EnvOperationsMixin:
                 self._cmd_panel_live.setText(f"✅ {message}")
         else:
             first_line = message.splitlines()[0] if message else "Failed"
-            QMessageBox.critical(self, "Error", message)
+            QMessageBox.critical(self, tr("error"), message)
             if hasattr(self, "_cmd_panel_live"):
                 self._cmd_panel_live.setText(f"❌ {first_line}")
 
@@ -203,9 +203,8 @@ class EnvOperationsMixin:
                 continue  # already destroyed by Qt
             _busy = getattr(self, _name_attr, "") or "another environment"
             QMessageBox.information(
-                self, f"{_label} in Progress",
-                f"'{_busy}' is still being processed.\n\n"
-                f"Wait for it to finish, then {what}."
+                self, tr("in_progress").format(label=_label),
+                tr("is_still_being_processed_wait_for").format(busy=_busy, what=what)
             )
             return True
         return False
@@ -249,7 +248,7 @@ class EnvOperationsMixin:
             )
 
         reply = QMessageBox.warning(
-            self, "Delete Environment", confirm_msg,
+            self, tr("delete_environment"), confirm_msg,
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
         )
         if reply == QMessageBox.Yes:
@@ -401,7 +400,7 @@ class EnvOperationsMixin:
         else:
             self._log.warning(f"env_delete_failed: name={deleted_name!r} error={message!r}")
             first_line = message.splitlines()[0] if message else "Failed"
-            QMessageBox.critical(self, "Error", message)
+            QMessageBox.critical(self, tr("error"), message)
             # Failure path: do a normal refresh (no force) so the user sees
             # the actual current state without a heavy re-scan.
             self._refresh_env_list()
@@ -685,16 +684,12 @@ class EnvOperationsMixin:
                 _preselect = ""
 
         _dlg = QDialog(self)
-        _dlg.setWindowTitle("Re-creating pipx Environment")
+        _dlg.setWindowTitle(tr("re_creating_pipx_environment"))
         _dlg.setMinimumWidth(560)
         _lay = QVBoxLayout(_dlg)
 
         _info = QLabel(
-            "Which Python should the new pipx environment use?\n\n"
-            "pipx builds a separate environment for every app it installs, "
-            "so this becomes the default interpreter for apps installed "
-            "from here on. Pick an older Python if the tools you need have "
-            "not caught up with the newest release yet."
+            tr("which_python_should_the_new_pipx")
         )
         _info.setWordWrap(True)
         _lay.addWidget(_info)
@@ -702,7 +697,7 @@ class EnvOperationsMixin:
         _row = QHBoxLayout()
         _row.addWidget(QLabel("Python:"))
         _combo = QComboBox()
-        _combo.addItem("System default", "")
+        _combo.addItem(tr("system_default_2"), "")
         _seen = set()
         try:
             for _ver, _path in (_fsp() or []):
@@ -717,13 +712,13 @@ class EnvOperationsMixin:
         if _preselect:
             _idx = _combo.findData(_preselect)
             if _idx < 0:
-                _combo.addItem(f"{_preselect}  (not detected)", _preselect)
+                _combo.addItem(tr("not_detected").format(preselect=_preselect), _preselect)
                 _idx = _combo.count() - 1
             _combo.setCurrentIndex(_idx)
         _row.addWidget(_combo, 1)
         _lay.addLayout(_row)
 
-        _save_cb = QCheckBox("Also make this the default in Settings")
+        _save_cb = QCheckBox(tr("also_make_this_the_default_in"))
         _save_cb.setChecked(True)
         _lay.addWidget(_save_cb)
 
@@ -989,7 +984,7 @@ class EnvOperationsMixin:
         self.clone_progress = QProgressDialog(
             f"Cloning '{source}' to '{new_name}'...", "Cancel", 0, 0, self
         )
-        self.clone_progress.setWindowTitle("Cloning Environment")
+        self.clone_progress.setWindowTitle(tr("cloning_environment"))
         self.clone_progress.setMinimumWidth(400)
         self.clone_progress.setWindowModality(Qt.WindowModal)
         self.clone_progress.show()
@@ -1019,7 +1014,7 @@ class EnvOperationsMixin:
                 self._cmd_panel_live.setText(f"✅ {message}")
         else:
             if "cancelled" not in message.lower():
-                QMessageBox.critical(self, "Error", message)
+                QMessageBox.critical(self, tr("error"), message)
             self.statusBar().showMessage(message)
             if hasattr(self, "_cmd_panel_live"):
                 first_line = message.splitlines()[0] if message else "Failed"

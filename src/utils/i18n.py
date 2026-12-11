@@ -96,3 +96,21 @@ def apply_saved_language(config, log=None) -> str:
         except Exception:
             pass
     return lang
+
+
+def trd(table, prefix, key, fallback=""):
+    """Translate a value that lives in a data table in constants.py.
+
+    The tables hold prose -- preset descriptions, tooltips -- so they need
+    translating like any label, but they are keyed by name rather than
+    written at a call site. The dictionary key is "<prefix>.<name>", and
+    the English table is the fallback, so a name added to constants.py
+    without a translation still shows its English text rather than a blank.
+    """
+    _k = f"{prefix}.{key}"
+    _v = TRANSLATIONS.get(_current_lang, {}).get(_k)
+    if _v is None:
+        _v = TRANSLATIONS["en"].get(_k)
+    if _v is None:
+        _v = table.get(key, fallback)
+    return _v

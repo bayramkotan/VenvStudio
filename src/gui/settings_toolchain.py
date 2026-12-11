@@ -17,7 +17,7 @@ from src.utils.platform_utils import find_system_pythons, get_platform, subproce
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import fit_button_width as _fit_w
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 import os, sys, subprocess, shutil
 from pathlib import Path
 
@@ -102,10 +102,10 @@ class ToolchainMixin:
         rl = QHBoxLayout(row)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(6)
-        status = QLabel("🔍 Checking...")
+        status = QLabel("🔍 " + tr("checking"))
         status.setStyleSheet("font-size: 11px; color: #a6adc8;")
         rl.addWidget(status, 1)
-        user_btn = QPushButton(f"Install {tool} (User)")
+        user_btn = QPushButton(tr("install_user_2").format(tool=tool))
         user_btn.setObjectName("secondary")
         user_btn.setFixedHeight(26)
         user_btn.setVisible(False)
@@ -117,7 +117,7 @@ class ToolchainMixin:
         # why system-scope installs were dropped altogether.
         sys_btn = QPushButton("")
         sys_btn.setVisible(False)
-        uninstall_btn = QPushButton("Uninstall")
+        uninstall_btn = QPushButton(tr("uninstall"))
         uninstall_btn.setObjectName("secondary")
         uninstall_btn.setFixedHeight(26)
         uninstall_btn.setVisible(False)
@@ -133,10 +133,10 @@ class ToolchainMixin:
         rl = QHBoxLayout(row)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(6)
-        status = QLabel("🔍 Checking...")
+        status = QLabel("🔍 " + tr("checking"))
         status.setStyleSheet("font-size: 11px; color: #a6adc8;")
         rl.addWidget(status, 1)
-        dl_btn = QPushButton("⬇ Download micromamba")
+        dl_btn = QPushButton("⬇ " + tr("download_micromamba"))
         dl_btn.setObjectName("secondary")
         dl_btn.setFixedHeight(26)
         dl_btn.setVisible(False)
@@ -180,7 +180,7 @@ class ToolchainMixin:
             status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
             uninstall_btn.setVisible(True)
         else:
-            status_label.setText("❌ Not installed")
+            status_label.setText("❌ " + tr("not_installed"))
             status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
             user_btn.setVisible(True)
             sys_btn.setVisible(False)   # N64: user scope only
@@ -195,15 +195,15 @@ class ToolchainMixin:
             status_label.setText(f"✅ {exe}")
             status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
         else:
-            status_label.setText("❌ Not installed")
+            status_label.setText("❌ " + tr("not_installed"))
             status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
             dl_btn.setVisible(True)
 
     def _pm_install_tool(self, tool, pkg, scope, status_label, btn):
         import sys
         btn.setEnabled(False)
-        btn.setText("Installing...")
-        status_label.setText(f"⏳ Installing {tool}...")
+        btn.setText(tr("installing"))
+        status_label.setText("⏳ " + tr("installing_5").format(tool=tool))
         status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
         def _do(callback=None):
             import subprocess, shutil, os, site
@@ -351,7 +351,7 @@ class ToolchainMixin:
                 status_label.setText(f"❌ {result}")
                 status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
                 btn.setEnabled(True)
-                btn.setText(f"Install {tool} (User)")
+                btn.setText(tr("install_user_2").format(tool=tool))
         from src.gui.package_panel import WorkerThread
         w = WorkerThread(_do, parent=self)
         w.finished.connect(_done)
@@ -361,7 +361,7 @@ class ToolchainMixin:
     def _pm_uninstall_tool(self, tool, pkg, status_label, btn):
         import sys, subprocess, shutil, os
         btn.setEnabled(False)
-        status_label.setText(f"⏳ Removing {tool}...")
+        status_label.setText("⏳ " + tr("removing").format(tool=tool))
         status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
 
         def _do_remove():
@@ -442,7 +442,7 @@ class ToolchainMixin:
 
         success = _do_remove()
         if success:
-            status_label.setText("❌ Not installed")
+            status_label.setText("❌ " + tr("not_installed"))
             status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
             try:
                 from src.core.tool_registry import ToolRegistry
@@ -453,14 +453,14 @@ class ToolchainMixin:
             # and they are gone.
             self._tc_env_tools_changed(tool)
         else:
-            status_label.setText(f"❌ Remove failed")
+            status_label.setText("❌ " + tr("remove_failed"))
             status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
         btn.setEnabled(True)
 
     def _pm_download_micromamba(self, status_label, btn):
         btn.setEnabled(False)
-        btn.setText("Downloading...")
-        status_label.setText("⏳ Downloading micromamba...")
+        btn.setText(tr("downloading"))
+        status_label.setText("⏳ " + tr("downloading_micromamba"))
         status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
         def _do(callback=None):
             try:
@@ -478,7 +478,7 @@ class ToolchainMixin:
                 status_label.setText(f"❌ {result[:100]}")
                 status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
                 btn.setEnabled(True)
-                btn.setText("⬇ Download micromamba")
+                btn.setText("⬇ " + tr("download_micromamba"))
         from src.gui.package_panel import WorkerThread
         w = WorkerThread(_do, parent=self)
         w.finished.connect(_done)
@@ -615,7 +615,7 @@ class ToolchainMixin:
 
         _label = (_id_item.text() if _id_item else _tid).strip()
         menu = QMenu(self)
-        _title = menu.addAction(f"About {_label}")
+        _title = menu.addAction(tr("about_4").format(label=_label))
         _title.setEnabled(False)
         menu.addSeparator()
         for _text, _url in _links:
@@ -703,9 +703,8 @@ class ToolchainMixin:
         _out_scope = ("System" if not self._tc_dir_is_writable(_other)
                       else "User")
         _env_name = os.path.basename(_env_root.rstrip("/\\")) or "environment"
-        box.setWindowTitle(f"{tool}: two installations")
-        box.setText(f"{tool} is installed in two scopes. Which installation "
-                    f"should VenvStudio {action}?")
+        box.setWindowTitle(tr("two_installations").format(tool=tool))
+        box.setText(tr("is_installed_in_two_scopes_which").format(tool=tool, action=action))
         box.setInformativeText(
             f"Environment \u2014 {_env_name}:\n{_here}\n\n"
             f"{_out_scope}-wide:\n{_other}")
@@ -747,10 +746,8 @@ class ToolchainMixin:
         from PySide6.QtWidgets import QMessageBox
         if getattr(self, "_tc_job_running", False):
             QMessageBox.information(
-                None, "One at a Time",
-                f"Another toolchain {self._tc_job_name} is still running.\n\n"
-                f"Wait for it to finish before starting the {what}. Running two "
-                f"at once makes them fight over the same files.")
+                None, tr("one_at_a_time"),
+                tr("another_toolchain_is_still_running_wait").format(tc_job_name=self._tc_job_name, what=what))
             return False
         self._tc_job_running = True
         self._tc_job_name = what
@@ -769,12 +766,8 @@ class ToolchainMixin:
         from PySide6.QtGui import QFont, QColor
 
         layout.addWidget(self._make_group_title_row(
-            "🛠️ Toolchain Manager",
-            "Install, remove and verify tools per Python version.\n"
-            "Select a Python from the dropdown, then use the action buttons.\n\n"
-            "pip / venv: upgrade with User or System\n"
-            "uv / poetry / pipx: installed per-user, no admin needed\n"
-            "Conda (micromamba): download binary",
+            tr("toolchain_manager"),
+            tr("settings_toolchain_desc"),
         ))
 
         grp = QGroupBox()
@@ -804,15 +797,15 @@ class ToolchainMixin:
 
         # Note + Refresh button row
         note_row = QHBoxLayout()
-        py_note = QLabel("Enable checkbox to select Python and load tool status.")
+        py_note = QLabel(tr("enable_checkbox_to_select_python_and"))
         py_note.setStyleSheet(
             f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         self._tc_py_note = py_note
         note_row.addWidget(py_note, 1)
-        refresh_btn = QPushButton("🔄 Refresh")
+        refresh_btn = QPushButton("🔄 " + tr("refresh"))
         refresh_btn.setFixedWidth(100)
         refresh_btn.setToolTip(
-            "Rescan Pythons, environments and tool status")
+            tr("rescan_pythons_environments_and_tool_status"))
 
         def _tc_refresh_all():
             # N68: rescan the SELECTOR too, not just the table.
@@ -834,7 +827,7 @@ class ToolchainMixin:
 
         # ── Tool table ───────────────────────────────────────────────────
         tbl = QTableWidget(len(self._TC_TOOLS), 5)
-        tbl.setHorizontalHeaderLabels(["Tool", "Status", "Version", "Path", "Actions"])
+        tbl.setHorizontalHeaderLabels([tr("tool"), tr("status"), tr("version"), tr("path"), tr("actions")])
         tbl.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         tbl.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         tbl.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
@@ -883,7 +876,7 @@ class ToolchainMixin:
             # visible label (which is "Conda" for micromamba).
             name.setData(Qt.UserRole, tid)
             if self._TC_LINKS.get(tid):
-                name.setToolTip(f"Right-click for {lbl} documentation")
+                name.setToolTip(tr("right_click_for_documentation").format(lbl=lbl))
             tbl.setItem(row, 0, name)
             for col in (1, 2, 3):
                 ph = QTableWidgetItem("—")
@@ -955,7 +948,7 @@ class ToolchainMixin:
         if tool == "micromamba":
             # ── Conda Backend selector ────────────────────────────────────
             from PySide6.QtWidgets import QComboBox as _CB2, QLabel as _LB2
-            _backend_label = _LB2("Backend:")
+            _backend_label = _LB2(tr("backend") + ":")
             _backend_label.setStyleSheet(
                 f"font-size: {self._c()['fs_tiny']}px; color: {self._c()['fg_muted']};"
             )
@@ -971,15 +964,7 @@ class ToolchainMixin:
             _backend_combo.setMinimumHeight(30)
             _backend_combo.setMinimumWidth(220)
             _backend_combo.setToolTip(
-                "Which conda-compatible binary VenvStudio uses for creating and\n"
-                "managing conda environments.\n\n"
-                "  Auto          — bundled micromamba, then system micromamba\n"
-                "  micromamba (bundled) — VenvStudio's own download\n"
-                "  micromamba (system)  — system PATH only\n"
-                "  mamba         — system mamba (faster solver)\n"
-                "  conda         — system conda / Anaconda\n"
-                "  miniforge     — miniforge / mambaforge installation\n"
-                "  Custom path…  — browse to any compatible binary"
+                tr("which_conda_compatible_binary_venvstudio_uses")
             )
             _BACKENDS = [
                 ("auto",               "Auto (default)"),
@@ -1075,18 +1060,15 @@ class ToolchainMixin:
                 # `pip install`. "Upgrading" venv really means updating the
                 # Python interpreter itself. Route to the existing Python
                 # Management → Download/Update flow instead of pip install.
-                install_btn.setText("⬆ Update Python")
+                install_btn.setText("⬆ " + tr("update_python"))
                 install_btn.setToolTip(
-                    "venv is part of the Python standard library — there's\n"
-                    "nothing to pip install. This checks whether a newer\n"
-                    "standalone Python build is available and, if so, offers\n"
-                    "to open the download dialog."
+                    tr("venv_is_part_of_the_python")
                 )
                 install_btn.setAccessibleName("update_python")
                 remove_btn.setVisible(False)
             elif tool == "pip":
-                install_btn.setText("⬆ Upgrade")
-                install_btn.setToolTip("Upgrade pip")
+                install_btn.setText("⬆ " + tr("upgrade"))
+                install_btn.setToolTip(tr("upgrade_pip_2"))
                 install_btn.setAccessibleName("upgrade_user")
                 remove_btn.setVisible(False)
 
@@ -1153,7 +1135,7 @@ class ToolchainMixin:
                 src  = src_item.text().strip() if src_item else "System"
                 if not path or path in added: continue
                 added.add(path)
-                combo.addItem(f"Python {ver}  [{src}]  {path}", path)
+                combo.addItem(tr("python_2").format(ver=ver, src=src, path=path), path)
 
         # Always ensure current Python is present (skip if frozen exe)
         import os
@@ -1230,7 +1212,7 @@ class ToolchainMixin:
                         for i in range(combo.count())}:
                     continue
                 _log.debug(f"[TC] env {_en!r}: adding {_pyx}")
-                combo.addItem(f"\U0001f4c1 {_en}  [env]  {_pyx}", _pyx)
+                combo.addItem("📁 " + tr("env_2").format(en=_en, pyx=_pyx), _pyx)
             except Exception as _e2:
                 _log.warning(f"[TC] env entry skipped: {_e2!r}")
                 continue
@@ -1812,7 +1794,7 @@ class ToolchainMixin:
             _when = f"{int(age_seconds // 3600)} h ago"
         else:
             _when = f"{int(age_seconds // 86400)} d ago"
-        note.setText(f"{_base}   \u2022   Scanned {_when} \u2014 press Refresh to rescan")
+        note.setText(tr("scanned_press_refresh_to_rescan").format(base=_base, when=_when))
 
     def _tc_cache_file(self):
         """Path to the toolchain scan cache -- same VenvStudio config dir
@@ -1952,8 +1934,8 @@ class ToolchainMixin:
         current_ver = vi.text() if vi else ""
         if not current_ver or current_ver == "—":
             QMessageBox.warning(
-                self, "Update Python",
-                "Could not determine the currently selected Python version."
+                self, tr("update_python"),
+                tr("could_not_determine_the_currently_selected")
             )
             return
 
@@ -1974,7 +1956,7 @@ class ToolchainMixin:
                 return False, str(e)
 
         progress = QProgressDialog("Checking for newer Python versions...", None, 0, 0, self)
-        progress.setWindowTitle("Update Python")
+        progress.setWindowTitle(tr("update_python"))
         progress.setWindowModality(_Qt.WindowModal)
         progress.setMinimumDuration(0)
         progress.setCancelButton(None)
@@ -1985,20 +1967,20 @@ class ToolchainMixin:
             progress.close()
             if not ok:
                 QMessageBox.warning(
-                    self, "Update Python",
-                    f"Could not fetch available Python versions.\n\n{result[:200]}"
+                    self, tr("update_python"),
+                    tr("could_not_fetch_available_python_versions").format(p0=result[:200])
                 )
                 return
             import json
             try:
                 versions = json.loads(result)
             except Exception:
-                QMessageBox.warning(self, "Update Python", "Could not parse available versions.")
+                QMessageBox.warning(self, tr("update_python"), tr("could_not_parse_available_versions"))
                 return
             if not versions:
                 QMessageBox.warning(
-                    self, "Update Python",
-                    "Could not fetch available Python versions.\nCheck your internet connection."
+                    self, tr("update_python"),
+                    tr("could_not_fetch_available_python_versions_2")
                 )
                 return
 
@@ -2007,19 +1989,16 @@ class ToolchainMixin:
 
             if _ver_tuple(latest_ver) > _ver_tuple(current_ver):
                 reply = QMessageBox.question(
-                    self, "Update Available",
-                    f"A newer Python build is available:\n\n"
-                    f"   Currently selected:  {current_ver}\n"
-                    f"   Latest available:    {latest_ver}\n\n"
-                    f"Open the download dialog to install it?",
+                    self, tr("update_available"),
+                    tr("a_newer_python_build_is_available").format(current_ver=current_ver, latest_ver=latest_ver),
                     QMessageBox.Yes | QMessageBox.No,
                 )
                 if reply == QMessageBox.Yes:
                     self._download_python()
             else:
                 QMessageBox.information(
-                    self, "Up to Date",
-                    f"You already have the latest version ({current_ver})."
+                    self, tr("up_to_date"),
+                    tr("you_already_have_the_latest_version").format(current_ver=current_ver)
                 )
 
         if not self._tc_begin_job("install"):
@@ -2109,9 +2088,8 @@ class ToolchainMixin:
         if tool == "venv":
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.information(
-                self, "Nothing to install",
-                f"'{tool}' is part of the Python standard library — "
-                f"it cannot be installed or upgraded separately."
+                self, tr("nothing_to_install"),
+                tr("is_part_of_the_python_standard").format(tool=tool)
             )
             return
 
@@ -2138,7 +2116,7 @@ class ToolchainMixin:
 
             si = tbl.item(row, 1)
             if si:
-                si.setText("⏳ Installing...")
+                si.setText("⏳ " + tr("installing"))
                 si.setForeground(QColor("#89b4fa"))
 
             def _do_pixi(_pixi_exe=_pixi_exe, callback=None):
@@ -2239,15 +2217,15 @@ class ToolchainMixin:
                 si2 = _tbl.item(_row, 1)
                 if ok:
                     if si2:
-                        si2.setText("👤 User")   # reload below re-derives it
+                        si2.setText("👤 " + tr("user"))   # reload below re-derives it
                         si2.setForeground(QColor("#a6e3a1"))
                     _QTimer.singleShot(800, lambda: self._tc_load_table(_py, force=True))
                 else:
                     if si2:
-                        si2.setText("❌ Failed")
+                        si2.setText("❌ " + tr("failed"))
                         si2.setForeground(QColor("#f38ba8"))
                     from PySide6.QtWidgets import QMessageBox
-                    QMessageBox.warning(self, "Pixi Install Failed", result)
+                    QMessageBox.warning(self, tr("pixi_install_failed"), result)
 
             if not self._tc_begin_job("pixi install"):
                 return
@@ -2276,7 +2254,7 @@ class ToolchainMixin:
             if _owner_up:
                 py_exe = _owner_up
 
-        if si: si.setText("\u23f3 Installing..."); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("installing")); si.setForeground(QColor("#89b4fa"))
 
         # Pre-import subprocess_args outside worker thread
         try:
@@ -2444,9 +2422,9 @@ class ToolchainMixin:
             si2 = tbl.item(row, 1)
             if not ok:
                 if si2:
-                    si2.setText(f"❌ Failed")
+                    si2.setText("❌ " + tr("failed"))
                     si2.setForeground(QColor("#f38ba8"))
-                QMessageBox.warning(None, f"Install Failed — {tool}", str(res))
+                QMessageBox.warning(None, tr("install_failed_3").format(tool=tool), str(res))
                 return
             QTimer.singleShot(500, lambda: self._tc_load_table(py_exe, force=True))
 
@@ -2486,7 +2464,7 @@ class ToolchainMixin:
         if _owner:
             py_exe = _owner
 
-        if si: si.setText("\u23f3 Removing..."); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("removing_2")); si.setForeground(QColor("#89b4fa"))
         _home = __import__("os").path.expanduser("~")
 
         def _do(callback=None):
@@ -2657,7 +2635,7 @@ class ToolchainMixin:
                 # Remove failed once, then read System from then on and the
                 # row lost its buttons. A failed removal tells us nothing
                 # about where the tool lives; ask again. (2026-08-25)
-                QMessageBox.information(None, "Cannot Remove Automatically", res)
+                QMessageBox.information(None, tr("cannot_remove_automatically"), res)
                 QTimer.singleShot(0, lambda: self._tc_load_table(py_exe, force=True))
                 return
             QTimer.singleShot(300, lambda: self._tc_load_table(py_exe, force=True))
@@ -2697,7 +2675,7 @@ class ToolchainMixin:
                         **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
                 else:
                     from PySide6.QtWidgets import QMessageBox
-                    QMessageBox.warning(None, "Not Found", "micromamba not installed. Use Download.")
+                    QMessageBox.warning(None, tr("not_found_6"), tr("micromamba_not_installed_use_download"))
                     return
             elif exe:
                 r = subprocess.run([exe, "--version"],
@@ -2708,11 +2686,11 @@ class ToolchainMixin:
             out = (r.stdout or r.stderr).strip()
             if r.returncode == 0:
                 QMessageBox.information(None, f"\u2705 {tool} OK",
-                    f"{tool} is working correctly.\n\nOutput: {out}")
+                    tr("is_working_correctly_output").format(tool=tool, out=out))
             else:
-                QMessageBox.warning(None, f"\u274c {tool} Failed", out)
+                QMessageBox.warning(None, "❌ " + tr("failed_7").format(tool=tool), out)
         except Exception as e:
-            QMessageBox.critical(None, "Error", str(e))
+            QMessageBox.critical(None, tr("error"), str(e))
 
     def _tc_do_default(self, tool, tbl, row):
         import os, sys
@@ -2720,8 +2698,8 @@ class ToolchainMixin:
         si = tbl.item(row,1)
         exe = (si.data(256) if si else "") or ""
         if not exe:
-            QMessageBox.warning(None,"Not Installed",
-                f"{tool} is not installed. Install it first.")
+            QMessageBox.warning(None,tr("not_installed_3"),
+                tr("is_not_installed_install_it_first").format(tool=tool))
             return
         scripts_dir = os.path.dirname(exe)
         if sys.platform=="win32":
@@ -2736,23 +2714,22 @@ class ToolchainMixin:
                     winreg.SetValueEx(key,"PATH",0,winreg.REG_EXPAND_SZ,new_p)
                     ctypes.windll.user32.SendMessageTimeoutW(
                         0xFFFF,0x001A,0,"Environment",0,5000,None)
-                    QMessageBox.information(None,"✅ PATH Updated",
-                        f"Added to user PATH:\n{scripts_dir}\n\n"
-                        "Restart terminal to apply.")
+                    QMessageBox.information(None,"✅ " + tr("path_updated"),
+                        tr("added_to_user_path_restart_terminal").format(scripts_dir=scripts_dir))
                 else:
-                    QMessageBox.information(None,"Already in PATH",
-                        f"{scripts_dir}\nis already in PATH.")
+                    QMessageBox.information(None,tr("already_in_path"),
+                        tr("is_already_in_path").format(scripts_dir=scripts_dir))
                 winreg.CloseKey(key)
             except Exception as e:
-                QMessageBox.critical(None,"Error",f"Failed:\n{e}")
+                QMessageBox.critical(None,tr("error"),tr("failed_5").format(e=e))
         else:
-            QMessageBox.information(None,"Manual Step Required",
-                f"Add to ~/.bashrc or ~/.zshrc:\n\nexport PATH=\"{scripts_dir}:$PATH\"")
+            QMessageBox.information(None,tr("manual_step_required"),
+                tr("add_to_bashrc_or_zshrc_export").format(scripts_dir=scripts_dir))
 
     def _tc_download_mamba(self, tbl, row):
         from PySide6.QtGui import QColor
         si=tbl.item(row,1)
-        if si: si.setText("⏳ Downloading..."); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("downloading")); si.setForeground(QColor("#89b4fa"))
         def _do(callback=None):
             try:
                 from src.core.micromamba_installer import download_micromamba
@@ -2818,7 +2795,7 @@ class ToolchainMixin:
 
     def _setup_cliops_section(self, layout):
         # ── CLI/TUI OPERATIONS ──────────────────────────────────────────────────
-        ops_group = QGroupBox("🎨 Themes")
+        ops_group = QGroupBox("🎨 " + tr("themes"))
         ops_layout = QVBoxLayout()
         ops_layout.setSpacing(10)
 
@@ -2836,28 +2813,28 @@ class ToolchainMixin:
         if _platform == "windows":
             import os as _os2, shutil as _sh2
             # Windows PowerShell (5.1, ships with Windows) — always present
-            self.terminal_combo.addItem("Windows PowerShell", "powershell")
+            self.terminal_combo.addItem(tr("windows_powershell"), tr("powershell"))
             # PowerShell 7+ (pwsh.exe) — cross-version: detect by executable,
             # not a hardcoded version, so pwsh 7/8/9 all work. Installed via
             # MSI/winget/store; lives on PATH as pwsh.exe.
             _pwsh = _sh2.which("pwsh") or _sh2.which("pwsh.exe")
             if _pwsh:
-                self.terminal_combo.addItem("PowerShell 7+", "pwsh")
-            self.terminal_combo.addItem("CMD", "cmd")
-            self.terminal_combo.addItem("Windows Terminal", "wt")
+                self.terminal_combo.addItem(tr("powershell_7"), tr("pwsh"))
+            self.terminal_combo.addItem(tr("cmd"), tr("cmd_2"))
+            self.terminal_combo.addItem(tr("windows_terminal"), "wt")
             _git_paths = [
                 r"C:/Program Files/Git/bin/bash.exe",
                 r"C:/Program Files (x86)/Git/bin/bash.exe",
                 _os2.path.join(_os2.environ.get("LOCALAPPDATA",""), "Programs","Git","bin","bash.exe"),
             ]
             if any(_os2.path.isfile(p) for p in _git_paths) or _sh2.which("git-bash"):
-                self.terminal_combo.addItem("Git Bash", "git-bash")
+                self.terminal_combo.addItem(tr("git_bash"), tr("git_bash_2"))
         elif _platform == "macos":
-            self.terminal_combo.addItem("Terminal", "terminal")
-            self.terminal_combo.addItem("iTerm2", "iterm2")
+            self.terminal_combo.addItem(tr("terminal"), tr("terminal_2"))
+            self.terminal_combo.addItem(tr("iterm2"), tr("iterm2_2"))
         else:
             import shutil as _sh3
-            self.terminal_combo.addItem("System Default", "default")
+            self.terminal_combo.addItem(tr("system_default"), tr("default_2"))
             # B91 (Bayram, 2026-09-08: "Linux de ne yaparsam yapayim hep Mate
             # terminal cikiyor"). This list used to be added WHOLE, with no
             # check that any of it was installed. On his machine only
@@ -2881,7 +2858,7 @@ class ToolchainMixin:
                 if _sh3.which(_t[1]):
                     self.terminal_combo.addItem(_t[0], _t[1])
                 else:
-                    self.terminal_combo.addItem(f"{_t[0]}  (not installed)", _t[1])
+                    self.terminal_combo.addItem(tr("not_installed_4").format(p0=_t[0]), _t[1])
                     _mi = self.terminal_combo.model().item(
                         self.terminal_combo.count() - 1)
                     if _mi is not None:
@@ -2920,7 +2897,7 @@ class ToolchainMixin:
             else:
                 # Saved a terminal that is no longer installed. Say so rather
                 # than silently reverting to auto-detection.
-                self.terminal_combo.addItem(f"{_dt}  (not found)", _dt)
+                self.terminal_combo.addItem(tr("not_found_5").format(dt=_dt), _dt)
                 self.terminal_combo.setCurrentIndex(
                     self.terminal_combo.count() - 1)
                 self.terminal_cb.setChecked(True)
@@ -2929,7 +2906,7 @@ class ToolchainMixin:
         terminal_row.addWidget(self.terminal_combo, 1)
 
         if _platform == "linux":
-            _detect_btn = QPushButton("🔍 Detect")
+            _detect_btn = QPushButton("🔍 " + tr("detect"))
             _detect_btn.setObjectName("secondary")
             _fit_w(_detect_btn, 90)
             _detect_btn.clicked.connect(self._detect_terminals)
@@ -2944,10 +2921,10 @@ class ToolchainMixin:
         _sep1.setStyleSheet(f"background: {self._c()['border']}; max-height:1px; margin:4px 0;")
         ops_layout.addWidget(_sep1)
 
-        _inst_lbl = QLabel("  🖥️  Install Terminal Emulators")
+        _inst_lbl = QLabel("    🖥️  " + tr("install_terminal_emulators"))
         _inst_lbl.setStyleSheet(f"color:{self._c()['fg']}; font-size:{self._c()['fs_small']}px; font-weight:bold;")
         ops_layout.addWidget(_inst_lbl)
-        _inst_desc = QLabel("WezTerm, Alacritty, Tabby, Ghostty, Hyper — all platforms.")
+        _inst_desc = QLabel(tr("wezterm_alacritty_tabby_ghostty_hyper_all"))
         _inst_desc.setStyleSheet(f"color:{self._c()['fg_muted']}; font-size:{self._c()['fs_tiny']}px;")
         ops_layout.addWidget(_inst_desc)
 
@@ -2964,7 +2941,7 @@ class ToolchainMixin:
             self.term_selector.addItem(f"{_tdata['icon']} {_tdata['name']}{_suf}", _tid)
 
         self.term_install_cb = QCheckBox()
-        self.term_install_cb.setToolTip("Enable terminal installer")
+        self.term_install_cb.setToolTip(tr("enable_terminal_installer"))
         self.term_selector.setEnabled(False)
         self.term_install_cb.toggled.connect(self.term_selector.setEnabled)
         self.term_install_cb.toggled.connect(self._on_term_selector_toggled)
@@ -2987,17 +2964,17 @@ class ToolchainMixin:
         _sep2.setStyleSheet(f"background:{self._c()['border']}; max-height:1px; margin:4px 0;")
         ops_layout.addWidget(_sep2)
 
-        custom_term_group = QGroupBox("🖥️ Custom Terminals")
+        custom_term_group = QGroupBox("🖥️ " + tr("custom_terminals"))
         custom_term_layout = QVBoxLayout()
         custom_term_layout.setSpacing(8)
 
-        info_lbl = QLabel("Add custom terminal commands. Use {path} for env path and {activate} for activate script.")
+        info_lbl = QLabel(tr("add_custom_terminal_commands_use_path"))
         info_lbl.setWordWrap(True)
         info_lbl.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         custom_term_layout.addWidget(info_lbl)
 
         self.custom_term_table = QTableWidget(0, 3)
-        self.custom_term_table.setHorizontalHeaderLabels(["Name", "Command", "Enabled"])
+        self.custom_term_table.setHorizontalHeaderLabels([tr("name_2"), tr("command"), tr("enabled")])
         self.custom_term_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.custom_term_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.custom_term_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
@@ -3007,11 +2984,11 @@ class ToolchainMixin:
         custom_term_layout.addWidget(self.custom_term_table)
 
         btn_row = QHBoxLayout()
-        add_term_btn = QPushButton("➕ Add"); add_term_btn.setObjectName("secondary")
+        add_term_btn = QPushButton("➕ " + tr("add")); add_term_btn.setObjectName("secondary")
         add_term_btn.clicked.connect(self._add_custom_terminal)
-        edit_term_btn = QPushButton("✏️ Edit"); edit_term_btn.setObjectName("secondary")
+        edit_term_btn = QPushButton("✏️ " + tr("edit")); edit_term_btn.setObjectName("secondary")
         edit_term_btn.clicked.connect(self._edit_custom_terminal)
-        del_term_btn = QPushButton("🗑️ Remove"); del_term_btn.setObjectName("danger")
+        del_term_btn = QPushButton("🗑️ " + tr("remove_2")); del_term_btn.setObjectName("danger")
         del_term_btn.clicked.connect(self._remove_custom_terminal)
         btn_row.addWidget(add_term_btn); btn_row.addWidget(edit_term_btn)
         btn_row.addWidget(del_term_btn); btn_row.addStretch()
@@ -3025,12 +3002,12 @@ class ToolchainMixin:
         ops_layout.addWidget(_sep3)
 
 # ── Nerd Fonts ──
-        font_group = QGroupBox("🖋️ Nerd Fonts")
+        font_group = QGroupBox("🖋️ " + tr("nerd_fonts"))
         font_inner = QHBoxLayout()
         font_inner.setSpacing(8)
 
         from src.core.cli_tools_manager import NERD_FONTS
-        self.nerd_font_cb = QCheckBox("Font:")
+        self.nerd_font_cb = QCheckBox(tr("font"))
         self.nerd_font_cb.setStyleSheet(f"font-size: {self._c()['fs_tiny']}px; color: {self._c()['fg']};")
         font_inner.addWidget(self.nerd_font_cb)
 
@@ -3041,7 +3018,7 @@ class ToolchainMixin:
         self.nerd_font_cb.toggled.connect(self.nerd_font_combo.setEnabled)
         font_inner.addWidget(self.nerd_font_combo, 1)
 
-        install_font_btn = QPushButton("⬇️ Download & Install Font")
+        install_font_btn = QPushButton("⬇️ " + tr("download_install_font"))
         install_font_btn.setObjectName("secondary")
         install_font_btn.clicked.connect(self._install_nerd_font)
         font_inner.addWidget(install_font_btn)
@@ -3050,16 +3027,16 @@ class ToolchainMixin:
 
         # ── Noto Color Emoji ──
         if sys.platform == "linux":
-            emoji_group = QGroupBox("😀 Noto Color Emoji Font")
+            emoji_group = QGroupBox("😀 " + tr("noto_color_emoji_font"))
             emoji_inner = QHBoxLayout()
             emoji_inner.setSpacing(8)
 
-            emoji_label = QLabel("Required for emoji icons (🔄 ⭐ 📁 🐍) to display correctly.")
+            emoji_label = QLabel(tr("required_for_emoji_icons_to_display"))
             emoji_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
             emoji_label.setWordWrap(True)
             emoji_inner.addWidget(emoji_label, 1)
 
-            self._install_emoji_btn = QPushButton("⬇️ Install Noto Color Emoji")
+            self._install_emoji_btn = QPushButton("⬇️ " + tr("install_noto_color_emoji"))
             self._install_emoji_btn.setObjectName("secondary")
             self._install_emoji_btn.clicked.connect(self._install_noto_emoji)
             emoji_inner.addWidget(self._install_emoji_btn)
@@ -3073,7 +3050,7 @@ class ToolchainMixin:
         )
 
         _tool_selector_row = QHBoxLayout()
-        _tool_selector_lbl = QLabel("🛠 CLI / TUI Tools:")
+        _tool_selector_lbl = QLabel("🛠 " + tr("cli_tui_tools"))
         _tool_selector_lbl.setStyleSheet(f"font-size: {self._c()['fs_small']}px; color: {self._c()['fg']}; font-weight: bold;")
         _tool_selector_row.addWidget(_tool_selector_lbl)
 
@@ -3102,7 +3079,7 @@ class ToolchainMixin:
         self.cli_tool_stack = QStackedWidget()
 
         self.cli_tool_cb = QCheckBox()
-        self.cli_tool_cb.setToolTip("Enable tool selector")
+        self.cli_tool_cb.setToolTip(tr("enable_tool_selector"))
         self.cli_tool_cb.toggled.connect(self.cli_tool_selector.setEnabled)
         self.cli_tool_cb.toggled.connect(self.cli_tool_stack.setVisible)
         _tool_selector_row.insertWidget(0, self.cli_tool_cb)
@@ -3112,26 +3089,32 @@ class ToolchainMixin:
 
         self.cli_tool_stack.addWidget(self._make_cli_card(
             "oh-my-posh", "🎨 Oh My Posh",
-            "A prompt theme engine for any shell",
-            "Theme:", OMP_THEMES, "theme"
+            trd({}, "tool", "oh-my-posh",
+                "A prompt theme engine for any shell"),
+            tr("theme"), OMP_THEMES, "theme"
         ))
         self.cli_tool_stack.addWidget(self._make_cli_card(
             "starship", "🚀 Starship",
-            "The minimal, blazing-fast, and infinitely customizable prompt for any shell",
-            "Preset:", STARSHIP_PRESET_NAMES, "preset",
+            trd({}, "tool", "starship",
+                "The minimal, blazing-fast, and infinitely customizable prompt"
+                " for any shell"),
+            tr("preset") + ":", STARSHIP_PRESET_NAMES, "preset",
             preset_descriptions=STARSHIP_PRESETS
         ))
         self.cli_tool_stack.addWidget(self._make_pip_card(
             "rich", "✨ Rich",
-            "Rich text and beautiful formatting in the terminal",
+            trd({}, "tool", "rich",
+                "Rich text and beautiful formatting in the terminal"),
         ))
         self.cli_tool_stack.addWidget(self._make_pip_card(
             "textual", "🖼️ Textual",
-            "Rapid framework for terminal-based user interfaces (TUI)",
+            trd({}, "tool", "textual",
+                "Rapid framework for terminal-based user interfaces (TUI)"),
         ))
         self.cli_tool_stack.addWidget(self._make_pip_card(
             "prompt_toolkit", "⌨️ Prompt Toolkit",
-            "Library for building interactive CLI applications",
+            trd({}, "tool", "prompt_toolkit",
+                "Library for building interactive CLI applications"),
         ))
 
         self.cli_tool_selector.currentIndexChanged.connect(self.cli_tool_stack.setCurrentIndex)
@@ -3144,7 +3127,7 @@ class ToolchainMixin:
         _sep4.setStyleSheet(f"background:{self._c()['border']}; max-height:1px; margin:4px 0;")
         ops_layout.addWidget(_sep4)
 
-        launch_group = QGroupBox("🚀 Launch Settings")
+        launch_group = QGroupBox("🚀 " + tr("launch_settings"))
         launch_layout = QFormLayout()
         launch_layout.setSpacing(12)
 
@@ -3173,21 +3156,21 @@ class ToolchainMixin:
         jupyter_dir_row.addWidget(self.jupyter_workdir_cb)
 
         self.jupyter_workdir_combo = NoScrollComboBox()
-        self.jupyter_workdir_combo.addItem("🏠 Home Directory", "home")
-        self.jupyter_workdir_combo.addItem("📁 Environment Folder", "env")
-        self.jupyter_workdir_combo.addItem("📂 Custom Path...", "custom")
+        self.jupyter_workdir_combo.addItem("🏠 " + tr("home_directory"), tr("home_2"))
+        self.jupyter_workdir_combo.addItem("📁 " + tr("environment_folder"), tr("env"))
+        self.jupyter_workdir_combo.addItem("📂 " + tr("custom_path"), tr("custom_3"))
         self.jupyter_workdir_combo.setEnabled(False)
         self.jupyter_workdir_combo.currentIndexChanged.connect(self._on_jupyter_workdir_changed)
         jupyter_dir_row.addWidget(self.jupyter_workdir_combo, 1)
 
         self.jupyter_custom_path_btn = QPushButton("📂")
         self.jupyter_custom_path_btn.setFixedWidth(36)
-        self.jupyter_custom_path_btn.setToolTip("Pick custom folder")
+        self.jupyter_custom_path_btn.setToolTip(tr("pick_custom_folder"))
         self.jupyter_custom_path_btn.setEnabled(False)
         self.jupyter_custom_path_btn.clicked.connect(self._pick_jupyter_workdir)
         jupyter_dir_row.addWidget(self.jupyter_custom_path_btn)
 
-        launch_layout.addRow("Jupyter Working Dir:", jupyter_dir_row)
+        launch_layout.addRow(tr("jupyter_working_dir") + ":", jupyter_dir_row)
 
         self.jupyter_custom_path_label = QLabel("")
         self.jupyter_custom_path_label.setStyleSheet(

@@ -227,7 +227,7 @@ class AppearanceMixin:
         controls.addWidget(install_btn)
 
         if installed:
-            cfg_btn = QPushButton("\u2699\ufe0f Configure Shell")
+            cfg_btn = QPushButton("⚙️ " + tr("configure_shell"))
             cfg_btn.setObjectName("secondary")
             cfg_btn
             cfg_btn.clicked.connect(lambda _, t=tool_id, c=combo, pk=preset_key: self._cli_configure(t, c, pk))
@@ -235,28 +235,28 @@ class AppearanceMixin:
 
             # Starship-specific: Edit Config + Test buttons
             if tool_id == "starship":
-                edit_btn = QPushButton("\U0001f4dd Edit Config")
+                edit_btn = QPushButton("📝 " + tr("edit_config"))
                 edit_btn.setObjectName("secondary")
                 edit_btn
-                edit_btn.setToolTip("Open starship.toml inline editor")
+                edit_btn.setToolTip(tr("open_starship_toml_inline_editor"))
                 edit_btn.clicked.connect(self._open_starship_editor)
                 controls.addWidget(edit_btn)
 
-                test_btn = QPushButton("\u25b6\ufe0f Test")
+                test_btn = QPushButton("▶️ " + tr("test"))
                 test_btn.setObjectName("secondary")
                 test_btn
-                test_btn.setToolTip("Open a terminal to test your Starship prompt")
+                test_btn.setToolTip(tr("open_a_terminal_to_test_your"))
                 test_btn.clicked.connect(self._test_starship_in_terminal)
                 controls.addWidget(test_btn)
 
-            uninst_btn = QPushButton("\U0001f5d1\ufe0f Uninstall")
+            uninst_btn = QPushButton("🗑️ " + tr("uninstall"))
             uninst_btn.setObjectName("danger")
             uninst_btn.clicked.connect(lambda _, t=tool_id, sb=install_btn, sl=status_lbl: self._cli_uninstall(t, sb, sl))
             controls.addWidget(uninst_btn)
 
         else:
             # Not installed — show disabled Uninstall for consistency
-            uninst_btn = QPushButton("\U0001f5d1\ufe0f Uninstall")
+            uninst_btn = QPushButton("🗑️ " + tr("uninstall"))
             uninst_btn.setObjectName("danger")
             uninst_btn.setEnabled(False)
             controls.addWidget(uninst_btn)
@@ -301,7 +301,7 @@ class AppearanceMixin:
         install_btn.clicked.connect(lambda _, t=tool_id, sb=install_btn, sl=status_lbl: self._cli_install(t, sb, sl))
         header.addWidget(install_btn)
 
-        uninst_btn = QPushButton("🗑️ Uninstall")
+        uninst_btn = QPushButton("🗑️ " + tr("uninstall"))
         uninst_btn.setObjectName("danger")
         uninst_btn.setEnabled(installed)
         uninst_btn.setVisible(True)
@@ -318,7 +318,7 @@ class AppearanceMixin:
     def _cli_install(self, tool_id, btn, status_lbl):
         from src.core.cli_tools_manager import CliToolWorker
         btn.setEnabled(False)
-        btn.setText("⏳ Installing...")
+        btn.setText("⏳ " + tr("installing"))
         # B181: cli_log may not be present in this view — clear only if it is
         if hasattr(self, "cli_log") and self.cli_log is not None:
             try:
@@ -334,7 +334,7 @@ class AppearanceMixin:
 
     def _cli_uninstall(self, tool_id, btn, status_lbl):
         from src.core.cli_tools_manager import CliToolWorker
-        reply = QMessageBox.question(self, "Uninstall", f"Uninstall {tool_id}?",
+        reply = QMessageBox.question(self, tr("uninstall"), tr("uninstall_4").format(tool_id=tool_id),
                                      QMessageBox.Yes | QMessageBox.No)
         if reply != QMessageBox.Yes:
             return
@@ -363,7 +363,7 @@ class AppearanceMixin:
         from PySide6.QtGui import QFont
 
         dlg = QDialog(self)
-        dlg.setWindowTitle("📝 Starship Config Editor — starship.toml")
+        dlg.setWindowTitle("📝 " + tr("starship_config_editor_starship_toml"))
         dlg.resize(700, 500)
         dlg.setStyleSheet(
             f"QDialog {{ background: {self._c()['bg']}; }}"
@@ -391,12 +391,12 @@ class AppearanceMixin:
         btn_row = QHBoxLayout()
         btn_row.addStretch()
 
-        reload_btn = QPushButton("🔄 Reload")
+        reload_btn = QPushButton("🔄 " + tr("reload"))
         reload_btn.setObjectName("secondary")
         reload_btn.clicked.connect(lambda: editor.setPlainText(read_starship_toml()))
         btn_row.addWidget(reload_btn)
 
-        open_folder_btn = QPushButton("📂 Open Folder")
+        open_folder_btn = QPushButton("📂 " + tr("open_folder"))
         open_folder_btn.setObjectName("secondary")
         open_folder_btn.clicked.connect(lambda: __import__("subprocess").Popen(
             ["explorer" if __import__("sys").platform == "win32" else "xdg-open",
@@ -404,18 +404,18 @@ class AppearanceMixin:
         ))
         btn_row.addWidget(open_folder_btn)
 
-        save_btn = QPushButton("💾 Save")
+        save_btn = QPushButton("💾 " + tr("save"))
         save_btn.setObjectName("save")
         def _do_save():
             if write_starship_toml(editor.toPlainText()):
                 self._cli_log_append("✅ starship.toml saved")
-                QMessageBox.information(dlg, "Saved", "starship.toml saved successfully! ✅\n\nOpen a new terminal to see changes.")
+                QMessageBox.information(dlg, tr("saved"), tr("starship_toml_saved_successfully_open_a"))
             else:
-                QMessageBox.critical(dlg, "Error", "Failed to save starship.toml")
+                QMessageBox.critical(dlg, tr("error"), tr("failed_to_save_starship_toml"))
         save_btn.clicked.connect(_do_save)
         btn_row.addWidget(save_btn)
 
-        cancel_btn = QPushButton("Cancel")
+        cancel_btn = QPushButton(tr("cancel"))
         cancel_btn.setObjectName("secondary")
         cancel_btn.clicked.connect(dlg.reject)
         btn_row.addWidget(cancel_btn)
@@ -428,7 +428,7 @@ class AppearanceMixin:
         import sys as _sys
         from src.core.cli_tools_manager import is_tool_installed
         if not is_tool_installed("starship"):
-            QMessageBox.warning(self, "Starship", "Starship is not installed.")
+            QMessageBox.warning(self, tr("starship"), tr("starship_is_not_installed"))
             return
         try:
             if _sys.platform == "win32":
@@ -451,7 +451,7 @@ class AppearanceMixin:
                         break
             self._cli_log_append("✅ Terminal opened — check your Starship prompt!")
         except Exception as e:
-            QMessageBox.warning(self, "Error", f"Could not open terminal:\n{e}")
+            QMessageBox.warning(self, tr("error"), tr("could_not_open_terminal").format(e=e))
 
     def _cli_done(self, ok, msg, btn, status_lbl, tool_id):
         from src.core.cli_tools_manager import (
@@ -499,7 +499,7 @@ class AppearanceMixin:
     def _install_nerd_font(self):
         from src.core.cli_tools_manager import CliToolWorker
         if not self.nerd_font_cb.isChecked():
-            QMessageBox.information(self, "Info", "Enable the Font checkbox first to select a font.")
+            QMessageBox.information(self, tr("info"), tr("enable_the_font_checkbox_first_to"))
             return
         font_id   = self.nerd_font_combo.currentData()
         font_name = self.nerd_font_combo.currentText()
@@ -552,14 +552,13 @@ class AppearanceMixin:
                 f"You can switch to this profile from your terminal's "
                 f"profile menu after creation."
             )
-            reply = QMessageBox.question(self, "Set up terminal profile?", prompt,
+            reply = QMessageBox.question(self, tr("set_up_terminal_profile"), prompt,
                                          QMessageBox.Yes | QMessageBox.No,
                                          QMessageBox.Yes)
             if reply == QMessageBox.Yes:
                 set_default = (QMessageBox.question(
-                    self, "Set as default?",
-                    f"Make 'VenvStudio Posh' the DEFAULT profile for {terminal}?\n\n"
-                    f"(You can always switch back from the terminal's preferences.)",
+                    self, tr("set_as_default_2"),
+                    tr("make_venvstudio_posh_the_default_profile").format(terminal=terminal),
                     QMessageBox.Yes | QMessageBox.No,
                     QMessageBox.No,
                 ) == QMessageBox.Yes)
@@ -571,7 +570,7 @@ class AppearanceMixin:
                     set_default=set_default,
                 )
                 self._cli_log_append(msg2)
-                QMessageBox.information(self, "Terminal profile",
+                QMessageBox.information(self, tr("terminal_profile"),
                                         msg2 if ok2 else f"❌ {msg2}")
         else:
             # Unknown / unsupported terminal — guide the user manually
@@ -599,7 +598,7 @@ class AppearanceMixin:
 
         rows = self.python_table.selectionModel().selectedRows()
         if not rows:
-            QMessageBox.information(self, "Info", "Select a Python version first.")
+            QMessageBox.information(self, tr("info"), tr("select_a_python_version_first"))
             return
 
         row = rows[0].row()
@@ -702,16 +701,16 @@ class AppearanceMixin:
 
             if fix_actions:
                 msg += "\n\nWould you like to fix now? (" + ", ".join(fix_actions) + ")"
-                reply = QMessageBox.question(self, "pip & venv Status", msg, QMessageBox.Yes | QMessageBox.No)
+                reply = QMessageBox.question(self, tr("pip_venv_status"), msg, QMessageBox.Yes | QMessageBox.No)
                 if reply == QMessageBox.Yes:
                     if not pip_runnable:
                         self._fix_pip(python_path, version)
                     if not venv_available and not is_windows:
                         self._fix_venv()
             else:
-                QMessageBox.warning(self, "pip & venv Status", msg)
+                QMessageBox.warning(self, tr("pip_venv_status"), msg)
         else:
-            QMessageBox.information(self, "✅ pip & venv OK", msg)
+            QMessageBox.information(self, "✅ " + tr("pip_venv_ok"), msg)
 
     def _fix_venv(self):
         """Attempt to install python3-venv on Linux."""
@@ -719,17 +718,17 @@ class AppearanceMixin:
         if shutil.which("apt"):
             cmd = "sudo apt install -y python3-venv"
         elif shutil.which("pacman"):
-            QMessageBox.information(self, "venv", "On Arch, venv is included in the python package.\nTry: sudo pacman -S python")
+            QMessageBox.information(self, "venv", tr("on_arch_venv_is_included_in"))
             return
         elif shutil.which("dnf"):
             cmd = "sudo dnf install -y python3-venv"
         else:
-            QMessageBox.information(self, "venv", "Please install python3-venv using your package manager.")
+            QMessageBox.information(self, "venv", tr("please_install_python3_venv_using_your"))
             return
         try:
             subprocess.Popen(["sh", "-c", f"x-terminal-emulator -e '{cmd}' || xterm -e '{cmd}'"])
         except Exception as e:
-            QMessageBox.warning(self, "venv Install", f"Could not start terminal:\n{e}\n\nRun manually: {cmd}")
+            QMessageBox.warning(self, tr("venv_install"), tr("could_not_start_terminal_run_manually").format(e=e, cmd=cmd))
 
     def _fix_pip(self, python_path, version):
         """Reinstall pip for the given Python executable."""
@@ -743,20 +742,20 @@ class AppearanceMixin:
             )
             if result.returncode == 0:
                 QMessageBox.information(
-                    self, "pip Fixed",
+                    self, tr("pip_fixed"),
                     "pip reinstalled for Python " + version + "!\n\n"
                     "Open a new terminal and run: pip --version"
                 )
             else:
                 err = result.stderr.strip() or result.stdout.strip()
                 QMessageBox.critical(
-                    self, "pip Fix Failed",
+                    self, tr("pip_fix_failed"),
                     "Could not reinstall pip.\n\n" + err + "\n\n"
                     "Try manually (as admin):\n"
                     '  "' + python_path + '" -m pip install --upgrade --force-reinstall pip'
                 )
         except Exception as e:
-            QMessageBox.critical(self, "Error", "Failed to run pip fix:\n" + str(e))
+            QMessageBox.critical(self, tr("error"), "Failed to run pip fix:\n" + str(e))
         self._scan_pythons()
 
     def _set_python_default_unix(self, version, python_path, scope):
@@ -773,11 +772,8 @@ class AppearanceMixin:
                 priority = 100
 
                 reply = QMessageBox.question(
-                    self, f"Set Default Python",
-                    f"Register Python {version} as system default?\n\n"
-                    f"  python3   → {python_path}\n"
-                    f"  python3.{ver_short.split('.')[-1]} → {python_path}\n\n"
-                    f"Uses update-alternatives (requires admin password).",
+                    self, tr("set_default_python"),
+                    tr("register_python_as_system_default_python3").format(version=version, python_path=python_path, p2=ver_short.split('.')[-1], p3=python_path),
                     QMessageBox.Yes | QMessageBox.No,
                 )
                 if reply != QMessageBox.Yes:
@@ -825,26 +821,19 @@ class AppearanceMixin:
 
                 if success:
                     QMessageBox.information(
-                        self, "✅ Success",
-                        f"Python {version} set as system default!\n\n"
-                        f"Verify with:  python3 --version"
+                        self, "✅ " + tr("success"),
+                        tr("python_set_as_system_default_verify").format(version=version)
                     )
                 else:
                     QMessageBox.critical(
-                        self, "❌ Failed",
-                        f"Could not set default Python.\n\n"
-                        f"Try manually:\n"
-                        f"  sudo update-alternatives --install /usr/bin/python3 python3 {python_path} 100\n"
-                        f"  sudo update-alternatives --set python3 {python_path}"
+                        self, "❌ " + tr("failed"),
+                        tr("could_not_set_default_python_try").format(python_path=python_path, p1=python_path)
                     )
             else:
                 # No update-alternatives — create symlink in /usr/local/bin
                 reply = QMessageBox.question(
-                    self, "Set Default Python",
-                    f"Create symlinks for Python {version}?\n\n"
-                    f"  /usr/local/bin/python3  → {python_path}\n"
-                    f"  /usr/local/bin/python   → {python_path}\n\n"
-                    f"Requires admin password.",
+                    self, tr("set_default_python"),
+                    tr("create_symlinks_for_python_usr_local").format(version=version, python_path=python_path, p2=python_path),
                     QMessageBox.Yes | QMessageBox.No,
                 )
                 if reply != QMessageBox.Yes:
@@ -866,24 +855,20 @@ class AppearanceMixin:
 
                 if success:
                     QMessageBox.information(
-                        self, "✅ Success",
-                        f"Symlinks created for Python {version}.\n\nVerify: python3 --version"
+                        self, "✅ " + tr("success"),
+                        tr("symlinks_created_for_python_verify_python3").format(version=version)
                     )
                 else:
                     QMessageBox.critical(
-                        self, "❌ Failed",
-                        f"Could not create symlinks.\n\nTry manually:\n"
-                        f"  sudo ln -sf {python_path} /usr/local/bin/python3"
+                        self, "❌ " + tr("failed"),
+                        tr("could_not_create_symlinks_try_manually").format(python_path=python_path)
                     )
 
         elif platform == "macos":
             # macOS: symlink in /usr/local/bin
             reply = QMessageBox.question(
-                self, "Set Default Python",
-                f"Create symlinks for Python {version}?\n\n"
-                f"  /usr/local/bin/python3  → {python_path}\n"
-                f"  /usr/local/bin/python   → {python_path}\n\n"
-                f"Requires admin password.",
+                self, tr("set_default_python"),
+                tr("create_symlinks_for_python_usr_local").format(version=version, python_path=python_path, p2=python_path),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
@@ -901,13 +886,13 @@ class AppearanceMixin:
                 , **subprocess_args())
                 if r.returncode == 0:
                     QMessageBox.information(
-                        self, "✅ Success",
-                        f"Symlinks created for Python {version}.\n\nVerify: python3 --version"
+                        self, "✅ " + tr("success"),
+                        tr("symlinks_created_for_python_verify_python3").format(version=version)
                     )
                 else:
-                    QMessageBox.critical(self, "❌ Failed", f"Could not create symlinks:\n{r.stderr}")
+                    QMessageBox.critical(self, "❌ " + tr("failed"), tr("could_not_create_symlinks").format(stderr=r.stderr))
             except Exception as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _load_custom_terminals(self):
         """Load custom terminals from config into table."""
@@ -925,7 +910,7 @@ class AppearanceMixin:
             if t.get("enabled", True):
                 name = t.get("name", "")
                 if self.terminal_combo.findData(f"custom:{name}") < 0:
-                    self.terminal_combo.addItem(f"⚡ {name}", f"custom:{name}")
+                    self.terminal_combo.addItem(f"⚡ {name}", tr("custom_2").format(name=name))
 
     def _save_custom_terminals(self):
         """Save custom terminals from table to config."""
@@ -943,20 +928,20 @@ class AppearanceMixin:
         """Add a new custom terminal."""
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit
         dialog = QDialog(self)
-        dialog.setWindowTitle("Add Custom Terminal")
+        dialog.setWindowTitle(tr("add_custom_terminal"))
         dialog.setMinimumWidth(480)
         layout = QFormLayout(dialog)
 
         name_edit = QLineEdit()
-        name_edit.setPlaceholderText("e.g. My Terminal")
+        name_edit.setPlaceholderText(tr("e_g_my_terminal"))
         cmd_edit = QLineEdit()
-        cmd_edit.setPlaceholderText('e.g. wt -d "{path}" cmd /k "{activate}"')
+        cmd_edit.setPlaceholderText(tr("e_g_wt_d_path_cmd"))
 
-        hint = QLabel("Variables: {path} = env path, {activate} = activate script")
+        hint = QLabel(tr("variables_path_env_path_activate_activate"))
         hint.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
 
-        layout.addRow("Name:", name_edit)
-        layout.addRow("Command:", cmd_edit)
+        layout.addRow(tr("name_2") + ":", name_edit)
+        layout.addRow(tr("command") + ":", cmd_edit)
         layout.addRow(hint)
 
         btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -976,29 +961,29 @@ class AppearanceMixin:
                 chk.setCheckState(Qt.Checked)
                 self.custom_term_table.setItem(row, 2, chk)
                 # Add to combo
-                self.terminal_combo.addItem(f"⚡ {name}", f"custom:{name}")
+                self.terminal_combo.addItem(f"⚡ {name}", tr("custom_2").format(name=name))
 
     def _edit_custom_terminal(self):
         """Edit selected custom terminal."""
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit
         row = self.custom_term_table.currentRow()
         if row < 0:
-            QMessageBox.information(self, "Edit", "Please select a terminal to edit.")
+            QMessageBox.information(self, tr("edit"), tr("please_select_a_terminal_to_edit"))
             return
         old_name = self.custom_term_table.item(row, 0).text()
         old_cmd = self.custom_term_table.item(row, 1).text()
 
         dialog = QDialog(self)
-        dialog.setWindowTitle("Edit Custom Terminal")
+        dialog.setWindowTitle(tr("edit_custom_terminal"))
         dialog.setMinimumWidth(480)
         layout = QFormLayout(dialog)
 
         name_edit = QLineEdit(old_name)
         cmd_edit = QLineEdit(old_cmd)
-        hint = QLabel("Variables: {path} = env path, {activate} = activate script")
+        hint = QLabel(tr("variables_path_env_path_activate_activate"))
         hint.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
-        layout.addRow("Name:", name_edit)
-        layout.addRow("Command:", cmd_edit)
+        layout.addRow(tr("name_2") + ":", name_edit)
+        layout.addRow(tr("command") + ":", cmd_edit)
         layout.addRow(hint)
 
         btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -1022,11 +1007,11 @@ class AppearanceMixin:
         """Remove selected custom terminal."""
         row = self.custom_term_table.currentRow()
         if row < 0:
-            QMessageBox.information(self, "Remove", "Please select a terminal to remove.")
+            QMessageBox.information(self, tr("remove_2"), tr("please_select_a_terminal_to_remove"))
             return
         name = self.custom_term_table.item(row, 0).text()
-        reply = QMessageBox.question(self, "Remove Terminal",
-            f"Remove '{name}'?", QMessageBox.Yes | QMessageBox.No)
+        reply = QMessageBox.question(self, tr("remove_terminal"),
+            tr("remove").format(name=name), QMessageBox.Yes | QMessageBox.No)
         if reply == QMessageBox.Yes:
             self.custom_term_table.removeRow(row)
             idx = self.terminal_combo.findData(f"custom:{name}")
@@ -1071,11 +1056,11 @@ class AppearanceMixin:
         current_data = self.terminal_combo.currentData()
         self.terminal_combo.blockSignals(True)
         self.terminal_combo.clear()
-        self.terminal_combo.addItem("System Default", "default")
+        self.terminal_combo.addItem(tr("system_default"), tr("default_2"))
         for label, data in installed:
             self.terminal_combo.addItem(f"✅ {label}", data)
         for label, data, _ in not_installed:
-            self.terminal_combo.addItem(f"❌ {label} (not installed)", data)
+            self.terminal_combo.addItem("❌ " + tr("not_installed_2").format(label=label), data)
         # Restore selection
         idx = self.terminal_combo.findData(current_data)
         self.terminal_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -1088,12 +1073,12 @@ class AppearanceMixin:
             msg = f"Found: {names}\n\n"
 
         if not not_installed:
-            QMessageBox.information(self, "Terminal Detection", msg + "All supported terminals are installed.")
+            QMessageBox.information(self, tr("terminal_detection"), msg + "All supported terminals are installed.")
             return
 
         missing_names = "\n".join(f"  • {l}" for l, _, _ in not_installed)
         reply = QMessageBox.question(
-            self, "Terminal Detection",
+            self, tr("terminal_detection"),
             msg + f"Not installed:\n{missing_names}\n\n"
             f"Install a terminal? (requires admin password)",
             QMessageBox.Yes | QMessageBox.No,
@@ -1133,15 +1118,14 @@ class AppearanceMixin:
 
         if success:
             QMessageBox.information(
-                self, "✅ Installed",
-                f"{choice} installed successfully!\n\nIt has been added to the terminal list.",
+                self, "✅ " + tr("installed"),
+                tr("installed_successfully_it_has_been_added").format(choice=choice),
             )
             self._detect_terminals()  # Refresh dropdown
         else:
             QMessageBox.critical(
-                self, "❌ Failed",
-                f"Could not install {choice}.\n\n"
-                f"Try manually:\n  sudo apt-get install {pkg}",
+                self, "❌ " + tr("failed"),
+                tr("could_not_install_try_manually_sudo").format(choice=choice, pkg=pkg),
             )
 
     def _toggle_language(self, enabled):

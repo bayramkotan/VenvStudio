@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import (
     PACKAGE_CATALOG, PRESETS, PRESET_DESCRIPTIONS, UI_TOOLTIPS,
@@ -75,7 +75,7 @@ class TabBuildersMixin:
 
         self.packages_table = QTableWidget()
         self.packages_table.setColumnCount(3)
-        self.packages_table.setHorizontalHeaderLabels(["Package", "Version", ""])
+        self.packages_table.setHorizontalHeaderLabels([tr("package"), tr("version"), ""])
         # B180: PySide6 6.10.2 + Python 3.13.x has a C-level enum→int
         # conversion bug that crashes ANY Qt enum call with the short
         # deprecated form (e.g. Qt.ScrollBarAsNeeded, QHeaderView.Stretch)
@@ -161,7 +161,7 @@ class TabBuildersMixin:
 
         self.catalog_table = QTableWidget()
         self.catalog_table.setColumnCount(5)
-        self.catalog_table.setHorizontalHeaderLabels(["Install", "Package", "Description", "Category", "Links"])
+        self.catalog_table.setHorizontalHeaderLabels([tr("install"), tr("package"), tr("description"), tr("category_2"), tr("links_2")])
         # B180: see Installed tab — same PySide6 6.10.2/Python 3.13 enum bug
         try:
             _hdr = self.catalog_table.horizontalHeader()
@@ -215,7 +215,7 @@ class TabBuildersMixin:
         """Reload presets tab — called after settings saved to show new custom presets."""
         new_widget = self._create_presets_tab()
         new_label = f"⚡ {tr('presets')}"
-        new_tooltip = UI_TOOLTIPS.get("tab_presets", "")
+        new_tooltip = trd(UI_TOOLTIPS, "tip", "tab_presets", "")
 
         # Update _tab_defs
         if hasattr(self, "_tab_defs"):
@@ -364,7 +364,7 @@ class TabBuildersMixin:
             card_layout.addLayout(header)
 
             # Educational: Preset description — explains what this preset is for
-            preset_desc = PRESET_DESCRIPTIONS.get(preset_name, "")
+            preset_desc = trd(PRESET_DESCRIPTIONS, "preset", preset_name, "")
             if preset_desc:
                 desc_label = QLabel(preset_desc)
                 desc_label.setWordWrap(True)
@@ -447,7 +447,7 @@ class TabBuildersMixin:
                     card_widget.setVisible(True)
                     continue
                 pkgs = self._preset_cards[name]["packages"]
-                desc = PRESET_DESCRIPTIONS.get(name, "")
+                desc = trd(PRESET_DESCRIPTIONS, "preset", name, "")
                 haystack = (name + " " + " ".join(pkgs) + " " + desc).lower()
                 card_widget.setVisible(query in haystack)
 
@@ -538,8 +538,7 @@ class TabBuildersMixin:
         layout.setContentsMargins(12, 12, 12, 12)
 
         self.manual_info_label = QLabel(
-            "Enter package names separated by spaces or newlines.\n"
-            "You can specify versions like: numpy==1.24.0 or pandas>=2.0"
+            tr("enter_package_names_separated_by_spaces")
         )
         self.manual_info_label.setObjectName("subheader")
         self.manual_info_label.setWordWrap(True)
@@ -547,7 +546,7 @@ class TabBuildersMixin:
 
         self.manual_input = QTextEdit()
         self.manual_input.setPlaceholderText(
-            "numpy pandas matplotlib\nscikit-learn==1.3.0\nrequests>=2.28"
+            tr("numpy_pandas_matplotlib_scikit_learn_1")
         )
         layout.addWidget(self.manual_input)
 

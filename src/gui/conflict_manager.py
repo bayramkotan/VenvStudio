@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QComboBox, QFrame, QSizePolicy, QAbstractItemView, QProgressBar,
     QGroupBox, QFileDialog, QMessageBox,
 )
+from src.utils.i18n import tr
 from PySide6.QtCore import Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor
 import csv
@@ -91,7 +92,7 @@ class ConflictManagerDialog(QDialog):
                  py_version=None, installed_packages=None,
                  pip_manager=None):
         super().__init__(parent)
-        self.setWindowTitle("🧩 Conflict Manager")
+        self.setWindowTitle("🧩 " + tr("conflict_manager"))
         # QDialog's default flags show only a close button on most
         # platforms. Just OR-ing in the minimize/maximize hints on top
         # of the default Dialog flags (first attempt) made this an
@@ -127,7 +128,7 @@ class ConflictManagerDialog(QDialog):
 
         # ── top bar ───────────────────────────────────────────────────────────
         bar = QHBoxLayout()
-        bar.addWidget(QLabel("Env type:"))
+        bar.addWidget(QLabel(tr("env_type")))
         self._env_cb = QComboBox()
         self._env_cb.addItems(_ENV_TYPES)
         if self._env_type in _ENV_TYPES:
@@ -144,10 +145,9 @@ class ConflictManagerDialog(QDialog):
         bar.addWidget(self._py_cb)
 
         bar.addStretch()
-        self._scan_btn = QPushButton("🔎 Scan Installed Packages")
+        self._scan_btn = QPushButton("🔎 " + tr("scan_installed_packages"))
         self._scan_btn.setToolTip(
-            "Check all packages installed in the current environment\n"
-            "against known compatibility rules."
+            tr("check_all_packages_installed_in_the")
         )
         self._scan_btn.setEnabled(bool(self._installed_pkgs or self._pip_manager))
         bar.addWidget(self._scan_btn)
@@ -158,11 +158,11 @@ class ConflictManagerDialog(QDialog):
 
         # ── search ────────────────────────────────────────────────────────────
         search_row = QHBoxLayout()
-        search_row.addWidget(QLabel("🔍 Search package:"))
+        search_row.addWidget(QLabel("🔍 " + tr("search_package")))
         self._search_edit = QLineEdit()
-        self._search_edit.setPlaceholderText("Type a package name…")
+        self._search_edit.setPlaceholderText(tr("type_a_package_name"))
         search_row.addWidget(self._search_edit, 1)
-        self._search_btn = QPushButton("Check")
+        self._search_btn = QPushButton(tr("check"))
         self._search_btn.setFixedWidth(80)
         search_row.addWidget(self._search_btn)
         root.addLayout(search_row)
@@ -177,14 +177,14 @@ class ConflictManagerDialog(QDialog):
         root.addWidget(sep2)
 
         # ── table (all rules + scan results) ──────────────────────────────────
-        self._table_label = QLabel("<b>All Known Rules</b> — filtered by selected env / Python:")
+        self._table_label = QLabel(tr("b_all_known_rules_b_filtered"))
         root.addWidget(self._table_label)
 
         filter_row = QHBoxLayout()
         self._filter_edit = QLineEdit()
-        self._filter_edit.setPlaceholderText("Filter by package name…")
+        self._filter_edit.setPlaceholderText(tr("filter_by_package_name"))
         filter_row.addWidget(self._filter_edit, 1)
-        self._show_all_btn = QPushButton("Show All")
+        self._show_all_btn = QPushButton(tr("show_all"))
         self._show_all_btn.setFixedWidth(110)  # 80px clipped "Show All" to a few middle letters (Bayram, 2026-08-14)
         self._show_all_btn.setCheckable(True)
         self._show_all_btn.setChecked(True)
@@ -200,7 +200,7 @@ class ConflictManagerDialog(QDialog):
         self._table = QTableWidget()
         self._table.setColumnCount(5)
         self._table.setHorizontalHeaderLabels(
-            ["Package", "Min Python", "Max Python", "Blocked Envs", "Note"])
+            [tr("package"), tr("min_python"), tr("max_python"), tr("blocked_envs"), tr("note")])
         self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -212,7 +212,7 @@ class ConflictManagerDialog(QDialog):
         # stays hidden until a row is clicked, so the default view is just
         # the table; clicking a package expands into full explanation +
         # the real install command + directive action buttons) ──
-        self._detail_box = QGroupBox("Package Detail")
+        self._detail_box = QGroupBox(tr("package_detail"))
         self._detail_box.setVisible(False)
         detail_layout = QVBoxLayout(self._detail_box)
         self._detail_label = QLabel("")
@@ -227,14 +227,14 @@ class ConflictManagerDialog(QDialog):
         )
         detail_layout.addWidget(self._detail_cmd_label)
         detail_btn_row = QHBoxLayout()
-        self._detail_install_btn = QPushButton("🚀 Install")
-        self._detail_create_env_btn = QPushButton("🌱 Create New Environment…")
+        self._detail_install_btn = QPushButton("🚀 " + tr("install"))
+        self._detail_create_env_btn = QPushButton("🌱 " + tr("create_new_environment_2"))
         # Re-added after a lost merge (2026-08-14) -- CONFLICT_RULES has a
         # real "alternative" field on 16 packages (e.g. pygame -> pygame-ce);
         # label is set dynamically per-package in _on_row_selected so it
         # names the actual suggestion, not a generic "try something else".
-        self._detail_alt_btn = QPushButton("🔄 Try Alternative")
-        self._detail_learn_btn = QPushButton("📚 Open in Learn")
+        self._detail_alt_btn = QPushButton("🔄 " + tr("try_alternative"))
+        self._detail_learn_btn = QPushButton("📚 " + tr("open_in_learn"))
         detail_btn_row.addWidget(self._detail_install_btn)
         detail_btn_row.addWidget(self._detail_create_env_btn)
         detail_btn_row.addWidget(self._detail_alt_btn)
@@ -247,14 +247,14 @@ class ConflictManagerDialog(QDialog):
         # Re-added after a lost merge (2026-08-14) -- exports whatever is
         # currently in the table (all-rules browse OR scan results) to a
         # file the user picks.
-        export_csv_btn = QPushButton("📄 Export CSV")
-        export_json_btn = QPushButton("📄 Export JSON")
+        export_csv_btn = QPushButton("📄 " + tr("export_csv"))
+        export_json_btn = QPushButton("📄 " + tr("export_json"))
         export_csv_btn.clicked.connect(lambda: self._export_table("csv"))
         export_json_btn.clicked.connect(lambda: self._export_table("json"))
         btn_row.addWidget(export_csv_btn)
         btn_row.addWidget(export_json_btn)
         btn_row.addStretch()
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(self.accept)
         close_btn.setFixedWidth(90)
         btn_row.addWidget(close_btn)
@@ -390,7 +390,7 @@ class ConflictManagerDialog(QDialog):
             # scan (empty env) -- results always has an entry per package
             # since the worker stopped discarding "ok" ones.
             self._table_label.setText(
-                "<b>Scan complete</b> — no packages found to check.")
+                tr("b_scan_complete_b_no_packages"))
             self._populate_all_table()
             return
 
@@ -400,12 +400,10 @@ class ConflictManagerDialog(QDialog):
         )
         if problem_count:
             self._table_label.setText(
-                f"<b>Scan Results</b> — {len(results)} package(s) checked, "
-                f"⚠️ {problem_count} with known issues:")
+                tr("b_scan_results_b_package_s").format(len=len(results), problem_count=problem_count))
         else:
             self._table_label.setText(
-                f"<b>Scan Results</b> — {len(results)} package(s) checked, "
-                f"✅ no compatibility issues found.")
+                tr("b_scan_results_b_package_s_2").format(len=len(results)))
 
         # Bayram (2026-08-13): "hepsi gorunsun, ister uyumlu ister
         # uyumsuz" -- leave the toggle as the user last set it instead of
@@ -543,7 +541,7 @@ class ConflictManagerDialog(QDialog):
         alt_pkg = rule.get("alternative") if rule else None
         self._detail_alt_pkg = alt_pkg
         if alt_pkg:
-            self._detail_alt_btn.setText(f"🔄 Try {alt_pkg} instead")
+            self._detail_alt_btn.setText("🔄 " + tr("try_instead").format(alt_pkg=alt_pkg))
             self._detail_alt_btn.setVisible(True)
         else:
             self._detail_alt_btn.setVisible(False)
@@ -591,7 +589,7 @@ class ConflictManagerDialog(QDialog):
         # columns (Package, Min Python, Max Python, Blocked Envs, Note).
         row_count = self._table.rowCount()
         if row_count == 0:
-            QMessageBox.information(self, "Export", "Nothing to export -- the table is empty.")
+            QMessageBox.information(self, tr("export"), tr("nothing_to_export_the_table_is"))
             return
         headers = ["Package", "Min Python", "Max Python", "Blocked Envs", "Note"]
         rows = []
@@ -620,9 +618,9 @@ class ConflictManagerDialog(QDialog):
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
         except Exception as e:
-            QMessageBox.warning(self, "Export failed", str(e))
+            QMessageBox.warning(self, tr("export_failed"), str(e))
             return
-        QMessageBox.information(self, "Export complete", f"{row_count} row(s) exported to:\n{path}")
+        QMessageBox.information(self, tr("export_complete"), tr("row_s_exported_to").format(row_count=row_count, path=path))
 
     # ── all-rules table ────────────────────────────────────────────────────
 

@@ -22,7 +22,7 @@ class CatalogMixin:
         """Set VS Code python interpreter path for the selected env."""
         env_path = self.vscode_env_combo.currentData()
         if not env_path:
-            QMessageBox.warning(self, tr("warning"), "Please select an environment first.")
+            QMessageBox.warning(self, tr("warning"), tr("please_select_an_environment_first"))
             return
 
         from src.utils.platform_utils import get_python_executable
@@ -53,12 +53,10 @@ class CatalogMixin:
 
             QMessageBox.information(
                 self, tr("success"),
-                f"VS Code interpreter set to:\n{norm_path}\n\n"
-                f"Settings written to:\n{settings_file}\n\n"
-                f"Tip: Install the 'Python' extension in VS Code if not already installed."
+                tr("vs_code_interpreter_set_to_settings").format(norm_path=norm_path, settings_file=settings_file)
             )
         except Exception as e:
-            QMessageBox.critical(self, tr("error"), f"Failed to write VS Code settings:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_write_vs_code_settings").format(e=e))
 
     def _get_all_categories(self):
         """Get built-in + custom category names."""
@@ -107,19 +105,19 @@ class CatalogMixin:
         """Add a new custom preset."""
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QTextEdit
         dialog = QDialog(self)
-        dialog.setWindowTitle("Add Custom Preset")
+        dialog.setWindowTitle(tr("add_custom_preset"))
         dialog.setMinimumWidth(480)
         layout = QFormLayout(dialog)
 
         name_edit = QLineEdit()
-        name_edit.setPlaceholderText("e.g. 🚀 My Stack")
+        name_edit.setPlaceholderText(tr("e_g_my_stack"))
         pkgs_edit = QLineEdit()
-        pkgs_edit.setPlaceholderText("e.g. numpy, pandas, matplotlib, scikit-learn")
+        pkgs_edit.setPlaceholderText(tr("e_g_numpy_pandas_matplotlib_scikit"))
 
-        hint = QLabel("Separate package names with commas.")
+        hint = QLabel(tr("separate_package_names_with_commas"))
         hint.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
-        layout.addRow("Preset Name:", name_edit)
-        layout.addRow("Packages:", pkgs_edit)
+        layout.addRow(tr("preset_name") + ":", name_edit)
+        layout.addRow(tr("packages") + ":", pkgs_edit)
         layout.addRow(hint)
 
         btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -142,22 +140,22 @@ class CatalogMixin:
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit
         row = self.custom_presets_table.currentRow()
         if row < 0:
-            QMessageBox.information(self, "Edit", "Please select a preset to edit.")
+            QMessageBox.information(self, tr("edit"), tr("please_select_a_preset_to_edit"))
             return
         old_name = self.custom_presets_table.item(row, 0).text()
         old_pkgs = self.custom_presets_table.item(row, 1).text()
 
         dialog = QDialog(self)
-        dialog.setWindowTitle("Edit Custom Preset")
+        dialog.setWindowTitle(tr("edit_custom_preset"))
         dialog.setMinimumWidth(480)
         layout = QFormLayout(dialog)
 
         name_edit = QLineEdit(old_name)
         pkgs_edit = QLineEdit(old_pkgs)
-        hint = QLabel("Separate package names with commas.")
+        hint = QLabel(tr("separate_package_names_with_commas"))
         hint.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
-        layout.addRow("Preset Name:", name_edit)
-        layout.addRow("Packages:", pkgs_edit)
+        layout.addRow(tr("preset_name") + ":", name_edit)
+        layout.addRow(tr("packages") + ":", pkgs_edit)
         layout.addRow(hint)
 
         btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -176,11 +174,11 @@ class CatalogMixin:
         """Remove selected custom preset."""
         row = self.custom_presets_table.currentRow()
         if row < 0:
-            QMessageBox.information(self, "Remove", "Please select a preset to remove.")
+            QMessageBox.information(self, tr("remove_2"), tr("please_select_a_preset_to_remove"))
             return
         name = self.custom_presets_table.item(row, 0).text()
-        reply = QMessageBox.question(self, "Remove Preset",
-            f"Remove preset '{name}'?", QMessageBox.Yes | QMessageBox.No)
+        reply = QMessageBox.question(self, tr("remove_preset"),
+            tr("remove_preset_2").format(name=name), QMessageBox.Yes | QMessageBox.No)
         if reply == QMessageBox.Yes:
             self.custom_presets_table.removeRow(row)
 
@@ -220,7 +218,7 @@ class CatalogMixin:
             self.custom_categories_list.removeRow(row)
             self._save_custom_categories()
         else:
-            QMessageBox.information(self, "Info", "Select a category to remove.")
+            QMessageBox.information(self, tr("info"), tr("select_a_category_to_remove"))
 
     def _make_category_combo(self, current_value="⭐ Custom"):
         """Create a category dropdown for catalog table."""
@@ -274,7 +272,7 @@ class CatalogMixin:
             if row >= 0:
                 self.custom_catalog_table.removeRow(row)
             else:
-                QMessageBox.information(self, "Info", "Select a row to remove.")
+                QMessageBox.information(self, tr("info"), tr("select_a_row_to_remove"))
                 return
         self._save_custom_catalog()
 
@@ -358,7 +356,7 @@ class CatalogMixin:
                 })
 
         if not python_paths:
-            QMessageBox.warning(self, "Warning", "No Python installations found. Run Scan System first.")
+            QMessageBox.warning(self, tr("warning"), tr("no_python_installations_found_run_scan"))
             return
 
         # Let user choose which one
@@ -378,9 +376,8 @@ class CatalogMixin:
         if platform == "windows":
             scripts = os.path.join(folder, "Scripts")
             reply = QMessageBox.question(
-                self, "Confirm",
-                f"Add to User PATH?\n\n  {folder}\n  {scripts}\n\n"
-                f"A terminal restart may be needed.",
+                self, tr("confirm"),
+                tr("add_to_user_path_a_terminal").format(folder=folder, scripts=scripts),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
@@ -403,15 +400,13 @@ class CatalogMixin:
                 )
                 if result.returncode == 0:
                     QMessageBox.information(
-                        self, "✅ Success",
-                        f"Python {version} added to User PATH!\n\n"
-                        f"  {folder}\n  {scripts}\n\n"
-                        f"Restart your terminal for the change to take effect."
+                        self, "✅ " + tr("success"),
+                        tr("python_added_to_user_path_restart").format(version=version, folder=folder, scripts=scripts)
                     )
                 else:
-                    QMessageBox.critical(self, "Error", f"Failed to update PATH:\n{result.stderr}")
+                    QMessageBox.critical(self, tr("error"), tr("failed_to_update_path").format(stderr=result.stderr))
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to run PowerShell:\n{e}")
+                QMessageBox.critical(self, tr("error"), tr("failed_to_run_powershell").format(e=e))
 
         else:
             # Linux / macOS — write export line to shell config files
@@ -435,9 +430,8 @@ class CatalogMixin:
                 return
 
             reply = QMessageBox.question(
-                self, "Confirm",
-                f"Append to {file_choice}:\n\n  {export_line}\n\n"
-                f"Run  source {file_choice}  or restart terminal after.",
+                self, tr("confirm"),
+                tr("append_to_run_source_or_restart").format(file_choice=file_choice, export_line=export_line, p2=file_choice),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
@@ -450,8 +444,8 @@ class CatalogMixin:
                 # Check if already present
                 if folder in existing_text:
                     QMessageBox.information(
-                        self, "Already in PATH",
-                        f"{folder} is already in {file_choice}.\nNo changes made."
+                        self, tr("already_in_path"),
+                        tr("is_already_in_no_changes_made").format(folder=folder, file_choice=file_choice)
                     )
                     return
 
@@ -459,10 +453,8 @@ class CatalogMixin:
                     f.write(f"\n# Added by VenvStudio\n{export_line}\n")
 
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Added to {file_choice}:\n\n  {export_line}\n\n"
-                    f"Run the following to apply now:\n"
-                    f"  source {file_choice}"
+                    self, "✅ " + tr("success"),
+                    tr("added_to_run_the_following_to").format(file_choice=file_choice, export_line=export_line, p2=file_choice)
                 )
             except PermissionError:
                 # Try pkexec as fallback
@@ -475,16 +467,16 @@ class CatalogMixin:
                 try:
                     result = subprocess.run(["pkexec", "bash", tmp_path], timeout=30, **subprocess_args())
                     if result.returncode == 0:
-                        QMessageBox.information(self, "✅ Success", f"Added to {file_choice} (admin).\n\nRun: source {file_choice}")
+                        QMessageBox.information(self, "✅ " + tr("success"), tr("added_to_admin_run_source").format(file_choice=file_choice, p1=file_choice))
                     else:
-                        QMessageBox.critical(self, "Error", f"pkexec failed. Try manually:\n  {export_line} >> {file_choice}")
+                        QMessageBox.critical(self, tr("error"), tr("pkexec_failed_try_manually").format(export_line=export_line, file_choice=file_choice))
                 finally:
                     try:
                         os.unlink(tmp_path)
                     except Exception:
                         pass
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to write to {file_choice}:\n{e}")
+                QMessageBox.critical(self, tr("error"), tr("failed_to_write_to").format(file_choice=file_choice, e=e))
 
     def _toggle_vs_cli(self):
         """Copy vs.bat/vs.py to venv base dir and add that dir to User PATH."""
@@ -498,7 +490,7 @@ class CatalogMixin:
         vs_bat_src = os.path.join(project_root, "vs.bat")
 
         if not os.path.isfile(vs_py_src):
-            QMessageBox.critical(self, "Error", f"vs.py not found at:\n{vs_py_src}")
+            QMessageBox.critical(self, tr("error"), tr("vs_py_not_found_at").format(vs_py_src=vs_py_src))
             return
 
         # Copy vs.py and vs.bat to venv base dir
@@ -514,7 +506,7 @@ class CatalogMixin:
                 with open(vs_bat_dst, "w", encoding="utf-8") as f:
                     f.write(f'@echo off\npython "%~dp0vs.py" %*\n')
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to copy CLI files:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_copy_cli_files").format(e=e))
             return
 
         if get_platform() == "windows":
@@ -531,21 +523,14 @@ class CatalogMixin:
 
             if already_in:
                 QMessageBox.information(
-                    self, "Already Active",
-                    f"'vs' CLI is already active!\n\n"
-                    f"Directory: {venv_dir}\n\n"
-                    f"Usage:\n  vs list\n  vs create myenv\n  vs install myenv numpy"
+                    self, tr("already_active"),
+                    tr("vs_cli_is_already_active_directory").format(venv_dir=venv_dir)
                 )
                 return
 
             reply = QMessageBox.question(
-                self, "Enable 'vs' CLI",
-                f"This will:\n\n"
-                f"1. Copy vs.py & vs.bat to:\n   {venv_dir}\n\n"
-                f"2. Add that folder to your User PATH\n\n"
-                f"After this you can use 'vs' from any terminal:\n"
-                f"  vs list\n  vs create myenv\n  vs install myenv numpy\n\n"
-                f"Continue?",
+                self, tr("enable_vs_cli"),
+                tr("this_will_1_copy_vs_py").format(venv_dir=venv_dir),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
@@ -565,34 +550,26 @@ class CatalogMixin:
                 if result.returncode == 0:
                     self.config.set("vs_cli_enabled", True)
                     QMessageBox.information(
-                        self, "Success",
-                        f"'vs' CLI enabled! ✅\n\n"
-                        f"PATH added: {venv_dir}\n\n"
-                        f"Restart your terminal, then try:\n"
-                        f"  vs list\n  vs create myenv\n  vs install myenv numpy pandas"
+                        self, tr("success"),
+                        tr("vs_cli_enabled_path_added_restart").format(venv_dir=venv_dir)
                     )
                 else:
-                    QMessageBox.critical(self, "Error", f"Failed:\n{result.stderr}")
+                    QMessageBox.critical(self, tr("error"), tr("failed_4").format(stderr=result.stderr))
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed:\n{e}")
+                QMessageBox.critical(self, tr("error"), tr("failed_5").format(e=e))
         else:
             self.config.set("vs_cli_enabled", True)
             QMessageBox.information(
-                self, "Enable 'vs' CLI",
-                f"Files copied to: {venv_dir}\n\n"
-                f"Add to ~/.bashrc or ~/.zshrc:\n"
-                f'  export PATH="{venv_dir}:$PATH"\n\n'
-                f"Then: source ~/.bashrc"
+                self, tr("enable_vs_cli"),
+                tr("files_copied_to_add_to_bashrc").format(venv_dir=venv_dir, p1=venv_dir)
             )
 
     def _clear_all_data(self):
         """Remove all config, log, and cache files."""
         import shutil
         reply = QMessageBox.warning(
-            self, "Remove All Data",
-            "This will delete ALL VenvStudio settings, logs, and cache.\n\n"
-            "Your virtual environments will NOT be deleted.\n\n"
-            "The application will close. Are you sure?",
+            self, tr("remove_all_data"),
+            tr("this_will_delete_all_venvstudio_settings"),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -631,13 +608,13 @@ class CatalogMixin:
                 else:
                     shutil.rmtree(str(config_dir))
             QMessageBox.information(
-                self, "Done",
-                f"All data removed from:\n{config_dir}\n\nApplication will now close."
+                self, tr("done"),
+                tr("all_data_removed_from_application_will").format(config_dir=config_dir)
             )
             from PySide6.QtWidgets import QApplication
             QApplication.instance().quit()
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to remove data:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_remove_data").format(e=e))
 
     def populate_vscode_envs(self, env_list):
         """Populate VS Code env selector from main window."""
@@ -649,7 +626,7 @@ class CatalogMixin:
             return
         self.vscode_env_combo.blockSignals(True)
         self.vscode_env_combo.clear()
-        self.vscode_env_combo.addItem("-- Select Environment --", "")
+        self.vscode_env_combo.addItem("-- " + tr("select_environment_2"), "")
         for name, path in env_list:
             self.vscode_env_combo.addItem(name, str(path))
         self.vscode_env_combo.blockSignals(False)

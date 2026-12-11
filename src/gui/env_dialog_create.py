@@ -7,6 +7,7 @@ preserved VERBATIM (including their own `if env_type == ...:` guard) inside
 re-indentation/transcription risk during the split.
 """
 from pathlib import Path
+from src.utils.i18n import tr
 
 from PySide6.QtWidgets import QMessageBox
 
@@ -37,15 +38,14 @@ class EnvCreateMixin:
         env_type = self.env_type_combo.currentData() if hasattr(self, "env_type_combo") else "venv"
 
         if not name:
-            QMessageBox.warning(self, "Warning", "Please enter an environment name.")
+            QMessageBox.warning(self, tr("warning"), tr("please_enter_an_environment_name"))
             return
 
         invalid_chars = set(' /\\:*?"<>|')
         if any(c in invalid_chars for c in name):
             QMessageBox.warning(
-                self, "Warning",
-                "Environment name contains invalid characters.\n"
-                "Avoid: spaces, /, \\, :, *, ?, \", <, >, |"
+                self, tr("warning"),
+                tr("environment_name_contains_invalid_characters_avo")
             )
             return
 
@@ -74,11 +74,11 @@ class EnvCreateMixin:
 
             self.progress_bar.setVisible(True)
             self.create_btn.setEnabled(False)
-            self.create_btn.setText("Creating...")
+            self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
             self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
-            self.status_label.setText("⚙️ Preparing micromamba...")
+            self.status_label.setText("⚙️ " + tr("preparing_micromamba"))
 
             # Terminal banner — conda env creation start
             banner_start(
@@ -122,7 +122,7 @@ class EnvCreateMixin:
             def _on_conda_done(success, message):
                 self.progress_bar.setVisible(False)
                 self.create_btn.setEnabled(True)
-                self.create_btn.setText("Create Environment")
+                self.create_btn.setText(tr("create_environment"))
                 self.name_input.setEnabled(True)
                 self.env_type_combo.setEnabled(True)
                 if success:
@@ -138,12 +138,12 @@ class EnvCreateMixin:
                     self.status_label.setText(f"✅ {message}")
                     self.env_created.emit(name)
                     # Keep dialog open so user can see commands. Cancel → Close.
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{name}'", details=[str(message)])
                     self.status_label.setStyleSheet("color: #f38ba8; font-size: 15px; font-weight: bold;")
                     self.status_label.setText(f"❌ {message}")
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
 
             from src.gui.package_panel import WorkerThread
             self.worker = WorkerThread(_do_conda_create)
@@ -227,7 +227,7 @@ class EnvCreateMixin:
                     f"Install '{_tool_name}' now?"
                 )
                 reply = QMessageBox.question(
-                    self, f"{_tool_name} Not Found",
+                    self, tr("not_found_2").format(tool_name=_tool_name),
                     _msg,
                     QMessageBox.Yes | QMessageBox.No,
                 )
@@ -237,11 +237,11 @@ class EnvCreateMixin:
 
             self.progress_bar.setVisible(True)
             self.create_btn.setEnabled(False)
-            self.create_btn.setText("Creating...")
+            self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
             self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
-            self.status_label.setText(f"⚙️ Creating {env_type} environment...")
+            self.status_label.setText("⚙️ " + tr("creating_environment").format(env_type=env_type))
 
             # Terminal banner — uv/poetry/pipx env creation start
             banner_start(
@@ -697,7 +697,7 @@ class EnvCreateMixin:
             def _on_alt_done(success, message):
                 self.progress_bar.setVisible(False)
                 self.create_btn.setEnabled(True)
-                self.create_btn.setText("Create Environment")
+                self.create_btn.setText(tr("create_environment"))
                 self.name_input.setEnabled(True)
                 self.env_type_combo.setEnabled(True)
                 if success:
@@ -712,12 +712,12 @@ class EnvCreateMixin:
                     self.status_label.setText(f"✅ {message}")
                     self.env_created.emit(_name)
                     # Keep dialog open so user can see commands. Cancel → Close.
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{_name}'", details=[str(message)])
                     self.status_label.setStyleSheet("color: #f38ba8; font-size: 15px; font-weight: bold;")
-                    self.status_label.setText(f"❌ Failed")
-                    self.cancel_btn.setText("Close")
+                    self.status_label.setText("❌ " + tr("failed"))
+                    self.cancel_btn.setText(tr("close"))
 
             from src.gui.package_panel import WorkerThread
             self.worker = WorkerThread(_do_alt_create)
@@ -731,12 +731,12 @@ class EnvCreateMixin:
 
         self.progress_bar.setVisible(True)
         self.create_btn.setEnabled(False)
-        self.create_btn.setText("Creating...")
+        self.create_btn.setText(tr("creating"))
         self.name_input.setEnabled(False)
         self.python_combo.setEnabled(False)
         self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
-        self.status_label.setText("⚙️ Initializing...")
-        self.cancel_btn.setText("Cancel")
+        self.status_label.setText("⚙️ " + tr("initializing"))
+        self.cancel_btn.setText(tr("cancel"))
         self.cancel_btn.setObjectName("danger")
         self.cancel_btn.setStyleSheet("")
 
@@ -820,7 +820,7 @@ class EnvCreateMixin:
         if not _tool_exe:
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(
-                self, f"{env_type} not found",
+                self, tr("not_found").format(env_type=env_type),
                 f"{env_type} is not installed or not on PATH.\n\n"
                 f"Install it with:\n    {_tool_install_hints.get(env_type, f'pip install {env_type}')}\n\n"
                 f"Then restart VenvStudio."
@@ -833,12 +833,12 @@ class EnvCreateMixin:
         if hasattr(self, "create_btn"):
             self.create_btn.setEnabled(False)
         if hasattr(self, "status_label"):
-            self.status_label.setText(f"⚙️ Creating {env_type} environment...")
+            self.status_label.setText("⚙️ " + tr("creating_environment").format(env_type=env_type))
         if hasattr(self, "progress_bar"):
             self.progress_bar.setVisible(True)
         if hasattr(self, "progress_msg_label"):
             self.progress_msg_label.setVisible(True)
-            self.progress_msg_label.setText(f"Initializing {env_type} project...")
+            self.progress_msg_label.setText(tr("initializing_project").format(env_type=env_type))
 
         _etype = env_type
         _name  = name
@@ -963,7 +963,7 @@ class EnvCreateMixin:
                     details=[f"Path: {_path}"]
                 )
                 if hasattr(self, "status_label"):
-                    self.status_label.setText(f"✅ {_etype} environment '{_name}' created!")
+                    self.status_label.setText("✅ " + tr("environment_created_2").format(etype=_etype, name=_name))
                 if hasattr(self, "_on_env_created"):
                     self._on_env_created(_name)
                 elif hasattr(self, "accept"):
@@ -974,7 +974,7 @@ class EnvCreateMixin:
                     details=[msg]
                 )
                 if hasattr(self, "status_label"):
-                    self.status_label.setText(f"❌ Failed: {msg}")
+                    self.status_label.setText("❌ " + tr("failed_2").format(msg=msg))
 
         def _on_error(exc):
             err = str(exc)
@@ -991,7 +991,7 @@ class EnvCreateMixin:
             if hasattr(self, "create_btn"):
                 self.create_btn.setEnabled(True)
             if hasattr(self, "status_label"):
-                self.status_label.setText(f"❌ Error: {err[:80]}")
+                self.status_label.setText("❌ " + tr("error_2").format(p0=err[:80]))
 
         self._modern_worker = WorkerThread(_run_create)
         self._modern_worker.result_ready.connect(_on_done)

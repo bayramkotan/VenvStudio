@@ -10,6 +10,7 @@ except Exception:                                    # pragma: no cover
         return kw
 
 from PySide6.QtWidgets import QMessageBox
+from src.utils.i18n import tr
 
 
 class LinuxFixesMixin:
@@ -51,12 +52,8 @@ class LinuxFixesMixin:
         # venv not available — ask user to install
         from PySide6.QtWidgets import QMessageBox
         reply = QMessageBox.question(
-            self, "Python venv module missing",
-            f"The Python venv module is required to create virtual environments\n"
-            f"but it is not available on your system.\n\n"
-            f"Detected distro: {distro_info['name']}\n"
-            f"Would run: {' '.join(install_cmd)}\n\n"
-            f"Install it now? (requires admin password)",
+            self, tr("python_venv_module_missing"),
+            tr("the_python_venv_module_is_required").format(p0=distro_info['name'], p1=' '.join(install_cmd)),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -74,9 +71,8 @@ class LinuxFixesMixin:
                 )
                 if r.returncode == 0:
                     QMessageBox.information(
-                        self, "Success",
-                        f"{pkg_name} installed successfully!\n"
-                        "You can now create virtual environments."
+                        self, tr("success"),
+                        tr("installed_successfully_you_can_now_create").format(pkg_name=pkg_name)
                     )
                     return
             except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -90,7 +86,7 @@ class LinuxFixesMixin:
             "  sudo zypper install python3-virtualenv (openSUSE)",
         ]
         QMessageBox.warning(
-            self, "Installation Failed",
+            self, tr("installation_failed"),
             f"Could not install {pkg_name} automatically.\n\n"
             "Please run manually for your distribution:\n" +
             "\n".join(manual_commands)
@@ -183,10 +179,8 @@ class LinuxFixesMixin:
         if not emoji_available:
             from PySide6.QtWidgets import QMessageBox
             reply = QMessageBox.question(
-                self, "Emoji Font Missing",
-                "Noto Color Emoji font is not installed.\n"
-                "Without it, icons in buttons will appear grey/black.\n\n"
-                "Install now? (requires admin password)",
+                self, tr("emoji_font_missing"),
+                tr("noto_color_emoji_font_is_not"),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:

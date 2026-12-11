@@ -5,6 +5,7 @@ With progress bar, status messages, and cancel support
 
 from src.utils.platform_utils import (  # B149
     env_context as _ectx, panel_env_label as _plbl)
+from src.utils.i18n import tr
 import sys
 
 from pathlib import Path
@@ -84,17 +85,16 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
 
     if not p.is_dir():
         QMessageBox.critical(
-            parent, "Path is not a directory",
-            f"'{name}' cannot be created because a FILE already exists at "
-            f"this path:\n\n{p}\n\nRename or remove it, or pick another name.")
+            parent, tr("path_is_not_a_directory"),
+            tr("cannot_be_created_because_a_file").format(name=name, p=p))
         return False
 
     try:
         entries = sorted(x.name for x in p.iterdir())
     except OSError as e:
         QMessageBox.critical(
-            parent, "Cannot read directory",
-            f"The folder at\n\n{p}\n\ncould not be read:\n{e}")
+            parent, tr("cannot_read_directory"),
+            tr("the_folder_at_could_not_be").format(p=p, e=e))
         return False
 
     # Empty leftovers are not worth a prompt.
@@ -104,8 +104,8 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
             return True
         except OSError as e:
             QMessageBox.critical(
-                parent, "Cannot remove empty folder",
-                f"The empty folder at\n\n{p}\n\ncould not be removed:\n{e}")
+                parent, tr("cannot_remove_empty_folder"),
+                tr("the_empty_folder_at_could_not").format(p=p, e=e))
             return False
 
     is_env = _looks_like_python_env(p)
@@ -118,7 +118,7 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
 
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Warning)
-    box.setWindowTitle(f"'{name}' already exists")
+    box.setWindowTitle(tr("already_exists").format(name=name))
     box.setText(headline)
     # The full path goes here rather than in the inline status label, which
     # elides it -- the user has to see WHICH folder they are agreeing to lose.
@@ -148,18 +148,16 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
         return False
     if _typed.strip() != p.name:
         QMessageBox.information(
-            parent, "Not deleted",
-            f"The name you typed did not match '{p.name}'.\n\n"
-            f"Nothing was deleted.")
+            parent, tr("not_deleted"),
+            tr("the_name_you_typed_did_not").format(name=p.name))
         return False
 
     try:
         _shutil.rmtree(p)
     except OSError as e:
         QMessageBox.critical(
-            parent, "Delete failed",
-            f"The folder at\n\n{p}\n\ncould not be deleted:\n{e}\n\n"
-            f"It may be open in another program.")
+            parent, tr("delete_failed"),
+            tr("the_folder_at_could_not_be_2").format(p=p, e=e))
         return False
     return True
 
@@ -198,7 +196,7 @@ class EnvCreateDialog(QDialog):
         self._modern_done_signal.connect(self._on_modern_done)
         self._modern_error_signal.connect(self._on_modern_error)
 
-        self.setWindowTitle("Create New Environment")
+        self.setWindowTitle(tr("create_new_environment"))
         self.setMinimumSize(1060, 620)
         self.resize(1120, 680)
         self.setModal(True)
@@ -258,7 +256,7 @@ class EnvCreateDialog(QDialog):
             if os.path.normcase(norm) in listed_paths:
                 continue
             listed_paths.add(os.path.normcase(norm))
-            self.python_combo.addItem(f"Python {entry.get('version','?')} (Custom)", norm)
+            self.python_combo.addItem(tr("python_custom").format(p0=entry.get('version','?')), norm)
 
         try:
             from src.core.python_downloader import get_installed_pythons
@@ -268,7 +266,7 @@ class EnvCreateDialog(QDialog):
                     continue
                 listed_paths.add(os.path.normcase(exe_path))
                 self.python_combo.addItem(
-                    f"Python {py.get('version','?')} (Downloaded)", exe_path)
+                    tr("python_downloaded").format(p0=py.get('version','?')), exe_path)
         except Exception:
             pass
 
@@ -286,11 +284,11 @@ class EnvCreateDialog(QDialog):
         root.setContentsMargins(24, 20, 24, 20)
 
         # Title
-        title = QLabel("Create New Environment")
+        title = QLabel(tr("create_new_environment"))
         title.setObjectName("header")
         root.addWidget(title)
 
-        self.subtitle_label = QLabel("Set up a fresh Python virtual environment")
+        self.subtitle_label = QLabel(tr("setup_fresh_venv"))
         subtitle = self.subtitle_label
         subtitle.setObjectName("subheader")
         root.addWidget(subtitle)
@@ -303,21 +301,21 @@ class EnvCreateDialog(QDialog):
         left = QVBoxLayout()
         left.setSpacing(10)
 
-        form_group = QGroupBox("Environment Settings")
+        form_group = QGroupBox(tr("env_settings"))
         form_layout = QFormLayout()
         form_layout.setSpacing(10)
         form_layout.setLabelAlignment(Qt.AlignLeft)
         form_layout.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
 
         self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("e.g., my-project, data-science, web-api")
+        self.name_input.setPlaceholderText(tr("e_g_my_project_data_science"))
         self.name_input.returnPressed.connect(self._create)
         # Live-refresh the example commands card as the user types the name
         self.name_input.textChanged.connect(
             lambda _t: self._on_env_type_changed(self.env_type_combo.currentIndex())
             if hasattr(self, "env_type_combo") else None
         )
-        self._name_form_label = QLabel("Name:")
+        self._name_form_label = QLabel(tr("name"))
         form_layout.addRow(self._name_form_label, self.name_input)
 
         loc_layout = QHBoxLayout()
@@ -328,14 +326,14 @@ class EnvCreateDialog(QDialog):
             f"font-size: 12px;")
         self.location_label.setMinimumWidth(120)
         loc_layout.addWidget(self.location_label, 1)
-        change_btn = QPushButton("Browse")
+        change_btn = QPushButton(tr("browse"))
         change_btn.setObjectName("secondary")
         change_btn.setFixedHeight(28)
         # N75: 80px was measured under Segoe UI; Cantarell needs more and
         # the label came out as "Brows". Keep 80 as the floor.
         from src.utils.platform_utils import fit_button_width as _fit_w
         _fit_w(change_btn, 80)
-        change_btn.setToolTip("Browse for a different folder")
+        change_btn.setToolTip(tr("browse_for_a_different_folder"))
         change_btn.setFocusPolicy(Qt.NoFocus)
         change_btn.setDefault(False)
         change_btn.setAutoDefault(False)
@@ -347,10 +345,10 @@ class EnvCreateDialog(QDialog):
         # base_dir the way the Browse button above does. Recent
         # locations accumulate automatically (see _change_location)
         # so repeat custom locations are one click away.
-        self.recent_loc_btn = QPushButton("🕐 Recent")
+        self.recent_loc_btn = QPushButton("🕐 " + tr("recent"))
         self.recent_loc_btn.setObjectName("secondary")
         self.recent_loc_btn.setFixedHeight(28)
-        self.recent_loc_btn.setToolTip("Use a recently-used custom location for just this environment")
+        self.recent_loc_btn.setToolTip(tr("use_a_recently_used_custom_location"))
         self.recent_loc_btn.setFocusPolicy(Qt.NoFocus)
         self.recent_loc_btn.setDefault(False)
         self.recent_loc_btn.setAutoDefault(False)
@@ -360,32 +358,25 @@ class EnvCreateDialog(QDialog):
         _fit_w(self.recent_loc_btn, 0)
         self._update_recent_loc_btn_visibility()
         loc_layout.addWidget(self.recent_loc_btn)
-        form_layout.addRow("Location:", loc_layout)
+        form_layout.addRow(tr("location_2") + ":", loc_layout)
 
         # ── Environment Type ──────────────────────────────────────────────
         from PySide6.QtWidgets import QComboBox as _QCB
         self.env_type_combo = _QCB()
-        self.env_type_combo.addItem("🦎 Conda Environment (micromamba)", "conda")
-        self.env_type_combo.addItem("🏗️ Hatch Environment", "hatch")
-        self.env_type_combo.addItem("📦 PDM Environment", "pdm")
-        self.env_type_combo.addItem("🧰 pipx Environment", "pipx")
-        self.env_type_combo.addItem("🌊 Pixi Environment", "pixi")
-        self.env_type_combo.addItem("📜 Poetry Environment", "poetry")
-        self.env_type_combo.addItem("🐍 Python Virtual Environment", "venv")
-        self.env_type_combo.addItem("⚡ uv Environment", "uv")
+        self.env_type_combo.addItem("🦎 " + tr("conda_environment_micromamba"), "conda")
+        self.env_type_combo.addItem("🏗️ " + tr("hatch_environment"), "hatch")
+        self.env_type_combo.addItem("📦 " + tr("pdm_environment"), "pdm")
+        self.env_type_combo.addItem("🧰 " + tr("pipx_environment"), "pipx")
+        self.env_type_combo.addItem("🌊 " + tr("pixi_environment"), "pixi")
+        self.env_type_combo.addItem("📜 " + tr("poetry_environment"), "poetry")
+        self.env_type_combo.addItem("🐍 " + tr("python_virtual_environment"), "venv")
+        self.env_type_combo.addItem("⚡ " + tr("uv_environment"), "uv")
         # Tool Environment removed — system apps accessible from all env types
         self.env_type_combo.setToolTip(
-            "Python venv: isolated Python environment with pip\n"
-            "uv: fast Rust-powered environment (10-100× faster)\n"
-            "Poetry: dependency management with pyproject.toml\n"
-            "Conda: micromamba-powered — R, RStudio, scientific packages\n"
-            "Hatch: modern project manager by PyPA (pyproject.toml)\n"
-            "PDM: PEP 582 / pyproject.toml based package manager\n"
-            "Pixi: conda-forge + PyPI, blazing fast (Rust-powered)\n"
-            "pipx: auto-detected and shown automatically if installed"
+            tr("python_venv_isolated_python_environment_with")
         )
         self.env_type_combo.currentIndexChanged.connect(self._on_env_type_changed)
-        form_layout.addRow("Type:", self.env_type_combo)
+        form_layout.addRow(tr("type") + ":", self.env_type_combo)
         # ─────────────────────────────────────────────────────────────────
 
         # Pre-select default env type from settings
@@ -410,7 +401,7 @@ class EnvCreateDialog(QDialog):
         _conda_py_label.setMinimumWidth(80)
         _conda_py_row.addWidget(_conda_py_label)
         self.conda_python_combo = _QCB()
-        self.conda_python_combo.addItem("No Python (tools only)", "")
+        self.conda_python_combo.addItem(tr("no_python_tools_only"), "")
         for pyver in ("3.13", "3.12", "3.11", "3.10", "3.9"):
             self.conda_python_combo.addItem(f"Python {pyver}", pyver)
         self.conda_python_combo.setCurrentIndex(1)  # default 3.13
@@ -425,9 +416,7 @@ class EnvCreateDialog(QDialog):
 
         # Conda channels info
         _conda_note = QLabel(
-            "📦 Uses conda-forge channel — installs R, RStudio, jamovi,\n"
-            "JASP, DBeaver and 25,000+ scientific packages.\n"
-            "micromamba (~10 MB) will be downloaded automatically."
+            "📦 " + tr("uses_conda_forge_channel_installs_r")
         )
         _conda_note.setStyleSheet(
             f"color: {_gc_ui(self.config.get('theme', 'dark'))['fg_muted']}; "
@@ -443,7 +432,7 @@ class EnvCreateDialog(QDialog):
 
         self.python_combo = QComboBox()
         self.python_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.python_combo.addItem("Loading Python installations...", "")
+        self.python_combo.addItem(tr("loading_python_installations"), "")
 
         # Python row
         from PySide6.QtWidgets import QWidget as _QW
@@ -479,7 +468,7 @@ class EnvCreateDialog(QDialog):
         self.tool_status_label.setStyleSheet(self._status_style("warning", 11))
         _ts_layout.addWidget(self.tool_status_label, 1)
 
-        self.tool_install_user_btn = QPushButton("Install")
+        self.tool_install_user_btn = QPushButton(tr("install"))
         self.tool_install_user_btn.setObjectName("secondary")
         self.tool_install_user_btn.setFixedHeight(26)
         self.tool_install_user_btn.setFocusPolicy(Qt.NoFocus)
@@ -504,12 +493,12 @@ class EnvCreateDialog(QDialog):
         self.python_combo.currentIndexChanged.connect(self._on_python_changed)
         self._on_python_changed(0)  # İlk seçimi göster
 
-        self.options_group = QGroupBox("Options")
+        self.options_group = QGroupBox(tr("options"))
         options_layout = QVBoxLayout()
-        self.upgrade_pip_cb = QCheckBox("Upgrade pip after creation")
+        self.upgrade_pip_cb = QCheckBox(tr("upgrade_pip"))
         self.upgrade_pip_cb.setChecked(True)
         options_layout.addWidget(self.upgrade_pip_cb)
-        self.system_packages_cb = QCheckBox("Include system site-packages")
+        self.system_packages_cb = QCheckBox(tr("include_system_packages"))
         self.system_packages_cb.setChecked(False)
         options_layout.addWidget(self.system_packages_cb)
         self.options_group.setLayout(options_layout)
@@ -519,11 +508,11 @@ class EnvCreateDialog(QDialog):
         body.addLayout(left, stretch=3)
 
         # RIGHT: terminal (always visible, never causes resize)
-        right_group = QGroupBox("Progress")
+        right_group = QGroupBox(tr("progress"))
         right_inner = QVBoxLayout()
         right_inner.setSpacing(8)
 
-        self.status_label = QLabel("Ready.")
+        self.status_label = QLabel(tr("ready_2"))
         self.status_label.setStyleSheet(
             self._status_style("fg_muted", 14) + " padding: 2px 0;")
         right_inner.addWidget(self.status_label)
@@ -570,13 +559,13 @@ class EnvCreateDialog(QDialog):
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
-        self.cancel_btn = QPushButton("Cancel")
+        self.cancel_btn = QPushButton(tr("cancel"))
         self.cancel_btn.setObjectName("secondary")
         self.cancel_btn.setAutoDefault(False)
         self.cancel_btn.clicked.connect(self._on_cancel)
         btn_layout.addWidget(self.cancel_btn)
 
-        self.create_btn = QPushButton("  Create Environment  ")
+        self.create_btn = QPushButton("    " + tr("create_environment") + "  ")
         self.create_btn.setDefault(True)
         self.create_btn.clicked.connect(self._create)
         btn_layout.addWidget(self.create_btn)
@@ -616,7 +605,7 @@ class EnvCreateDialog(QDialog):
         # ── Name label + placeholder per env type ─────────────────────────
         if is_pipx:
             if hasattr(self, "_name_form_label"):
-                self._name_form_label.setText("Name:")
+                self._name_form_label.setText(tr("name"))
             # pipx is a single global tool -- whatever name goes in the
             # marker JSON is cosmetic and never affects where anything is
             # created (see the pipx branch in _do_alt_create: it always
@@ -628,20 +617,18 @@ class EnvCreateDialog(QDialog):
             self.name_input.setEnabled(False)
             self.name_input.setPlaceholderText("")
             self.name_input.setToolTip(
-                "pipx is a single global tool, not something you name --\n"
-                "it always shows up as \"pipx\" in the Environments table.\n"
-                "Install CLI apps later from the Installed/Catalog tabs."
+                tr("pipx_is_a_single_global_tool")
             )
         else:
             if hasattr(self, "_name_form_label"):
-                self._name_form_label.setText("Name:")
+                self._name_form_label.setText(tr("name"))
             self.name_input.setEnabled(True)
             if self.name_input.text() == "pipx":
                 # Only clear it if it's still the auto-filled "pipx" value
                 # we set above -- don't clobber something the user actually
                 # typed themselves before switching type back and forth.
                 self.name_input.setText("")
-            self.name_input.setPlaceholderText("e.g., my-project, data-science, web-api")
+            self.name_input.setPlaceholderText(tr("e_g_my_project_data_science"))
             self.name_input.setToolTip("")
 
         # Python row (venv + uv)
@@ -860,17 +847,17 @@ class EnvCreateDialog(QDialog):
             except Exception:
                 pass
         if found:
-            self.tool_status_label.setText(f"✅ {env_type} found")
+            self.tool_status_label.setText("✅ " + tr("found").format(env_type=env_type))
             self.tool_status_label.setStyleSheet(self._status_style("success", 11))
             if hasattr(self, "tool_install_user_btn"):
                 self.tool_install_user_btn.setVisible(False)
             if hasattr(self, "tool_install_system_btn"):
                 self.tool_install_system_btn.setVisible(False)
         else:
-            self.tool_status_label.setText(f"⚠️ {env_type} not found")
+            self.tool_status_label.setText("⚠️ " + tr("not_found").format(env_type=env_type))
             self.tool_status_label.setStyleSheet(self._status_style("warning", 11))
             if hasattr(self, "tool_install_user_btn"):
-                self.tool_install_user_btn.setText(f"Install {env_type}")
+                self.tool_install_user_btn.setText(tr("install_2").format(env_type=env_type))
                 self.tool_install_user_btn.setVisible(True)
             if hasattr(self, "tool_install_system_btn"):
                 self.tool_install_system_btn.setVisible(False)   # N64
@@ -960,7 +947,7 @@ class EnvCreateDialog(QDialog):
                 btn.setEnabled(False)
         if hasattr(self, "tool_status_label"):
             self.tool_status_label.setText(
-                f"⏳ Installing {env_type} (user)...")
+                "⏳ " + tr("installing_user").format(env_type=env_type))
             self.tool_status_label.setStyleSheet(self._status_style("accent", 11))
 
         def _do_install(callback=None):
@@ -1173,7 +1160,7 @@ class EnvCreateDialog(QDialog):
         def _on_done(success, result):
             if success:
                 if hasattr(self, "tool_status_label"):
-                    self.tool_status_label.setText(f"✅ {env_type} installed")
+                    self.tool_status_label.setText("✅ " + tr("installed_2").format(env_type=env_type))
                     self.tool_status_label.setStyleSheet(self._status_style("success", 11))
                 for btn_name in ("tool_install_user_btn", "tool_install_system_btn"):
                     btn = getattr(self, btn_name, None)
@@ -1285,15 +1272,14 @@ class EnvCreateDialog(QDialog):
         env_type = self.env_type_combo.currentData() if hasattr(self, "env_type_combo") else "venv"
 
         if not name:
-            QMessageBox.warning(self, "Warning", "Please enter an environment name.")
+            QMessageBox.warning(self, tr("warning"), tr("please_enter_an_environment_name"))
             return
 
         invalid_chars = set(' /\\:*?"<>|')
         if any(c in invalid_chars for c in name):
             QMessageBox.warning(
-                self, "Warning",
-                "Environment name contains invalid characters.\n"
-                "Avoid: spaces, /, \\, :, *, ?, \", <, >, |"
+                self, tr("warning"),
+                tr("environment_name_contains_invalid_characters_avo")
             )
             return
 
@@ -1311,7 +1297,7 @@ class EnvCreateDialog(QDialog):
                 self.progress_bar.setVisible(False)
                 self.status_label.setStyleSheet(self._status_style("danger"))
                 self.status_label.setText(
-                    f"❌ Cancelled — '{name}' already exists at {env_path}")
+                    "❌ " + tr("cancelled_already_exists_at_2").format(name=name, env_path=env_path))
                 self.status_label.setToolTip(str(env_path))
                 return
             python_version = self.conda_python_combo.currentData() \
@@ -1319,11 +1305,11 @@ class EnvCreateDialog(QDialog):
 
             self.progress_bar.setVisible(True)
             self.create_btn.setEnabled(False)
-            self.create_btn.setText("Creating...")
+            self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
             self.status_label.setStyleSheet(self._status_style("accent"))
-            self.status_label.setText("⚙️ Preparing micromamba...")
+            self.status_label.setText("⚙️ " + tr("preparing_micromamba"))
 
             # Terminal banner — conda env creation start
             banner_start(
@@ -1367,7 +1353,7 @@ class EnvCreateDialog(QDialog):
             def _on_conda_done(success, message):
                 self.progress_bar.setVisible(False)
                 self.create_btn.setEnabled(True)
-                self.create_btn.setText("Create Environment")
+                self.create_btn.setText(tr("create_environment"))
                 self.name_input.setEnabled(True)
                 self.env_type_combo.setEnabled(True)
                 if success:
@@ -1384,12 +1370,12 @@ class EnvCreateDialog(QDialog):
                     self._maybe_register_custom_location(name, env_path, "conda")
                     self.env_created.emit(name)
                     # Keep dialog open so user can see commands. Cancel → Close.
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{name}'", details=[str(message)])
                     self.status_label.setStyleSheet(self._status_style("danger"))
                     self.status_label.setText(f"❌ {message}")
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
 
             try:
                 from src.utils.logger import banner_command as _bc_c
@@ -1453,7 +1439,7 @@ class EnvCreateDialog(QDialog):
                     self.progress_bar.setVisible(False)
                     self.status_label.setStyleSheet(self._status_style("danger"))
                     self.status_label.setText(
-                        f"❌ Cancelled — '{name}' already exists at {env_path}")
+                        "❌ " + tr("cancelled_already_exists_at_2").format(name=name, env_path=env_path))
                     self.status_label.setToolTip(str(env_path))
                     return
 
@@ -1499,7 +1485,7 @@ class EnvCreateDialog(QDialog):
                     f"Install '{_tool_name}' now?"
                 )
                 reply = QMessageBox.question(
-                    self, f"{_tool_name} Not Found",
+                    self, tr("not_found_2").format(tool_name=_tool_name),
                     _msg,
                     QMessageBox.Yes | QMessageBox.No,
                 )
@@ -1525,14 +1511,8 @@ class EnvCreateDialog(QDialog):
                 _pipx_marker = env_path / ".venvstudio_env"
                 if _pipx_marker.exists():
                     _reset_reply = QMessageBox.warning(
-                        self, "Reset pipx?",
-                        "pipx is already installed and set up.\n\n"
-                        "Creating it again will COMPLETELY WIPE pipx and "
-                        "every CLI app installed through it, then reinstall "
-                        "pipx fresh — the same as deleting it from the "
-                        "Environments table.\n\n"
-                        f"Location: {env_path}\n\n"
-                        "This cannot be undone. Continue?",
+                        self, tr("reset_pipx"),
+                        tr("pipx_is_already_installed_and_set").format(env_path=env_path),
                         QMessageBox.Yes | QMessageBox.No,
                         QMessageBox.No,
                     )
@@ -1543,11 +1523,11 @@ class EnvCreateDialog(QDialog):
 
             self.progress_bar.setVisible(True)
             self.create_btn.setEnabled(False)
-            self.create_btn.setText("Creating...")
+            self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
             self.status_label.setStyleSheet(self._status_style("accent"))
-            self.status_label.setText(f"⚙️ Creating {env_type} environment...")
+            self.status_label.setText("⚙️ " + tr("creating_environment").format(env_type=env_type))
 
             # Terminal banner — uv/poetry/pipx env creation start
             banner_start(
@@ -2017,7 +1997,7 @@ class EnvCreateDialog(QDialog):
             def _on_alt_done(success, message):
                 self.progress_bar.setVisible(False)
                 self.create_btn.setEnabled(True)
-                self.create_btn.setText("Create Environment")
+                self.create_btn.setText(tr("create_environment"))
                 self.name_input.setEnabled(True)
                 self.env_type_combo.setEnabled(True)
                 if success:
@@ -2033,12 +2013,12 @@ class EnvCreateDialog(QDialog):
                     self._maybe_register_custom_location(_name, _env_path, _etype)
                     self.env_created.emit(_name)
                     # Keep dialog open so user can see commands. Cancel → Close.
-                    self.cancel_btn.setText("Close")
+                    self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{_name}'", details=[str(message)])
                     self.status_label.setStyleSheet(self._status_style("danger"))
-                    self.status_label.setText(f"❌ Failed")
-                    self.cancel_btn.setText("Close")
+                    self.status_label.setText("❌ " + tr("failed"))
+                    self.cancel_btn.setText(tr("close"))
 
             from src.gui.package_panel import WorkerThread
             self.worker = WorkerThread(_do_alt_create)
@@ -2063,18 +2043,18 @@ class EnvCreateDialog(QDialog):
         if not _confirm_existing_path(self, name, venv_path):
             self.status_label.setStyleSheet(self._status_style("danger"))
             self.status_label.setText(
-                f"❌ Cancelled — '{name}' already exists at {venv_path}")
+                "❌ " + tr("cancelled_already_exists_at").format(name=name, venv_path=venv_path))
             self.status_label.setToolTip(str(venv_path))
             return
 
         self.progress_bar.setVisible(True)
         self.create_btn.setEnabled(False)
-        self.create_btn.setText("Creating...")
+        self.create_btn.setText(tr("creating"))
         self.name_input.setEnabled(False)
         self.python_combo.setEnabled(False)
         self.status_label.setStyleSheet(self._status_style("accent"))
-        self.status_label.setText("⚙️ Initializing...")
-        self.cancel_btn.setText("Cancel")
+        self.status_label.setText("⚙️ " + tr("initializing"))
+        self.cancel_btn.setText(tr("cancel"))
         self.cancel_btn.setObjectName("danger")
         self.cancel_btn.setStyleSheet("")
 
@@ -2171,34 +2151,34 @@ class EnvCreateDialog(QDialog):
             self.progress_bar.setValue(100)
             # Don't auto-close — keep dialog open so user can read the
             # educational commands on the right. Cancel button becomes Close.
-            self.cancel_btn.setText("Close")
+            self.cancel_btn.setText(tr("close"))
         else:
             self.status_label.setText("❌ " + message[:200])
-            QMessageBox.critical(self, "Error", message)
+            QMessageBox.critical(self, tr("error"), message)
 
     def _on_cancel(self):
         if self.worker and self.worker.isRunning():
             reply = QMessageBox.question(
-                self, "Cancel",
-                "Are you sure you want to cancel environment creation?",
+                self, tr("cancel"),
+                tr("are_you_sure_you_want_to"),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:
-                self.status_label.setText("⛔ Cancelling...")
+                self.status_label.setText("⛔ " + tr("cancelling"))
                 self.worker.cancel()
                 self.worker.quit()          # ask thread to stop
                 self.worker.wait(1000)      # max 1s — don't block UI
                 self._reset_ui()
-                self.status_label.setText("⛔ Creation cancelled")
+                self.status_label.setText("⛔ " + tr("creation_cancelled"))
         else:
             self.reject()
 
     def _reset_ui(self):
         self.create_btn.setEnabled(True)
-        self.create_btn.setText("  Create Environment  ")
+        self.create_btn.setText("    " + tr("create_environment") + "  ")
         self.name_input.setEnabled(True)
         self.python_combo.setEnabled(True)
-        self.cancel_btn.setText("Cancel")
+        self.cancel_btn.setText(tr("cancel"))
         self.cancel_btn.setObjectName("secondary")
         self.cancel_btn.setStyleSheet("")
 
@@ -2280,7 +2260,7 @@ class EnvCreateDialog(QDialog):
         if not _tool_exe:
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(
-                self, f"{env_type} not found",
+                self, tr("not_found").format(env_type=env_type),
                 f"{env_type} is not installed or not on PATH.\n\n"
                 f"Install it with:\n    {_tool_install_hints.get(env_type, f'pip install {env_type}')}\n\n"
                 f"Then restart VenvStudio."
@@ -2293,11 +2273,11 @@ class EnvCreateDialog(QDialog):
         # done/error handler -- no auto-close.
         self.progress_bar.setVisible(True)
         self.create_btn.setEnabled(False)
-        self.create_btn.setText("Creating...")
+        self.create_btn.setText(tr("creating"))
         self.name_input.setEnabled(False)
         self.env_type_combo.setEnabled(False)
         self.status_label.setStyleSheet(self._status_style("accent"))
-        self.status_label.setText(f"⚙️ Creating {env_type} environment...")
+        self.status_label.setText("⚙️ " + tr("creating_environment").format(env_type=env_type))
 
         _etype = env_type
         _name  = name
@@ -2475,7 +2455,7 @@ class EnvCreateDialog(QDialog):
             pass
         self.progress_bar.setVisible(False)
         self.create_btn.setEnabled(True)
-        self.create_btn.setText("Create Environment")
+        self.create_btn.setText(tr("create_environment"))
         self.name_input.setEnabled(True)
         self.env_type_combo.setEnabled(True)
         banner_success(
@@ -2484,13 +2464,13 @@ class EnvCreateDialog(QDialog):
         )
         self.status_label.setStyleSheet(self._status_style("success"))
         self.status_label.setText(
-            f"✅ {self._modern_etype} environment '{self._modern_name}' created!")
+            "✅ " + tr("environment_created").format(modern_etype=self._modern_etype, modern_name=self._modern_name))
         self._maybe_register_custom_location(self._modern_name, self._modern_path, self._modern_etype)
         self.env_created.emit(self._modern_name)
         # Keep dialog open so user can see commands. Cancel -> Close.
         # hatch/pdm/pixi used to call self.accept() here, closing the dialog
         # while every other env type stays open -- that was the bug.
-        self.cancel_btn.setText("Close")
+        self.cancel_btn.setText(tr("close"))
 
     def _on_modern_error(self):
         banner_error = lambda *a, **kw: None
@@ -2500,7 +2480,7 @@ class EnvCreateDialog(QDialog):
             pass
         self.progress_bar.setVisible(False)
         self.create_btn.setEnabled(True)
-        self.create_btn.setText("Create Environment")
+        self.create_btn.setText(tr("create_environment"))
         self.name_input.setEnabled(True)
         self.env_type_combo.setEnabled(True)
         banner_error(
@@ -2508,5 +2488,5 @@ class EnvCreateDialog(QDialog):
             details=[self._modern_error]
         )
         self.status_label.setStyleSheet(self._status_style("danger"))
-        self.status_label.setText(f"❌ Error: {self._modern_error[:80]}")
-        self.cancel_btn.setText("Close")
+        self.status_label.setText("❌ " + tr("error_2").format(p0=self._modern_error[:80]))
+        self.cancel_btn.setText(tr("close"))

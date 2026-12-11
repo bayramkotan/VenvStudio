@@ -33,9 +33,9 @@ class PackageExportMixin:
                 "conda": "micromamba list --export > requirements.txt",
             }.get(getattr(self, "_current_env_type", "venv"), COMMAND_HINTS["freeze"]))
             if success:
-                QMessageBox.information(self, "Success", msg)
+                QMessageBox.information(self, tr("success"), msg)
             else:
-                QMessageBox.critical(self, "Error", msg)
+                QMessageBox.critical(self, tr("error"), msg)
 
     def _freeze_cmd_hint(self, action: str):
         """Show the command that produced the package list for an export.
@@ -58,11 +58,11 @@ class PackageExportMixin:
     def _get_freeze_and_version(self):
         """Helper: get freeze content and python version for export."""
         if not self.pip_manager:
-            QMessageBox.warning(self, "Warning", "No environment selected.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return None, None
         freeze = self.pip_manager.freeze()
         if not freeze:
-            QMessageBox.warning(self, "Warning", "No packages to export.")
+            QMessageBox.warning(self, tr("warning"), tr("no_packages_to_export"))
             return None, None
         # Get python version
         py_ver = "3.12"
@@ -121,12 +121,11 @@ COPY . .
                 with open(req_path, "w", encoding="utf-8") as f:
                     f.write(freeze)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported:\n  📄 {filepath}\n  📄 {req_path}\n\n"
-                    f"Build with:\n  docker build -t myapp ."
+                    self, "✅ " + tr("success"),
+                    tr("exported_build_with_docker_build_t").format(filepath=filepath, req_path=req_path)
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_docker_compose(self):
         """Export as docker-compose.yml + Dockerfile."""
@@ -177,15 +176,11 @@ COPY . .
                 with open(base_dir / "requirements.txt", "w", encoding="utf-8") as f:
                     f.write(freeze)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported:\n"
-                    f"  📄 {filepath}\n"
-                    f"  📄 {base_dir / 'Dockerfile'}\n"
-                    f"  📄 {base_dir / 'requirements.txt'}\n\n"
-                    f"Run with:\n  docker-compose up --build"
+                    self, "✅ " + tr("success"),
+                    tr("exported_run_with_docker_compose_up").format(filepath=filepath, p1=base_dir / 'Dockerfile', p2=base_dir / 'requirements.txt')
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_pyproject(self):
         """Export as pyproject.toml."""
@@ -231,9 +226,9 @@ dev = [
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(pyproject)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_conda_yml(self):
         """Export as Conda environment.yml."""
@@ -270,34 +265,33 @@ dependencies:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(conda_yml)
                 QMessageBox.information(
-                    self, "✅ Success",
-                    f"Exported to:\n{filepath}\n\n"
-                    f"Create with:\n  conda env create -f environment.yml"
+                    self, "✅ " + tr("success"),
+                    tr("exported_to_create_with_conda_env").format(filepath=filepath)
                 )
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_clipboard(self):
         """Copy freeze output to clipboard."""
         if not self.pip_manager:
-            QMessageBox.warning(self, "Warning", "No environment selected.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return
         freeze = self.pip_manager.freeze()
         if not freeze:
-            QMessageBox.warning(self, "Warning", "No packages to export.")
+            QMessageBox.warning(self, tr("warning"), tr("no_packages_to_export"))
             return
         self._freeze_cmd_hint("Copy package list")
         from PySide6.QtWidgets import QApplication
         QApplication.clipboard().setText(freeze)
-        self.status_label.setText("📋 Package list copied to clipboard!")
+        self.status_label.setText("📋 " + tr("package_list_copied_to_clipboard"))
         QMessageBox.information(
-            self, "✅ Copied",
-            f"Copied {len(freeze.strip().splitlines())} packages to clipboard."
+            self, "✅ " + tr("copied_2"),
+            tr("copied_packages_to_clipboard").format(len=len(freeze.strip().splitlines()))
         )
 
     def _import_requirements(self):
         if not self.pip_manager:
-            QMessageBox.warning(self, "Warning", "No environment selected.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return
         filepath, _ = QFileDialog.getOpenFileName(
             self, "Import Requirements", "", "Text Files (*.txt);;All Files (*)"

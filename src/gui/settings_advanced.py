@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 import os, subprocess, shutil
 from pathlib import Path
 
@@ -43,9 +43,9 @@ class AdvancedMixin:
             return
         found = _sh.which("venvstudio")
         if found:
-            lbl.setText(f"✅ On PATH: {found}")
+            lbl.setText("✅ " + tr("on_path").format(found=found))
         else:
-            lbl.setText("❌ 'venvstudio' is not on PATH")
+            lbl.setText("❌ " + tr("venvstudio_is_not_on_path"))
 
     def _install_cli_command(self):
         """Create a global 'venvstudio' command (VS Code's 'install code command' style).
@@ -59,11 +59,8 @@ class AdvancedMixin:
 
         if target is None:
             QMessageBox.information(
-                self, "Command Line",
-                "You installed VenvStudio with pip — the 'venvstudio' command "
-                "is already provided by pip on your PATH.\n\n"
-                "If your shell cannot find it, ensure pip's script directory "
-                "is on PATH (e.g. ~/.local/bin on Linux).")
+                self, tr("command_line"),
+                tr("you_installed_venvstudio_with_pip_the"))
             self._refresh_cli_status()
             return
 
@@ -90,16 +87,15 @@ class AdvancedMixin:
                     f"  fish:  fish_add_path {shim.parent}\n"
                     f"  bash:  echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc")
             QMessageBox.information(
-                self, "Command Line",
-                f"Created: {shim}\n→ launches: {target}\n\n"
-                f"Try it:  venvstudio list{extra}")
+                self, tr("command_line"),
+                tr("created_launches_try_it_venvstudio_list").format(shim=shim, target=target, extra=extra))
         except Exception as e:
-            QMessageBox.critical(self, "Command Line", f"Could not install command:\n{e}")
+            QMessageBox.critical(self, tr("command_line"), tr("could_not_install_command").format(e=e))
         self._refresh_cli_status()
 
     def _check_for_updates(self):
         """Check PyPI for new version."""
-        self.update_status_label.setText("🔍 Checking...")
+        self.update_status_label.setText("🔍 " + tr("checking"))
         self.update_status_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
 
         # Run in background thread
@@ -116,17 +112,13 @@ class AdvancedMixin:
 
         if result["update_available"]:
             self.update_status_label.setText(
-                f"🆕 New version available: v{result['latest_version']} (current: v{result['current_version']})"
+                "🆕 " + tr("new_version_available_v_current_v").format(p0=result['latest_version'], p1=result['current_version'])
             )
             self.update_status_label.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_small']}px;")
 
             reply = QMessageBox.question(
-                self, "🆕 Update Available",
-                f"VenvStudio v{result['latest_version']} is available!\n"
-                f"You have v{result['current_version']}.\n\n"
-                f"Update with:\n  pip install --upgrade venvstudio\n\n"
-                f"Or download from GitHub Releases.\n\n"
-                f"Open download page?",
+                self, "🆕 " + tr("update_available"),
+                tr("venvstudio_v_is_available_you_have_2").format(p0=result['latest_version'], p1=result['current_version']),
                 QMessageBox.Yes | QMessageBox.No
             )
             if reply == QMessageBox.Yes:
@@ -134,7 +126,7 @@ class AdvancedMixin:
                 open_url(result["release_url"])
         else:
             self.update_status_label.setText(
-                f"✅ You're up to date! (v{result['current_version']})"
+                "✅ " + tr("you_re_up_to_date_v").format(p0=result['current_version'])
             )
             self.update_status_label.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_small']}px;")
 
@@ -154,9 +146,9 @@ class AdvancedMixin:
                 data = json.load(f)
             with open(filepath, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
-            QMessageBox.information(self, "Success", f"Settings exported to:\n{filepath}")
+            QMessageBox.information(self, tr("success"), tr("settings_exported_to").format(filepath=filepath))
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to export:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_export").format(e=e))
 
     def _import_settings(self):
         """Import settings from a JSON file."""
@@ -168,8 +160,8 @@ class AdvancedMixin:
         if not filepath:
             return
         reply = QMessageBox.question(
-            self, "Import Settings",
-            "This will overwrite your current settings.\n\nContinue?",
+            self, tr("import_settings"),
+            tr("this_will_overwrite_your_current_settings"),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -183,9 +175,9 @@ class AdvancedMixin:
                 json.dump(data, f, indent=2, ensure_ascii=False)
             self.config.load()
             self._load_current_settings()
-            QMessageBox.information(self, "Success", "Settings imported! Some changes may need a restart.")
+            QMessageBox.information(self, tr("success"), tr("settings_imported_some_changes_may_need"))
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to import:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_import").format(e=e))
 
     # ── Environment Export (from Settings page) ──
 
@@ -199,7 +191,7 @@ class AdvancedMixin:
         vm = VenvManager(Path(self.config.get_venv_base_dir()))
         envs = vm.list_venvs()
         if not envs:
-            QMessageBox.warning(self, "Warning", "No environments found.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environments_found"))
             return None, None
 
         env_names = [e.name for e in envs]
@@ -214,7 +206,7 @@ class AdvancedMixin:
         pm = PipManager(venv_path)
         freeze = pm.freeze()
         if not freeze:
-            QMessageBox.warning(self, "Warning", f"No packages in '{name}'.")
+            QMessageBox.warning(self, tr("warning"), tr("no_packages_in").format(name=name))
             return None, None
 
         py_ver = "3.12"
@@ -241,9 +233,9 @@ class AdvancedMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(freeze)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_env_dockerfile(self):
         freeze, py_ver = self._pick_env_and_freeze()
@@ -264,9 +256,9 @@ class AdvancedMixin:
                     f.write(dockerfile)
                 with open(req_path, "w", encoding="utf-8") as f:
                     f.write(freeze)
-                QMessageBox.information(self, "✅ Success", f"Exported:\n  {filepath}\n  {req_path}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_2").format(filepath=filepath, req_path=req_path))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_env_docker_compose(self):
         freeze, py_ver = self._pick_env_and_freeze()
@@ -293,9 +285,9 @@ class AdvancedMixin:
                     f.write(dockerfile)
                 with open(base / "requirements.txt", "w", encoding="utf-8") as f:
                     f.write(freeze)
-                QMessageBox.information(self, "✅ Success", f"Exported 3 files to {base}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_3_files_to").format(base=base))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_env_pyproject(self):
         freeze, py_ver = self._pick_env_and_freeze()
@@ -316,9 +308,9 @@ class AdvancedMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(content)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_env_conda_yml(self):
         freeze, py_ver = self._pick_env_and_freeze()
@@ -337,9 +329,9 @@ class AdvancedMixin:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(content)
-                QMessageBox.information(self, "✅ Success", f"Exported to:\n{filepath}")
+                QMessageBox.information(self, "✅ " + tr("success"), tr("exported_to").format(filepath=filepath))
             except IOError as e:
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
 
     def _export_env_clipboard(self):
         freeze, _ = self._pick_env_and_freeze()
@@ -348,7 +340,7 @@ class AdvancedMixin:
         from PySide6.QtWidgets import QApplication
         QApplication.clipboard().setText(freeze)
         count = len(freeze.strip().splitlines())
-        QMessageBox.information(self, "✅ Copied", f"{count} packages copied to clipboard.")
+        QMessageBox.information(self, "✅ " + tr("copied_2"), tr("packages_copied_to_clipboard_2").format(count=count))
 
     def _save_settings(self):
         """Save all settings."""
@@ -472,12 +464,12 @@ class AdvancedMixin:
         # End batch — single disk write for all settings
         self.config.end_batch()
         self.settings_saved.emit()
-        QMessageBox.information(self, "Settings", "Settings saved successfully! ✅")
+        QMessageBox.information(self, tr("settings"), tr("settings_saved_successfully"))
 
         if lang_changed:
             reply = QMessageBox.question(
-                self, "Restart Required",
-                "Language changed. VenvStudio needs to restart.\n\nRestart now?",
+                self, tr("restart_required"),
+                tr("language_changed_venvstudio_needs_to_restart"),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:
@@ -491,8 +483,8 @@ class AdvancedMixin:
     def _reset_all(self):
         """Reset all settings to defaults."""
         reply = QMessageBox.warning(
-            self, "Reset Settings",
-            "Are you sure you want to reset all settings to defaults?",
+            self, tr("reset_settings"),
+            tr("reset_confirm"),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
         )
         if reply == QMessageBox.Yes:
@@ -502,7 +494,7 @@ class AdvancedMixin:
             self.config.set("custom_pythons", [])
             self._load_current_settings()
             self.theme_changed.emit("dark")
-            QMessageBox.information(self, "Settings", "All settings reset to defaults.")
+            QMessageBox.information(self, tr("settings"), tr("all_settings_reset_to_defaults"))
 
     def _reset_appearance(self):
         """Reset Appearance section to defaults."""
@@ -571,7 +563,8 @@ class AdvancedMixin:
         layout.addWidget(status_lbl)
 
         # Description
-        desc_lbl = QLabel(tdata["desc"])
+        desc_lbl = QLabel(trd({}, "tool", tdata.get("name", ""),
+                              tdata["desc"]))
         desc_lbl.setWordWrap(True)
         desc_lbl.setStyleSheet(f"color: {c['fg_muted']}; font-size: {c['fs_tiny']}px;")
         layout.addWidget(desc_lbl)
@@ -579,20 +572,20 @@ class AdvancedMixin:
         # Buttons row
         btn_row = QHBoxLayout()
 
-        install_btn = QPushButton("⬇️ Install")
+        install_btn = QPushButton("⬇️ " + tr("install"))
         install_btn.setObjectName("secondary")
         install_btn.setEnabled(not bool(ver))
 
-        uninst_btn = QPushButton("🗑 Uninstall")
+        uninst_btn = QPushButton("🗑 " + tr("uninstall"))
         uninst_btn.setObjectName("danger")
         uninst_btn.setEnabled(bool(ver))
 
-        site_btn = QPushButton("🌐 Website")
+        site_btn = QPushButton("🌐 " + tr("website"))
         site_btn.setObjectName("secondary")
 
         def _do_install(_, tid=terminal_id, ib=install_btn, ub=uninst_btn, sl=status_lbl):
             ib.setEnabled(False)
-            ib.setText("Installing...")
+            ib.setText(tr("installing"))
             def _cb(msg):
                 if hasattr(self, 'cli_log'):
                     self.cli_log.append(msg)
@@ -601,7 +594,7 @@ class AdvancedMixin:
                 self.cli_log.append(msg)
             new_ver = get_terminal_version(tid)
             if ok and new_ver:
-                sl.setText(f"✅ Installed: {new_ver}")
+                sl.setText("✅ " + tr("installed_3").format(new_ver=new_ver))
                 sl.setStyleSheet(f"color: #a6e3a1; font-size: {c['fs_tiny']}px;")
                 ib.setEnabled(False)
                 ub.setEnabled(True)
@@ -613,12 +606,12 @@ class AdvancedMixin:
                         self.terminal_combo.addItem(tdata.get("name", tid), tid)
             else:
                 ib.setEnabled(True)
-            ib.setText("⬇️ Install")
+            ib.setText("⬇️ " + tr("install"))
             self._on_term_selector_toggled(True)
 
         def _do_uninstall(_, tid=terminal_id, ib=install_btn, ub=uninst_btn, sl=status_lbl):
             ub.setEnabled(False)
-            ub.setText("Uninstalling...")
+            ub.setText(tr("uninstalling_3"))
             def _cb(msg):
                 if hasattr(self, 'cli_log'):
                     self.cli_log.append(msg)
@@ -626,7 +619,7 @@ class AdvancedMixin:
             if hasattr(self, 'cli_log'):
                 self.cli_log.append(msg)
             if ok:
-                sl.setText("❌ Not installed")
+                sl.setText("❌ " + tr("not_installed"))
                 sl.setStyleSheet(f"color: #f38ba8; font-size: {c['fs_tiny']}px;")
                 ib.setEnabled(True)
                 ub.setEnabled(False)
@@ -639,9 +632,9 @@ class AdvancedMixin:
                 self._on_term_selector_toggled(True)
             else:
                 from PySide6.QtWidgets import QMessageBox
-                QMessageBox.warning(None, "Uninstall Failed", msg)
+                QMessageBox.warning(None, tr("uninstall_failed_2"), msg)
                 ub.setEnabled(True)
-            ub.setText("🗑 Uninstall")
+            ub.setText("🗑 " + tr("uninstall"))
             self._on_term_selector_toggled(True)
 
         def _open_site(_, url=tdata.get("url", "")):
@@ -701,16 +694,13 @@ class AdvancedMixin:
             distro = _detect_distro()
             install_cmd = _emoji_cmd(distro)
             if not install_cmd:
-                QMessageBox.warning(self, "Noto Color Emoji",
-                    "Could not determine install command for your distro.\n\n"
-                    "Install manually: fonts-noto-color-emoji (Debian/Ubuntu) "
-                    "or noto-fonts-emoji (Arch/Fedora)")
+                QMessageBox.warning(self, tr("noto_color_emoji"),
+                    tr("could_not_determine_install_command_for"))
                 return
 
             reply = QMessageBox.question(
-                self, "Install Noto Color Emoji",
-                f"This will run:\n\n    {install_cmd}\n\n"
-                "Admin password may be required. Continue?",
+                self, tr("install_noto_color_emoji"),
+                tr("this_will_run_admin_password_may").format(install_cmd=install_cmd),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes,
             )
             if reply != QMessageBox.Yes:
@@ -722,15 +712,14 @@ class AdvancedMixin:
                 start_new_session=True,
             **subprocess_args())
             QMessageBox.information(
-                self, "Noto Color Emoji",
-                "Install command launched in background.\n\n"
-                "Restart VenvStudio after installation completes."
+                self, tr("noto_color_emoji"),
+                tr("install_command_launched_in_background_restart")
             )
             # Don't show the startup warning again
             self.config.set("show_emoji_missing_warning", False)
         except Exception as e:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.critical(self, "Error", f"Failed to launch install:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_launch_install").format(e=e))
 
     # ── Shared Cache helpers ─────────────────────────────────────────────────
 
@@ -765,20 +754,20 @@ class AdvancedMixin:
         from PySide6.QtWidgets import QMessageBox
         cache_path = Path(self.shared_cache_input.text().strip() or "")
         if not cache_path.exists():
-            QMessageBox.information(self, "Clear Cache", "Cache directory does not exist — nothing to clear.")
+            QMessageBox.information(self, tr("clear_cache"), tr("cache_directory_does_not_exist_nothing"))
             return
         reply = QMessageBox.question(
-            self, "Clear Shared Cache",
-            f"Delete all cached packages from:\n{cache_path}\n\nThis cannot be undone.",
+            self, tr("clear_shared_cache"),
+            tr("delete_all_cached_packages_from_this").format(cache_path=cache_path),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
         )
         if reply == QMessageBox.Yes:
             try:
                 shutil.rmtree(cache_path, ignore_errors=True)
                 cache_path.mkdir(parents=True, exist_ok=True)
-                QMessageBox.information(self, "Clear Cache", "✅ Cache cleared successfully.")
+                QMessageBox.information(self, tr("clear_cache"), "✅ " + tr("cache_cleared_successfully"))
             except Exception as e:
-                QMessageBox.critical(self, "Clear Cache", f"Failed to clear cache:\n{e}")
+                QMessageBox.critical(self, tr("clear_cache"), tr("failed_to_clear_cache").format(e=e))
 
     def _load_cache_settings(self):
         """Load shared cache settings into UI widgets."""

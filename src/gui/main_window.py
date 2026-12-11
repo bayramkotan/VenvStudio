@@ -38,7 +38,7 @@ from src.utils.platform_utils import (
     get_activate_command, open_terminal_at, get_platform,
 )
 from src.utils.constants import APP_NAME, APP_VERSION, UI_TOOLTIPS
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 
 from .widgets import PathElideMiddleDelegate, SidebarButton
 from .env_list import EnvListMixin
@@ -254,11 +254,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
     def _on_update_found(self, result: dict):
         """Called on main thread when an update is available."""
         reply = QMessageBox.information(
-            self, "🆕 Update Available",
-            f"VenvStudio v{result['latest_version']} is available!\n"
-            f"You have v{result['current_version']}.\n\n"
-            f"Update: pip install --upgrade venvstudio\n\n"
-            f"Open download page?",
+            self, "🆕 " + tr("update_available"),
+            tr("venvstudio_v_is_available_you_have").format(p0=result['latest_version'], p1=result['current_version']),
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:
@@ -353,7 +350,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
             self._refresh_env_list(force=True)
         else:
             QMessageBox.warning(
-                self, "Could not install pipx",
+                self, tr("could_not_install_pipx"),
                 "pipx installation failed:\n\n" + message +
                 "\n\nYou can also install it manually:\n  pip install --user pipx"
             )
@@ -435,19 +432,19 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.btn_packages = SidebarButton(tr("packages"), "\U0001f4e6")
         self.btn_packages.setChecked(True)
-        self.btn_packages.setToolTip(UI_TOOLTIPS.get("sidebar_packages", ""))
+        self.btn_packages.setToolTip(trd(UI_TOOLTIPS, "tip", "sidebar_packages", ""))
         self.btn_packages.clicked.connect(lambda: self._switch_page(0))
         sidebar_layout.addWidget(self.btn_packages)
         self.nav_buttons.append(self.btn_packages)
 
         self.btn_envs = SidebarButton(tr("environments"), "\U0001f4c1")
-        self.btn_envs.setToolTip(UI_TOOLTIPS.get("sidebar_environments", ""))
+        self.btn_envs.setToolTip(trd(UI_TOOLTIPS, "tip", "sidebar_environments", ""))
         self.btn_envs.clicked.connect(lambda: self._switch_page(1))
         sidebar_layout.addWidget(self.btn_envs)
         self.nav_buttons.append(self.btn_envs)
 
         self.btn_settings = SidebarButton(tr("settings"), "\u2699\ufe0f")
-        self.btn_settings.setToolTip(UI_TOOLTIPS.get("sidebar_settings", ""))
+        self.btn_settings.setToolTip(trd(UI_TOOLTIPS, "tip", "sidebar_settings", ""))
         self.btn_settings.clicked.connect(lambda: self._switch_page(2))
         sidebar_layout.addWidget(self.btn_settings)
         self.nav_buttons.append(self.btn_settings)
@@ -491,7 +488,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.ql_title = QLabel(f"    ⚡ {tr('quick_launch')}")
         self.ql_title.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 2px 0;")
-        self.ql_title.setToolTip(UI_TOOLTIPS.get("ql_section", ""))
+        self.ql_title.setToolTip(trd(UI_TOOLTIPS, "tip", "ql_section", ""))
         ql_layout.addWidget(self.ql_title)
 
         # Env selector for quick launch
@@ -567,7 +564,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.bm_list_layout.setSpacing(2)
         bm_layout.addWidget(self.bm_list_widget)
 
-        self._bm_empty_lbl = QLabel("  No bookmarks yet.\n  Use 'Bookmark this'\n  inside any topic.")
+        self._bm_empty_lbl = QLabel("    " + tr("no_bookmarks_yet_use_bookmark_this"))
         self._bm_empty_lbl.setStyleSheet(
             f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 4px 8px;"
         )
@@ -701,7 +698,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         refresh_btn = QPushButton(f"\U0001f504 {tr('refresh')}")
         refresh_btn.setObjectName("secondary")
         refresh_btn.setFixedHeight(40)
-        refresh_btn.setToolTip(UI_TOOLTIPS.get("btn_refresh", ""))
+        refresh_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_refresh", ""))
         refresh_btn.clicked.connect(lambda: self._refresh_env_list(force=True))
         self._refresh_btn = refresh_btn
         header_layout.addWidget(refresh_btn)
@@ -725,7 +722,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self._update_install_pipx_visibility()
 
         create_btn = QPushButton(f"  + {tr('new_environment')}  ")
-        create_btn.setToolTip(UI_TOOLTIPS.get("btn_new_env", ""))
+        create_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_new_env", ""))
         create_btn.clicked.connect(self._create_env)
         create_btn.setFixedHeight(40)
         header_layout.addWidget(create_btn)
@@ -746,7 +743,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.env_table = QTableWidget()
         self.env_table.setColumnCount(8)
-        self.env_table.setHorizontalHeaderLabels(["Name", "Type", "Path", "Runtime", "Packages", "Size", "Created", "Default"])
+        self.env_table.setHorizontalHeaderLabels([tr("name_2"), tr("type"), tr("path"), tr("runtime"), tr("packages"), tr("size"), tr("created"), tr("default")])
         # Column resize modes — Interactive+minWidth instead of Stretch
         # so horizontal scrollbar works properly at low resolutions
         self.env_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -867,7 +864,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         action_layout = QHBoxLayout()
 
         self.btn_manage_pkgs = QPushButton(f"\U0001f4e6 {tr('manage_packages')}")
-        self.btn_manage_pkgs.setToolTip(UI_TOOLTIPS.get("btn_manage_pkgs", ""))
+        self.btn_manage_pkgs.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_manage_pkgs", ""))
         self.btn_manage_pkgs.clicked.connect(self._open_package_manager)
         self.btn_manage_pkgs.setEnabled(False)
         action_layout.addWidget(self.btn_manage_pkgs)
@@ -876,7 +873,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         from src.utils.platform_utils import terminal_icon as _term_icon
         self.btn_terminal = QPushButton(f"{_term_icon()}{tr('open_terminal')}")
         self.btn_terminal.setObjectName("secondary")
-        self.btn_terminal.setToolTip(UI_TOOLTIPS.get("btn_terminal", ""))
+        self.btn_terminal.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_terminal", ""))
         self.btn_terminal.clicked.connect(self._open_terminal)
         self.btn_terminal.setEnabled(False)
         self.btn_terminal.setMinimumWidth(120)
@@ -884,7 +881,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.btn_clone = QPushButton(f"\U0001f4cb {tr('clone')}")
         self.btn_clone.setObjectName("secondary")
-        self.btn_clone.setToolTip(UI_TOOLTIPS.get("btn_clone", ""))
+        self.btn_clone.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_clone", ""))
         self.btn_clone.clicked.connect(self._clone_env)
         self.btn_clone.setEnabled(False)
         action_layout.addWidget(self.btn_clone)
@@ -905,7 +902,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.btn_export = QPushButton(f"📤 {tr('export_menu')}")
         self.btn_export.setObjectName("secondary")
-        self.btn_export.setToolTip(UI_TOOLTIPS.get("btn_export", ""))
+        self.btn_export.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_export", ""))
         self.btn_export.setEnabled(False)
         export_menu = QMenu(self.btn_export)
         export_menu.addAction("📄 requirements.txt", self._export_requirements)
@@ -924,7 +921,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.btn_make_default = QPushButton(f"⭐ {tr('make_default')}")
         self.btn_make_default.setObjectName("secondary")
-        self.btn_make_default.setToolTip(UI_TOOLTIPS.get("btn_make_default", ""))
+        self.btn_make_default.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_make_default", ""))
         self.btn_make_default.clicked.connect(self._make_default_env)
         self.btn_make_default.setEnabled(False)
         action_layout.addWidget(self.btn_make_default)
@@ -933,7 +930,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         self.btn_delete = QPushButton(f"\U0001f5d1\ufe0f {tr('delete')}")
         self.btn_delete.setObjectName("danger")
-        self.btn_delete.setToolTip(UI_TOOLTIPS.get("btn_delete", ""))
+        self.btn_delete.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_delete", ""))
         self.btn_delete.clicked.connect(self._delete_env)
         self.btn_delete.setEnabled(False)
         action_layout.addWidget(self.btn_delete)
@@ -1548,8 +1545,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         if not envs:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, "No Environments",
-                                "No environments found. Create one first.")
+            QMessageBox.warning(self, tr("no_environments_2"),
+                                tr("no_environments_found_create_one_first"))
             return
 
         _current = self._get_selected_env_name() or ""
@@ -1631,7 +1628,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 item.widget().deleteLater()
 
         if not bookmarks:
-            self._bm_empty_lbl = QLabel("  No bookmarks yet.\n  Use 🏷️ in Learn to bookmark topics.")
+            self._bm_empty_lbl = QLabel("    " + tr("no_bookmarks_yet_use_in_learn"))
             self._bm_empty_lbl.setStyleSheet(
                 f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 4px 8px;"
             )
@@ -1773,10 +1770,10 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 ])
             else:
                 self._log.warning(f"_open_env_folder failed: {msg}")
-                QMessageBox.warning(self, "Open Folder", msg)
+                QMessageBox.warning(self, tr("open_folder"), msg)
         except Exception as e:
             self._log.error(f"_open_env_folder error: {e}")
-            QMessageBox.critical(self, "Error", f"Could not open folder:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("could_not_open_folder").format(e=e))
 
     def _open_settings(self):
         """Navigate to the settings page."""
@@ -1796,23 +1793,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         import sys as _sys
         from PySide6.QtCore import __version__ as qt_ver
         QMessageBox.about(
-            self, f"About {APP_NAME}",
-            f"<h2>{APP_NAME} v{APP_VERSION}</h2>"
-            f"<p><b>Lightweight Python Virtual Environment Manager</b></p>"
-            f"<p>Create, manage, and organize your Python virtual environments with ease.</p>"
-            f"<hr>"
-            f"<p><b>Author:</b> Bayram Kotan</p>"
-            f"<p><b>License:</b> LGPL-3.0</p>"
-            f"<p><b>Platform:</b> {get_platform().title()}</p>"
-            f"<p><b>Python:</b> {_sys.version.split()[0]}</p>"
-            f"<p><b>Qt:</b> {qt_ver}</p>"
-            f"<hr>"
-            f"<p>"
-            f"<a href='https://github.com/bayramkotan/VenvStudio'>GitHub</a> &nbsp;|&nbsp; "
-            f"<a href='https://pypi.org/project/venvstudio/'>PyPI</a> &nbsp;|&nbsp; "
-            f"<a href='https://github.com/bayramkotan'>github.com/bayramkotan</a> &nbsp;|&nbsp; "
-            f"<a href='https://www.linkedin.com/in/bayramkotan'>LinkedIn</a>"
-            f"</p>"
+            self, tr("about_2").format(app_name=APP_NAME),
+            tr("h2_v_h2_p_b_lightweight").format(app_name=APP_NAME, app_version=APP_VERSION, p2=get_platform().title(), p3=_sys.version.split()[0], qt_ver=qt_ver)
         )
 
     def _check_for_updates(self):
@@ -1833,12 +1815,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
             if result.get("update_available"):
                 reply = QMessageBox.information(
-                    self, "🆕 Update Available",
-                    f"<b>VenvStudio v{result['latest_version']}</b> is available!<br>"
-                    f"You have <b>v{result['current_version']}</b>.<br><br>"
-                    f"Update command:<br>"
-                    f"<code>pip install --upgrade venvstudio</code><br><br>"
-                    f"Open download page?",
+                    self, "🆕 " + tr("update_available"),
+                    tr("b_venvstudio_v_b_is_available").format(p0=result['latest_version'], p1=result['current_version']),
                     QMessageBox.Yes | QMessageBox.No
                 )
                 if reply == QMessageBox.Yes:
@@ -1846,16 +1824,14 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     open_url(result.get("release_url", "https://github.com/bayramkotan/VenvStudio/releases"))
             else:
                 QMessageBox.information(
-                    self, "✅ Up to Date",
-                    f"You are running the latest version: <b>v{APP_VERSION}</b>"
+                    self, "✅ " + tr("up_to_date"),
+                    tr("you_are_running_the_latest_version").format(app_version=APP_VERSION)
                 )
         except Exception as e:
             progress.close()
             QMessageBox.warning(
-                self, "Update Check Failed",
-                f"Could not check for updates.<br><br>"
-                f"Check manually: <a href='https://pypi.org/project/venvstudio/'>pypi.org/project/venvstudio</a><br><br>"
-                f"Error: {e}"
+                self, tr("update_check_failed"),
+                tr("could_not_check_for_updates_br").format(e=e)
             )
 
     def closeEvent(self, event):

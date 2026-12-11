@@ -20,6 +20,7 @@ from the directory, because a directory tells you nothing and guessing wrongly
 here would send a `poetry install` at a pdm project.
 """
 import os
+from src.utils.i18n import tr
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -737,31 +738,30 @@ class ProjectsPageMixin:
         layout.setSpacing(16)
 
         header = QHBoxLayout()
-        title = QLabel("Projects")
+        title = QLabel(tr("projects"))
         title.setObjectName("header")
         header.addWidget(title)
         header.addStretch()
 
-        _scan = QPushButton("\U0001f50d Scan for Projects")
+        _scan = QPushButton("🔍 " + tr("scan_for_projects"))
         _scan.setObjectName("secondary")
         _scan.setFixedHeight(40)
         _scan.setToolTip(
-            "Look for projects on disk \u2014 in your project folder, or "
-            "any folder you choose")
+            tr("look_for_projects_on_disk_in"))
         _scan.clicked.connect(self._scan_projects)
         header.addWidget(_scan)
 
         # A scan that reaches too far is easy to make and tedious to undo one
         # row at a time -- Bayram's first scan pulled in four git checkouts.
-        _clear = QPushButton("\u2716 Clear List")
+        _clear = QPushButton("✖ " + tr("clear_list"))
         _clear.setObjectName("secondary")
         _clear.setFixedHeight(40)
         _clear.setToolTip(
-            "Empty the list. No folders are deleted; scan or create to refill it.")
+            tr("empty_the_list_no_folders_are"))
         _clear.clicked.connect(self._clear_project_list)
         header.addWidget(_clear)
 
-        _refresh = QPushButton("\U0001f504 Refresh")
+        _refresh = QPushButton("🔄 " + tr("refresh"))
         _refresh.setObjectName("secondary")
         _refresh.setFixedHeight(40)
         # B150 (Bayram, 2026-09-17): he made a project by hand, pressed
@@ -770,14 +770,11 @@ class ProjectsPageMixin:
         # it has never seen -- but the button said nothing, and "Refresh"
         # reads as "go and look".
         _refresh.setToolTip(
-            "Re-read the projects already listed \u2014 sizes, package "
-            "counts, whether an environment appeared.\n\n"
-            "This does NOT look for new projects. A project made outside "
-            "VenvStudio is found by Scan for Projects.")
+            tr("re_read_the_projects_already_listed"))
         _refresh.clicked.connect(self._refresh_projects)
         header.addWidget(_refresh)
 
-        _new = QPushButton("  + New Project  ")
+        _new = QPushButton("    + " + tr("new_project_2") + "  ")
         _new.setFixedHeight(40)
         # WindowMenuMixin._new_project opens the dialog; reuse it rather than
         # writing a second path to the same place.
@@ -797,8 +794,8 @@ class ProjectsPageMixin:
         # fair verdict on a column called "Deps" showing a number and one
         # called "Env" showing a tick.
         self.projects_table.setHorizontalHeaderLabels(
-            ["Project", "Tool", "Python", "Required", "Installed",
-             "Source", "Env Size", "Location"])
+            [tr("project"), tr("tool"), "Python", tr("required"), tr("installed"),
+             tr("source"), tr("env_size"), tr("location_2")])
         _h = self.projects_table.horizontalHeader()
         # 300, and resizable: "test_pdm_project-copy" was cut to
         # "test_pdm_project-..." at 240, and a name you cannot read is the one
@@ -872,7 +869,7 @@ class ProjectsPageMixin:
         # #89b4fa, #f9e2af, #181825, #cdd6f4 -- so the panel stayed dark
         # whatever theme was chosen. They read the palette now, and
         # _restyle_projects_table re-applies them on every theme change.
-        self._proj_cmd_title = QLabel("\U0001f4a1 Command Reference")
+        self._proj_cmd_title = QLabel("💡 " + tr("command_reference"))
         _pcl.addWidget(self._proj_cmd_title)
 
         self._proj_cmd_live = QLabel("\u25b6")
@@ -910,53 +907,53 @@ class ProjectsPageMixin:
         _actions = QHBoxLayout()
         _actions.setSpacing(8)
 
-        self._pbtn_sync = QPushButton("\u21bb  Sync")
+        self._pbtn_sync = QPushButton("↻  " + tr("sync"))
         self._pbtn_sync.setFixedHeight(38)
         self._pbtn_sync.setToolTip(
-            "Install what this project declares, using its own tool")
+            tr("install_what_this_project_declares_using"))
         self._pbtn_sync.clicked.connect(self._proj_sync)
         _actions.addWidget(self._pbtn_sync)
 
         # B46: Update and Build, next to Sync because they are the same kind
         # of act -- run the project's own tool in the project's directory.
-        self._pbtn_run = QPushButton("\u25b6  Run")
+        self._pbtn_run = QPushButton("▶  " + tr("run"))
         self._pbtn_run.setObjectName("secondary")
         self._pbtn_run.setFixedHeight(38)
         self._pbtn_run.setToolTip(
-            "Run a command inside this project's environment, in a terminal")
+            tr("run_a_command_inside_this_project"))
         self._pbtn_run.clicked.connect(self._proj_run)
         _actions.addWidget(self._pbtn_run)
 
-        self._pbtn_update = QPushButton("\u2b06  Update")
+        self._pbtn_update = QPushButton("⬆  " + tr("update"))
         self._pbtn_update.setObjectName("secondary")
         self._pbtn_update.setFixedHeight(38)
         self._pbtn_update.setToolTip(
-            "Upgrade dependencies within the ranges the project declares")
+            tr("upgrade_dependencies_within_the_ranges_the"))
         self._pbtn_update.clicked.connect(self._proj_update)
         _actions.addWidget(self._pbtn_update)
 
-        self._pbtn_build = QPushButton("\U0001f4e6  Build")
+        self._pbtn_build = QPushButton("📦  " + tr("build"))
         self._pbtn_build.setObjectName("secondary")
         self._pbtn_build.setFixedHeight(38)
-        self._pbtn_build.setToolTip("Build a wheel and a source distribution")
+        self._pbtn_build.setToolTip(tr("build_a_wheel_and_a_source"))
         self._pbtn_build.clicked.connect(self._proj_build)
         _actions.addWidget(self._pbtn_build)
 
-        self._pbtn_add = QPushButton("\u2795  Add Package")
+        self._pbtn_add = QPushButton("➕  " + tr("add_package"))
         self._pbtn_add.setObjectName("secondary")
         self._pbtn_add.setFixedHeight(38)
         self._pbtn_add.setToolTip(
-            "Add a dependency \u2014 writes pyproject.toml and installs it")
+            tr("add_a_dependency_writes_pyproject_toml"))
         self._pbtn_add.clicked.connect(self._proj_add_selected)
         _actions.addWidget(self._pbtn_add)
 
-        self._pbtn_pkgs = QPushButton("\U0001f4e6  Packages")
+        self._pbtn_pkgs = QPushButton("📦  " + tr("packages"))
         self._pbtn_pkgs.setObjectName("secondary")
         self._pbtn_pkgs.setFixedHeight(38)
         self._pbtn_pkgs.clicked.connect(self._proj_open_packages)
         _actions.addWidget(self._pbtn_pkgs)
 
-        self._pbtn_term = QPushButton(f"{_terminal_icon()}Open Terminal")
+        self._pbtn_term = QPushButton(tr("open_terminal_2").format(terminal_icon=_terminal_icon()))
         self._pbtn_term.setObjectName("secondary")
         self._pbtn_term.setFixedHeight(38)
         self._pbtn_term.clicked.connect(self._proj_open_terminal)
@@ -968,40 +965,40 @@ class ProjectsPageMixin:
         # because a project's folder name, [project] name, src/ package
         # directory and [project.scripts] entries all refer to each other and
         # renaming half of them leaves it broken.
-        self._pbtn_clone = QPushButton("\U0001f4cb Clone")
+        self._pbtn_clone = QPushButton("📋 " + tr("clone"))
         self._pbtn_clone.setObjectName("secondary")
         self._pbtn_clone.setFixedHeight(38)
         self._pbtn_clone.clicked.connect(self._clone_project)
         _actions.addWidget(self._pbtn_clone)
 
-        self._pbtn_rename = QPushButton("\u270f Rename")
+        self._pbtn_rename = QPushButton("✏ " + tr("rename"))
         self._pbtn_rename.setObjectName("secondary")
         self._pbtn_rename.setFixedHeight(38)
         self._pbtn_rename.setToolTip(
-            "Rename the folder and the project name together")
+            tr("rename_the_folder_and_the_project"))
         self._pbtn_rename.clicked.connect(self._rename_project)
         _actions.addWidget(self._pbtn_rename)
 
-        self._pbtn_export = QPushButton("\U0001f4e4 Export \u25be")
+        self._pbtn_export = QPushButton("📤 " + tr("export_menu"))
         self._pbtn_export.setObjectName("secondary")
         self._pbtn_export.setFixedHeight(38)
         _emenu = QMenu(self._pbtn_export)
-        _emenu.addAction("\U0001f4c4 requirements.txt (from the environment)",
+        _emenu.addAction("📄 " + tr("requirements_txt_from_the_environment"),
                          lambda: self._export_project("requirements"))
-        _emenu.addAction("\U0001f4cb Copy pyproject.toml to clipboard",
+        _emenu.addAction("📋 " + tr("copy_pyproject_toml_to_clipboard"),
                          lambda: self._export_project("pyproject"))
         _emenu.addSeparator()
-        _emenu.addAction("\U0001f4cb Copy the project's own commands",
+        _emenu.addAction("📋 " + tr("copy_the_project_s_own_commands"),
                          lambda: self._export_project("commands"))
         self._pbtn_export.setMenu(_emenu)
         _actions.addWidget(self._pbtn_export)
 
         _actions.addStretch()
 
-        self._pbtn_delete = QPushButton("\U0001f5d1\ufe0f Delete")
+        self._pbtn_delete = QPushButton("🗑️ " + tr("delete"))
         self._pbtn_delete.setObjectName("danger")
         self._pbtn_delete.setFixedHeight(38)
-        self._pbtn_delete.setToolTip("Delete the project folder from disk")
+        self._pbtn_delete.setToolTip(tr("delete_the_project_folder_from_disk"))
         self._pbtn_delete.clicked.connect(self._delete_project)
         _actions.addWidget(self._pbtn_delete)
 
@@ -1069,8 +1066,7 @@ class ProjectsPageMixin:
         _n = len(paths)
         if not _n:
             self.projects_info.setText(
-                "No projects  \u2014  create one, or press Scan for Projects "
-                "to find existing ones on disk")
+                tr("no_projects_create_one_or_press"))
             return
 
         # B46: a summary line like the Environments page has -- grouped by
@@ -1143,8 +1139,7 @@ class ProjectsPageMixin:
         # the application had missed something.
         try:
             self.statusBar().showMessage(
-                f"Refreshed {_n} project(s). "
-                f"Use Scan for Projects to look for new ones.", 6000)
+                tr("refreshed_project_s_use_scan_for").format(n=_n), 6000)
         except Exception:
             pass
 
@@ -1220,7 +1215,7 @@ class ProjectsPageMixin:
         # them back until the next refresh.
         try:
             self.statusBar().showMessage(
-                f"Scan: {len(found)} found, {len(_new)} new", 8000)
+                tr("scan_found_new").format(len=len(found), p1=len(_new)), 8000)
         except Exception:
             pass
 
@@ -1295,8 +1290,7 @@ class ProjectsPageMixin:
             _tool = QTableWidgetItem(meta["tool"] or "\u2014")
             if not meta["tool"]:
                 _tool.setToolTip(
-                    "A pyproject.toml with no recognised tool section \u2014 "
-                    "VenvStudio can open it, but not drive it.")
+                    tr("a_pyproject_toml_with_no_recognised"))
             _tool.setFont(_cell_font)
             t.setItem(row, 1, _tool)
 
@@ -1311,8 +1305,7 @@ class ProjectsPageMixin:
             _dep.setFont(_cell_font)
             _dep.setTextAlignment(Qt.AlignCenter)
             _dep.setToolTip(
-                "Dependencies this project declares in pyproject.toml \u2014 "
-                "what it asks for, not what is installed")
+                tr("dependencies_this_project_declares_in_pyproject"))
             t.setItem(row, 3, _dep)
 
             # Installed: how many packages are actually in the project's
@@ -1321,13 +1314,11 @@ class ProjectsPageMixin:
             if meta["has_env"]:
                 _inst = QTableWidgetItem(str(meta["installed"]))
                 _inst.setToolTip(
-                    f"{meta['installed']} packages installed in:\n"
-                    f"{meta['env_path']}")
+                    tr("packages_installed_in").format(p0=meta['installed'], p1=meta['env_path']))
             else:
                 _inst = QTableWidgetItem("\u2014")
                 _inst.setToolTip(
-                    "No environment yet \u2014 run the project's tool "
-                    "(uv sync, poetry install, pdm install) to create one")
+                    tr("no_environment_yet_run_the_project"))
             _inst.setTextAlignment(Qt.AlignCenter)
             _inst.setFont(_cell_font)
             t.setItem(row, 4, _inst)
@@ -1337,8 +1328,7 @@ class ProjectsPageMixin:
             _src.setTextAlignment(Qt.AlignCenter)
             _src.setFont(_cell_font)
             _src.setToolTip(
-                "The project's own files \u2014 the environment, .git and the "
-                "caches are not counted")
+                tr("the_project_s_own_files_the"))
             t.setItem(row, 5, _src)
 
             # B147: three states, not two. A hollow directory is not the same
@@ -1355,15 +1345,9 @@ class ProjectsPageMixin:
                 _envsz.setToolTip(str(meta["env_path"]))
             elif _broken:
                 _envsz.setToolTip(
-                    f"{_broken}\n\n"
-                    f"The directory is there but holds no Python interpreter, "
-                    f"so nothing can run in it.\n\n"
-                    f"{meta.get('tool') or 'The tool'} will not build over it "
-                    f"either -- uv answers \"not a valid Python environment\" "
-                    f"and refuses. Remove the directory first, then Sync:\n\n"
-                    f"    rm -rf \"{_broken}\"")
+                    tr("the_directory_is_there_but_holds").format(broken=_broken, p1=meta.get('tool') or 'The tool', p2=_broken))
             else:
-                _envsz.setToolTip("No environment yet")
+                _envsz.setToolTip(tr("no_environment_yet"))
             t.setItem(row, 6, _envsz)
 
             _loc = QTableWidgetItem(path)
@@ -1405,7 +1389,7 @@ class ProjectsPageMixin:
         # greyed out, and the code that would have asked sits behind the click
         # it could no longer receive. Clicking now either opens the packages,
         # asks the tool, or explains what to run. All three beat a dead entry.
-        menu.addAction("\U0001f4e6  Packages\u2026", self._proj_open_packages)
+        menu.addAction("📦  " + tr("packages_4"), self._proj_open_packages)
 
         # Offered on its own too, so "set this project up" does not have to be
         # discovered by clicking something else first.
@@ -1415,22 +1399,20 @@ class ProjectsPageMixin:
                 _meta_for_menu["tool"] in self._SYNC_CMD:
             _cmd = " ".join(self._SYNC_CMD[_meta_for_menu["tool"]])
             _act = menu.addAction(
-                f"\u2699\ufe0f  Create Environment  ({_cmd})",
+                "⚙️  " + tr("create_environment_2").format(cmd=_cmd),
                 lambda: self._create_project_env(_path, _meta_for_menu))
             if not _meta_for_menu.get("deps"):
                 # Offering it would produce nothing and say so afterwards.
                 _act.setEnabled(False)
                 _act.setToolTip(
-                    "This project declares no dependencies, so there is "
-                    "nothing to install yet")
+                    tr("this_project_declares_no_dependencies_so"))
         # B43: adding a dependency is the thing a project is for, and the
         # only command that does it correctly -- writing pyproject.toml AND
         # installing -- is the tool's own `add`. pip would install the package
         # and leave the project declaring nothing.
         if _meta_for_menu["tool"] in self._ADD_CMD:
             menu.addAction(
-                f"\u2795  Add Package\u2026  "
-                f"({' '.join(self._ADD_CMD[_meta_for_menu['tool']])} \u2026)",
+                "➕  " + tr("add_package_2").format(p0=' '.join(self._ADD_CMD[_meta_for_menu['tool']])),
                 lambda: self._proj_add_package(_path, _meta_for_menu))
 
         menu.addSeparator()
@@ -1438,24 +1420,24 @@ class ProjectsPageMixin:
         # written out by hand -- U+1F4BB, a laptop -- so it kept the old
         # look after terminal_icon() was settled everywhere else. Four
         # places now go through the one function.
-        menu.addAction(f"{_terminal_icon()} Open Terminal",
+        menu.addAction(tr("open_terminal_3").format(terminal_icon=_terminal_icon()),
                        self._proj_open_terminal)
-        menu.addAction("\U0001f4c2  Open Folder", self._proj_open_folder)
+        menu.addAction("📂  " + tr("open_folder"), self._proj_open_folder)
         menu.addSeparator()
-        menu.addAction("\U0001f4cb  Clone Project\u2026", self._clone_project)
+        menu.addAction("📋  " + tr("clone_project"), self._clone_project)
         menu.addSeparator()
 
         # The two removals are deliberately worded to be told apart at a
         # glance, and separated from each other. One forgets a row; the other
         # destroys someone's work. Putting them side by side with similar
         # labels is how the wrong one gets clicked.
-        menu.addAction("\u2716  Remove from list (keep files)",
+        menu.addAction("✖  " + tr("remove_from_list_keep_files"),
                        self._forget_project)
-        _del = menu.addAction("\U0001f5d1\ufe0f  Delete from disk\u2026",
+        _del = menu.addAction("🗑️  " + tr("delete_from_disk"),
                               self._delete_project)
         try:
             from PySide6.QtGui import QColor as _QC
-            _del.setToolTip("Permanently deletes the project folder")
+            _del.setToolTip(tr("permanently_deletes_the_project_folder"))
         except Exception:
             pass
         menu.exec(self.projects_table.viewport().mapToGlobal(pos))
@@ -1519,7 +1501,7 @@ class ProjectsPageMixin:
         _panel = getattr(self, "package_panel", None)
         if _panel is None:
             QMessageBox.warning(
-                self, "Packages", "The packages page is not available.")
+                self, tr("packages"), tr("the_packages_page_is_not_available"))
             return
 
         try:
@@ -1545,13 +1527,13 @@ class ProjectsPageMixin:
                 pass
             try:
                 self.statusBar().showMessage(
-                    f"Packages for project: {_meta['name']}  \u2014  {_env}")
+                    tr("packages_for_project").format(p0=_meta['name'], env=_env))
             except Exception:
                 pass
             _log.info(f"[Projects] packages for {_meta['name']} -> {_env}")
         except Exception as e:
             _log.warning(f"[Projects] could not open packages: {e!r}")
-            QMessageBox.warning(self, "Packages", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("packages"), f"{type(e).__name__}: {e}")
 
     _SYNC_CMD = {
         # B69 (2026-09-05): there used to be a SECOND table, _ENV_CREATE,
@@ -1685,9 +1667,8 @@ class ProjectsPageMixin:
         _meta = read_project_meta(_path)
         if _meta.get("tool") not in self._SYNC_CMD:
             QMessageBox.information(
-                self, "No tool",
-                f"{_meta['name']} has no recognised project tool, so "
-                f"VenvStudio does not know how to install its dependencies.")
+                self, tr("no_tool"),
+                tr("has_no_recognised_project_tool_so").format(p0=_meta['name']))
             return
         self._run_project_command(
             _path, _meta, self._SYNC_CMD[_meta["tool"]], "Sync")
@@ -1779,8 +1760,8 @@ class ProjectsPageMixin:
         _base = self._RUN_CMD.get(_tool)
         if not _base:
             QMessageBox.information(
-                self, "Run not available",
-                f"{_tool or 'This project'} has no run command.")
+                self, tr("run_not_available"),
+                tr("has_no_run_command").format(p0=_tool or 'This project'))
             return
 
         from PySide6.QtWidgets import QInputDialog
@@ -1813,10 +1794,8 @@ class ProjectsPageMixin:
             _log.warning(f"[Projects] run failed: {_e}")
         if not _ok2:
             QMessageBox.warning(
-                self, "Run",
-                "The terminal could not be opened.\n\n"
-                "Settings \u2192 Command Line has a terminal setting; on "
-                "Linux the one chosen there has to actually be installed.")
+                self, tr("run"),
+                tr("the_terminal_could_not_be_opened"))
             return
         self._show_project_command(
             " ".join(_argv),
@@ -1858,7 +1837,7 @@ class ProjectsPageMixin:
         _cmd = table.get(_tool)
         if not _cmd:
             QMessageBox.information(
-                self, f"{label} not available",
+                self, tr("not_available").format(label=label),
                 notes.get(_tool)
                 or f"{_meta.get('name', 'This project')} uses "
                    f"{_tool or 'no recognised tool'}, which has no "
@@ -1928,7 +1907,7 @@ class ProjectsPageMixin:
         self._pbtn_update.setText(
             f"\u2b06  {' '.join(_up)}" if _up else "\u2b06  Update")
         self._pbtn_update.setToolTip(
-            "Upgrade dependencies within the ranges the project declares")
+            tr("upgrade_dependencies_within_the_ranges_the"))
 
         _bd = self._BUILD_CMD.get(_add_tool)
         self._pbtn_build.setVisible(bool(_bd) or not _has)
@@ -1936,7 +1915,7 @@ class ProjectsPageMixin:
         self._pbtn_build.setText(
             f"\U0001f4e6  {' '.join(_bd)}" if _bd else "\U0001f4e6  Build")
         self._pbtn_build.setToolTip(
-            "Build a wheel and a source distribution")
+            tr("build_a_wheel_and_a_source"))
 
         # The reason a button vanished goes on the Sync button's tooltip --
         # NOT into the Command Reference panel. This method also runs right
@@ -1959,9 +1938,9 @@ class ProjectsPageMixin:
                 _state, _expl = self._lock_state(_p, _add_tool)
                 _lock_note = _expl
                 if _state == "stale":
-                    self._pbtn_sync.setText("\u21bb  Sync  \u26a0")
+                    self._pbtn_sync.setText("↻  " + tr("sync_2"))
                 elif _state == "missing":
-                    self._pbtn_sync.setText("\u21bb  Sync")
+                    self._pbtn_sync.setText("↻  " + tr("sync"))
         if _why or _lock_note:
             self._pbtn_sync.setToolTip(
                 "Install what this project declares, using its own tool\n\n"
@@ -1977,7 +1956,7 @@ class ProjectsPageMixin:
 
         if not _has:
             self._pbtn_sync.setEnabled(False)
-            self._pbtn_sync.setText("\u21bb  Sync")
+            self._pbtn_sync.setText("↻  " + tr("sync"))
             # B53: nothing selected, so the panel would be describing a
             # project the user is no longer looking at.
             try:
@@ -2107,9 +2086,8 @@ class ProjectsPageMixin:
         # No close match: the catalog is small, so this is weak evidence --
         # the question is asked, not the install refused.
         if QMessageBox.question(
-                self, "No such package",
-                f"\u201c{name}\u201d is not on PyPI, and nothing in the "
-                f"catalog looks close.\n\nInstall it anyway?",
+                self, tr("no_such_package"),
+                "“" + tr("is_not_on_pypi_and_nothing").format(name=name),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No) != QMessageBox.Yes:
             return None
@@ -2195,7 +2173,7 @@ class ProjectsPageMixin:
             _log.info(f"[Projects]   -> exit={r.returncode}")
         except Exception as e:
             QApplication.restoreOverrideCursor()
-            QMessageBox.critical(self, "Failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("failed"), f"{type(e).__name__}: {e}")
             return
         finally:
             try:
@@ -2205,7 +2183,7 @@ class ProjectsPageMixin:
 
         if r.returncode != 0:
             _detail = (r.stderr or r.stdout or "").strip()
-            QMessageBox.warning(self, f"{argv[0]} failed",
+            QMessageBox.warning(self, tr("failed_3").format(p0=argv[0]),
                                 _detail[:1500] or f"exit code {r.returncode}")
             return
 
@@ -2215,9 +2193,8 @@ class ProjectsPageMixin:
             self._cache_env_for(project_path, _fresh)
         self._refresh_projects()
         QMessageBox.information(
-            self, "Added",
-            f"\u2705  {pkgs.strip()}\n\nadded to {meta['name']} and written "
-            f"to its pyproject.toml.")
+            self, tr("added"),
+            "✅  " + tr("added_to_and_written_to_its").format(p0=pkgs.strip(), p1=meta['name']))
 
     def _run_project_command(self, project_path, meta, argv, what: str) -> str:
         """Run one of the project tool's commands, asking first.
@@ -2246,11 +2223,7 @@ class ProjectsPageMixin:
 
         if QMessageBox.question(
                 self, f"{what}?",
-                f"{meta['name']}\n\n"
-                f"VenvStudio will run:\n\n    {' '.join(argv)}\n\n"
-                f"in {project_path}\n\n"
-                f"This resolves and downloads dependencies, and may take a "
-                f"few minutes. Continue?",
+                tr("venvstudio_will_run_in_this_resolves").format(p0=meta['name'], p1=' '.join(argv), project_path=project_path),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.Yes) != QMessageBox.Yes:
             return ""
@@ -2287,14 +2260,12 @@ class ProjectsPageMixin:
         except subprocess.TimeoutExpired:
             QApplication.restoreOverrideCursor()
             QMessageBox.warning(
-                self, "Timed out",
-                f"{_tool} did not finish within fifteen minutes.\n\n"
-                f"Right-click \u2192 Open Terminal to run it there and watch "
-                f"the output.")
+                self, tr("timed_out"),
+                tr("did_not_finish_within_fifteen_minutes").format(tool=_tool))
             return ""
         except Exception as e:
             QApplication.restoreOverrideCursor()
-            QMessageBox.critical(self, "Failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("failed"), f"{type(e).__name__}: {e}")
             return ""
         finally:
             try:
@@ -2306,7 +2277,7 @@ class ProjectsPageMixin:
             _detail = (r.stderr or r.stdout or "").strip()
             _log.warning(f"[Projects] {what} failed: {_detail[:400]}")
             QMessageBox.warning(
-                self, f"{_tool} could not finish",
+                self, tr("could_not_finish").format(tool=_tool),
                 _detail[:1500] or f"{_tool} exited with code {r.returncode}.")
             return ""
 
@@ -2336,10 +2307,8 @@ class ProjectsPageMixin:
 
         if not _fresh and not meta.get("deps"):
             QMessageBox.information(
-                self, "Nothing to install",
-                f"{meta['name']} declares no dependencies, so {_tool} had "
-                f"nothing to install.\n\nAdd one with the Add Package button "
-                f"and the environment will appear with it.")
+                self, tr("nothing_to_install"),
+                tr("declares_no_dependencies_so_had_nothing").format(p0=meta['name'], tool=_tool))
         return _fresh
 
     def _create_project_env(self, project_path, meta) -> str:
@@ -2355,10 +2324,8 @@ class ProjectsPageMixin:
         argv = self._SYNC_CMD.get(_tool)
         if not argv:
             QMessageBox.information(
-                self, "No environment yet",
-                f"{meta['name']} has no environment, and VenvStudio does not "
-                f"know how to build one for a project with no recognised "
-                f"tool.\n\nRight-click \u2192 Open Terminal to do it by hand.")
+                self, tr("no_environment_yet"),
+                tr("has_no_environment_and_venvstudio_does").format(p0=meta['name']))
             return ""
         return self._run_project_command(
             project_path, meta, argv, "Create environment")
@@ -2423,8 +2390,8 @@ class ProjectsPageMixin:
 
             if not open_terminal_at(_path, env_type=_env_arg):
                 QMessageBox.warning(
-                    self, "Terminal",
-                    f"A terminal could not be opened at:\n{_path}")
+                    self, tr("terminal"),
+                    tr("a_terminal_could_not_be_opened").format(path=_path))
                 return
 
             # B142: the Environments page explains this and Projects did not.
@@ -2451,7 +2418,7 @@ class ProjectsPageMixin:
                     f"# Leaving it again:\n"
                     f"deactivate")
         except Exception as e:
-            QMessageBox.warning(self, "Terminal", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("terminal"), f"{type(e).__name__}: {e}")
 
     def _proj_open_folder(self):
         _path = self._selected_project_path()
@@ -2461,7 +2428,7 @@ class ProjectsPageMixin:
             from src.utils.platform_utils import open_folder
             ok, msg = open_folder(_path)
             if not ok:
-                QMessageBox.warning(self, "Open Folder", msg)
+                QMessageBox.warning(self, tr("open_folder"), msg)
                 return
 
             # B142: which folder, and what is in it.
@@ -2486,7 +2453,7 @@ class ProjectsPageMixin:
                 f"#   pyproject.toml   the dependencies you asked for\n"
                 f"#   *.lock           the exact versions that resolved to")
         except Exception as e:
-            QMessageBox.warning(self, "Open Folder", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("open_folder"), f"{type(e).__name__}: {e}")
 
     def _hide_proj_cmd_panel(self):
         """Hide the Projects Command Reference panel (B193)."""
@@ -2596,7 +2563,7 @@ class ProjectsPageMixin:
         _dst = os.path.join(_parent, _new)
         if os.path.exists(_dst):
             QMessageBox.warning(
-                self, "Already there", f"This path already exists:\n{_dst}")
+                self, tr("already_there"), tr("this_path_already_exists").format(dst=_dst))
             return
 
         self._show_project_command(
@@ -2611,7 +2578,7 @@ class ProjectsPageMixin:
         try:
             os.rename(_path, _dst)
         except Exception as e:
-            QMessageBox.critical(self, "Rename failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("rename_failed"), f"{type(e).__name__}: {e}")
             return
 
         try:
@@ -2658,16 +2625,16 @@ class ProjectsPageMixin:
         if kind == "pyproject":
             _pp = os.path.join(_path, "pyproject.toml")
             if not os.path.isfile(_pp):
-                QMessageBox.information(self, "Export",
-                                        "This project has no pyproject.toml.")
+                QMessageBox.information(self, tr("export"),
+                                        tr("this_project_has_no_pyproject_toml"))
                 return
             try:
                 QApplication.clipboard().setText(
                     open(_pp, encoding="utf-8").read())
                 QMessageBox.information(
-                    self, "Copied", "pyproject.toml is on the clipboard.")
+                    self, tr("copied_2"), tr("pyproject_toml_is_on_the_clipboard"))
             except Exception as e:
-                QMessageBox.warning(self, "Export", f"{type(e).__name__}: {e}")
+                QMessageBox.warning(self, tr("export"), f"{type(e).__name__}: {e}")
             return
 
         if kind == "commands":
@@ -2680,34 +2647,32 @@ class ProjectsPageMixin:
                     _lines.append(f"# {_label}\n{' '.join(_c)}")
             if not _lines:
                 QMessageBox.information(
-                    self, "Export",
-                    "This project has no recognised tool, so there are no "
-                    "commands to copy.")
+                    self, tr("export"),
+                    tr("this_project_has_no_recognised_tool"))
                 return
             _text = f"# {_meta['name']} \u2014 {_tool}\ncd {_path}\n\n" \
                     + "\n\n".join(_lines)
             QApplication.clipboard().setText(_text)
             self._show_project_command(f"cd {_path}", _text)
             QMessageBox.information(
-                self, "Copied",
-                "The project's own commands are on the clipboard.")
+                self, tr("copied_2"),
+                tr("the_project_s_own_commands_are"))
             return
 
         # requirements: read the environment, not the declaration
         _env = _meta.get("env_path", "") or self._cached_env_for(_path)
         if not _env:
             QMessageBox.information(
-                self, "No environment",
-                f"{_meta['name']} has no environment yet, so there is nothing "
-                f"installed to export.\n\nUse Sync first.")
+                self, tr("no_environment_2"),
+                tr("has_no_environment_yet_so_there").format(p0=_meta['name']))
             return
 
         _py = os.path.join(_env, "Scripts" if os.name == "nt" else "bin",
                            "python.exe" if os.name == "nt" else "python")
         if not os.path.isfile(_py):
             QMessageBox.warning(
-                self, "Export",
-                f"No interpreter found in:\n{_env}")
+                self, tr("export"),
+                tr("no_interpreter_found_in").format(env=_env))
             return
 
         _dst, _ = QFileDialog.getSaveFileName(
@@ -2729,7 +2694,7 @@ class ProjectsPageMixin:
             with open(_dst, "w", encoding="utf-8") as fh:
                 fh.write(r.stdout)
         except Exception as e:
-            QMessageBox.warning(self, "Export failed", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("export_failed"), f"{type(e).__name__}: {e}")
             return
 
         try:
@@ -2738,7 +2703,7 @@ class ProjectsPageMixin:
                            context=f"Export requirements ({_meta['name']})")
         except Exception:
             pass
-        QMessageBox.information(self, "Exported", f"Written to:\n{_dst}")
+        QMessageBox.information(self, tr("exported"), tr("written_to").format(dst=_dst))
 
     def _clone_project(self):
         """Copy a project to a new folder beside it.
@@ -2773,8 +2738,8 @@ class ProjectsPageMixin:
         _dst = os.path.join(_parent, name.strip())
         if os.path.exists(_dst):
             QMessageBox.warning(
-                self, "Already there",
-                f"This path already exists:\n{_dst}")
+                self, tr("already_there"),
+                tr("this_path_already_exists").format(dst=_dst))
             return
 
         _skip = shutil.ignore_patterns(
@@ -2788,7 +2753,7 @@ class ProjectsPageMixin:
         except Exception as e:
             QApplication.restoreOverrideCursor()
             _log.warning(f"[Projects] clone failed: {e!r}")
-            QMessageBox.critical(self, "Clone failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("clone_failed"), f"{type(e).__name__}: {e}")
             return
         finally:
             try:
@@ -2829,10 +2794,8 @@ class ProjectsPageMixin:
         _log.info(f"[Projects] cloned {_src} -> {_dst}")
         self._refresh_projects()
         QMessageBox.information(
-            self, "Cloned",
-            f"\u2705  {os.path.basename(_dst)}\n\n{_dst}\n\n"
-            f"The environment was not copied \u2014 it is tied to the original "
-            f"path. Run the project's tool there to create a fresh one.")
+            self, tr("cloned"),
+            "✅  " + tr("the_environment_was_not_copied_it").format(p0=os.path.basename(_dst), dst=_dst))
 
     def _delete_project(self):
         """Delete the project folder from disk, after asking twice.
@@ -2851,11 +2814,8 @@ class ProjectsPageMixin:
         _name = os.path.basename(_path)
 
         if QMessageBox.warning(
-                self, "Delete from disk",
-                f"Permanently delete this project and everything in it?\n\n"
-                f"{_path}\n\n"
-                f"This cannot be undone. If you only want it off the list, "
-                f"use \u201cRemove from list\u201d instead.",
+                self, tr("delete_from_disk_2"),
+                tr("permanently_delete_this_project_and_everything").format(path=_path),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No) != QMessageBox.Yes:
             return
@@ -2866,8 +2826,8 @@ class ProjectsPageMixin:
         if not ok or typed.strip() != _name:
             if ok:
                 QMessageBox.information(
-                    self, "Not deleted",
-                    "The name did not match, so nothing was deleted.")
+                    self, tr("not_deleted"),
+                    tr("the_name_did_not_match_so"))
             return
 
         try:
@@ -2883,7 +2843,7 @@ class ProjectsPageMixin:
             shutil.rmtree(_path)
         except Exception as e:
             _log.warning(f"[Projects] delete failed: {e!r}")
-            QMessageBox.critical(self, "Delete failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("delete_failed"), f"{type(e).__name__}: {e}")
             return
         finally:
             QApplication.restoreOverrideCursor()
@@ -2898,10 +2858,8 @@ class ProjectsPageMixin:
         if not _n:
             return
         if QMessageBox.question(
-                self, "Clear list",
-                f"Stop listing all {_n} projects?\n\n"
-                f"No folders are deleted \u2014 scan again or create a project "
-                f"to refill the list.",
+                self, tr("clear_list_2"),
+                tr("stop_listing_all_projects_no_folders").format(n=_n),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
         try:
@@ -2956,9 +2914,8 @@ class ProjectsPageMixin:
         if not _path:
             return
         if QMessageBox.question(
-                self, "Remove from list",
-                f"Stop listing this project?\n\n{_path}\n\n"
-                f"The folder itself is not touched.",
+                self, tr("remove_from_list"),
+                tr("stop_listing_this_project_the_folder").format(path=_path),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
         self._drop_project_record(_path)

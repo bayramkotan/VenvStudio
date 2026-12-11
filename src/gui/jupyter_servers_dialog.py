@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTableWidget,
     QTableWidgetItem, QHeaderView, QMessageBox, QAbstractItemView,
 )
+from src.utils.i18n import tr
 from PySide6.QtCore import Qt, QThread, Signal
 
 from src.utils.logger import get_logger
@@ -91,7 +92,7 @@ class JupyterServersDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("\U0001f4d3  Running Jupyter Servers")
+        self.setWindowTitle("📓  " + tr("running_jupyter"))
         # Qt.Window, not an OR onto windowFlags(): a dialog that keeps
         # minimise but is not a real top-level window drags the main window
         # down with it on Windows.
@@ -104,13 +105,13 @@ class JupyterServersDialog(QDialog):
 
         root = QVBoxLayout(self)
 
-        self.status = QLabel("Looking for running servers\u2026")
+        self.status = QLabel(tr("looking_for_running_servers"))
         self.status.setWordWrap(True)
         root.addWidget(self.status)
 
         self.table = QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(
-            ["", "Port", "Serving", "Kernels", "Last activity", "PID"])
+            ["", tr("port"), tr("serving"), tr("kernels"), tr("last_activity"), tr("pid")])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -125,17 +126,17 @@ class JupyterServersDialog(QDialog):
         root.addWidget(self.table, 1)
 
         btns = QHBoxLayout()
-        self.refresh_btn = QPushButton("\u21bb  Refresh")
+        self.refresh_btn = QPushButton("↻  " + tr("refresh"))
         self.refresh_btn.setObjectName("secondary")
         self.refresh_btn.clicked.connect(self._start_scan)
         btns.addWidget(self.refresh_btn)
 
-        self.open_btn = QPushButton("\U0001f310  Open in browser")
+        self.open_btn = QPushButton("🌐  " + tr("open_in_browser"))
         self.open_btn.setObjectName("secondary")
         self.open_btn.clicked.connect(self._open)
         btns.addWidget(self.open_btn)
 
-        self.stop_btn = QPushButton("\u23f9  Stop")
+        self.stop_btn = QPushButton("⏹  " + tr("stop"))
         self.stop_btn.setObjectName("secondary")
         self.stop_btn.clicked.connect(self._stop_selected)
         btns.addWidget(self.stop_btn)
@@ -143,7 +144,7 @@ class JupyterServersDialog(QDialog):
         # A stale record is not a running server; it is a file Jupyter left
         # behind when one was killed. Offering to remove it beats showing a
         # row that cannot be acted on.
-        self.forget_btn = QPushButton("\U0001f5d1  Forget stale entry")
+        self.forget_btn = QPushButton("🗑  " + tr("forget_stale_entry"))
         self.forget_btn.setObjectName("secondary")
         self.forget_btn.clicked.connect(self._forget)
         btns.addWidget(self.forget_btn)
@@ -156,19 +157,19 @@ class JupyterServersDialog(QDialog):
         # anything, this one shuts down running processes and can. It is
         # placed after, styled as an ordinary button rather than a quiet one,
         # and it always asks.
-        self.stop_all_btn = QPushButton("\u23f9  Stop all")
+        self.stop_all_btn = QPushButton("⏹  " + tr("stop_all"))
         self.stop_all_btn.setEnabled(False)
         self.stop_all_btn.clicked.connect(self._stop_all)
         btns.addWidget(self.stop_all_btn)
 
-        self.forget_all_btn = QPushButton("\U0001f9f9  Clear all stale")
+        self.forget_all_btn = QPushButton("🧹  " + tr("clear_all_stale"))
         self.forget_all_btn.setObjectName("secondary")
         self.forget_all_btn.setEnabled(False)
         self.forget_all_btn.clicked.connect(self._forget_all)
         btns.addWidget(self.forget_all_btn)
 
         btns.addStretch()
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(self.close)
         btns.addWidget(close_btn)
         root.addLayout(btns)
@@ -179,7 +180,7 @@ class JupyterServersDialog(QDialog):
     # ── scanning ──────────────────────────────────────────────────────────
     def _start_scan(self):
         self.refresh_btn.setEnabled(False)
-        self.status.setText("Looking for running servers\u2026")
+        self.status.setText(tr("looking_for_running_servers"))
         self._scan = _ScanWorker(self)
         self._scan.done.connect(self._scan_finished)
         self._scan.start()
@@ -187,15 +188,14 @@ class JupyterServersDialog(QDialog):
     def _scan_finished(self, servers, err):
         self.refresh_btn.setEnabled(True)
         if err:
-            self.status.setText(f"Could not look for servers: {err}")
+            self.status.setText(tr("could_not_look_for_servers").format(err=err))
             return
         self._servers = servers
         alive = [s for s in servers if s.get("alive")]
         stale = len(servers) - len(alive)
         if not servers:
             self.status.setText(
-                "No Jupyter server is running. One started from the Launch "
-                "tab or from a desktop shortcut will appear here.")
+                tr("no_jupyter_server_is_running_one"))
         else:
             _msg = f"{len(alive)} server(s) running"
             if stale:
@@ -282,15 +282,12 @@ class JupyterServersDialog(QDialog):
             return
         if s.get("kernels"):
             if QMessageBox.question(
-                    self, "Stop this server?",
-                    f"{s['kernels']} kernel(s) are still running on port "
-                    f"{s.get('port')}.\n\nStopping the server stops them, and "
-                    f"anything not saved in those notebooks is lost.\n\n"
-                    f"Serving: {s.get('root_dir', '')}\n\nStop it?"
+                    self, tr("stop_this_server"),
+                    tr("kernel_s_are_still_running_on").format(p0=s['kernels'], p1=s.get('port'), p2=s.get('root_dir', ''))
             ) != QMessageBox.Yes:
                 return
         self.stop_btn.setEnabled(False)
-        self.status.setText(f"Stopping the server on port {s.get('port')}\u2026")
+        self.status.setText(tr("stopping_the_server_on_port").format(p0=s.get('port')))
         self._stop = _StopWorker(s, self)
         self._stop.done.connect(self._stop_finished)
         self._stop.start()
@@ -308,8 +305,8 @@ class JupyterServersDialog(QDialog):
         if forget_dead(s):
             self._start_scan()
         else:
-            QMessageBox.warning(self, "Running Jupyter Servers",
-                                "That leftover file could not be removed.")
+            QMessageBox.warning(self, tr("running_jupyter"),
+                                tr("that_leftover_file_could_not_be"))
 
     def _stop_all(self):
         """Shut down every running server (B118).
@@ -332,26 +329,26 @@ class JupyterServersDialog(QDialog):
             for s in _live[:8])
         if len(_live) > 8:
             _msg += f"\n  \u2026 and {len(_live) - 8} more"
-        if QMessageBox.question(self, "Stop all servers?", _msg,
+        if QMessageBox.question(self, tr("stop_all_servers"), _msg,
                                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
 
         self.stop_all_btn.setEnabled(False)
         self.stop_btn.setEnabled(False)
-        self.status.setText(f"Stopping {len(_live)} server(s)\u2026")
+        self.status.setText(tr("stopping_server_s").format(len=len(_live)))
         self._stop = _StopAllWorker(_live, self)
         self._stop.progress.connect(
             lambda i, n, port: self.status.setText(
-                f"Stopping {i}/{n} \u2014 port {port}\u2026"))
+                tr("stopping_port").format(i=i, n=n, port=port)))
         self._stop.done.connect(self._stop_all_finished)
         self._stop.start()
 
     def _stop_all_finished(self, stopped, failed):
         if failed:
             self.status.setText(
-                f"Stopped {stopped}, {failed} did not respond.")
+                tr("stopped_did_not_respond").format(stopped=stopped, failed=failed))
         else:
-            self.status.setText(f"Stopped {stopped} server(s).")
+            self.status.setText(tr("stopped_server_s").format(stopped=stopped))
         self._start_scan()
 
     def _forget_all(self):
@@ -368,11 +365,8 @@ class JupyterServersDialog(QDialog):
         if not _dead:
             return
         if QMessageBox.question(
-                self, "Clear all stale",
-                f"Remove {len(_dead)} leftover record(s)?\n\n"
-                f"These are servers that were killed rather than stopped, so "
-                f"their files were never cleaned up. Running servers are not "
-                f"affected.",
+                self, tr("clear_all_stale"),
+                tr("remove_leftover_record_s_these_are").format(len=len(_dead)),
                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
 
@@ -388,9 +382,8 @@ class JupyterServersDialog(QDialog):
                 _failed += 1
         if _failed:
             QMessageBox.warning(
-                self, "Running Jupyter Servers",
-                f"Removed {_gone}, but {_failed} file(s) could not be "
-                f"deleted \u2014 something may still be holding them open.")
+                self, tr("running_jupyter"),
+                tr("removed_but_file_s_could_not").format(gone=_gone, failed=_failed))
         self._start_scan()
 
     def closeEvent(self, event):

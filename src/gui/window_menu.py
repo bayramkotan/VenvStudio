@@ -93,7 +93,7 @@ class WindowMenuMixin:
         new_proj_action = QAction(f"📁 {tr('new_project')}", self)
         new_proj_action.setShortcut("Ctrl+Shift+N")
         new_proj_action.setStatusTip(
-            "Create a project with uv, poetry, hatch, pdm or pixi")
+            tr("create_a_project_with_uv_poetry"))
         new_proj_action.triggered.connect(self._new_project)
         file_menu.addAction(new_proj_action)
 
@@ -153,8 +153,7 @@ class WindowMenuMixin:
         tools_menu.addSeparator()
         conflict_action = QAction(f"🧩 {tr('conflict_manager')}", self)
         conflict_action.setToolTip(
-            "Check package compatibility with the current environment.\n"
-            "Search any package to see known Python version and env-type restrictions."
+            tr("check_package_compatibility_with_the_current")
         )
         conflict_action.triggered.connect(self._show_conflict_manager)
         tools_menu.addAction(conflict_action)
@@ -172,22 +171,19 @@ class WindowMenuMixin:
         # things inside an environment.
         ext_apps_action = QAction(f"📊 {tr('external_apps')}", self)
         ext_apps_action.setToolTip(
-            "RStudio, DBeaver, jamovi, JASP — launch them if they are\n"
-            "on this system, or go to their download page.")
+            tr("rstudio_dbeaver_jamovi_jasp_launch_them"))
         ext_apps_action.triggered.connect(self._show_external_apps)
         tools_menu.addAction(ext_apps_action)
 
         jupyter_action = QAction(f"📓 {tr('running_jupyter')}", self)
         jupyter_action.setToolTip(
-            "Jupyter servers that are still running, wherever they were\n"
-            "started from. Open them, or stop them.")
+            tr("jupyter_servers_that_are_still_running"))
         jupyter_action.triggered.connect(self._show_jupyter_servers)
         tools_menu.addAction(jupyter_action)
 
         code_map_action = QAction(f"🗺️ {tr('code_map')}", self)
         code_map_action.setToolTip(
-            "What is in a codebase and what talks to what.\n"
-            "Reads VenvStudio's own source or any project folder.")
+            tr("what_is_in_a_codebase_and"))
         code_map_action.triggered.connect(self._show_code_map)
         tools_menu.addAction(code_map_action)
 
@@ -287,11 +283,10 @@ class WindowMenuMixin:
                 from src.utils.platform_utils import open_terminal_at
                 if not open_terminal_at(_path):
                     QMessageBox.warning(
-                        self, "Terminal",
-                        "The project was created, but a terminal could not be "
-                        "opened there. Settings has a default-terminal option.")
+                        self, tr("terminal"),
+                        tr("the_project_was_created_but_a"))
             except Exception as e:
-                QMessageBox.warning(self, "Terminal", f"{type(e).__name__}: {e}")
+                QMessageBox.warning(self, tr("terminal"), f"{type(e).__name__}: {e}")
 
     def _show_command_history(self):
         """Open the command history window.
@@ -326,9 +321,8 @@ class WindowMenuMixin:
             crash_logs = []
         if not crash_logs:
             QMessageBox.information(
-                self, "Crash Reports",
-                "No crash reports found — VenvStudio has not crashed "
-                "(or none have been logged) this install.")
+                self, tr("crash_reports"),
+                tr("no_crash_reports_found_venvstudio_has"))
             return
         from src.gui.log_viewer import LogViewerDialog
         dlg = LogViewerDialog(self, initial_file=crash_logs[0].name)
@@ -340,7 +334,7 @@ class WindowMenuMixin:
         from src.utils.platform_utils import open_folder
         ok, msg = open_folder(get_log_dir())
         if not ok:
-            QMessageBox.warning(self, "Open Logs Folder", msg or "Could not open folder.")
+            QMessageBox.warning(self, tr("open_logs_folder"), msg or "Could not open folder.")
 
     def _create_desktop_shortcut(self):
         """Create a desktop shortcut that runs 'venvstudio' command (pip-installed).
@@ -360,10 +354,8 @@ class WindowMenuMixin:
         if not vs_exe:
             # Not in PATH — offer to install
             reply = QMessageBox.question(
-                self, "VenvStudio Not Found",
-                "⚠️  The 'venvstudio' command was not found in PATH.\n\n"
-                "This usually means VenvStudio was not installed via pip.\n\n"
-                "Install now with pip? (requires internet connection)",
+                self, tr("venvstudio_not_found"),
+                "⚠️  " + tr("the_venvstudio_command_was_not_found"),
                 QMessageBox.Yes | QMessageBox.No
             )
             if reply != QMessageBox.Yes:
@@ -391,12 +383,12 @@ class WindowMenuMixin:
                         capture_output=True, text=True, timeout=120
                     , **subprocess_args())
                     if result2.returncode != 0:
-                        QMessageBox.critical(self, "Install Failed",
-                            f"pip install failed:\n{result2.stderr[:500]}")
+                        QMessageBox.critical(self, tr("install_failed_4"),
+                            tr("pip_install_failed").format(p0=result2.stderr[:500]))
                         return
             except Exception as e:
                 prog.close()
-                QMessageBox.critical(self, "Error", str(e))
+                QMessageBox.critical(self, tr("error"), str(e))
                 return
 
             # Re-check
@@ -410,10 +402,8 @@ class WindowMenuMixin:
                 if os.path.isfile(candidate):
                     vs_exe = candidate
                 else:
-                    QMessageBox.warning(self, "Not Found",
-                        "Installed but 'venvstudio' still not found.\n"
-                        f"Scripts dir: {scripts_dir}\n"
-                        "Try adding it to PATH and running this again.")
+                    QMessageBox.warning(self, tr("not_found_6"),
+                        tr("installed_but_venvstudio_still_not_found").format(scripts_dir=scripts_dir))
                     return
 
         # ── Step 2: Create shortcut using vs_exe ────────────────────────────
@@ -425,17 +415,14 @@ class WindowMenuMixin:
             elif system == "Darwin":
                 self._create_shortcut_macos(vs_exe, app_name)
             else:
-                QMessageBox.warning(self, "Unsupported",
-                    f"Desktop shortcut not supported on {system}.")
+                QMessageBox.warning(self, tr("unsupported"),
+                    tr("desktop_shortcut_not_supported_on").format(system=system))
                 return
 
-            QMessageBox.information(self, "Done",
-                f"✅ Desktop shortcut created!\n\n"
-                f"Command: {vs_exe}\n\n"
-                "You can now launch VenvStudio from your desktop\n"
-                "without opening a terminal.")
+            QMessageBox.information(self, tr("done"),
+                "✅ " + tr("desktop_shortcut_created_command_you_can").format(vs_exe=vs_exe))
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to create shortcut:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_create_shortcut").format(e=e))
 
     def _create_shortcut_windows(self, vs_exe, app_name):
         """Create a .lnk on Windows Desktop using PowerShell."""
@@ -621,9 +608,8 @@ class WindowMenuMixin:
                 if getattr(self, "package_panel", None) else []
             if not _defs:
                 QMessageBox.information(
-                    self, "External Apps",
-                    "The app list is not ready yet \u2014 open the Packages "
-                    "tab once, then try again.")
+                    self, tr("external_apps_2"),
+                    tr("the_app_list_is_not_ready"))
                 return
             # Kept on self so Python does not collect it when show() returns.
             self._ext_apps_dlg = ExternalAppsDialog(_defs, parent=self)
@@ -631,8 +617,8 @@ class WindowMenuMixin:
             self._ext_apps_dlg.raise_()
             self._ext_apps_dlg.activateWindow()
         except Exception as e:
-            QMessageBox.warning(self, "External Apps",
-                                f"Could not open the list:\n{e}")
+            QMessageBox.warning(self, tr("external_apps_2"),
+                                tr("could_not_open_the_list").format(e=e))
 
     def _show_jupyter_servers(self):
         """Open the Running Jupyter Servers dialog (B80)."""
@@ -646,8 +632,8 @@ class WindowMenuMixin:
             self._jupyter_dlg.raise_()
             self._jupyter_dlg.activateWindow()
         except Exception as e:
-            QMessageBox.warning(self, "Running Jupyter Servers",
-                                f"Could not open the server list:\n{e}")
+            QMessageBox.warning(self, tr("running_jupyter"),
+                                tr("could_not_open_the_server_list").format(e=e))
 
     def _show_code_map(self):
         """Open the Code Map dialog (B30)."""
@@ -673,8 +659,8 @@ class WindowMenuMixin:
             self._code_map_dlg.raise_()
             self._code_map_dlg.activateWindow()
         except Exception as e:
-            QMessageBox.warning(self, "Code Map",
-                                f"Could not open the Code Map:\n{e}")
+            QMessageBox.warning(self, tr("code_map"),
+                                tr("could_not_open_the_code_map").format(e=e))
 
     def _show_conflict_manager(self):
         """Open the Conflict Manager dialog."""
@@ -717,7 +703,7 @@ class WindowMenuMixin:
             dlg.activateWindow()
         except Exception as _e:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.critical(self, "Error", f"Could not open Conflict Manager:\n{_e}")
+            QMessageBox.critical(self, tr("error"), tr("could_not_open_conflict_manager").format(e=_e))
 
 
     def _install_launcher_env_status(self, app_def):
@@ -835,7 +821,7 @@ class WindowMenuMixin:
         # it" -- which is what this dialog is for.
         apps = [a for a in apps if not a.get("download_url")]
         if not apps:
-            QMessageBox.information(self, "Install Launcher", "No installable apps found.")
+            QMessageBox.information(self, tr("install_launcher"), tr("no_installable_apps_found"))
             return
 
         dlg = QDialog(self)
@@ -897,12 +883,11 @@ class WindowMenuMixin:
                 # uv AND hatch...) -- show which type each one is, not just
                 # its name, so the choice is meaningful.
                 for info in matches:
-                    env_pick_combo.addItem(f"{info.name} ({info.env_type}, Python {info.python_version})", info)
+                    env_pick_combo.addItem(tr("python_3").format(name=info.name, env_type=info.env_type, python_version=info.python_version), info)
                 env_pick_label.setVisible(True)
                 env_pick_combo.setVisible(True)
                 status_label.setText(
-                    f"Compatible with: {rec_txt}{py_txt}{note_txt}\n"
-                    f"✅ Found {len(matches)} compatible environments — pick one below."
+                    tr("compatible_with_found_compatible_environments_pi").format(rec_txt=rec_txt, py_txt=py_txt, note_txt=note_txt, len=len(matches))
                 )
                 install_btn.setEnabled(True)
                 install_btn.setText(tr("install"))
@@ -910,8 +895,7 @@ class WindowMenuMixin:
                 env_pick_label.setVisible(False)
                 env_pick_combo.setVisible(False)
                 status_label.setText(
-                    f"Compatible with: {rec_txt}{py_txt}{note_txt}\n"
-                    f"✅ Found compatible environment: {matches[0].name} ({matches[0].env_type}, Python {matches[0].python_version})"
+                    tr("compatible_with_found_compatible_environment_pyt").format(rec_txt=rec_txt, py_txt=py_txt, note_txt=note_txt, name=matches[0].name, env_type=matches[0].env_type, python_version=matches[0].python_version)
                 )
                 install_btn.setEnabled(True)
                 install_btn.setText(
@@ -940,9 +924,7 @@ class WindowMenuMixin:
                              "this range. Settings \u2192 Python has a "
                              "downloader.")
                 status_label.setText(
-                    f"Compatible with: {rec_txt}{py_txt}{note_txt}\n"
-                    f"⚠️ No compatible existing environment found."
-                    f"{_hint}"
+                    tr("compatible_with_no_compatible_existing_environme").format(rec_txt=rec_txt, py_txt=py_txt, note_txt=note_txt, hint=_hint)
                 )
                 install_btn.setEnabled(False)
                 install_btn.setText(tr("install"))
@@ -1102,34 +1084,34 @@ class WindowMenuMixin:
         """
         if not _os_pm.path.isdir(path):
             QMessageBox.warning(
-                self, "Not there any more",
-                f"This project folder no longer exists:\n{path}")
+                self, tr("not_there_any_more"),
+                tr("this_project_folder_no_longer_exists").format(path=path))
             self._populate_recent_projects_menu()
             return
         try:
             from src.utils.platform_utils import open_terminal_at
             if not open_terminal_at(path):
                 QMessageBox.warning(
-                    self, "Terminal",
-                    f"A terminal could not be opened at:\n{path}")
+                    self, tr("terminal"),
+                    tr("a_terminal_could_not_be_opened").format(path=path))
         except Exception as e:
-            QMessageBox.warning(self, "Terminal", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("terminal"), f"{type(e).__name__}: {e}")
 
     def _open_project_folder(self, path: str):
         """Show the project in the system file manager."""
         if not _os_pm.path.isdir(path):
             QMessageBox.warning(
-                self, "Not there any more",
-                f"This project folder no longer exists:\n{path}")
+                self, tr("not_there_any_more"),
+                tr("this_project_folder_no_longer_exists").format(path=path))
             self._populate_recent_projects_menu()
             return
         try:
             from src.utils.platform_utils import open_folder
             ok, msg = open_folder(path)
             if not ok:
-                QMessageBox.warning(self, "Open Folder", msg)
+                QMessageBox.warning(self, tr("open_folder"), msg)
         except Exception as e:
-            QMessageBox.warning(self, "Open Folder", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(self, tr("open_folder"), f"{type(e).__name__}: {e}")
 
     def _clear_recent_projects(self):
         try:
@@ -1199,9 +1181,8 @@ class WindowMenuMixin:
             pass
         from PySide6.QtWidgets import QMessageBox
         QMessageBox.information(
-            self, "Not Found",
-            f"Environment '{name}' could not be found.\n"
-            f"It may have been deleted or moved.\n\n{path}"
+            self, tr("not_found_6"),
+            tr("environment_could_not_be_found_it").format(name=name, path=path)
         )
 
     def _clear_recent_envs(self):

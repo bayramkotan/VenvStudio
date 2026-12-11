@@ -75,7 +75,7 @@ class LauncherShortcutsMixin:
             if not _cmd:
                 QMessageBox.warning(
                     self, tr("warning"),
-                    f"{app_name} has no launch command for this platform."
+                    tr("has_no_launch_command_for_this").format(app_name=app_name)
                 )
                 return
             _exe_name = _cmd[0]
@@ -95,7 +95,7 @@ class LauncherShortcutsMixin:
                 if not _which:
                     QMessageBox.warning(
                         self, tr("warning"),
-                        f"Could not find {_exe_name} in {env_name}."
+                        tr("could_not_find_in").format(exe_name=_exe_name, env_name=env_name)
                     )
                     return
                 _found_exe = Path(_which)
@@ -169,7 +169,7 @@ class LauncherShortcutsMixin:
         except Exception as e:
             QMessageBox.critical(
                 self, tr("error"),
-                f"Failed to create shortcut:\n{e}"
+                tr("failed_to_create_shortcut").format(e=e)
             )
 
     def _write_launch_wrapper(self, venv_path, name, exe_path, args,

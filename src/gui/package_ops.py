@@ -238,7 +238,7 @@ class PackageOpsMixin:
         self._fill_packages_table(
             [_Pkg(p.get("name", ""), p.get("version", "")) for p in _cached])
         try:
-            self.pkg_count_label.setText(f"{len(_cached)} packages")
+            self.pkg_count_label.setText(tr("packages_3").format(len=len(_cached)))
         except Exception:
             pass
         return True
@@ -299,10 +299,10 @@ class PackageOpsMixin:
         self._fill_packages_table(packages)
 
         count = len(packages)
-        self.pkg_count_label.setText(f"{count} packages")
-        self.env_pkg_count.setText(f"{count} packages installed")
+        self.pkg_count_label.setText(tr("packages_2").format(count=count))
+        self.env_pkg_count.setText(tr("packages_installed").format(count=count))
         env_name = self.env_selector.currentText()
-        self.status_label.setText(f"Environment: {env_name}")
+        self.status_label.setText(tr("environment_2").format(env_name=env_name))
 
         self._populate_catalog()
         self._update_launcher_status()
@@ -370,8 +370,8 @@ class PackageOpsMixin:
             self.packages_table.setCellWidget(i, 2, cb_widget)
 
         count = len(packages)
-        self.pkg_count_label.setText(f"{count} packages")
-        self.env_pkg_count.setText(f"{count} packages installed")
+        self.pkg_count_label.setText(tr("packages_2").format(count=count))
+        self.env_pkg_count.setText(tr("packages_installed").format(count=count))
 
         # Update catalog checkboxes
         self._populate_catalog()
@@ -502,7 +502,7 @@ class PackageOpsMixin:
                 links_layout.addWidget(pypi_btn)
 
                 if docs_url:
-                    docs_btn = QPushButton("Docs")
+                    docs_btn = QPushButton(tr("docs"))
                     docs_btn.setFixedSize(34, 20)
                     docs_btn.setStyleSheet(
                         f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
@@ -566,13 +566,13 @@ class PackageOpsMixin:
 
     def _apply_catalog_changes(self):
         if not self.pip_manager:
-            QMessageBox.warning(self, "Warning", "No environment selected.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return
 
         to_install, to_uninstall = self._get_catalog_changes()
 
         if not to_install and not to_uninstall:
-            QMessageBox.information(self, "No Changes", "No changes detected.")
+            QMessageBox.information(self, tr("no_changes"), tr("no_changes_detected"))
             return
 
         # Build detailed confirm message
@@ -583,7 +583,7 @@ class PackageOpsMixin:
             msg_parts.append(f"📦 Install ({len(to_install)}):\n  • " + "\n  • ".join(to_install))
 
         reply = QMessageBox.question(
-            self, "Apply Changes",
+            self, tr("apply_changes"),
             "Apply the following changes?\n\n" + "\n\n".join(msg_parts),
             QMessageBox.Yes | QMessageBox.No,
         )
@@ -664,7 +664,7 @@ class PackageOpsMixin:
         """
         self._pkg_op_hint = hint_name  # preset/app adı — _do_install loglar
         if not self.pip_manager:
-            QMessageBox.warning(self, "Warning", "No environment selected.\nPlease select an environment first.")
+            QMessageBox.warning(self, tr("warning"), tr("no_environment_selected_please_select_an"))
             return
 
         # Show busy state IMMEDIATELY, before any of the pre-flight checks
@@ -679,7 +679,7 @@ class PackageOpsMixin:
         # turns it back off for real.
         self._set_busy(True)
         if hasattr(self, "status_label"):
-            self.status_label.setText("🔍 Checking compatibility...")
+            self.status_label.setText("🔍 " + tr("checking_compatibility"))
 
         # Pipx envs have no central <env>/bin/python, so the pre-flight checks
         # below (list_packages and `python --version`) raise FileNotFoundError
@@ -710,7 +710,7 @@ class PackageOpsMixin:
                         not_installed.append(pkg)
                 if not not_installed:
                     self._set_busy(False)
-                    QMessageBox.information(self, "Info", "All packages are already installed.")
+                    QMessageBox.information(self, tr("info"), tr("all_packages_are_already_installed"))
                     return
                 packages = not_installed
                 # N76 (Bayram, 2026-08-28): keep the FULL list for the conflict
@@ -879,7 +879,7 @@ class PackageOpsMixin:
             # Python range -- the user can pick one right there instead of
             # having to go find that information themselves.
             _err_box = QMessageBox(self)
-            _err_box.setWindowTitle("Compatibility Issues Detected")
+            _err_box.setWindowTitle(tr("compatibility_issues_detected"))
             _err_box.setIcon(QMessageBox.Warning)
             _err_box.setText(_err_text)
             # F151 phase 3: offer the swap when the table names a
@@ -973,7 +973,7 @@ class PackageOpsMixin:
                 if _cr2.dynamic_applies(_env_type):
                     if hasattr(self, "status_label"):
                         self.status_label.setText(
-                            "🐍 Verifying with pip’s dependency resolver...")
+                            "🐍 " + tr("verifying_with_pip_s_dependency_resolver"))
                     _cr_report = _cr2.check_dynamic(
                         get_python_executable(self.pip_manager.venv_path),
                         packages, env_type=_env_type, timeout=90.0)
@@ -985,7 +985,7 @@ class PackageOpsMixin:
             # pip gave up before choosing anything. Its own words are the
             # message; nothing here improves on them.
             _dr_reply = QMessageBox.warning(
-                self, "pip Dependency Check Failed",
+                self, tr("pip_dependency_check_failed"),
                 "⛔ pip’s real dependency resolver could not work out how to "
                 "install these packages together:\n\n"
                 + _cr_report.resolve_error +
@@ -1002,7 +1002,7 @@ class PackageOpsMixin:
             # point is that the reader finds out BEFORE the download, with
             # the reason attached.
             _sb_reply = QMessageBox.warning(
-                self, "Some Packages Must Be Compiled",
+                self, tr("some_packages_must_be_compiled"),
                 _cr_report.summary() + "\n\nProceed anyway?",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.Yes,
@@ -1013,7 +1013,7 @@ class PackageOpsMixin:
 
         # Show ALL package names in confirm dialog
         reply = QMessageBox.question(
-            self, "Confirm Installation",
+            self, tr("confirm_installation"),
             f"Install the following {len(packages)} package(s)?\n\n• " + "\n• ".join(packages) + py_warning,
             QMessageBox.Yes | QMessageBox.No,
         )
@@ -1298,7 +1298,7 @@ class PackageOpsMixin:
         """Copy the install command for entered packages (env-type aware)."""
         text = self.manual_input.toPlainText().strip()
         if not text:
-            self.status_label.setText("⚠️ No packages entered")
+            self.status_label.setText("⚠️ " + tr("no_packages_entered"))
             return
 
         # Clean the input (same logic as _install_manual)
@@ -1336,9 +1336,9 @@ class PackageOpsMixin:
             cmd = f"{_prefix} {' '.join(cleaned)}"
             from PySide6.QtWidgets import QApplication
             QApplication.clipboard().setText(cmd)
-            self.status_label.setText(f"📋 Copied: {cmd}")
+            self.status_label.setText("📋 " + tr("copied_3").format(cmd=cmd))
         else:
-            self.status_label.setText("⚠️ No valid package names found")
+            self.status_label.setText("⚠️ " + tr("no_valid_package_names_found"))
 
     def _install_manual(self):
         text = self.manual_input.toPlainText().strip()
@@ -1417,10 +1417,8 @@ class PackageOpsMixin:
 
         if not cleaned:
             QMessageBox.information(
-                self, "Info",
-                "No valid package names found.\n\n"
-                "Just enter package names, e.g.:\n"
-                "numpy pandas matplotlib"
+                self, tr("info"),
+                tr("no_valid_package_names_found_just")
             )
             return
 
@@ -1470,9 +1468,8 @@ class PackageOpsMixin:
             return name if _pick.startswith("Use ") else _pick
 
         if QMessageBox.question(
-                self, "No such package",
-                f"\u201c{name}\u201d is not on PyPI, and nothing in the "
-                f"catalog looks close.\n\nInstall it anyway?",
+                self, tr("no_such_package"),
+                "“" + tr("is_not_on_pypi_and_nothing").format(name=name),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No) != QMessageBox.Yes:
             return None
@@ -1653,11 +1650,11 @@ class PackageOpsMixin:
                         packages.append(item.text())
 
         if not packages:
-            QMessageBox.information(self, "Info", "No packages selected for uninstall.")
+            QMessageBox.information(self, tr("info"), tr("no_packages_selected"))
             return
 
         reply = QMessageBox.warning(
-            self, "Confirm Uninstall",
+            self, tr("confirm_uninstall"),
             f"Uninstall {len(packages)} package(s)?\n\n• " + "\n• ".join(packages),
             QMessageBox.Yes | QMessageBox.No,
         )

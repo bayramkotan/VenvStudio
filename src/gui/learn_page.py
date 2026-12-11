@@ -221,7 +221,7 @@ class TopicCard(QFrame):
             il = QVBoxLayout(info_frame)
             il.setContentsMargins(14, 10, 14, 10)
             il.setSpacing(4)
-            title_lbl2 = QLabel(f"{icon}  <b style='color:{border_color};'>{title_text}</b>")
+            title_lbl2 = QLabel(tr("b_style_color_b").format(icon=icon, border_color=border_color, title_text=title_text))
             title_lbl2.setTextFormat(Qt.RichText)
             title_lbl2.setStyleSheet("border: none; font-size: 13px; background: transparent;")
             il.addWidget(title_lbl2)
@@ -547,8 +547,8 @@ class TopicCard(QFrame):
                 fh.write(snippet if snippet.endswith("\n") else snippet + "\n")
         except Exception as e:
             QMessageBox.warning(
-                self, "Could not write the file",
-                f"The snippet could not be saved before opening:\n{e}")
+                self, tr("could_not_write_the_file"),
+                tr("the_snippet_could_not_be_saved").format(e=e))
             return
 
         # Honour the default chosen in Settings -> Editor Integration. Without
@@ -579,8 +579,8 @@ class TopicCard(QFrame):
                 pass
         else:
             QMessageBox.warning(
-                self, "Could not open an editor",
-                f"{msg}\n\nThe snippet was saved here, so it is not lost:\n{_path}")
+                self, tr("could_not_open_an_editor"),
+                tr("the_snippet_was_saved_here_so").format(msg=msg, path=_path))
 
     def _open_url(self, url: str):
         from src.utils.platform_utils import open_url

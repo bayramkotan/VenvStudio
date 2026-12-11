@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import LAUNCHER_TOOLTIPS
 
@@ -73,8 +73,7 @@ class LauncherUIMixin:
         layout.setSpacing(16)
 
         info = QLabel(
-            "Launch applications installed in the selected environment.\n"
-            "If an app is not installed, you can install it with one click."
+            tr("launch_applications_installed_in_the_selected")
         )
         info.setWordWrap(True)
         info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
@@ -901,7 +900,7 @@ class LauncherUIMixin:
         layout.setSpacing(8)
 
         # Educational: Build tooltip from LAUNCHER_TOOLTIPS
-        tooltip_text = LAUNCHER_TOOLTIPS.get(app_def.get("icon_key", ""), app_def["desc"])
+        tooltip_text = trd(LAUNCHER_TOOLTIPS, "launch", app_def.get("icon_key", ""), app_def["desc"])
 
         # Icon + Name
         header = QHBoxLayout()
@@ -917,7 +916,8 @@ class LauncherUIMixin:
         layout.addLayout(header)
 
         # Description
-        desc = QLabel(app_def["desc"])
+        desc = QLabel(trd({}, "app", app_def.get("icon_key", ""),
+                          app_def["desc"]))
         desc.setWordWrap(True)
         desc.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         desc.setToolTip(tooltip_text)
@@ -999,7 +999,7 @@ class LauncherUIMixin:
 
         _toggle_row = QHBoxLayout()
         _toggle_row.setContentsMargins(0, 0, 0, 0)
-        _toggle_btn = QPushButton("🔗 Links ›")
+        _toggle_btn = QPushButton("🔗 " + tr("links"))
         _toggle_btn.setFixedHeight(18)
         _toggle_btn.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {self._c()['fg_muted']}; "
@@ -1074,7 +1074,7 @@ class LauncherUIMixin:
         # everything in that container opens a browser, this one stays in the
         # application, and it should be visible without a click.
         if _learn_topic:
-            _learn_btn = QPushButton("\U0001f4d6 Learn")
+            _learn_btn = QPushButton("📖 " + tr("nav_learn"))
             _learn_btn.setFixedHeight(19)
             _learn_btn.setStyleSheet(
                 f"QPushButton {{ background: transparent; "
@@ -1083,7 +1083,7 @@ class LauncherUIMixin:
                 f"QPushButton:hover {{ text-decoration: underline; color: white; }}")
             _learn_btn.setCursor(Qt.PointingHandCursor)
             _learn_btn.setToolTip(
-                f"Open the Learn topic covering {app_def['name']}")
+                tr("open_the_learn_topic_covering").format(p0=app_def['name']))
             _learn_btn.clicked.connect(
                 lambda _=None, t=_learn_topic: self._open_learn_topic(t))
         _toggle_row.addWidget(_toggle_btn)
@@ -1120,9 +1120,9 @@ class LauncherUIMixin:
 
         # "Open Script" button for framework apps (Dash, Gradio, FastAPI etc.)
         if app_def.get("script_launcher", False):
-            script_btn = QPushButton("📂 Open Script")
+            script_btn = QPushButton("📂 " + tr("open_script"))
             script_btn.setObjectName("secondary")
-            script_btn.setToolTip("Select a .py file to run with this framework")
+            script_btn.setToolTip(tr("select_a_py_file_to_run"))
             script_btn.clicked.connect(lambda checked, a=app_def: self._launch_script(a))
             btn_layout.addWidget(script_btn)
 
@@ -1175,13 +1175,7 @@ class LauncherUIMixin:
                 run_cmd = f"python -m {pkg_name}"
 
         copy_cmd_btn.setToolTip(
-            f"<p style='font-size:13px; font-weight:bold; color:#a6e3a1;'>"
-            f"💡 Terminal commands for {app_def['name']}:</p>"
-            f"<p style='font-size:15px; font-family:Consolas,monospace; color:#cdd6f4; "
-            f"background-color:#1e1e2e; padding:6px; border-radius:4px;'>"
-            f"1️⃣ {install_cmd}<br>"
-            f"2️⃣ {run_cmd}</p>"
-            f"<p style='font-size:11px; color:#6c7086;'>Click to copy both commands</p>"
+            tr("p_style_font_size_13px_font").format(p0=app_def['name'], install_cmd=install_cmd, run_cmd=run_cmd)
         )
         copy_cmd_btn.clicked.connect(
             lambda checked, ic=install_cmd, rc=run_cmd, nm=app_def["name"]: self._copy_launcher_commands(ic, rc, nm)
@@ -1297,13 +1291,7 @@ class LauncherUIMixin:
                     _rp = app_def.get("command", [])
                     _rc = ("python " + " ".join(_rp)) if _rp else f"python -m {_pkg_name}"
                 card._copy_cmd_btn.setToolTip(
-                    f"<p style='font-size:13px; font-weight:bold; color:#a6e3a1;'>"
-                    f"💡 Terminal commands for {app_def['name']}:</p>"
-                    f"<p style='font-size:15px; font-family:Consolas,monospace; color:#cdd6f4; "
-                    f"background-color:#1e1e2e; padding:6px; border-radius:4px;'>"
-                    f"1️⃣ {_ic}<br>"
-                    f"2️⃣ {_rc}</p>"
-                    f"<p style='font-size:11px; color:#6c7086;'>Click to copy both commands</p>"
+                    tr("p_style_font_size_13px_font_2").format(p0=app_def['name'], ic=_ic, rc=_rc)
                 )
                 # Update click handler with new commands
                 try:
@@ -1345,12 +1333,12 @@ class LauncherUIMixin:
                         card._uninstall_btn.setVisible(bool(_found))
                         card._shortcut_btn.setVisible(bool(_found))
                         if _found:
-                            status.setText("✅ Installed (conda-forge)")
+                            status.setText("✅ " + tr("installed_conda_forge"))
                             status.setStyleSheet(
                                 f"color: {self._c()['success']};"
                                 f" font-size: {self._c()['fs_tiny']}px;")
                         else:
-                            status.setText("❌ Not installed — click Launch to install")
+                            status.setText("❌ " + tr("not_installed_click_launch_to_install_2"))
                             status.setStyleSheet(
                                 f"color: {self._c()['danger']};"
                                 f" font-size: {self._c()['fs_tiny']}px;")
@@ -1365,13 +1353,13 @@ class LauncherUIMixin:
                         _sys_found = bool(_shutil.which(_exe)) if _exe else False
                         status = card._status_label
                         if _sys_found:
-                            status.setText(f"✅ Detected on system, not in {_env_name} env")
+                            status.setText("✅ " + tr("detected_on_system_not_in_env").format(env_name=_env_name))
                             status.setStyleSheet(
                                 f"color: {self._c()['success']};"
                                 f" font-size: {self._c()['fs_tiny']}px;")
                             card._launch_btn.setEnabled(True)
                         else:
-                            status.setText("❌ Not installed — click Launch to install")
+                            status.setText("❌ " + tr("not_installed_click_launch_to_install_2"))
                             status.setStyleSheet(
                                 f"color: {self._c()['danger']};"
                                 f" font-size: {self._c()['fs_tiny']}px;")
@@ -1404,10 +1392,10 @@ class LauncherUIMixin:
                 card._shortcut_btn.setVisible(False)
                 _env_name = self.env_selector.currentText()
                 if system_found:
-                    status.setText(f"✅ Detected on system, not in {_env_name} env")
+                    status.setText("✅ " + tr("detected_on_system_not_in_env").format(env_name=_env_name))
                     status.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_tiny']}px;")
                 else:
-                    status.setText("⚠️ Not found on system — install separately")
+                    status.setText("⚠️ " + tr("not_found_on_system_install_separately"))
                     status.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;")
                 continue
 
@@ -1446,21 +1434,21 @@ class LauncherUIMixin:
                 # button here blocked installs that would have actually
                 # succeeded (Bayram, 2026-08-13). Warn, don't block --
                 # same philosophy as N9's "Install Anyway" dialog.
-                status.setText(f"ℹ️ Latest version needs {py_range} — pip will use an older compatible release")
+                status.setText(tr("latest_version_needs_pip_will_use").format(py_range=py_range))
                 status.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;")
                 card._launch_btn.setEnabled(True)
                 card._launch_btn.setStyleSheet("")
                 card._uninstall_btn.setVisible(False)
                 card._shortcut_btn.setVisible(False)
             elif is_installed:
-                status.setText("✅ Installed")
+                status.setText("✅ " + tr("installed"))
                 status.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_tiny']}px;")
                 card._launch_btn.setEnabled(True)
                 card._launch_btn.setStyleSheet("")
                 card._uninstall_btn.setVisible(True)
                 card._shortcut_btn.setVisible(True)
             else:
-                status.setText(f"❌ Not installed — click Launch to install first")
+                status.setText("❌ " + tr("not_installed_click_launch_to_install"))
                 status.setStyleSheet(f"color: {self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
                 card._launch_btn.setEnabled(True)  # Will prompt install
                 card._launch_btn.setStyleSheet("")
@@ -1541,7 +1529,7 @@ class LauncherUIMixin:
                 continue
             btn = QPushButton(app_def["icon"])
             btn.setFixedSize(48, 48)
-            btn.setToolTip(f"Launch {name}")
+            btn.setToolTip(tr("launch").format(name=name))
             # B183: was hardcoded Catppuccin Mocha #1e1e2e/#313244/#89b4fa
             # which kept these tiles dark even on a light theme. Use
             # palette colours so they follow the active theme.

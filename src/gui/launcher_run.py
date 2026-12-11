@@ -211,7 +211,7 @@ class LauncherRunMixin:
             import webbrowser as _wb2
             _msg = app_def.get("install_note", "")
             _r2 = QMessageBox.question(
-                self, f"Get {name}",
+                self, tr("get").format(name=name),
                 f"{name} is not available from any conda channel, so "
                 f"VenvStudio cannot install it.\n\n"
                 + (f"{_msg}\n\n" if _msg else "")
@@ -229,8 +229,7 @@ class LauncherRunMixin:
             if not conda_pkgs:
                 QMessageBox.information(
                     self, name,
-                    f"{name} is not available as a conda package.\n"
-                    f"Try switching to a Python or Tool Environment."
+                    tr("is_not_available_as_a_conda").format(name=name)
                 )
                 return
 
@@ -245,18 +244,15 @@ class LauncherRunMixin:
 
             if primary_pkg not in installed_pkgs:
                 reply = QMessageBox.question(
-                    self, f"Install {name}?",
-                    f"{name} is not installed in this conda environment.\n\n"
-                    f"Install via conda-forge:\n"
-                    f"  {', '.join(conda_pkgs)}\n\n"
-                    f"Install now?",
+                    self, tr("install_3").format(name=name),
+                    tr("is_not_installed_in_this_conda").format(name=name, p1=', '.join(conda_pkgs)),
                     QMessageBox.Yes | QMessageBox.No,
                 )
                 if reply != QMessageBox.Yes:
                     return
 
                 self._set_busy(True)
-                self.status_label.setText(f"Installing {name} via conda-forge...")
+                self.status_label.setText(tr("installing_via_conda_forge").format(name=name))
 
                 _env_path = env_path
                 _pkgs = conda_pkgs
@@ -313,9 +309,7 @@ class LauncherRunMixin:
             else:
                 QMessageBox.information(
                     self, name,
-                    f"{name} is installed but executable not found.\n"
-                    f"Try launching from terminal:\n"
-                    f"  {conda_bin / (exe_candidates[0] if exe_candidates else name)}"
+                    tr("is_installed_but_executable_not_found").format(name=name, p1=conda_bin / (exe_candidates[0] if exe_candidates else name))
                 )
             return
         # ─────────────────────────────────────────────────────────────────
@@ -340,8 +334,8 @@ class LauncherRunMixin:
         if not exe_path:
             if installer is None:
                 QMessageBox.information(
-                    self, f"{name} — Not Found",
-                    f"{name} is not installed.\n\nPlease install it manually."
+                    self, tr("not_found_3").format(name=name),
+                    tr("is_not_installed_please_install_it").format(name=name)
                 )
                 return
 
@@ -362,14 +356,14 @@ class LauncherRunMixin:
                 )
 
             reply = QMessageBox.question(
-                self, f"Install {name}?", msg,
+                self, tr("install_3").format(name=name), msg,
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply != QMessageBox.Yes:
                 return
 
             self._set_busy(True)
-            self.status_label.setText(f"Installing {name}...")
+            self.status_label.setText(tr("installing_3").format(name=name))
 
             _env_path = env_path  # capture for closure
 
@@ -588,7 +582,7 @@ class LauncherRunMixin:
                         _popen_kw2["env"] = {**_popen_kw2.get("env", {}), **_cenv} \
                             if _popen_kw2.get("env") else _cenv
                     subprocess.Popen(cmd, **_popen_kw2)
-            self.status_label.setText(f"✅ {name} launched")
+            self.status_label.setText("✅ " + tr("launched").format(name=name))
             url = app_def.get("open_browser")
             if url:
                 from PySide6.QtCore import QTimer
@@ -596,7 +590,7 @@ class LauncherRunMixin:
                 delay = app_def.get("browser_delay", 2)
                 QTimer.singleShot(delay * 1000, lambda: open_url(url))
         except Exception as e:
-            QMessageBox.critical(self, f"{name} — Launch Error", str(e))
+            QMessageBox.critical(self, tr("launch_error").format(name=name), str(e))
 
     def _on_system_install_finished(self, success: bool, message: str, app_def: dict):
         """Called after a system tool silent install completes."""
@@ -605,7 +599,7 @@ class LauncherRunMixin:
         self._system_tool_cache.clear()
         name = app_def["name"]
         if success:
-            self.status_label.setText(f"✅ {name} installed. Launching...")
+            self.status_label.setText("✅ " + tr("installed_launching").format(name=name))
             # Invalidate conda package cache so status refreshes correctly
             if self.pip_manager:
                 _cache_key = f"_conda_installed_cache_{self.pip_manager.venv_path}"
@@ -659,12 +653,10 @@ class LauncherRunMixin:
             QTimer.singleShot(1500, _refresh_quick_launch)
             QTimer.singleShot(500, lambda: self._launch_system_app(app_def))
         else:
-            self.status_label.setText(f"❌ {name} install failed")
+            self.status_label.setText("❌ " + tr("install_failed").format(name=name))
             QMessageBox.critical(
-                self, f"{name} — Install Failed",
-                f"Could not install {name} automatically.\n\n"
-                f"{message}\n\n"
-                f"Please install it manually and try again.\n"
+                self, tr("install_failed_2").format(name=name),
+                tr("could_not_install_automatically_please_install").format(name=name, message=message) + "\n"
             )
 
     def _get_orange3_packages(self, python_exe) -> list:
@@ -768,7 +760,7 @@ class LauncherRunMixin:
                                    terminal_type=terminal_type,
                                    env=env_aware_environ(venv_path))
 
-            self.status_label.setText(f"🚀 Running {os.path.basename(filepath)}")
+            self.status_label.setText("🚀 " + tr("running").format(p0=os.path.basename(filepath)))
 
             if url:
                 import threading, time as _t
@@ -779,7 +771,7 @@ class LauncherRunMixin:
                 threading.Thread(target=_open, args=(url,), daemon=True).start()
 
         except Exception as e:
-            QMessageBox.critical(self, tr("error"), f"Failed to launch script:\n{e}")
+            QMessageBox.critical(self, tr("error"), tr("failed_to_launch_script").format(e=e))
 
     # -- N54 (Bayram, 2026-08-19) -----------------------------------------
     # Console-less launchers sent stdout AND stderr to DEVNULL, so an app that
@@ -834,8 +826,8 @@ class LauncherRunMixin:
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Warning)
-        box.setWindowTitle(f"{app_name} closed immediately")
-        box.setText(f"{app_name} started and then exited (code {rc}).")
+        box.setWindowTitle(tr("closed_immediately").format(app_name=app_name))
+        box.setText(tr("started_and_then_exited_code").format(app_name=app_name, rc=rc))
         box.setInformativeText(
             "This usually means the app itself failed, not VenvStudio. "
             "Its output is below."
@@ -960,9 +952,7 @@ class LauncherRunMixin:
                         if ver_parts < min_parts:
                             QMessageBox.warning(
                                 self, app_def["name"],
-                                f"{app_def['name']} requires Python ≥{min_py}\n"
-                                f"This environment uses Python {ver_str}.\n\n"
-                                f"Create a new environment with Python ≥{min_py} and try again."
+                                tr("requires_python_this_environment_uses_python").format(p0=app_def['name'], min_py=min_py, ver_str=ver_str, p3=min_py)
                             )
                             return
 
@@ -971,9 +961,7 @@ class LauncherRunMixin:
                         if ver_parts > max_parts:
                             QMessageBox.warning(
                                 self, app_def["name"],
-                                f"{app_def['name']} supports Python {min_py or '3.x'}–{max_py} only.\n"
-                                f"This environment uses Python {ver_str}.\n\n"
-                                f"Create a new environment with Python ≤{max_py} and try again."
+                                tr("supports_python_only_this_environment_uses").format(p0=app_def['name'], p1=min_py or '3.x', max_py=max_py, ver_str=ver_str, p4=max_py)
                             )
                             return
                 except Exception:
@@ -996,7 +984,7 @@ class LauncherRunMixin:
             if app_def["package"] == "orange3":
                 pkgs_to_install = self._get_orange3_packages(python_exe)
             self._set_busy(True)
-            self.status_label.setText(f"Installing {', '.join(pkgs_to_install)}...")
+            self.status_label.setText(tr("installing_4").format(p0=', '.join(pkgs_to_install)))
             # Log launcher-driven installs like Packages-tab installs do.
             _et = getattr(self, "_current_env_type", "venv")
             _app_name = app_def.get("name", "?")
@@ -1407,7 +1395,7 @@ class LauncherRunMixin:
                     )
                     _arm_probe(subprocess.Popen(cmd, **_popen_kw), _probe_f)
 
-            self.status_label.setText(f"🚀 Launched {app_def['name']}")
+            self.status_label.setText("🚀 " + tr("launched_2").format(p0=app_def['name']))
 
             # Open browser if app requested it (e.g. Streamlit, Jupyter)
             open_browser_url = app_def.get("open_browser", "")
@@ -1423,7 +1411,7 @@ class LauncherRunMixin:
         except Exception as e:
             QMessageBox.critical(
                 self, tr("error"),
-                f"Failed to launch {app_def['name']}:\n{e}"
+                tr("failed_to_launch").format(p0=app_def['name'], e=e)
             )
 
     def _on_app_install_finished(self, success, message, app_def):
@@ -1449,22 +1437,17 @@ class LauncherRunMixin:
                         if verify.returncode != 0 or "OK" not in verify.stdout:
                             err = verify.stderr.strip() or verify.stdout.strip()
                             QMessageBox.warning(
-                                self, "Orange3 — Import Check Failed",
-                                "Orange3 was installed but could not be imported.\n\n"
-                                "This usually means a library conflict with the AppImage "
-                                "environment.\n\n"
-                                f"Details:\n{err[:600]}\n\n"
-                                "Workaround: install VenvStudio via pip instead of AppImage, "
-                                "or run Orange3 directly from its own conda environment."
+                                self, tr("orange3_import_check_failed"),
+                                tr("orange3_was_installed_but_could_not").format(p0=err[:600])
                             )
-                            self.status_label.setText("⚠️ Orange3 installed but import failed — see warning")
+                            self.status_label.setText("⚠️ " + tr("orange3_installed_but_import_failed_see"))
                             self._invalidate_pkg_cache()
                             self._async_refresh_packages(force=True)
                             return
                     except Exception:
                         pass  # verification failed silently — proceed optimistically
             # ────────────────────────────────────────────────────────────────
-            self.status_label.setText(f"✅ {app_def['package']} installed. Launching...")
+            self.status_label.setText("✅ " + tr("installed_launching_2").format(p0=app_def['package']))
             # Must wait for package list to refresh before launching,
             # otherwise installed_package_names won't contain the new package
             # and _launch_app will show the install dialog again.
@@ -1603,10 +1586,8 @@ class LauncherRunMixin:
         _is_pipx_env = getattr(self, "_current_env_type", "venv") == "pipx"
 
         reply = QMessageBox.question(
-            self, f"Uninstall {app_def['name']}",
-            f"Are you sure you want to uninstall {app_def['name']}?\n\n"
-            f"Packages to remove: {', '.join(pkgs_to_remove)}\n\n"
-            f"This action cannot be undone.",
+            self, tr("uninstall_2").format(p0=app_def['name']),
+            tr("are_you_sure_you_want_to_2").format(p0=app_def['name'], p1=', '.join(pkgs_to_remove)),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -1655,7 +1636,7 @@ class LauncherRunMixin:
         )
 
         self._set_busy(True)
-        self.status_label.setText(f"Uninstalling {app_def['name']}...")
+        self.status_label.setText(tr("uninstalling_2").format(p0=app_def['name']))
 
         if _is_pipx_env:
             import subprocess as _sp_px
@@ -1809,13 +1790,13 @@ class LauncherRunMixin:
         self._system_tool_cache.clear()
         name = app_def["name"]
         if not success:
-            self.status_label.setText(f"Failed to uninstall {name}")
+            self.status_label.setText(tr("failed_to_uninstall").format(name=name))
             QMessageBox.critical(
-                self, f"{name} - Uninstall Failed",
-                f"Could not remove {name}.\n\n{message}"
+                self, tr("uninstall_failed").format(name=name),
+                tr("could_not_remove").format(name=name, message=message)
             )
             return
-        self.status_label.setText(f"{name} uninstalled")
+        self.status_label.setText(tr("uninstalled").format(name=name))
         if self.pip_manager:
             _cache_key = f"_conda_installed_cache_{self.pip_manager.venv_path}"
             if hasattr(self, _cache_key):

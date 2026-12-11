@@ -496,12 +496,7 @@ class EnvStateMixin:
                     _pkgs = copy_btn._preset_packages
                     _cmd = f"{_prefix} {' '.join(_pkgs)}"
                     copy_btn.setToolTip(
-                        f"<p style='font-size:14px; font-weight:bold; color:#a6e3a1;'>"
-                        f"💡 Equivalent terminal command:</p>"
-                        f"<p style='font-size:16px; font-family:Consolas,monospace; color:#cdd6f4; "
-                        f"background-color:#1e1e2e; padding:8px; border-radius:4px;'>"
-                        f"{_cmd}</p>"
-                        f"<p style='font-size:11px; color:#6c7086;'>Click to copy to clipboard</p>"
+                        tr("p_style_font_size_14px_font").format(cmd=_cmd)
                     )
 
     def populate_env_list(self, env_list):

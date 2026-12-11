@@ -6,6 +6,7 @@ these so `from src.gui.package_panel import WorkerThread` (used elsewhere in
 the codebase, e.g. settings_toolchain.py) keeps working unchanged.
 """
 import os
+from src.utils.i18n import tr
 
 from PySide6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QFrame, QHBoxLayout,
@@ -165,7 +166,7 @@ class CommandHintDialog(QDialog):
         self.setMinimumWidth(500)
         layout = QVBoxLayout(self)
 
-        info = QLabel("Equivalent terminal command:")
+        info = QLabel(tr("equivalent_terminal_command"))
         info.setStyleSheet(f"font-size: {self._c()['fs_small']}px; color: {self._c()['fg_muted']};")
         layout.addWidget(info)
 
@@ -175,22 +176,22 @@ class CommandHintDialog(QDialog):
             "border-radius: 8px; padding: 12px;"
         )
         cmd_layout = QVBoxLayout(cmd_frame)
-        cmd_label = QLabel(f"<code style='font-size:{self._c()['fs_subheader']}px; color:{self._c()['success']};'>{command}</code>")
+        cmd_label = QLabel(tr("code_style_font_size_px_color").format(p0=self._c()['fs_subheader'], p1=self._c()['success'], command=command))
         cmd_label.setTextFormat(Qt.RichText)
         cmd_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         cmd_layout.addWidget(cmd_label)
         layout.addWidget(cmd_frame)
 
-        tip = QLabel("💡 You can copy this command and run it in any terminal.")
+        tip = QLabel("💡 " + tr("you_can_copy_this_command_and"))
         tip.setStyleSheet(f"font-size: {self._c()['fs_tiny']}px; color: {self._c()['fg_muted']};")
         layout.addWidget(tip)
 
         btn_layout = QHBoxLayout()
-        copy_btn = QPushButton("📋 Copy Command")
+        copy_btn = QPushButton("📋 " + tr("copy_command"))
         copy_btn.setObjectName("secondary")
         copy_btn.clicked.connect(lambda: (
             QApplication.clipboard().setText(command),
-            copy_btn.setText("✅ Copied!"),
+            copy_btn.setText("✅ " + tr("copied")),
         ))
         btn_layout.addWidget(copy_btn)
         btn_layout.addStretch()

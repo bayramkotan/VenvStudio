@@ -25,6 +25,7 @@ other tool here takes a path -- so hatch gets its arguments built separately
 rather than through the same code path.
 """
 import os
+from src.utils.i18n import tr
 import subprocess
 
 from PySide6.QtCore import Qt
@@ -59,16 +60,14 @@ class NewProjectDialog(QDialog):
         self._config = config
         self.created_path = ""      # set on success, so the caller can react
 
-        self.setWindowTitle("New Project")
+        self.setWindowTitle(tr("new_project_2"))
         self.setMinimumWidth(620)
 
         root = QVBoxLayout(self)
         root.setSpacing(10)
 
         intro = QLabel(
-            "Create a project skeleton — pyproject.toml, a source folder and "
-            "the tool's own configuration. This is different from creating an "
-            "environment: the tool manages the environment from the project."
+            tr("create_a_project_skeleton_pyproject_toml")
         )
         intro.setWordWrap(True)
         intro.setStyleSheet(
@@ -83,7 +82,7 @@ class NewProjectDialog(QDialog):
         for _id, _label, _desc in PROJECT_TOOLS:
             self._tool.addItem(_label, _id)
         self._tool.currentIndexChanged.connect(self._on_tool_changed)
-        form.addRow("Tool:", self._tool)
+        form.addRow(tr("tool") + ":", self._tool)
 
         self._tool_note = QLabel("")
         self._tool_note.setWordWrap(True)
@@ -93,33 +92,33 @@ class NewProjectDialog(QDialog):
 
         # ── Name ──
         self._name = QLineEdit()
-        self._name.setPlaceholderText("my-project")
+        self._name.setPlaceholderText(tr("my_project"))
         self._name.textChanged.connect(self._update_preview)
-        form.addRow("Project name:", self._name)
+        form.addRow(tr("project_name") + ":", self._name)
 
         # ── Location ──
         _loc_row = QHBoxLayout()
         self._location = QLineEdit()
-        self._location.setPlaceholderText("Where the project folder will be created")
+        self._location.setPlaceholderText(tr("where_the_project_folder_will_be"))
         self._location.textChanged.connect(self._update_preview)
         _loc_row.addWidget(self._location, 1)
-        _browse = QPushButton("Browse...")
+        _browse = QPushButton(tr("browse_3"))
         _browse.setObjectName("secondary")
         fit_button_width(_browse, 90)
         _browse.clicked.connect(self._browse)
         _loc_row.addWidget(_browse)
         _loc_widget = QWidget()
         _loc_widget.setLayout(_loc_row)
-        form.addRow("Location:", _loc_widget)
+        form.addRow(tr("location_2") + ":", _loc_widget)
 
         # ── Per-tool options ──
         # Only the choices that change the generated layout are offered. Every
         # tool has many more flags; putting them all here would turn a dialog
         # into a manual page, and the ones left out have sensible defaults.
         self._layout_choice = QComboBox()
-        form.addRow("Layout:", self._layout_choice)
+        form.addRow(tr("layout") + ":", self._layout_choice)
 
-        self._git = QCheckBox("Initialize a git repository")
+        self._git = QCheckBox(tr("initialize_a_git_repository"))
         self._git.setChecked(True)
         form.addRow("", self._git)
 
@@ -127,11 +126,10 @@ class NewProjectDialog(QDialog):
         # optional choice matters because the default is a good one: someone
         # who puts a single project on another drive should not have to
         # navigate back to Documents on every visit afterwards.
-        self._remember = QCheckBox("Remember this location for next time")
+        self._remember = QCheckBox(tr("remember_this_location_for_next_time"))
         self._remember.setChecked(True)
         self._remember.setToolTip(
-            "Unchecked, the dialog reopens at "
-            f"{self.default_project_dir()}")
+            tr("unchecked_the_dialog_reopens_at").format(p0=self.default_project_dir()))
         form.addRow("", self._remember)
 
         root.addLayout(form)
@@ -156,7 +154,7 @@ class NewProjectDialog(QDialog):
         # ── Buttons ──
         buttons = QDialogButtonBox(
             QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText("Create Project")
+        buttons.button(QDialogButtonBox.Ok).setText(tr("create_project"))
         buttons.accepted.connect(self._create)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
@@ -231,22 +229,22 @@ class NewProjectDialog(QDialog):
         self._layout_choice.blockSignals(True)
         self._layout_choice.clear()
         if _id == "uv":
-            self._layout_choice.addItem("Application", "app")
-            self._layout_choice.addItem("Library", "lib")
+            self._layout_choice.addItem(tr("application"), tr("app"))
+            self._layout_choice.addItem(tr("library"), tr("lib"))
         elif _id == "poetry":
-            self._layout_choice.addItem("src layout", "src")
-            self._layout_choice.addItem("flat layout", "flat")
+            self._layout_choice.addItem(tr("src_layout"), tr("src"))
+            self._layout_choice.addItem(tr("flat_layout"), tr("flat"))
         elif _id == "hatch":
-            self._layout_choice.addItem("Standard", "")
-            self._layout_choice.addItem("With a command-line interface", "cli")
+            self._layout_choice.addItem(tr("standard"), "")
+            self._layout_choice.addItem(tr("with_a_command_line_interface"), tr("cli"))
         elif _id == "pixi":
-            self._layout_choice.addItem("pyproject.toml", "pyproject")
+            self._layout_choice.addItem("pyproject.toml", tr("pyproject"))
             self._layout_choice.addItem("pixi.toml", "pixi")
         else:                       # pdm
-            self._layout_choice.addItem("pdm-backend", "pdm-backend")
-            self._layout_choice.addItem("hatchling", "hatchling")
-            self._layout_choice.addItem("setuptools", "setuptools")
-            self._layout_choice.addItem("flit-core", "flit-core")
+            self._layout_choice.addItem(tr("pdm_backend"), tr("pdm_backend"))
+            self._layout_choice.addItem(tr("hatchling"), tr("hatchling"))
+            self._layout_choice.addItem(tr("setuptools"), tr("setuptools"))
+            self._layout_choice.addItem(tr("flit_core"), tr("flit_core"))
         self._layout_choice.blockSignals(False)
         self._layout_choice.currentIndexChanged.connect(self._update_preview)
 
@@ -310,7 +308,7 @@ class NewProjectDialog(QDialog):
     def _update_preview(self):
         argv, _path = self._build_command()
         if not argv:
-            self._preview.setText("Fill in a name and a location.")
+            self._preview.setText(tr("fill_in_a_name_and_a"))
             if hasattr(self, "_ok_btn"):
                 self._ok_btn.setEnabled(False)
             return
@@ -328,9 +326,8 @@ class NewProjectDialog(QDialog):
 
         if os.path.exists(_path):
             QMessageBox.warning(
-                self, "Already there",
-                f"This path already exists:\n{_path}\n\n"
-                f"Choose another name, or another location.")
+                self, tr("already_there"),
+                tr("this_path_already_exists_choose_another").format(path=_path))
             return
 
         _tool = argv[0]
@@ -338,9 +335,8 @@ class NewProjectDialog(QDialog):
         _exe = self._resolve_tool(_tool)
         if not _exe:
             QMessageBox.warning(
-                self, f"{_tool} not found",
-                f"{_tool} is not installed, or is not on PATH.\n\n"
-                f"Settings → Toolchain Manager can install it.")
+                self, tr("not_found_4").format(tool=_tool),
+                tr("is_not_installed_or_is_not").format(tool=_tool))
             return
         argv[0] = _exe          # never launch by bare name
 
@@ -364,7 +360,7 @@ class NewProjectDialog(QDialog):
         except Exception:
             pass
 
-        self._status.setText("Creating…")
+        self._status.setText(tr("creating_2"))
         self._ok_btn.setEnabled(False)
         try:
             _log.info(f"[Project] run: {' '.join(argv)}")
@@ -376,13 +372,13 @@ class NewProjectDialog(QDialog):
             self._status.setText("")
             self._ok_btn.setEnabled(True)
             QMessageBox.warning(
-                self, "Timed out",
-                f"{_tool} did not finish within three minutes.")
+                self, tr("timed_out"),
+                tr("did_not_finish_within_three_minutes").format(tool=_tool))
             return
         except Exception as e:
             self._status.setText("")
             self._ok_btn.setEnabled(True)
-            QMessageBox.critical(self, "Failed", f"{type(e).__name__}: {e}")
+            QMessageBox.critical(self, tr("failed"), f"{type(e).__name__}: {e}")
             return
 
         if proc.returncode != 0 or not os.path.isdir(_path):
@@ -391,7 +387,7 @@ class NewProjectDialog(QDialog):
             self._status.setText("")
             self._ok_btn.setEnabled(True)
             QMessageBox.warning(
-                self, f"{_tool} could not create the project",
+                self, tr("could_not_create_the_project_2").format(tool=_tool),
                 _detail[:1200] or f"{_tool} exited with code {proc.returncode}.")
             return
 

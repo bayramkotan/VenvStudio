@@ -25,6 +25,7 @@ looked easier:
 """
 
 import json
+from src.utils.i18n import tr
 
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton,
@@ -121,7 +122,7 @@ class ThemeEditorDialog(QDialog):
 
     def __init__(self, parent=None, apply_cb=None):
         super().__init__(parent)
-        self.setWindowTitle("Customise Colours")
+        self.setWindowTitle(tr("customise_colours"))
         self.setMinimumSize(560, 620)
 
         self.config = ConfigManager()
@@ -150,13 +151,12 @@ class ThemeEditorDialog(QDialog):
         _outer.setSpacing(10)
 
         _intro = QLabel(
-            "Pick a theme to start from, then change what you like. "
-            "The window behind this dialog updates as you go.")
+            tr("pick_a_theme_to_start_from"))
         _intro.setWordWrap(True)
         _outer.addWidget(_intro)
 
         _base_row = QHBoxLayout()
-        _base_row.addWidget(QLabel("Start from:"))
+        _base_row.addWidget(QLabel(tr("start_from")))
         self.base_combo = QComboBox()
         for _id, _label in THEME_OPTIONS:
             if _id in ("system", CUSTOM_THEME_ID):
@@ -201,15 +201,15 @@ class ThemeEditorDialog(QDialog):
         _outer.addWidget(_scroll, 1)
 
         _tools = QHBoxLayout()
-        _imp = QPushButton("Import…")
+        _imp = QPushButton(tr("import"))
         _imp.setObjectName("secondary")
         _imp.clicked.connect(self._import)
         _tools.addWidget(_imp)
-        _exp = QPushButton("Export…")
+        _exp = QPushButton(tr("export_2"))
         _exp.setObjectName("secondary")
         _exp.clicked.connect(self._export)
         _tools.addWidget(_exp)
-        _rst = QPushButton("Reset to base")
+        _rst = QPushButton(tr("reset_to_base"))
         _rst.setObjectName("secondary")
         _rst.clicked.connect(self._reset)
         _tools.addWidget(_rst)
@@ -288,9 +288,9 @@ class ThemeEditorDialog(QDialog):
                            "colors": dict(self._colors)},
                           _f, indent=2, ensure_ascii=False, sort_keys=True)
         except OSError as _e:
-            QMessageBox.critical(self, "Export", f"Could not write it:\n{_e}")
+            QMessageBox.critical(self, tr("export"), tr("could_not_write_it").format(e=_e))
             return
-        QMessageBox.information(self, "Export", f"Saved to:\n{_path}")
+        QMessageBox.information(self, tr("export"), tr("saved_to_2").format(path=_path))
 
     def _import(self):
         _path, _ = QFileDialog.getOpenFileName(
@@ -301,11 +301,11 @@ class ThemeEditorDialog(QDialog):
             with open(_path, encoding="utf-8") as _f:
                 _data = json.load(_f)
         except (OSError, ValueError) as _e:
-            QMessageBox.critical(self, "Import", f"Could not read it:\n{_e}")
+            QMessageBox.critical(self, tr("import_"), tr("could_not_read_it").format(e=_e))
             return
         _colors, _err = validate_theme_file(_data)
         if _err:
-            QMessageBox.critical(self, "Import", _err)
+            QMessageBox.critical(self, tr("import_"), _err)
             return
         _base = _data.get("base")
         if isinstance(_base, str) and self.base_combo.findData(_base) >= 0:

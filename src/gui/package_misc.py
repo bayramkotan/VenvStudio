@@ -490,8 +490,8 @@ class PackageMiscMixin:
     def _cancel_operation(self):
         if self.current_worker and self.current_worker.isRunning():
             reply = QMessageBox.question(
-                self, "Cancel Operation",
-                "Are you sure you want to cancel the current operation?",
+                self, tr("cancel_operation"),
+                tr("cancel_operation_q"),
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:
@@ -654,14 +654,12 @@ class PackageMiscMixin:
         ]
 
         if not installed_pkgs:
-            QMessageBox.information(self, preset_name, "No packages from this preset are installed.")
+            QMessageBox.information(self, preset_name, tr("no_packages_from_this_preset_are"))
             return
 
         reply = QMessageBox.question(
-            self, f"Uninstall {preset_name}",
-            f"Are you sure you want to uninstall these packages?\n\n"
-            f"{', '.join(installed_pkgs)}\n\n"
-            f"This action cannot be undone.",
+            self, tr("uninstall_3").format(preset_name=preset_name),
+            tr("are_you_sure_you_want_to_3").format(p0=', '.join(installed_pkgs)),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:

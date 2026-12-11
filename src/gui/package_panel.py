@@ -371,7 +371,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         # the label out to "Open Termi". A terminal prompt reads the same
         # everywhere and costs no font luck.
         from src.utils.platform_utils import terminal_icon as _term_icon
-        self._env_bar_terminal_btn = QPushButton(f"{_term_icon()}Open Terminal")
+        self._env_bar_terminal_btn = QPushButton(f"{_term_icon()}{tr('open_terminal')}")
         self._env_bar_terminal_btn.setObjectName("secondary")
         _fit_w(self._env_bar_terminal_btn, 110)
         self._env_bar_terminal_btn.setToolTip(UI_TOOLTIPS.get("btn_open_terminal", "Open terminal with this environment activated"))
@@ -388,11 +388,11 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         #
         # Plain folder glyph, not a colour emoji: the same font trap the
         # terminal button above documents.
-        self._env_bar_folder_btn = QPushButton("\U0001f4c1 Open Folder")
+        self._env_bar_folder_btn = QPushButton(f"📁 {tr('open_folder')}")
         self._env_bar_folder_btn.setObjectName("secondary")
         _fit_w(self._env_bar_folder_btn, 110)
         self._env_bar_folder_btn.setToolTip(
-            "Open this environment's folder in your file manager")
+            tr("open_env_folder_tip"))
         self._env_bar_folder_btn.clicked.connect(self._open_env_folder_here)
         self._env_bar_folder_btn.setEnabled(False)
         row1.addWidget(self._env_bar_folder_btn)
@@ -431,10 +431,10 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         # Plain word, not a clipboard emoji: the UI font has no glyph for it
         # and it rendered as an empty box (same trap as the Skip Mirror and
         # Move Up/Down buttons).
-        self.env_cmd_copy_btn = QPushButton("Copy")
+        self.env_cmd_copy_btn = QPushButton(tr("copy"))
         self.env_cmd_copy_btn.setObjectName("secondary")
         _fit_w(self.env_cmd_copy_btn, 70)
-        self.env_cmd_copy_btn.setToolTip("Copy this command")
+        self.env_cmd_copy_btn.setToolTip(tr("copy_this_command"))
         self.env_cmd_copy_btn.setVisible(False)
         self.env_cmd_copy_btn.clicked.connect(self._copy_env_cmd)
         row1.addWidget(self.env_cmd_copy_btn)
@@ -544,11 +544,11 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         status_layout = QHBoxLayout(self.status_bar)
         status_layout.setContentsMargins(12, 4, 12, 4)
 
-        self.status_label = QLabel("Select an environment to manage packages")
+        self.status_label = QLabel(tr("select_env_for_packages"))
         self.status_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         status_layout.addWidget(self.status_label, 1)
 
-        self.cancel_btn = QPushButton("⛔ Cancel")
+        self.cancel_btn = QPushButton(f"⛔ {tr('cancel')}")
         self.cancel_btn.setObjectName("danger")
         _fit_w(self.cancel_btn, 100)
         self.cancel_btn.setVisible(False)
@@ -711,9 +711,9 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         text = self.output_log.toPlainText().strip()
         if text:
             QApplication.clipboard().setText(text)
-            self._copy_log_btn.setText("✅ Copied!")
+            self._copy_log_btn.setText(f"✅ {tr('copied')}")
             from PySide6.QtCore import QTimer
-            QTimer.singleShot(2000, lambda: self._copy_log_btn.setText("📋 Copy Log"))
+            QTimer.singleShot(2000, lambda: self._copy_log_btn.setText(f"📋 {tr('copy_log')}"))
 
     # ── Public Methods ──
 

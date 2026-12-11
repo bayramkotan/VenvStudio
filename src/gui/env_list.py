@@ -284,11 +284,11 @@ class EnvListMixin:
             # Disable refresh button
             if hasattr(self, "_refresh_btn"):
                 self._refresh_btn.setEnabled(False)
-                self._refresh_btn.setText("⏳ Refreshing...")
+                self._refresh_btn.setText(f"⏳ {tr('refreshing')}")
             # Show prominent banner immediately
-            self.loading_label.setText("🔄  Refreshing environments — please wait...")
+            self.loading_label.setText(f"🔄  {tr('refreshing_environments_wait')}")
             self.loading_label.setVisible(True)
-            self.statusBar().showMessage("Refreshing environments...")
+            self.statusBar().showMessage(tr("refreshing_environments"))
             # Force UI update so banner appears before heavy work starts
             from PySide6.QtWidgets import QApplication
             QApplication.processEvents()
@@ -352,7 +352,7 @@ class EnvListMixin:
         if not force:
             self.loading_label.setVisible(has_missing_cache)
             if has_missing_cache:
-                self.statusBar().showMessage("Loading environments...")
+                self.statusBar().showMessage(tr("loading_environments_short"))
         self.env_table.setRowCount(len(envs))
 
         # Sync quick launch env selector
@@ -373,7 +373,7 @@ class EnvListMixin:
             # `project_pdm` look alike and the wrong one gets clicked.
             _envs_valid = [e for e in envs if e.is_valid]
             if _envs_valid:
-                self.ql_env_selector.addItem("\u2500\u2500 Environments", None)
+                self.ql_env_selector.addItem(f"── {tr('environments')}", None)
                 _i = self.ql_env_selector.count() - 1
                 self.ql_env_selector.model().item(_i).setEnabled(False)
             for env in _envs_valid:
@@ -387,7 +387,7 @@ class EnvListMixin:
             except Exception:
                 _projects = []
             if _projects:
-                self.ql_env_selector.addItem("\u2500\u2500 Projects", None)
+                self.ql_env_selector.addItem(f"── {tr('projects')}", None)
                 _i = self.ql_env_selector.count() - 1
                 self.ql_env_selector.model().item(_i).setEnabled(False)
                 # B148c: keep the name and the tool beside the path. The
@@ -491,13 +491,14 @@ class EnvListMixin:
                 name_item.setToolTip(_broken_env_tooltip(env, _breason))
             elif etype == "system_tools":
                 name_item.setForeground(QColor(self._c().get("accent", "#89b4fa")))
-                name_item.setToolTip("System tools environment — install R, RStudio, Ollama, DBeaver etc. from Launch tab")
+                name_item.setToolTip(tr("system_tools_env_tip"))
             elif _color:
                 name_item.setForeground(QColor(_color))
-                name_item.setToolTip(f"{_type_labels.get(etype, etype)} environment")
+                name_item.setToolTip(tr("env_type_environment").format(
+                    type=_type_labels.get(etype, etype)))
             elif not env.is_valid:
                 name_item.setForeground(Qt.red)
-                name_item.setToolTip("Invalid environment (Python not found)")
+                name_item.setToolTip(tr("invalid_environment"))
             elif _is_light_theme:
                 # Default venv on light theme — needs a dark fg too
                 name_item.setForeground(QColor("#1f2937"))
@@ -559,8 +560,7 @@ class EnvListMixin:
                 # B199: counted off disk, because pip cannot be run without
                 # the interpreter. Worth saying where the number came from.
                 _pkg_item.setToolTip(
-                    "Counted from site-packages on disk. pip could not be "
-                    "asked -- that needs the interpreter, which is missing.")
+                    tr("counted_from_disk_tip"))
             if _is_light_theme:
                 _pkg_item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(i, 4, _pkg_item)
@@ -737,7 +737,7 @@ class EnvListMixin:
 
         if not envs:
             self.loading_label.setVisible(False)
-            self.statusBar().showMessage("No environments found")
+            self.statusBar().showMessage(tr("no_environments"))
             self._show_env_empty_state()
             return
         self._show_env_empty_state(False)
@@ -875,9 +875,9 @@ class EnvListMixin:
 
     def _on_all_details_done(self):
         self.loading_label.setVisible(False)
-        self.loading_label.setText("Loading environments...")  # reset text
+        self.loading_label.setText(tr("loading_environments_short"))  # reset text
         count = self.env_table.rowCount()
-        self.statusBar().showMessage(f"Found {count} environment(s)")
+        self.statusBar().showMessage(tr("found_n_environments").format(n=count))
         # Re-enable refresh button
         if hasattr(self, "_refresh_btn"):
             self._refresh_btn.setEnabled(True)
@@ -885,12 +885,14 @@ class EnvListMixin:
 
     def _update_info_label_fast(self, count):
         base_dir = self.config.get_venv_base_dir()
-        self.info_label.setText(f"\U0001f4c2 {base_dir}  \u2022  {count} environment(s)")
+        self.info_label.setText(tr("env_count_line").format(
+                dir=base_dir, n=count))
 
     def _update_info_label(self):
         base_dir = self.config.get_venv_base_dir()
         count = self.env_table.rowCount()
-        self.info_label.setText(f"\U0001f4c2 {base_dir}  \u2022  {count} environment(s)")
+        self.info_label.setText(tr("env_count_line").format(
+                dir=base_dir, n=count))
 
     def _on_env_selected(self):
         rows = self.env_table.selectionModel().selectedRows()
@@ -928,7 +930,7 @@ class EnvListMixin:
             row = rows[0].row()
             name = self.env_table.item(row, 0).text().strip()
             self.selected_env = name
-            self.statusBar().showMessage(f"Selected: {name}")
+            self.statusBar().showMessage(tr("selected").format(name=name))
             # Sync QL dropdown
             if hasattr(self, "ql_env_selector"):
                 idx = self.ql_env_selector.findData(name)
@@ -989,11 +991,11 @@ class EnvListMixin:
 
         if not index.isValid():
             # Boş alana sağ tık — genel işlemler
-            a_new = QAction("➕ New Environment", self)
+            a_new = QAction(f"➕ {tr('new_environment')}", self)
             a_new.triggered.connect(self._create_env)
             menu.addAction(a_new)
 
-            a_refresh = QAction("🔄 Refresh", self)
+            a_refresh = QAction(f"🔄 {tr('refresh')}", self)
             a_refresh.triggered.connect(lambda: self._refresh_env_list(force=True))
             menu.addAction(a_refresh)
 
@@ -1014,7 +1016,7 @@ class EnvListMixin:
         _ctx_is_pipx   = _ctx_type == "pipx"
         _ctx_is_poetry = _ctx_type == "poetry"
 
-        a_manage = QAction("📦 Manage Packages", self)
+        a_manage = QAction(f"📦 {tr('manage_packages')}", self)
         a_manage.triggered.connect(self._on_env_double_click)
         menu.addAction(a_manage)
 
@@ -1023,7 +1025,7 @@ class EnvListMixin:
         # N75: same glyph as the two buttons -- this one carried VS16,
         # which asks for emoji presentation and renders differently again.
         from src.utils.platform_utils import terminal_icon as _term_icon
-        a_terminal = QAction(f"{_term_icon()}Open Terminal", self)
+        a_terminal = QAction(f"{_term_icon()}{tr('open_terminal')}", self)
         a_terminal.triggered.connect(self._open_terminal)
         menu.addAction(a_terminal)
 
@@ -1033,38 +1035,38 @@ class EnvListMixin:
         # terminal/platform/env-type combination correctly).
         _cmd_list = ENV_TYPE_COMMANDS.get(_ctx_type, ENV_TYPE_COMMANDS["venv"])
         if _cmd_list:
-            cmd_sub = menu.addMenu("⚡ Run Command")
+            cmd_sub = menu.addMenu(f"⚡ {tr('run_command')}")
             for _label, _cmd in _cmd_list:
                 cmd_sub.addAction(_label, lambda c=_cmd: self._run_env_command(name, _ctx_type, c))
 
-        a_folder = QAction("📁 Open Folder", self)
-        a_folder.setToolTip("Open the environment folder in your file manager")
+        a_folder = QAction(f"📁 {tr('open_folder')}", self)
+        a_folder.setToolTip(tr("open_folder_tip"))
         a_folder.triggered.connect(self._open_env_folder)
         menu.addAction(a_folder)
 
-        a_default = QAction("⭐ Make Default", self)
+        a_default = QAction(f"⭐ {tr('make_default')}", self)
         a_default.triggered.connect(self._make_default_env)
         menu.addAction(a_default)
 
         menu.addSeparator()
 
         if not _ctx_is_pipx:
-            a_clone = QAction("📋 Clone", self)
+            a_clone = QAction(f"📋 {tr('clone')}", self)
             a_clone.triggered.connect(self._clone_env)
             menu.addAction(a_clone)
 
         if not _ctx_is_pipx and not _ctx_is_poetry:
-            a_rename = QAction("✏️ Rename (Name Only)", self)
-            a_rename.setToolTip("Rename folder only — fast, but pip/python paths may break on Windows")
+            a_rename = QAction(f"✏️ {tr('rename_name_only')}", self)
+            a_rename.setToolTip(tr("rename_name_tip"))
             a_rename.triggered.connect(self._rename_env_only)
             menu.addAction(a_rename)
 
-            a_rename_full = QAction("🔄 Rename (Full)", self)
-            a_rename_full.setToolTip("Clone with new name + delete old — slow but safe, all packages reinstalled")
+            a_rename_full = QAction(f"🔄 {tr('rename_full')}", self)
+            a_rename_full.setToolTip(tr("rename_full_tip"))
             a_rename_full.triggered.connect(self._rename_env_full)
             menu.addAction(a_rename_full)
 
-        export_sub = menu.addMenu("📤 Export")
+        export_sub = menu.addMenu(f"📤 {tr('export')}")
         export_sub.addAction("📄 requirements.txt", self._export_requirements)
         export_sub.addAction("📄 requirements-frozen.txt", self._export_frozen)
         export_sub.addSeparator()
@@ -1075,11 +1077,11 @@ class EnvListMixin:
         export_sub.addAction("🐳 Dockerfile", self._export_dockerfile)
         export_sub.addAction("🐳 docker-compose.yml", self._export_docker_compose)
         export_sub.addSeparator()
-        export_sub.addAction("📋 Copy to Clipboard", self._export_clipboard)
+        export_sub.addAction(f"📋 {tr('copy_to_clipboard')}", self._export_clipboard)
 
         menu.addSeparator()
 
-        a_delete = QAction("🗑️ Delete", self)
+        a_delete = QAction(f"🗑️ {tr('delete')}", self)
         a_delete.setObjectName("danger")
         a_delete.triggered.connect(self._delete_env)
         menu.addAction(a_delete)
@@ -1527,7 +1529,7 @@ class EnvListMixin:
                 return
             # Show the SHORT form: the absolute path is an implementation
             # detail, and these menus double as teaching material.
-            self.statusBar().showMessage(f"Running '{command}' in '{name}'…")
+            self.statusBar().showMessage(tr("running_in").format(cmd=command, name=name))
 
             # B142b (Bayram): "these menus double as teaching material" was
             # written here long ago and nothing acted on it -- the command
@@ -1577,7 +1579,7 @@ class EnvListMixin:
         if reply == QMessageBox.Yes:
             self.config.set("default_env", name)
             self._refresh_env_list()
-            self.statusBar().showMessage(f"✅ '{name}' set as default environment")
+            self.statusBar().showMessage(f"✅ {tr('set_as_default').format(name=name)}")
 
     def _on_env_double_click(self):
         self._open_package_manager()

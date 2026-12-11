@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QFont, QColor, QFontDatabase
+from src.utils.i18n import tr
 
 try:
     from src.gui.syntax_highlighter import PythonHighlighter
@@ -343,7 +344,7 @@ class TopicCard(QFrame):
             sh_layout.addWidget(lang_lbl)
             sh_layout.addStretch()
 
-            copy_btn = QPushButton("⧉ Copy")
+            copy_btn = QPushButton(f"⧉ {tr('copy')}")
             copy_btn.setFixedHeight(28)
             copy_btn.setStyleSheet(f"""
                 QPushButton {{
@@ -488,7 +489,7 @@ class TopicCard(QFrame):
         pkgs = self._topic.get("packages", [])
         if pkgs:
             pkg_preview = ', '.join(pkgs[:2]) + ('...' if len(pkgs) > 2 else '')
-            install_btn = QPushButton(f"⬇ Install {pkg_preview}")
+            install_btn = QPushButton(f"⬇ {tr('install')} {pkg_preview}")
             install_btn.setFixedHeight(32)
             install_btn.setStyleSheet(f"""
                 QPushButton {{
@@ -647,7 +648,8 @@ class CategoryPanel(QWidget):
         title_row.addWidget(title_lbl)
         title_row.addStretch()
 
-        count_lbl = QLabel(f"{len(self._cat.get('topics', []))} topics")
+        count_lbl = QLabel(tr("n_topics").format(
+            n=len(self._cat.get("topics", []))))
         count_lbl.setStyleSheet(
             f"color: {c['fg_muted']}; font-size: 14px; border: none; "
             f"background: {c['border']}; padding: 4px 12px; border-radius: 12px;"
@@ -836,14 +838,14 @@ class LearnPage(QWidget):
         nav_layout.setContentsMargins(10, 20, 10, 20)
         nav_layout.setSpacing(4)
 
-        nav_title = QLabel("  📚 Learn")
+        nav_title = QLabel(f"    📚 {tr('nav_learn')}")
         nav_title.setStyleSheet(
             f"color: {c['fg']}; font-size: 20px; font-weight: bold; "
             "padding: 4px 0 6px 0;"
         )
         nav_layout.addWidget(nav_title)
 
-        nav_subtitle = QLabel("  Explore Python")
+        nav_subtitle = QLabel(f"    {tr('explore_python')}")
         nav_subtitle.setStyleSheet(
             f"color: {c['fg_muted']}; font-size: 12px; padding: 0 0 16px 0;"
         )

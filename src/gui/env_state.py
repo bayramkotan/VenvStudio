@@ -219,7 +219,8 @@ class EnvStateMixin:
         self.env_selector.blockSignals(True)
         self.env_selector.setCurrentIndex(idx)
         self.env_selector.blockSignals(False)
-        self.status_label.setText(f"Loading packages for {name}...")
+        self.status_label.setText(
+            tr("loading_packages_for").format(name=name))
         self._update_env_info_bar(venv_path, backend)
         self._update_tabs_for_env_type()
 
@@ -233,9 +234,12 @@ class EnvStateMixin:
                 self.installed_package_names.add(n.replace("-", "_"))
                 self.installed_package_names.add(n.replace("_", "-"))
             self._update_launcher_status()   # show installed/not-installed instantly
-            self.pkg_count_label.setText(f"{len(cached)} packages")
-            self.env_pkg_count.setText(f"{len(cached)} packages installed")
-            self.status_label.setText(f"Environment: {name}")
+            self.pkg_count_label.setText(
+                tr("n_packages").format(n=len(cached)))
+            self.env_pkg_count.setText(
+                tr("n_packages_installed").format(n=len(cached)))
+            self.status_label.setText(
+                tr("environment_label").format(name=name))
 
         # Async refresh (updates if cache stale, runs pip list in background)
         self._async_refresh_packages()
@@ -565,7 +569,7 @@ class EnvStateMixin:
         if hasattr(self, "packages_table"):
             self.packages_table.setRowCount(0)
         if hasattr(self, "pkg_count_label"):
-            self.pkg_count_label.setText("0 packages")
+            self.pkg_count_label.setText(tr("n_packages_zero"))
         if hasattr(self, "env_pkg_count"):
             self.env_pkg_count.setText("")
         if hasattr(self, "python_version_label"):
@@ -574,7 +578,7 @@ class EnvStateMixin:
             self._env_bar_terminal_btn.setEnabled(False)
         if hasattr(self, "_env_bar_folder_btn"):
             self._env_bar_folder_btn.setEnabled(False)
-        self.status_label.setText("Select an environment to manage packages")
+        self.status_label.setText(tr("select_env_for_packages"))
         self._hide_env_info_bar()
 
     def _on_env_selector_changed(self, index):
@@ -694,7 +698,7 @@ class EnvStateMixin:
                 self._env_bar_terminal_btn.setEnabled(True)
             if hasattr(self, "_env_bar_folder_btn"):
                 self._env_bar_folder_btn.setEnabled(True)
-            self.status_label.setText("Loading packages...")
+            self.status_label.setText(tr("loading_packages"))
             self._update_env_info_bar(venv_path, backend)
             self._update_tabs_for_env_type()
             # Notify main window to sync QL selector immediately
@@ -1014,8 +1018,8 @@ class EnvStateMixin:
         loading_item.setFlags(loading_item.flags() & ~Qt.ItemIsEditable)
         self.packages_table.setItem(0, 0, loading_item)
         self.packages_table.setItem(0, 1, QTableWidgetItem(""))
-        self.pkg_count_label.setText("Loading...")
-        self.env_pkg_count.setText("Loading packages...")
+        self.pkg_count_label.setText(tr("loading"))
+        self.env_pkg_count.setText(tr("loading_packages"))
 
         # Capture pip_manager reference (env may change before thread finishes)
         pip_mgr_snapshot = self.pip_manager

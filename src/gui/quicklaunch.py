@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QLabel, QPushButton
 from PySide6.QtCore import QThread, Signal
 
 from src.core.venv_manager import VenvManager
+from src.utils.i18n import tr
 
 
 class QuickLaunchMixin:
@@ -306,7 +307,7 @@ class QuickLaunchMixin:
             btn.clicked.connect(lambda checked, a=app: self.package_panel._launch_app(a) if self.package_panel else None)
             self.ql_buttons_layout.addWidget(btn)
         if not has_any:
-            lbl = QLabel("  No apps installed")
+            lbl = QLabel(f"    {tr('no_apps_installed')}")
             lbl.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 4px;")
             self.ql_buttons_layout.addWidget(lbl)
 

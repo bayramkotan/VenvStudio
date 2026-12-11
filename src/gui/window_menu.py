@@ -90,7 +90,7 @@ class WindowMenuMixin:
         # both are things you make, where the entries below act on things that
         # already exist. Environment first, since that is what most sessions
         # start with.
-        new_proj_action = QAction("\U0001f4c1 New &Project…", self)
+        new_proj_action = QAction(f"📁 {tr('new_project')}", self)
         new_proj_action.setShortcut("Ctrl+Shift+N")
         new_proj_action.setStatusTip(
             "Create a project with uv, poetry, hatch, pdm or pixi")
@@ -104,7 +104,7 @@ class WindowMenuMixin:
         # apps for now (system_app / conda-only tools like RStudio/
         # Ollama/DBeaver use a different install path -- system package
         # manager, not pip/venv -- and need separate handling later).
-        install_launcher_action = QAction("🚀 Install Launcher…", self)
+        install_launcher_action = QAction(f"🚀 {tr('install_launcher_menu')}", self)
         install_launcher_action.triggered.connect(self._show_install_launcher)
         file_menu.addAction(install_launcher_action)
         file_menu.addSeparator()
@@ -145,13 +145,13 @@ class WindowMenuMixin:
         settings_view_action.triggered.connect(self._open_settings)
         view_menu.addAction(settings_view_action)
 
-        tools_menu = menubar.addMenu("Tools")
-        shortcut_action = QAction("🖥️ Create Desktop Shortcut", self)
+        tools_menu = menubar.addMenu(tr("menu_tools"))
+        shortcut_action = QAction(f"🖥️ {tr('create_shortcut')}", self)
         shortcut_action.triggered.connect(self._create_desktop_shortcut)
         tools_menu.addAction(shortcut_action)
 
         tools_menu.addSeparator()
-        conflict_action = QAction("🧩 Conflict Manager", self)
+        conflict_action = QAction(f"🧩 {tr('conflict_manager')}", self)
         conflict_action.setToolTip(
             "Check package compatibility with the current environment.\n"
             "Search any package to see known Python version and env-type restrictions."
@@ -170,21 +170,21 @@ class WindowMenuMixin:
         # B107: apps VenvStudio cannot install -- they are in no conda
         # channel -- moved off the Launch tab, which is about running
         # things inside an environment.
-        ext_apps_action = QAction("📊 External Apps…", self)
+        ext_apps_action = QAction(f"📊 {tr('external_apps')}", self)
         ext_apps_action.setToolTip(
             "RStudio, DBeaver, jamovi, JASP — launch them if they are\n"
             "on this system, or go to their download page.")
         ext_apps_action.triggered.connect(self._show_external_apps)
         tools_menu.addAction(ext_apps_action)
 
-        jupyter_action = QAction("📓 Running Jupyter Servers", self)
+        jupyter_action = QAction(f"📓 {tr('running_jupyter')}", self)
         jupyter_action.setToolTip(
             "Jupyter servers that are still running, wherever they were\n"
             "started from. Open them, or stop them.")
         jupyter_action.triggered.connect(self._show_jupyter_servers)
         tools_menu.addAction(jupyter_action)
 
-        code_map_action = QAction("🗺️ Code Map", self)
+        code_map_action = QAction(f"🗺️ {tr('code_map')}", self)
         code_map_action.setToolTip(
             "What is in a codebase and what talks to what.\n"
             "Reads VenvStudio's own source or any project folder.")
@@ -192,14 +192,13 @@ class WindowMenuMixin:
         tools_menu.addAction(code_map_action)
 
         tools_menu.addSeparator()
-        commands_action = QAction("💻 View Commands", self)
+        commands_action = QAction(f"💻 {tr('view_commands')}", self)
         commands_action.setToolTip(
-            "Every terminal command VenvStudio ran this session, "
-            "one per row, ready to copy")
+            tr("view_commands_tip"))
         commands_action.triggered.connect(self._show_command_history)
         tools_menu.addAction(commands_action)
 
-        logs_action = QAction("🪵 View Logs", self)
+        logs_action = QAction(f"🪵 {tr('view_logs')}", self)
         logs_action.triggered.connect(self._show_log_viewer)
         tools_menu.addAction(logs_action)
 
@@ -208,13 +207,13 @@ class WindowMenuMixin:
         # previously only reachable by manually browsing the logs
         # folder). Opens the same Log Viewer, pre-selected to the most
         # recent crash log via the new file-selector dropdown.
-        crash_reports_action = QAction("💥 Crash Reports", self)
+        crash_reports_action = QAction(f"💥 {tr('crash_reports')}", self)
         crash_reports_action.setToolTip(
-            "Browse past crash logs (if any) in the same Log Viewer.")
+            tr("crash_reports_tip"))
         crash_reports_action.triggered.connect(self._show_crash_reports)
         tools_menu.addAction(crash_reports_action)
 
-        logs_folder_action = QAction("📁 Open Logs Folder", self)
+        logs_folder_action = QAction(f"📁 {tr('open_logs_folder')}", self)
         logs_folder_action.triggered.connect(self._open_logs_folder)
         tools_menu.addAction(logs_folder_action)
 
@@ -223,21 +222,21 @@ class WindowMenuMixin:
         about_action.triggered.connect(self._show_about)
         help_menu.addAction(about_action)
 
-        update_action = QAction("🔄 Check for Updates", self)
+        update_action = QAction(f"🔄 {tr('check_outdated')}", self)
         update_action.triggered.connect(self._check_for_updates)
         help_menu.addAction(update_action)
 
         help_menu.addSeparator()
 
-        github_action = QAction("⭐ GitHub Repository", self)
+        github_action = QAction(f"⭐ {tr('github_repository')}", self)
         github_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://github.com/bayramkotan/VenvStudio"))
         help_menu.addAction(github_action)
 
-        pypi_action = QAction("📦 PyPI Page", self)
+        pypi_action = QAction(f"📦 {tr('pypi_page')}", self)
         pypi_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://pypi.org/project/venvstudio/"))
         help_menu.addAction(pypi_action)
 
-        issues_action = QAction("🐛 Report a Bug", self)
+        issues_action = QAction(f"🐛 {tr('report_a_bug')}", self)
         issues_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://github.com/bayramkotan/VenvStudio/issues"))
         help_menu.addAction(issues_action)
 
@@ -273,8 +272,9 @@ class WindowMenuMixin:
 
         _box = QMessageBox(self)
         _box.setIcon(QMessageBox.Information)
-        _box.setWindowTitle("Project created")
-        _box.setText(f"\u2705  {_os_pm.path.basename(_path)} is ready.")
+        _box.setWindowTitle(tr("project_created"))
+        _box.setText("\u2705  " + tr("is_ready").format(
+            name=_os_pm.path.basename(_path)))
         _box.setInformativeText(
             f"{_path}\n\n"
             f"It is on the File \u2192 Recent Projects menu now.\n"
@@ -371,7 +371,7 @@ class WindowMenuMixin:
 
             # Show progress
             prog = QProgressDialog("Installing VenvStudio via pip...", None, 0, 0, self)
-            prog.setWindowTitle("Installing...")
+            prog.setWindowTitle(tr("installing"))
             prog.setWindowModality(Qt.WindowModal)
             prog.show()
             from PySide6.QtWidgets import QApplication
@@ -839,11 +839,11 @@ class WindowMenuMixin:
             return
 
         dlg = QDialog(self)
-        dlg.setWindowTitle("Install Launcher")
+        dlg.setWindowTitle(tr("install_launcher"))
         dlg.setMinimumWidth(420)
         layout = QVBoxLayout(dlg)
 
-        layout.addWidget(QLabel("Choose an app to install:"))
+        layout.addWidget(QLabel(tr("choose_app_to_install")))
         combo = QComboBox()
         for a in apps:
             combo.addItem(f"{a.get('icon', '')} {a['name']}", a)
@@ -858,7 +858,7 @@ class WindowMenuMixin:
         # dropdown yap" (2026-08-13). One match: install button already
         # names it, no extra picker needed. Zero matches: hidden, nothing
         # to pick from.
-        env_pick_label = QLabel("Install into:")
+        env_pick_label = QLabel(tr("install_into"))
         env_pick_combo = QComboBox()
         layout.addWidget(env_pick_label)
         layout.addWidget(env_pick_combo)
@@ -866,9 +866,9 @@ class WindowMenuMixin:
         env_pick_combo.setVisible(False)
 
         btn_row = QHBoxLayout()
-        install_btn = QPushButton("Install")
-        create_btn = QPushButton("Create New Environment…")
-        cancel_btn = QPushButton("Cancel")
+        install_btn = QPushButton(tr("install"))
+        create_btn = QPushButton(tr("create_new_environment"))
+        cancel_btn = QPushButton(tr("cancel"))
         btn_row.addWidget(install_btn)
         btn_row.addWidget(create_btn)
         btn_row.addWidget(cancel_btn)
@@ -905,7 +905,7 @@ class WindowMenuMixin:
                     f"✅ Found {len(matches)} compatible environments — pick one below."
                 )
                 install_btn.setEnabled(True)
-                install_btn.setText("Install")
+                install_btn.setText(tr("install"))
             elif len(matches) == 1:
                 env_pick_label.setVisible(False)
                 env_pick_combo.setVisible(False)
@@ -914,7 +914,8 @@ class WindowMenuMixin:
                     f"✅ Found compatible environment: {matches[0].name} ({matches[0].env_type}, Python {matches[0].python_version})"
                 )
                 install_btn.setEnabled(True)
-                install_btn.setText(f"Install into '{matches[0].name}'")
+                install_btn.setText(
+                    tr("install_into_name").format(name=matches[0].name))
             else:
                 env_pick_label.setVisible(False)
                 env_pick_combo.setVisible(False)
@@ -944,7 +945,7 @@ class WindowMenuMixin:
                     f"{_hint}"
                 )
                 install_btn.setEnabled(False)
-                install_btn.setText("Install")
+                install_btn.setText(tr("install"))
 
         combo.currentIndexChanged.connect(_refresh)
         _refresh()
@@ -1000,7 +1001,7 @@ class WindowMenuMixin:
             entries = []
 
         if not entries:
-            empty_action = QAction("  (No recent environments)", self)
+            empty_action = QAction(f"    {tr('no_recent_environments')}", self)
             empty_action.setEnabled(False)
             self._recent_menu.addAction(empty_action)
             return
@@ -1025,7 +1026,7 @@ class WindowMenuMixin:
             self._recent_menu.addAction(action)
 
         self._recent_menu.addSeparator()
-        clear_action = QAction("🗑️ Clear Recent List", self)
+        clear_action = QAction(f"🗑️ {tr('clear_recent_list')}", self)
         clear_action.triggered.connect(self._clear_recent_envs)
         self._recent_menu.addAction(clear_action)
 
@@ -1047,7 +1048,7 @@ class WindowMenuMixin:
                  if isinstance(e, dict) and _os_pm.path.isdir(e.get("path", ""))]
 
         if not _live:
-            empty_action = QAction("  (No recent projects)", self)
+            empty_action = QAction(f"    {tr('no_recent_projects')}", self)
             empty_action.setEnabled(False)
             self._recent_proj_menu.addAction(empty_action)
             return
@@ -1069,13 +1070,13 @@ class WindowMenuMixin:
             _sub = QMenu(label, self)
             _sub.setToolTipsVisible(True)
 
-            _act_term = QAction("\U0001f4bb  Open Terminal", self)
+            _act_term = QAction(f"💻  {tr('open_terminal')}", self)
             _act_term.setToolTip(path)
             _act_term.triggered.connect(
                 lambda checked=False, p=path: self._open_recent_project(p))
             _sub.addAction(_act_term)
 
-            _act_dir = QAction("\U0001f4c2  Open Folder", self)
+            _act_dir = QAction(f"📂  {tr('open_folder')}", self)
             _act_dir.setToolTip(path)
             _act_dir.triggered.connect(
                 lambda checked=False, p=path: self._open_project_folder(p))
@@ -1089,7 +1090,7 @@ class WindowMenuMixin:
             self._recent_proj_menu.addMenu(_sub)
 
         self._recent_proj_menu.addSeparator()
-        clear_action = QAction("\U0001f5d1\ufe0f Clear Recent List", self)
+        clear_action = QAction(f"🗑️ {tr('clear_recent_list')}", self)
         clear_action.triggered.connect(self._clear_recent_projects)
         self._recent_proj_menu.addAction(clear_action)
 

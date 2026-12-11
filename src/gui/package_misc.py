@@ -49,19 +49,19 @@ class PackageMiscMixin:
 
         if len(selected_pkgs) == 1:
             pkg, ver = selected_pkgs[0]
-            menu.addAction(f"ℹ️ Package Info", lambda: self._show_pip_info(pkg))
+            menu.addAction(f"ℹ️ {tr('package_info')}", lambda: self._show_pip_info(pkg))
             menu.addSeparator()
-            menu.addAction(f"📋 Copy: {_prefix} {pkg}", lambda p=pkg: self._copy_to_clipboard(f"{_prefix} {p}"))
-            menu.addAction(f"📋 Copy: {_prefix} {pkg}=={ver}", lambda p=pkg, v=ver: self._copy_to_clipboard(f"{_prefix} {p}=={v}"))
+            menu.addAction(f"📋 {tr('copy')}: {_prefix} {pkg}", lambda p=pkg: self._copy_to_clipboard(f"{_prefix} {p}"))
+            menu.addAction(f"📋 {tr('copy')}: {_prefix} {pkg}=={ver}", lambda p=pkg, v=ver: self._copy_to_clipboard(f"{_prefix} {p}=={v}"))
             menu.addSeparator()
-            menu.addAction(f"📋 Copy package name", lambda: self._copy_to_clipboard(pkg))
-            menu.addAction(f"🌐 Open on PyPI", lambda: self._open_pypi(pkg))
+            menu.addAction(f"📋 {tr('copy_package_name')}", lambda: self._copy_to_clipboard(pkg))
+            menu.addAction(f"🌐 {tr('open_on_pypi')}", lambda: self._open_pypi(pkg))
         else:
             names = " ".join(p for p, _ in selected_pkgs)
-            menu.addAction(f"📋 Copy: {_prefix} {names}", lambda: self._copy_to_clipboard(f"{_prefix} {names}"))
+            menu.addAction(f"📋 {tr('copy')}: {_prefix} {names}", lambda: self._copy_to_clipboard(f"{_prefix} {names}"))
             pinned = " ".join(f"{p}=={v}" for p, v in selected_pkgs if v)
             if pinned:
-                menu.addAction(f"📋 Copy with versions", lambda: self._copy_to_clipboard(f"{_prefix} {pinned}"))
+                menu.addAction(f"📋 {tr('copy_with_versions')}", lambda: self._copy_to_clipboard(f"{_prefix} {pinned}"))
 
         menu.exec(self.packages_table.viewport().mapToGlobal(position))
 
@@ -88,14 +88,14 @@ class PackageMiscMixin:
         }
         _prefix = _prefixes.get(_env_type, "pip install")
 
-        menu.addAction(f"ℹ️ Package Info", lambda: self._show_pip_info(pkg))
+        menu.addAction(f"ℹ️ {tr('package_info')}", lambda: self._show_pip_info(pkg))
         if not is_installed:
-            menu.addAction(f"⬇️ Install {pkg}", lambda: self._install_packages([pkg], hint_name=pkg))
+            menu.addAction(f"⬇️ {tr('install')} {pkg}", lambda: self._install_packages([pkg], hint_name=pkg))
         menu.addSeparator()
-        menu.addAction(f"📋 Copy: {_prefix} {pkg}", lambda: self._copy_to_clipboard(f"{_prefix} {pkg}"))
-        menu.addAction(f"📋 Copy package name", lambda: self._copy_to_clipboard(pkg))
+        menu.addAction(f"📋 {tr('copy')}: {_prefix} {pkg}", lambda: self._copy_to_clipboard(f"{_prefix} {pkg}"))
+        menu.addAction(f"📋 {tr('copy_package_name')}", lambda: self._copy_to_clipboard(pkg))
         menu.addSeparator()
-        menu.addAction(f"🌐 Open on PyPI", lambda: self._open_pypi(pkg))
+        menu.addAction(f"🌐 {tr('open_on_pypi')}", lambda: self._open_pypi(pkg))
         menu.exec(self.catalog_table.viewport().mapToGlobal(position))
 
     def _show_pip_info(self, pkg_name: str):
@@ -193,7 +193,8 @@ class PackageMiscMixin:
                 info_text = f"Name: {pkg_name}\nStatus: Not installed — could not fetch info from PyPI"
 
         dialog = QDialog(self)
-        dialog.setWindowTitle(f"📦 {pkg_name} — Package Info")
+        dialog.setWindowTitle(
+            "📦 " + tr("package_info_title").format(pkg=pkg_name))
         dialog.setMinimumSize(520, 400)
         dialog.resize(600, 450)
         layout = QVBoxLayout(dialog)
@@ -201,7 +202,7 @@ class PackageMiscMixin:
 
         # Source indicator
         if from_pypi:
-            source_lbl = QLabel("⚠️ Not installed — info fetched from PyPI")
+            source_lbl = QLabel(f"⚠️ {tr('not_installed_from_pypi')}")
             source_lbl.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px; padding: 2px 0;")
             layout.addWidget(source_lbl)
 
@@ -251,31 +252,32 @@ class PackageMiscMixin:
 
         btn_row = QHBoxLayout()
         if from_pypi:
-            install_btn = QPushButton(f"⬇️ Install")
+            install_btn = QPushButton(f"⬇️ {tr('install')}")
             install_btn.setObjectName("success")
-            install_btn.setToolTip(f"Install {pkg_name}")
+            install_btn.setToolTip(tr("install_pkg_tip").format(pkg=pkg_name))
             install_btn.clicked.connect(
                 lambda: (dialog.accept(), self._install_packages([pkg_name], hint_name=pkg_name))
             )
             btn_row.addWidget(install_btn)
         if pypi_url:
-            home_btn = QPushButton("🌐 Home")
+            home_btn = QPushButton(f"🌐 {tr('home')}")
             home_btn.setObjectName("secondary")
-            home_btn.setToolTip("Open Homepage")
+            home_btn.setToolTip(tr("open_homepage"))
             home_btn.clicked.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(pypi_url))
             btn_row.addWidget(home_btn)
         pypi_btn = QPushButton("📦 PyPI")
         pypi_btn.setObjectName("secondary")
-        pypi_btn.setToolTip(f"Open {pkg_name} on PyPI")
+        pypi_btn.setToolTip(
+            tr("open_pkg_on_pypi_tip").format(pkg=pkg_name))
         pypi_btn.clicked.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(f"https://pypi.org/project/{pkg_name}/"))
         btn_row.addWidget(pypi_btn)
-        copy_btn = QPushButton("📋 Copy")
+        copy_btn = QPushButton(f"📋 {tr('copy')}")
         copy_btn.setObjectName("secondary")
-        copy_btn.setToolTip("Copy all info to clipboard")
+        copy_btn.setToolTip(tr("copy_all_info_tip"))
         copy_btn.clicked.connect(lambda: self._copy_to_clipboard(info_text))
         btn_row.addWidget(copy_btn)
         btn_row.addStretch()
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(tr("close"))
         close_btn.clicked.connect(dialog.accept)
         btn_row.addWidget(close_btn)
         layout.addLayout(btn_row)
@@ -286,7 +288,8 @@ class PackageMiscMixin:
         """Copy text to clipboard."""
         from PySide6.QtWidgets import QApplication
         QApplication.clipboard().setText(text)
-        self.status_label.setText(f"📋 Copied: {text}")
+        self.status_label.setText(
+            "📋 " + tr("copied_text").format(text=text))
 
     def _open_pypi(self, package_name):
         """Open package page on PyPI."""
@@ -445,7 +448,7 @@ class PackageMiscMixin:
             pass
 
         if success:
-            self.status_label.setText("Operation completed successfully")
+            self.status_label.setText(tr("operation_completed"))
             # Invalidate all caches so next read is fresh
             self._invalidate_cache()
             self._invalidate_env_cache()
@@ -472,17 +475,17 @@ class PackageMiscMixin:
             if "cancelled" not in message.lower():
                 # Friendly log message instead of popup
                 if "no matching distribution" in message.lower() or "could not find" in message.lower():
-                    self.status_label.setText("⚠️ Some packages could not be found on PyPI")
+                    self.status_label.setText(f"⚠️ {tr('packages_not_on_pypi')}")
                     self._append_log(
                         "\n⚠️ Some packages could not be found on PyPI.\n"
                         "Please check the package names and try again.\n"
                         "You can search at: https://pypi.org"
                     )
                 else:
-                    self.status_label.setText("❌ Operation failed")
+                    self.status_label.setText(f"❌ {tr('operation_failed')}")
                     self._append_log(f"\n❌ {self._tail(message)}")
             else:
-                self.status_label.setText("⛔ Operation cancelled")
+                self.status_label.setText(f"⛔ {tr('operation_cancelled')}")
 
     def _cancel_operation(self):
         if self.current_worker and self.current_worker.isRunning():
@@ -492,7 +495,7 @@ class PackageMiscMixin:
                 QMessageBox.Yes | QMessageBox.No,
             )
             if reply == QMessageBox.Yes:
-                self.status_label.setText("⛔ Cancelling...")
+                self.status_label.setText(f"⛔ {tr('cancelling')}")
                 self.current_worker.cancel()
                 # Do NOT terminate(): the worker blocks inside
                 # subprocess.communicate(), and killing the OS thread
@@ -502,7 +505,7 @@ class PackageMiscMixin:
                 if not self.current_worker.wait(3000):
                     self._abandon_worker(self.current_worker)
                 self._set_busy(False)
-                self.status_label.setText("⛔ Operation cancelled")
+                self.status_label.setText(f"⛔ {tr('operation_cancelled')}")
                 self._append_log("\n⛔ Operation cancelled by user")
 
     def _abandon_worker(self, worker):
@@ -544,7 +547,7 @@ class PackageMiscMixin:
         if not self.pip_manager:
             return
         self._set_busy(True)
-        self.status_label.setText("Checking for updates...")
+        self.status_label.setText(tr("checking_for_updates"))
 
         class OutdatedWorker(QThread):
             finished = Signal(list)
@@ -632,7 +635,8 @@ class PackageMiscMixin:
         from PySide6.QtWidgets import QApplication
         full_cmd = f"{install_cmd}\n{run_cmd}"
         QApplication.clipboard().setText(full_cmd)
-        self.status_label.setText(f"📋 Copied install + run commands for {app_name}")
+        self.status_label.setText(
+            "📋 " + tr("copied_install_run").format(app=app_name))
         self._show_command_hint(f"{app_name}", run_cmd,
                                 vs_equivalent=install_cmd)
 
@@ -699,7 +703,8 @@ class PackageMiscMixin:
         )
 
         self._set_busy(True)
-        self.status_label.setText(f"Uninstalling {preset_name}...")
+        self.status_label.setText(
+            tr("uninstalling").format(name=preset_name))
         self.current_worker = self._make_uninstall_worker(installed_pkgs)
         self.current_worker.progress.connect(self._on_progress)
         self.current_worker.finished.connect(self._on_install_finished)
@@ -737,7 +742,7 @@ class PackageMiscMixin:
         if _btn is not None:
             # One press per mirror: re-enabled by the next _set_busy(True).
             _btn.setEnabled(False)
-        self.status_label.setText("Skipping to the next mirror...")
+        self.status_label.setText(tr("skipping_mirror"))
         self._append_log("\nSkipping the current mirror - trying the "
                          "next one in Settings > Paths...")
         request_mirror_skip()

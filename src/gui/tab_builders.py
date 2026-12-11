@@ -32,7 +32,7 @@ class TabBuildersMixin:
         toolbar = QHBoxLayout()
 
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("🔍 Filter installed packages...")
+        self.search_input.setPlaceholderText(f"🔍 {tr('filter_installed')}")
         self.search_input.textChanged.connect(self._filter_installed)
         toolbar.addWidget(self.search_input, 1)
 
@@ -52,7 +52,7 @@ class TabBuildersMixin:
         toolbar.addWidget(self.uninstall_btn)
 
         # Export dropdown button (in toolbar for visibility)
-        export_btn = QPushButton("📤 Export ▾")
+        export_btn = QPushButton(f"📤 {tr('export_menu')}")
         export_btn.setObjectName("secondary")
         export_menu = QMenu(export_btn)
         export_menu.addAction("📄 requirements.txt", self._export_requirements)
@@ -61,13 +61,13 @@ class TabBuildersMixin:
         export_menu.addAction("📦 pyproject.toml", self._export_pyproject)
         export_menu.addAction("🐍 environment.yml (Conda)", self._export_conda_yml)
         export_menu.addSeparator()
-        export_menu.addAction("📋 Copy to Clipboard", self._export_clipboard)
+        export_menu.addAction(f"📋 {tr('copy_to_clipboard')}", self._export_clipboard)
         export_btn.setMenu(export_menu)
         toolbar.addWidget(export_btn)
 
-        import_btn = QPushButton("📥 Import")
+        import_btn = QPushButton(f"📥 {tr('import_')}")
         import_btn.setObjectName("secondary")
-        import_btn.setToolTip("Import packages from requirements.txt")
+        import_btn.setToolTip(tr("import_requirements_tip"))
         import_btn.clicked.connect(self._import_requirements)
         toolbar.addWidget(import_btn)
 
@@ -107,7 +107,7 @@ class TabBuildersMixin:
         layout.addWidget(self.packages_table)
 
         bottom = QHBoxLayout()
-        self.pkg_count_label = QLabel("0 packages")
+        self.pkg_count_label = QLabel(tr("n_packages_zero"))
         self.pkg_count_label.setStyleSheet("color: #a6adc8;")
         bottom.addWidget(self.pkg_count_label)
         bottom.addStretch()
@@ -121,11 +121,11 @@ class TabBuildersMixin:
         layout.setContentsMargins(12, 12, 12, 12)
 
         cat_layout = QHBoxLayout()
-        cat_label = QLabel("Category:")
+        cat_label = QLabel(tr("category"))
         cat_layout.addWidget(cat_label)
 
         self.category_combo = QComboBox()
-        self.category_combo.addItem(tr("all_categories"), "all")
+        self.category_combo.addItem(tr("all_categories"), tr("filter_all"))
         for cat_name in PACKAGE_CATALOG:
             self.category_combo.addItem(cat_name, cat_name)
         # Add custom categories from config
@@ -142,19 +142,19 @@ class TabBuildersMixin:
         except Exception:
             pass
         if self.category_combo.findData("⭐ Custom") < 0:
-            self.category_combo.addItem("⭐ Custom", "⭐ Custom")
+            self.category_combo.addItem(f"⭐ {tr('custom')}", f"⭐ {tr('custom')}")
         self.category_combo.currentIndexChanged.connect(self._populate_catalog)
         cat_layout.addWidget(self.category_combo, 1)
 
         self.catalog_search = QLineEdit()
-        self.catalog_search.setPlaceholderText("🔍 Search catalog...")
+        self.catalog_search.setPlaceholderText(f"🔍 {tr('search_catalog')}")
         self.catalog_search.setFixedWidth(200)
         self.catalog_search.textChanged.connect(self._filter_catalog)
         cat_layout.addWidget(self.catalog_search)
 
         layout.addLayout(cat_layout)
 
-        legend = QLabel("☑ installed  |  Check→install  Uncheck→remove")
+        legend = QLabel(f"☑ {tr('catalog_legend')}")
         legend.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         self._legend_label = legend
         layout.addWidget(legend)
@@ -199,7 +199,7 @@ class TabBuildersMixin:
         self.changes_label.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px;")
         bottom_layout.addWidget(self.changes_label)
 
-        self.apply_btn = QPushButton("  ✅ Apply Changes  ")
+        self.apply_btn = QPushButton(f"    ✅ {tr('apply_changes')}  ")
         self.apply_btn.setObjectName("success")
         self.apply_btn.setFixedHeight(38)
         self.apply_btn.setEnabled(False)
@@ -321,7 +321,7 @@ class TabBuildersMixin:
         # ── Search bar (N20) ──────────────────────────────────────────────
         from PySide6.QtWidgets import QLineEdit
         search_bar = QLineEdit()
-        search_bar.setPlaceholderText("🔍  Search presets...")
+        search_bar.setPlaceholderText(f"🔍  {tr('search_presets')}")
         search_bar.setClearButtonEnabled(True)
         search_bar.setStyleSheet(
             f"QLineEdit {{ background: {self._c()['input_bg']}; color: {self._c()['fg']}; "
@@ -390,18 +390,21 @@ class TabBuildersMixin:
             pkg_label.linkActivated.connect(self._on_preset_pkg_link_clicked)
             card_layout.addWidget(pkg_label)
 
-            install_btn = QPushButton(f"{tr('install')} ({len(packages)} packages)")
+            install_btn = QPushButton(
+                f"{tr('install')} "
+                + tr("n_packages_paren").format(n=len(packages)))
             install_btn.setObjectName("success")
-            install_btn.setToolTip(f"Install all {len(packages)} packages in this preset into the selected environment")
+            install_btn.setToolTip(
+                tr("install_preset_tip").format(n=len(packages)))
             install_btn.clicked.connect(
                 lambda checked, pkgs=packages, name=preset_name: self._install_packages(pkgs, hint_name=name)
             )
             card_layout.addWidget(install_btn)
 
-            uninstall_btn = QPushButton(f"🗑 {tr('uninstall') if tr('uninstall') != 'uninstall' else 'Uninstall'}")
+            uninstall_btn = QPushButton(f"🗑 {tr('uninstall')}")
             uninstall_btn.setObjectName("danger")
             uninstall_btn.setVisible(False)
-            uninstall_btn.setToolTip("Remove all packages in this preset from the selected environment")
+            uninstall_btn.setToolTip(tr("remove_preset_tip"))
             uninstall_btn.clicked.connect(
                 lambda checked, pkgs=packages, name=preset_name: self._uninstall_preset(pkgs, name)
             )
@@ -473,7 +476,9 @@ class TabBuildersMixin:
 
             if not normalized_installed:
                 badge.setText("")
-                install_btn.setText(f"{tr('install')} ({len(packages)} packages)")
+                install_btn.setText(
+                    f"{tr('install')} "
+                    + tr("n_packages_paren").format(n=len(packages)))
                 install_btn.setEnabled(True)
                 install_btn.setObjectName("success")
                 install_btn.setStyleSheet("")
@@ -487,7 +492,7 @@ class TabBuildersMixin:
             )
 
             if installed_count == len(packages):
-                badge.setText("✅ Installed")
+                badge.setText(f"✅ {tr('installed')}")
                 badge.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_small']}px; font-weight: bold;")
                 install_btn.setText(f"✅ {tr('installed') if tr('installed') != 'installed' else 'Installed'}")
                 install_btn.setEnabled(False)
@@ -508,7 +513,9 @@ class TabBuildersMixin:
                 badge.setText(f"⚡ {installed_count}/{len(packages)}")
                 badge.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px; font-weight: bold;")
                 remaining = len(packages) - installed_count
-                install_btn.setText(f"{tr('install')} ({remaining} remaining)")
+                install_btn.setText(
+                    f"{tr('install')} "
+                    + tr("n_remaining_paren").format(n=remaining))
                 install_btn.setEnabled(True)
                 install_btn.setObjectName("success")
                 install_btn.setStyleSheet("")
@@ -516,7 +523,9 @@ class TabBuildersMixin:
                     uninstall_btn.setVisible(True)
             else:
                 badge.setText("")
-                install_btn.setText(f"{tr('install')} ({len(packages)} packages)")
+                install_btn.setText(
+                    f"{tr('install')} "
+                    + tr("n_packages_paren").format(n=len(packages)))
                 install_btn.setEnabled(True)
                 install_btn.setObjectName("success")
                 install_btn.setStyleSheet("")
@@ -544,20 +553,20 @@ class TabBuildersMixin:
 
         btn_layout = QHBoxLayout()
 
-        copy_cmd_btn = QPushButton("📋 Copy Command")
+        copy_cmd_btn = QPushButton(f"📋 {tr('copy_command')}")
         copy_cmd_btn.setObjectName("secondary")
-        copy_cmd_btn.setToolTip("Copy the install command to clipboard")
+        copy_cmd_btn.setToolTip(tr("copy_install_command_tip"))
         copy_cmd_btn.clicked.connect(self._copy_install_command)
         btn_layout.addWidget(copy_cmd_btn)
 
-        clear_btn = QPushButton("Clear")
+        clear_btn = QPushButton(tr("clear"))
         clear_btn.setObjectName("secondary")
         clear_btn.clicked.connect(self.manual_input.clear)
         btn_layout.addWidget(clear_btn)
 
         btn_layout.addStretch()
 
-        install_btn = QPushButton("⚡ Install Packages")
+        install_btn = QPushButton(f"⚡ {tr('install_packages')}")
         install_btn.setObjectName("success")
         install_btn.clicked.connect(self._install_manual)
         btn_layout.addWidget(install_btn)
@@ -568,8 +577,7 @@ class TabBuildersMixin:
         self.output_log.setReadOnly(True)
         self.output_log.setMaximumHeight(200)
         self.output_log.setPlaceholderText(
-            "Installation output appears here, and is kept for this "
-            "environment between sessions.")
+            tr("install_output_placeholder"))
         self.output_log.setStyleSheet(
             f"QTextEdit {{ background-color: {self._c()['card']}; color: {self._c()['fg']}; "
             f"font-family: 'Consolas', 'Courier New', monospace; font-size: {self._c()['fs_small']}px; "
@@ -579,7 +587,7 @@ class TabBuildersMixin:
 
         # Copy log button
         copy_log_row = QHBoxLayout()
-        self._copy_log_btn = QPushButton("📋 Copy Log")
+        self._copy_log_btn = QPushButton(f"📋 {tr('copy_log')}")
         self._copy_log_btn.setObjectName("secondary")
         self._copy_log_btn.setFixedHeight(26)
         self._copy_log_btn.clicked.connect(self._copy_output_log)
@@ -587,11 +595,11 @@ class TabBuildersMixin:
 
         # B31: the output is kept per environment and survives restarts,
         # so there has to be a way to be rid of it.
-        self._clear_log_btn = QPushButton("🗑️ Clear History")
+        self._clear_log_btn = QPushButton(f"🗑️ {tr('clear_history')}")
         self._clear_log_btn.setObjectName("secondary")
         self._clear_log_btn.setFixedHeight(26)
         self._clear_log_btn.setToolTip(
-            "Forget the saved install output for this environment")
+            tr("clear_history_tip"))
         self._clear_log_btn.clicked.connect(self._clear_install_history)
         copy_log_row.addWidget(self._clear_log_btn)
 

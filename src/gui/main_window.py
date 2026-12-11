@@ -338,7 +338,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     self.finished_ok.emit(False, str(e))
 
         self.install_pipx_btn.setEnabled(False)
-        self.install_pipx_btn.setText("⏳ Installing pipx...")
+        self.install_pipx_btn.setText(f"⏳ {tr('installing_pipx')}")
         # B186 pattern (see _auto_check_update above): parent=self so
         # closeEvent’s findChildren(QThread) can find and wait for it.
         self._pipx_install_worker = _PipxInstallWorker(self)
@@ -347,7 +347,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
     def _on_pipx_install_finished(self, success: bool, message: str):
         self.install_pipx_btn.setEnabled(True)
-        self.install_pipx_btn.setText("📦 Install pipx")
+        self.install_pipx_btn.setText(f"📦 {tr('install_pipx')}")
         if success:
             self._update_install_pipx_visibility()
             self._refresh_env_list(force=True)
@@ -452,8 +452,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         sidebar_layout.addWidget(self.btn_settings)
         self.nav_buttons.append(self.btn_settings)
 
-        self.btn_learn = SidebarButton("Learn", "📚")
-        self.btn_learn.setToolTip("Browse tutorials, code snippets, and learning resources")
+        self.btn_learn = SidebarButton(tr("nav_learn"), "📚")
+        self.btn_learn.setToolTip(tr("nav_learn_tip"))
         self.btn_learn.clicked.connect(lambda: self._switch_page(3))
         sidebar_layout.addWidget(self.btn_learn)
         self.nav_buttons.append(self.btn_learn)
@@ -469,9 +469,9 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # layout next to Environments AND to the list in that position would
         # have shifted Settings and Learn, highlighting the wrong button on
         # every switch.
-        self.btn_projects = SidebarButton("Projects", "\U0001f5c2\ufe0f")
+        self.btn_projects = SidebarButton(tr("projects"), "\U0001f5c2\ufe0f")
         self.btn_projects.setToolTip(
-            "Projects created with uv, poetry, hatch, pdm or pixi")
+            tr("nav_projects_tip"))
         self.btn_projects.clicked.connect(lambda: self._switch_page(4))
         sidebar_layout.insertWidget(
             sidebar_layout.indexOf(self.btn_envs) + 1, self.btn_projects)
@@ -489,7 +489,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.ql_sep.setStyleSheet(f"background-color: {self._c()['border']}; max-height: 1px;")
         ql_layout.addWidget(self.ql_sep)
 
-        self.ql_title = QLabel("  ⚡ Quick Launch")
+        self.ql_title = QLabel(f"    ⚡ {tr('quick_launch')}")
         self.ql_title.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; padding: 2px 0;")
         self.ql_title.setToolTip(UI_TOOLTIPS.get("ql_section", ""))
         ql_layout.addWidget(self.ql_title)
@@ -554,7 +554,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         bm_sep.setStyleSheet(f"background-color: {self._c()['border']}; max-height: 1px;")
         bm_layout.addWidget(bm_sep)
 
-        bm_title = QLabel("  📌 Bookmarks")
+        bm_title = QLabel(f"    📌 {tr('bookmarks')}")
         bm_title.setStyleSheet(
             f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; "
             "padding: 2px 0; font-weight: bold;"
@@ -684,7 +684,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         main_layout.addWidget(self.stack, 1)
 
-        self.statusBar().showMessage("Ready")
+        self.statusBar().showMessage(tr("ready"))
 
     def _create_env_page(self):
         page = QWidget()
@@ -715,12 +715,11 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # to get it without leaving the app. Installs it in place and lets
         # the normal env-list refresh auto-detect it afterward -- no name,
         # no location, no marker folder. Hidden once pipx is found.
-        self.install_pipx_btn = QPushButton("📦 Install pipx")
+        self.install_pipx_btn = QPushButton(f"📦 {tr('install_pipx')}")
         self.install_pipx_btn.setObjectName("secondary")
         self.install_pipx_btn.setFixedHeight(40)
         self.install_pipx_btn.setToolTip(
-            "pipx installs and runs Python CLI tools, each in its own "
-            "isolated environment.")
+            tr("install_pipx_tip"))
         self.install_pipx_btn.clicked.connect(self._install_pipx)
         header_layout.addWidget(self.install_pipx_btn)
         self._update_install_pipx_visibility()
@@ -848,7 +847,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # #f9e2af, #181825, #cdd6f4 -- so this panel stayed dark under a light
         # theme. Projects was fixed for that yesterday and this one was
         # missed, which is the two-copies problem in its usual form.
-        self._cmd_panel_title = QLabel("💡 Command Reference")
+        self._cmd_panel_title = QLabel(f"💡 {tr('command_reference')}")
         _panel_layout.addWidget(self._cmd_panel_title)
 
         self._cmd_panel_live = QLabel("▶")
@@ -890,21 +889,21 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.btn_clone.setEnabled(False)
         action_layout.addWidget(self.btn_clone)
 
-        self.btn_rename = QPushButton("✏️ Rename (Name)")
+        self.btn_rename = QPushButton(f"✏️ {tr('rename_name')}")
         self.btn_rename.setObjectName("secondary")
-        self.btn_rename.setToolTip("Rename folder only — fast, but pip/python paths may break on Windows")
+        self.btn_rename.setToolTip(tr("rename_name_tip"))
         self.btn_rename.clicked.connect(self._rename_env_only)
         self.btn_rename.setEnabled(False)
         action_layout.addWidget(self.btn_rename)
 
-        self.btn_rename_full = QPushButton("🔄 Rename (Full)")
+        self.btn_rename_full = QPushButton(f"🔄 {tr('rename_full')}")
         self.btn_rename_full.setObjectName("secondary")
-        self.btn_rename_full.setToolTip("Clone with new name + delete old — slow but safe, all packages reinstalled")
+        self.btn_rename_full.setToolTip(tr("rename_full_tip"))
         self.btn_rename_full.clicked.connect(self._rename_env_full)
         self.btn_rename_full.setEnabled(False)
         action_layout.addWidget(self.btn_rename_full)
 
-        self.btn_export = QPushButton("📤 Export ▾")
+        self.btn_export = QPushButton(f"📤 {tr('export_menu')}")
         self.btn_export.setObjectName("secondary")
         self.btn_export.setToolTip(UI_TOOLTIPS.get("btn_export", ""))
         self.btn_export.setEnabled(False)
@@ -919,11 +918,11 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         export_menu.addAction("🐳 Dockerfile", self._export_dockerfile)
         export_menu.addAction("🐳 docker-compose.yml", self._export_docker_compose)
         export_menu.addSeparator()
-        export_menu.addAction("📋 Copy to Clipboard", self._export_clipboard)
+        export_menu.addAction(f"📋 {tr('copy_to_clipboard')}", self._export_clipboard)
         self.btn_export.setMenu(export_menu)
         action_layout.addWidget(self.btn_export)
 
-        self.btn_make_default = QPushButton("⭐ Make Default")
+        self.btn_make_default = QPushButton(f"⭐ {tr('make_default')}")
         self.btn_make_default.setObjectName("secondary")
         self.btn_make_default.setToolTip(UI_TOOLTIPS.get("btn_make_default", ""))
         self.btn_make_default.clicked.connect(self._make_default_env)
@@ -1668,9 +1667,9 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         """Right-click context menu on a bookmark button."""
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
-        act_go     = menu.addAction("📖 Go to topic")
+        act_go     = menu.addAction(f"📖 {tr('go_to_topic')}")
         menu.addSeparator()
-        act_remove = menu.addAction("🗑 Remove bookmark")
+        act_remove = menu.addAction(f"🗑 {tr('remove_bookmark')}")
         chosen = menu.exec(btn.mapToGlobal(btn.rect().bottomLeft()))
         if chosen == act_go:
             self._open_bookmark(title)
@@ -1701,7 +1700,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
             if self.package_panel is not None: self.package_panel.set_venv(real_path)
         # Delegate to package_panel which handles all env types correctly
         if self.package_panel is not None: self.package_panel._open_terminal_here()
-        self.statusBar().showMessage(f"Opened terminal for '{name}'")
+        self.statusBar().showMessage(tr("opened_terminal_for").format(name=name))
 
         # B142 (Bayram): opening a terminal is a teaching moment and this one
         # was silent. Every other action in this window writes what it ran to
@@ -1791,7 +1790,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # Reload presets tab so custom presets appear immediately
         if hasattr(self, "package_panel"):
             if self.package_panel is not None: self.package_panel.reload_presets_tab()
-        self.statusBar().showMessage("Settings saved")
+        self.statusBar().showMessage(tr("settings_saved_status"))
 
     def _show_about(self):
         import sys as _sys
@@ -1821,7 +1820,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         from PySide6.QtWidgets import QProgressDialog
         from PySide6.QtCore import Qt
         progress = QProgressDialog("Checking for updates...", None, 0, 0, self)
-        progress.setWindowTitle("Check for Updates")
+        progress.setWindowTitle(tr("check_outdated"))
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumWidth(300)
         progress.show()

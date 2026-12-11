@@ -1193,7 +1193,7 @@ class LauncherUIMixin:
         # Buttons row 2: Uninstall + Shortcut
         btn_layout2 = QHBoxLayout()
 
-        uninstall_btn = QPushButton(f"🗑 {tr('uninstall') if tr('uninstall') != 'uninstall' else 'Uninstall'}")
+        uninstall_btn = QPushButton(f"🗑 {tr('uninstall')}")
         uninstall_btn.setObjectName("danger")
         uninstall_btn.setVisible(False)
         uninstall_btn.clicked.connect(lambda checked, a=app_def: self._uninstall_app(a))

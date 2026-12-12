@@ -595,7 +595,27 @@ jobs:
           python -m build
           mv _pyinstaller_build.py.bak build.py
 
+      # Provenance is wanted back: it is the verified badge on the PyPI
+      # page, and PyPI raises a Loss of provenance warning on a release
+      # that had it before and then does not. But a third-party
+      # transparency log being down must not be able to stop a release,
+      # which is exactly what happened to 1.6.127: rekor.sigstore.dev
+      # answered 500 twice, and the upload runs AFTER the signing step,
+      # so PyPI never received that version at all.
+      #
+      # So both at once: try with attestations, and only if that step
+      # fails, publish the same files without them. skip-existing makes
+      # the second attempt harmless, and it is not allowed to fail, so a
+      # genuine packaging error still fails the job.
       - name: Publish to PyPI
+        id: publish_signed
+        continue-on-error: true
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+      - name: Publish to PyPI without attestations (sigstore unavailable)
+        if: steps.publish_signed.outcome == 'failure'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 
 from src.utils.logger import get_logger
 from src.utils.platform_utils import terminal_icon as _terminal_icon
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 
 _log = get_logger("venvstudio.projects")
 
@@ -820,6 +821,11 @@ class ProjectsPageMixin:
             self.projects_table.setColumnWidth(_i, _w)
         _h.setSectionResizeMode(7, QHeaderView.Stretch)
         self.projects_table.horizontalHeader().setMinimumSectionSize(60)
+        # B269: the numbers above were measured against the English headers.
+        # "Env Size" is 8 characters, "Ortam Boyutu" is 12, and at 120 the
+        # Turkish one was cut in half. Raise any column whose own header
+        # needs more room; nothing is ever narrowed.
+        _fit_cols(self.projects_table)
         self.projects_table.verticalHeader().setVisible(False)
         self.projects_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.projects_table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -1185,7 +1191,7 @@ class ProjectsPageMixin:
         # accepting it is one keypress and needs no hidden meaning.
         from PySide6.QtWidgets import QFileDialog
         _extra = QFileDialog.getExistingDirectory(
-            self, "Scan which folder?",
+            self, tr("dlg.scan_which_folder"),
             browse_start_dir(_roots[0] if _roots else ""))
         if not _extra:
             return
@@ -1943,16 +1949,14 @@ class ProjectsPageMixin:
                     self._pbtn_sync.setText("↻  " + tr("sync"))
         if _why or _lock_note:
             self._pbtn_sync.setToolTip(
-                "Install what this project declares, using its own tool\n\n"
+                tr("hint.sync_installs_declared") + "\n\n"
                 + "\n\n".join([x for x in ([_lock_note] + _why) if x]))
         self._pbtn_add.setToolTip(
-            "Add a dependency with the project's own tool"
+            tr("hint.add_dep_own_tool")
             if _can_add else
-            "hatch has no add command \u2014 write the package into "
-            "[project] dependencies in pyproject.toml, and the next "
-            "hatch run will install it"
+            tr("hint.hatch_no_add")
             if _add_tool == "hatch" else
-            "This project has no recognised tool to add packages with")
+            tr("hint.no_tool_to_add"))
 
         if not _has:
             self._pbtn_sync.setEnabled(False)
@@ -1978,8 +1982,8 @@ class ProjectsPageMixin:
         self._pbtn_sync.setText(
             f"\u21bb  {' '.join(_cmd)}" if _cmd else "\u21bb  Sync")
         self._pbtn_sync.setToolTip(
-            f"Run `{' '.join(_cmd)}` in {_path}" if _cmd
-            else "No recognised project tool")
+            tr("hint.run_cmd_in").format(cmd=" ".join(_cmd), path=_path) if _cmd
+            else tr("hint.no_recognised_tool"))
 
         # B194 (Bayram, 2026-10-18): the panel no longer fills on selection.
         #
@@ -2676,8 +2680,8 @@ class ProjectsPageMixin:
             return
 
         _dst, _ = QFileDialog.getSaveFileName(
-            self, "Export requirements.txt",
-            os.path.join(_path, "requirements.txt"), "Text files (*.txt)")
+            self, tr("dlg.export_requirements_txt"),
+            os.path.join(_path, "requirements.txt"), tr("flt.text"))
         if not _dst:
             return
 

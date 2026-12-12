@@ -396,6 +396,52 @@ def fit_button_width(button, minimum: int = 0, padding: int = 10):
     return button
 
 
+def fit_table_columns(table, padding: int = 18, columns=None):
+    """Widen columns until the header and every cell in them fit.
+
+    B269 (Bayram, 2026-12-11, with a screenshot): in Turkish the editors
+    table read "/arsayilan Yap" and "initimi kaldir" and the Projects header
+    showed "Ortam Boyutu" cut in half. Nothing was broken -- the widths were
+    simply measured against the English words. "Set Default" is 11
+    characters, "Varsayilan Yap" is 14, and German is longer still.
+
+    fit_button_width already answered this for single buttons (N74). A
+    button inside a table cell is clipped by the COLUMN rather than by its
+    own width, so the same measurement has to be made one level up: ask the
+    header for the text it has to draw, ask each cell widget for its size
+    hint, and raise the column to the larger of the two. Columns are only
+    ever widened, never narrowed, so a width chosen deliberately for a
+    stretch or a hand-resized column survives.
+    """
+    try:
+        from PySide6.QtWidgets import QHeaderView
+    except Exception:
+        return
+    try:
+        header = table.horizontalHeader()
+        metrics = header.fontMetrics()
+        for col in range(table.columnCount()):
+            if columns is not None and col not in columns:
+                continue
+            if header.sectionResizeMode(col) in (
+                    QHeaderView.Stretch, QHeaderView.ResizeToContents):
+                continue
+            needed = 0
+            item = table.horizontalHeaderItem(col)
+            if item is not None and item.text():
+                # The sort indicator and the cell margins live in this
+                # padding; measuring the text alone clips by a few pixels.
+                needed = metrics.horizontalAdvance(item.text()) + padding + 16
+            for row in range(table.rowCount()):
+                widget = table.cellWidget(row, col)
+                if widget is not None:
+                    needed = max(needed, widget.sizeHint().width() + padding)
+            if needed and table.columnWidth(col) < needed:
+                table.setColumnWidth(col, int(needed))
+    except Exception:
+        pass
+
+
 def get_platform() -> str:
     """Return normalized platform name."""
     system = platform.system().lower()

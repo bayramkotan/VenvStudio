@@ -16,6 +16,7 @@ from src.utils.platform_utils import find_system_pythons, get_platform, subproce
 from src.utils.platform_utils import fit_button_width as _fit_w
 from src.utils.constants import APP_NAME, APP_VERSION
 from src.utils.i18n import tr
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 import os, subprocess, shutil
 import sys
 from pathlib import Path
@@ -399,7 +400,20 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         appearance_layout.setSpacing(10)
         appearance_layout.setContentsMargins(8, 8, 8, 8)
 
+        # B269: 110 was measured against the English labels. "Interface and
+        # Menus" fits; the Turkish "Arayuz ve Menuler" is 135 pixels wide and
+        # was cut. The number stays as a FLOOR -- it is what keeps the rows
+        # aligned -- and the widest label in THIS language raises it.
         LABEL_W = 110  # fixed label width for alignment
+        try:
+            _fm = self.fontMetrics()
+            _labels = [tr("theme"), tr("spacing"),
+                       tr("font_headings") + ":", tr("font_ui") + ":",
+                       tr("font_details") + ":"]
+            LABEL_W = max([LABEL_W] + [_fm.horizontalAdvance(_s) + 14
+                                       for _s in _labels])
+        except Exception:
+            pass
         ROW_H   = 32   # fixed height for all row widgets
 
         def _make_row(label_text, widget_layout):
@@ -584,6 +598,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.python_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.python_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
         self.python_table.setColumnWidth(2, 130)
+        _fit_cols(self.python_table)  # B269
         self.python_table.setAlternatingRowColors(True)
         self.python_table.verticalHeader().setVisible(False)
         self.python_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -912,7 +927,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
             def _on_browse():
                 from src.utils.platform_utils import browse_start_dir
                 folder = QFileDialog.getExistingDirectory(
-                    self, "Select Directory", browse_start_dir(edit.text()) or str(Path.home())
+                    self, tr("dlg.select_directory"), browse_start_dir(edit.text()) or str(Path.home())
                 )
                 if folder:
                     edit.setText(folder)
@@ -1364,6 +1379,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.builtin_cats_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.builtin_cats_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
         self.builtin_cats_table.setColumnWidth(2, 80)
+        _fit_cols(self.builtin_cats_table)  # B269
         self.builtin_cats_table.setMaximumHeight(200)
         self.builtin_cats_table.verticalHeader().setVisible(False)
         self.builtin_cats_table.verticalHeader().setDefaultSectionSize(26)
@@ -1512,6 +1528,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self.custom_catalog_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.custom_catalog_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Interactive)
         self.custom_catalog_table.setColumnWidth(2, 200)
+        _fit_cols(self.custom_catalog_table)  # B269
         self.custom_catalog_table.setAlternatingRowColors(True)
         self.custom_catalog_table.verticalHeader().setVisible(False)
         self.custom_catalog_table.setMaximumHeight(200)

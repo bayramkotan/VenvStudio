@@ -394,19 +394,14 @@ class TopicCard(QFrame):
                 _ed_name = ""
 
             open_btn = QPushButton(
-                f"\U0001f4dd Open in {_ed_name}" if _ed_name
-                else "\U0001f4dd Open in Editor")
+                "\U0001f4dd " + (tr("btn.open_in_named").format(editor=_ed_name)
+                                 if _ed_name else tr("btn.open_in_editor")))
             open_btn.setFixedHeight(28)
             open_btn.setStyleSheet(copy_btn.styleSheet())
             open_btn.setCursor(Qt.PointingHandCursor)
             open_btn.setToolTip(
-                f"Write this snippet to a file and open it in {_ed_name}.\n"
-                f"Change it in Settings \u2192 Editor Integration."
-                if _ed_name else
-                "Write this snippet to a file and open it.\n"
-                "No editor found on PATH \u2014 the file will be handed to "
-                "the system's default application for .py files.\n"
-                "Pick one in Settings \u2192 Editor Integration.")
+                tr("hint.open_snippet_in_editor").format(editor=_ed_name)
+                if _ed_name else tr("hint.open_snippet_no_editor"))
             open_btn.clicked.connect(self._open_snippet_in_editor)
             sh_layout.addWidget(open_btn)
             sf_layout.addWidget(snippet_header)
@@ -471,7 +466,9 @@ class TopicCard(QFrame):
             bottom.addWidget(link_btn)
 
         # Bookmark this button
-        self._bm_btn = QPushButton("✅ Bookmarked" if self._bookmarked else "🔖 Bookmark this")
+        self._bm_btn = QPushButton(
+            "✅ " + tr("btn.bookmarked") if self._bookmarked
+            else "🔖 " + tr("btn.bookmark_this"))
         self._bm_btn.setFixedHeight(28)
         self._bm_btn.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {c['fg_muted']}; "
@@ -589,7 +586,9 @@ class TopicCard(QFrame):
     def _toggle_bookmark(self):
         self._bookmarked = not self._bookmarked
         if hasattr(self, '_bm_btn'):
-            self._bm_btn.setText("✅ Bookmarked" if self._bookmarked else "🔖 Bookmark this")
+            self._bm_btn.setText(
+                "✅ " + tr("btn.bookmarked") if self._bookmarked
+                else "🔖 " + tr("btn.bookmark_this"))
         self.bookmark_toggled.emit(self._topic["title"], self._bookmarked)
 
     def mousePressEvent(self, event):

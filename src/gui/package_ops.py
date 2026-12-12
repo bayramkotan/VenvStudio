@@ -902,12 +902,15 @@ class PackageOpsMixin:
                         _swapped = [_hit.get(_p, _p) for _p in packages]
                         _names = ", ".join(sorted(set(_hit.values())))
                         _swap_btn = _err_box.addButton(
-                            f"Install {_names} instead", QMessageBox.ActionRole)
+                            tr("btn.install_instead").format(names=_names),
+                            QMessageBox.ActionRole)
                 except Exception:
                     _swap_btn = None
-            _install_anyway_btn = _err_box.addButton("Install Anyway", QMessageBox.AcceptRole)
-            _create_env_btn = _err_box.addButton("Create New Environment…", QMessageBox.ActionRole)
-            _cancel_btn = _err_box.addButton("Cancel", QMessageBox.RejectRole)
+            _install_anyway_btn = _err_box.addButton(tr("btn.install_anyway"),
+                                                     QMessageBox.AcceptRole)
+            _create_env_btn = _err_box.addButton(tr("btn.create_new_env"),
+                                                QMessageBox.ActionRole)
+            _cancel_btn = _err_box.addButton(tr("cancel"), QMessageBox.RejectRole)
             _err_box.setDefaultButton(_cancel_btn)
             _err_box.exec()
             _clicked = _err_box.clickedButton()

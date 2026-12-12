@@ -125,7 +125,7 @@ class EnvExportMixin:
         self._export_cmd("Export requirements.txt",
                          self._freeze_command_for_env(" > requirements.txt"))
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Requirements", "requirements.txt", "Text Files (*.txt)"
+            self, tr("dlg.export_requirements"), "requirements.txt", tr("flt.text")
         )
         if filepath:
             try:
@@ -154,7 +154,7 @@ class EnvExportMixin:
             f"# CMD [\"python\", \"main.py\"]\n"
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Dockerfile", "Dockerfile", "All Files (*)"
+            self, tr("dlg.export_dockerfile"), "Dockerfile", tr("flt.all")
         )
         if filepath:
             req_path = Path(filepath).parent / "requirements.txt"
@@ -198,8 +198,8 @@ class EnvExportMixin:
             f"COPY . .\n"
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export docker-compose.yml", "docker-compose.yml",
-            "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_compose"), "docker-compose.yml",
+            tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             base = Path(filepath).parent
@@ -232,8 +232,8 @@ class EnvExportMixin:
             f'dependencies = [\n{deps}\n]\n'
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export pyproject.toml", "pyproject.toml",
-            "TOML Files (*.toml);;All Files (*)"
+            self, tr("dlg.export_pyproject"), "pyproject.toml",
+            tr("flt.toml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -255,8 +255,8 @@ class EnvExportMixin:
             f"dependencies:\n  - python={py_ver}\n  - pip\n  - pip:\n{pip_deps}\n"
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export environment.yml", "environment.yml",
-            "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_environment_yml"), "environment.yml",
+            tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -359,15 +359,16 @@ class EnvExportMixin:
         content = header + "\n".join(hashed_lines) + "\n"
 
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Frozen Requirements", "requirements-frozen.txt", "Text Files (*.txt)"
+            self, tr("dlg.export_frozen_requirements"), "requirements-frozen.txt", tr("flt.text")
         )
         if filepath:
             try:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(content)
-                msg = f"Exported {len(freeze_lines)} packages to:\n{filepath}"
+                msg = tr("msg.exported_n_packages_to").format(
+                    n=len(freeze_lines), path=filepath)
                 if failed:
-                    msg += f"\n\n⚠️ {len(failed)} package(s) could not be hashed (marked in file)."
+                    msg += "\n\n" + tr("msg.n_packages_not_hashed").format(n=len(failed))
                 QMessageBox.information(self, "✅ " + tr("success"), msg)
             except IOError as e:
                 QMessageBox.critical(self, tr("error"), str(e))
@@ -398,7 +399,7 @@ class EnvExportMixin:
             "packages": packages,
         }
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export JSON", f"{name}.json", "JSON Files (*.json)"
+            self, tr("dlg.export_json"), f"{name}.json", tr("flt.json")
         )
         if filepath:
             try:

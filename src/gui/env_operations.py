@@ -234,18 +234,9 @@ class EnvOperationsMixin:
                 _env_type = _type_item.data(Qt.UserRole) or "venv"
 
         if _env_type == "pipx":
-            confirm_msg = (
-                f"Delete the '{name}' pipx environment?\n\n"
-                f"⚠ This will permanently remove ALL pipx apps installed in "
-                f"this environment.\n\n"
-                f"After deletion an empty pipx environment will be re-created "
-                f"so you can install fresh apps."
-            )
+            confirm_msg = tr("msg.delete_pipx_env").format(name=name)
         else:
-            confirm_msg = (
-                f"Are you sure you want to delete '{name}'?\n\n"
-                f"This will permanently remove the environment and all installed packages."
-            )
+            confirm_msg = tr("delete_confirm").format(name=name)
 
         reply = QMessageBox.warning(
             self, tr("delete_environment"), confirm_msg,

@@ -57,6 +57,7 @@ _ORPHANED_WORKERS = []
 
 
 from src.gui.projects_page import ProjectsPageMixin
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 
 
 class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMixin,
@@ -754,6 +755,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.env_table.horizontalHeader().setSectionResizeMode(7, QHeaderView.Fixed)
         self.env_table.setColumnWidth(7, 70)
         self.env_table.horizontalHeader().setStretchLastSection(False)
+        _fit_cols(self.env_table)  # B269: "Varsayilan" is wider than "Default"
         # Path column uses middle-elision so long Poetry/pipx paths stay readable:
         # both the drive letter at the start and the env name at the end remain
         # visible (full path is in the cell's tooltip).

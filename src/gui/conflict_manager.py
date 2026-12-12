@@ -21,6 +21,7 @@ import csv
 import json
 
 from src.utils.constants import CONFLICT_RULES, CONFLICT_RULES_ALIASES
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 
 _ENV_TYPES = ["venv", "uv", "poetry", "conda", "pipx", "hatch", "pdm", "pixi"]
 
@@ -206,6 +207,7 @@ class ConflictManagerDialog(QDialog):
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self._table.setAlternatingRowColors(True)
+        _fit_cols(self._table)  # B269
         root.addWidget(self._table, 1)
 
         # ── detail panel (Bayram, 2026-08-13: "basit ama bol secenekli" --
@@ -432,7 +434,7 @@ class ConflictManagerDialog(QDialog):
                 self._table.setItem(r, 1, QTableWidgetItem("—"))
                 self._table.setItem(r, 2, QTableWidgetItem("—"))
                 self._table.setItem(r, 3, QTableWidgetItem("—"))
-                self._table.setItem(r, 4, QTableWidgetItem("No known compatibility issues."))
+                self._table.setItem(r, 4, QTableWidgetItem(tr("st.no_known_issues")))
 
             if worst in ("error", "warning"):
                 bg = QColor(_SEVERITY_COLOR[worst][0])

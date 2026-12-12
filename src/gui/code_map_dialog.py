@@ -243,7 +243,7 @@ class CodeMapDialog(QDialog):
             tr("downloaded_to_press_read_to_map").format(folder=folder))
 
     def _browse(self):
-        d = QFileDialog.getExistingDirectory(self, "Folder to read")
+        d = QFileDialog.getExistingDirectory(self, tr("dlg.folder_to_read"))
         if not d:
             return
         label = f"{Path(d).name}  ({d})"
@@ -395,7 +395,7 @@ class CodeMapDialog(QDialog):
         if not self._cmap:
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, "Save Code Map", "CODE_MAP.md", "Markdown (*.md)")
+            self, tr("dlg.save_code_map"), "CODE_MAP.md", tr("flt.markdown"))
         if not path:
             return
         try:

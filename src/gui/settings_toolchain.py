@@ -700,17 +700,17 @@ class ToolchainMixin:
         # Name the two scopes the way the rest of the application does --
         # Environment / User (or System) -- rather than "this one" and "the
         # other one", which says nothing about what is being chosen.
-        _out_scope = ("System" if not self._tc_dir_is_writable(_other)
-                      else "User")
+        _out_scope = (tr("scope.system") if not self._tc_dir_is_writable(_other)
+                      else tr("scope.user"))
         _env_name = os.path.basename(_env_root.rstrip("/\\")) or "environment"
         box.setWindowTitle(tr("two_installations").format(tool=tool))
         box.setText(tr("is_installed_in_two_scopes_which").format(tool=tool, action=action))
-        box.setInformativeText(
-            f"Environment \u2014 {_env_name}:\n{_here}\n\n"
-            f"{_out_scope}-wide:\n{_other}")
-        _b_env = box.addButton(f"Environment ({_env_name})",
+        box.setInformativeText(tr("msg.two_scopes_detail").format(
+            env=_env_name, here=_here, scope=_out_scope, other=_other))
+        _b_env = box.addButton(tr("btn.env_scope").format(env=_env_name),
                                QMessageBox.AcceptRole)
-        _b_out = box.addButton(f"{_out_scope}-wide", QMessageBox.AcceptRole)
+        _b_out = box.addButton(tr("btn.scope_wide").format(scope=_out_scope),
+                               QMessageBox.AcceptRole)
         box.addButton(QMessageBox.Cancel)
         box.setDefaultButton(_b_env)
         box.exec()
@@ -1222,10 +1222,9 @@ class ToolchainMixin:
 
         note = getattr(self, "_tc_py_note", None)
         if note:
-            _msg = f"{_sys_count} Python installation(s) available."
+            _msg = tr("msg.n_python_installations").format(n=_sys_count)
             if _env_count:
-                _msg += (f"  \u2022  {_env_count} environment(s) \u2014 select one "
-                         f"to manage the tools installed inside it.")
+                _msg += tr("msg.n_environments_select").format(n=_env_count)
             note.setText(_msg)
 
         # Restore previous selection or use first

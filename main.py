@@ -721,6 +721,16 @@ def main():
         install_qt_message_filter()
         app.setApplicationName(APP_NAME)
 
+        # B268 / B264: Qt's own words -- the Yes and No that QMessageBox
+        # builds itself -- and the layout direction. Both follow the
+        # language and neither comes from tr(), so they are applied here,
+        # and from one function both launchers call (see apply_saved_language).
+        try:
+            from src.gui.qt_locale import apply_qt_locale
+            apply_qt_locale(app)
+        except Exception:
+            logger.warning("[i18n] Qt locale not applied", exc_info=True)
+
         # ── B155: Allow Ctrl+C / Ctrl+D to close VenvStudio when launched from
         # a terminal. Qt's event loop normally blocks Python's signal handling,
         # so we (a) wire SIGINT/SIGTERM to QApplication.quit and (b) wake the

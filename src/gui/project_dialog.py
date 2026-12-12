@@ -253,13 +253,13 @@ class NewProjectDialog(QDialog):
         self._git.setEnabled(_id in ("uv", "pdm"))
         self._git.setToolTip(
             "" if _id in ("uv", "pdm")
-            else f"{_id} does not offer a flag for this; it uses its own default.")
+            else tr("hint.no_flag_for_this").format(tool=_id))
         self._update_preview()
 
     def _browse(self):
         _start = self._location.text().strip() or os.path.expanduser("~")
         _picked = QFileDialog.getExistingDirectory(
-            self, "Where should the project folder be created?", _start)
+            self, tr("dlg.project_folder_where"), _start)
         if _picked:
             self._location.setText(_picked)
 

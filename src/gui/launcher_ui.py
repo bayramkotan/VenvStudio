@@ -1063,7 +1063,8 @@ class LauncherUIMixin:
                         btn.setVisible(False)
                         return
                 container.setVisible(_vis)
-                btn.setText("🔗 Links ∨" if _vis else "🔗 Links ›")
+                btn.setText("🔗 " + tr("links_2")
+                            + (" ∨" if _vis else " ›"))
             return _toggle
 
         _toggle_btn.clicked.connect(

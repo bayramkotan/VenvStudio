@@ -181,7 +181,7 @@ class PythonMixin:
         from src.utils.platform_utils import browse_start_dir
         import os
         current = self.jupyter_custom_path_label.text() or os.path.expanduser("~")
-        folder = QFileDialog.getExistingDirectory(self, "Select Jupyter Working Directory", browse_start_dir(current))
+        folder = QFileDialog.getExistingDirectory(self, tr("dlg.select_jupyter_dir"), browse_start_dir(current))
         if folder:
             self.jupyter_custom_path_label.setText(folder)
             self.jupyter_custom_path_label.setVisible(True)
@@ -305,7 +305,7 @@ class PythonMixin:
             if len(_dn_norm) >= 2 and _dn_norm[1] == ":":
                 _dn_norm = _dn_norm[0].upper() + _dn_norm[1:]
             self.python_table.setItem(row, 1, QTableWidgetItem(_dn_norm))
-            source_item = QTableWidgetItem("System Default")
+            source_item = QTableWidgetItem(tr("system_default"))
             source_item.setForeground(QColor(c['success']))
             self.python_table.setItem(row, 2, source_item)
             self.default_python_combo.addItem(tr("python_system_default").format(sys_version=sys_version), _dn_norm)
@@ -368,7 +368,7 @@ class PythonMixin:
             _is_this_python = (_os.path.normcase(norm_path).lower() == _this_exe)
 
             if _is_this_python and getattr(_sys, "frozen", False):
-                source_item = QTableWidgetItem("System")
+                source_item = QTableWidgetItem(tr("st.system"))
                 source_item.setForeground(QColor(c['success']))
             elif (
                 (_progfiles and _norm_lower.startswith(_progfiles)) or
@@ -379,7 +379,7 @@ class PythonMixin:
                 _norm_lower.startswith("/bin/") or
                 _norm_lower.startswith("/usr/bin/")
             ):
-                source_item = QTableWidgetItem("System")
+                source_item = QTableWidgetItem(tr("st.system"))
                 source_item.setForeground(QColor(c['success']))
             elif (
                 (_home and _norm_lower.startswith(_home)) or
@@ -389,10 +389,10 @@ class PythonMixin:
                 "/.pyenv/" in _norm_lower or
                 "/home/" in _norm_lower
             ):
-                source_item = QTableWidgetItem("User Install")
+                source_item = QTableWidgetItem(tr("st.user_install"))
                 source_item.setForeground(QColor(c['accent']))
             else:
-                source_item = QTableWidgetItem("Custom")
+                source_item = QTableWidgetItem(tr("custom"))
                 source_item.setForeground(QColor(c['fg_muted']))
 
             self.python_table.setItem(row, 2, source_item)
@@ -412,7 +412,7 @@ class PythonMixin:
             self.python_table.insertRow(row)
             self.python_table.setItem(row, 0, QTableWidgetItem(entry.get("version", "?")))
             self.python_table.setItem(row, 1, QTableWidgetItem(norm_path))
-            source_item = QTableWidgetItem("Custom")
+            source_item = QTableWidgetItem(tr("custom"))
             source_item.setForeground(QColor(c['accent']))
             self.python_table.setItem(row, 2, source_item)
             self.default_python_combo.addItem(
@@ -434,7 +434,7 @@ class PythonMixin:
                 self.python_table.insertRow(row)
                 self.python_table.setItem(row, 0, QTableWidgetItem(py["version"]))
                 self.python_table.setItem(row, 1, QTableWidgetItem(exe_path))
-                source_item = QTableWidgetItem("Downloaded")
+                source_item = QTableWidgetItem(tr("st.downloaded"))
                 source_item.setForeground(QColor(c['success']))
                 self.python_table.setItem(row, 2, source_item)
                 self.default_python_combo.addItem(
@@ -479,7 +479,7 @@ class PythonMixin:
             filter_str = "All Files (*)"
 
         filepath, _ = QFileDialog.getOpenFileName(
-            self, "Select Python Executable", "", filter_str
+            self, tr("dlg.select_python_executable"), "", filter_str
         )
         if not filepath:
             return
@@ -891,7 +891,7 @@ try {{
         """Browse for environment base directory."""
         from src.utils.platform_utils import browse_start_dir
         directory = QFileDialog.getExistingDirectory(
-            self, "Select Base Directory for Environments",
+            self, tr("dlg.select_base_dir"),
             browse_start_dir(self.venv_dir_input.text()),
         )
         if directory:

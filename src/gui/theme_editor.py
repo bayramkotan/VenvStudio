@@ -275,8 +275,8 @@ class ThemeEditorDialog(QDialog):
 
     def _export(self):
         _path, _ = QFileDialog.getSaveFileName(
-            self, "Export theme", "venvstudio-theme.json",
-            "Theme files (*.json)")
+            self, tr("dlg.export_theme"), "venvstudio-theme.json",
+            tr("flt.theme"))
         if not _path:
             return
         if not _path.lower().endswith(".json"):
@@ -294,7 +294,7 @@ class ThemeEditorDialog(QDialog):
 
     def _import(self):
         _path, _ = QFileDialog.getOpenFileName(
-            self, "Import theme", "", "Theme files (*.json)")
+            self, tr("dlg.import_theme"), "", tr("flt.theme"))
         if not _path:
             return
         try:

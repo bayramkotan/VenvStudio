@@ -31,6 +31,25 @@ def get_language() -> str:
     return _current_lang
 
 
+# Languages whose interface is laid out right to left (B264). Arabic is the
+# one VenvStudio ships today; the others are here so that adding them is a
+# dictionary file and a line in LANGUAGES, with nothing to remember about
+# the direction. Kurmanji Kurdish (ku) is written in the Latin alphabet and
+# is deliberately NOT on this list -- only Sorani (ckb) is right to left.
+RTL_LANGS = frozenset({"ar", "fa", "he", "ur", "ckb", "ps", "sd", "yi"})
+
+
+def is_rtl(lang_code: str = "") -> bool:
+    """True when the interface should be laid out right to left.
+
+    Qt mirrors layouts, alignment and scroll bars itself once the
+    application's layout direction is set; see src/gui/qt_locale.py. This
+    lives here, next to the language, so that code without Qt -- the tests,
+    the CLI -- can ask the same question.
+    """
+    return (lang_code or _current_lang) in RTL_LANGS
+
+
 TRANSLATIONS = {
     "en": _EN,
     "tr": _TR,

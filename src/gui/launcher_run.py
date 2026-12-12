@@ -341,19 +341,10 @@ class LauncherRunMixin:
 
             # Choose install mode
             if env_path:
-                msg = (
-                    f"{name} is not installed.\n\n"
-                    f"VenvStudio can install it portably into this environment:\n"
-                    f"  {env_path / 'apps' / icon_key}\n\n"
-                    f"No system-wide changes will be made.\n"
-                    f"Install {name} now?"
-                )
+                msg = tr("msg.app_not_installed_portable").format(
+                    name=name, path=env_path / "apps" / icon_key)
             else:
-                msg = (
-                    f"{name} is not installed.\n\n"
-                    f"VenvStudio can download and install it automatically.\n"
-                    f"Install {name} now?"
-                )
+                msg = tr("msg.app_not_installed_auto").format(name=name)
 
             reply = QMessageBox.question(
                 self, tr("install_3").format(name=name), msg,
@@ -691,7 +682,7 @@ class LauncherRunMixin:
 
         filepath, _ = QFileDialog.getOpenFileName(
             self, f"Select Python script for {app_def['name']}", "",
-            "Python Files (*.py);;All Files (*)"
+            tr("flt.python") + ";;" + tr("flt.all")
         )
         if not filepath:
             return
@@ -829,11 +820,8 @@ class LauncherRunMixin:
         box.setWindowTitle(tr("closed_immediately").format(app_name=app_name))
         box.setText(tr("started_and_then_exited_code").format(app_name=app_name, rc=rc))
         box.setInformativeText(
-            "This usually means the app itself failed, not VenvStudio. "
-            "Its output is below."
-            if output else
-            "It produced no output, so it failed before it could print "
-            "anything.")
+            tr("msg.app_failed_output_below") if output
+            else tr("msg.app_no_output"))
         _detail = f"Command:\n{cmd_str}\n"
         if output:
             # Tail only: a traceback ends with the useful line, and a chatty
@@ -967,9 +955,10 @@ class LauncherRunMixin:
                 except Exception:
                     pass
 
-            msg = f"{app_def['name']} is not installed in this environment.\n\nInstall '{app_def['package']}' now?"
+            msg = tr("msg.app_not_in_env_install").format(
+                name=app_def["name"], pkg=app_def["package"])
             if note:
-                msg += f"\n\nNote: {note}"
+                msg += "\n\n" + tr("msg.note_prefix").format(note=note)
 
             reply = QMessageBox.question(
                 self, app_def["name"], msg,
@@ -1511,41 +1500,24 @@ class LauncherRunMixin:
             except Exception:
                 pass
 
-            short_msg = f"Failed to install {app_def['package']}.\n\n"
+            short_msg = tr("msg.failed_to_install_pkg").format(
+                pkg=app_def["package"])
 
             if "No matching distribution" in message or "Could not find" in message:
-                short_msg += (
-                    f"No compatible version found for Python {py_ver_str}.\n\n"
-                    f"This package may not support your Python version yet.\n"
-                    f"Try creating an environment with Python 3.12 or 3.13."
-                )
+                short_msg += tr("msg.no_compatible_version").format(ver=py_ver_str)
             elif "error: subprocess-exited-with-error" in message or "build" in message.lower():
+                short_msg += tr("msg.build_dep_failed")
                 if platform == "windows":
-                    short_msg += (
-                        "A C/C++ build dependency failed to compile.\n\n"
-                        "Install Visual C++ Build Tools:\n"
-                        "https://visualstudio.microsoft.com/visual-cpp-build-tools/"
-                    )
+                    short_msg += tr("msg.install_vc_build_tools")
                 elif platform == "macos":
-                    short_msg += (
-                        "A C/C++ build dependency failed to compile.\n\n"
-                        "Install Xcode Command Line Tools:\n"
-                        "xcode-select --install"
-                    )
+                    short_msg += tr("msg.install_xcode_clt")
                 else:
-                    short_msg += (
-                        "A C/C++ build dependency failed to compile.\n\n"
-                        "Install build tools:\n"
-                        "sudo apt install build-essential python3-dev"
-                    )
+                    short_msg += tr("msg.install_build_essential")
                 if py_ver_str and tuple(int(x) for x in py_ver_str.split(".")[:2]) >= (3, 14):
-                    short_msg += (
-                        f"\n\n⚠️ Python {py_ver_str} is very new.\n"
-                        f"Many packages don't have pre-built wheels yet.\n"
-                        f"Consider using Python 3.12 or 3.13."
-                    )
+                    short_msg += "\n\n" + tr("msg.python_very_new").format(
+                        ver=py_ver_str)
             elif "Permission" in message:
-                short_msg += "Permission denied. Try running as administrator."
+                short_msg += tr("msg.permission_denied_admin")
             else:
                 lines = [l.strip() for l in message.strip().splitlines() if l.strip()]
                 tail = "\n".join(lines[-5:]) if len(lines) > 5 else "\n".join(lines)
@@ -1553,7 +1525,7 @@ class LauncherRunMixin:
 
             note = app_def.get("note", "")
             if note:
-                short_msg += f"\n\nNote: {note}"
+                short_msg += "\n\n" + tr("msg.note_prefix").format(note=note)
 
             QMessageBox.critical(self, tr("error"), short_msg)
 

@@ -22,7 +22,7 @@ class PackageExportMixin:
         if not self.pip_manager:
             return
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Requirements", "requirements.txt", "Text Files (*.txt)"
+            self, tr("dlg.export_requirements"), "requirements.txt", tr("flt.text")
         )
         if filepath:
             success, msg = self.pip_manager.export_requirements(Path(filepath))
@@ -110,7 +110,7 @@ COPY . .
 """
 
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Dockerfile", "Dockerfile", "All Files (*)"
+            self, tr("dlg.export_dockerfile"), "Dockerfile", tr("flt.all")
         )
         if filepath:
             # Also save requirements.txt alongside
@@ -164,7 +164,7 @@ COPY . .
 """
 
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export docker-compose.yml", "docker-compose.yml", "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_compose"), "docker-compose.yml", tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             base_dir = Path(filepath).parent
@@ -220,7 +220,7 @@ dev = [
 """
 
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export pyproject.toml", "pyproject.toml", "TOML Files (*.toml);;All Files (*)"
+            self, tr("dlg.export_pyproject"), "pyproject.toml", tr("flt.toml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -258,7 +258,7 @@ dependencies:
 """
 
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export environment.yml", "environment.yml", "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_environment_yml"), "environment.yml", tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -294,7 +294,7 @@ dependencies:
             QMessageBox.warning(self, tr("warning"), tr("no_environment_selected"))
             return
         filepath, _ = QFileDialog.getOpenFileName(
-            self, "Import Requirements", "", "Text Files (*.txt);;All Files (*)"
+            self, tr("dlg.import_requirements"), "", tr("flt.text") + ";;" + tr("flt.all")
         )
         if filepath:
             self._show_command_hint("Import Requirements", {

@@ -163,7 +163,8 @@ class AppearanceMixin:
 
         installed = is_tool_installed(tool_id)
         version = get_tool_version(tool_id) or ""
-        status_lbl = QLabel(f"\u2705 {version}" if installed else "\u274c Not installed")
+        status_lbl = QLabel("\u2705 " + version if installed
+                            else "\u274c " + tr("st.not_installed"))
         status_lbl.setStyleSheet(f"color: {self._c()['success'] if installed else self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
         status_lbl.setObjectName(f"status_{tool_id.replace('-','_')}")
         header.addWidget(status_lbl)
@@ -290,12 +291,15 @@ class AppearanceMixin:
         # two `pip show` subprocesses, ~200 ms each, per card.
         version = get_tool_version(tool_id) or ""
         installed = bool(version)
-        status_lbl = QLabel(f"✅ {version}" if installed else "❌ Not installed")
+        status_lbl = QLabel("✅ " + version if installed
+                            else "❌ " + tr("st.not_installed"))
         status_lbl.setStyleSheet(f"color: {self._c()['success'] if installed else self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
         header.addWidget(status_lbl)
         header.addStretch()
 
-        install_btn = QPushButton("⬇️ Install" if not installed else "🔄 Reinstall")
+        install_btn = QPushButton(
+            "⬇️ " + tr("install") if not installed
+            else "🔄 " + tr("btn.reinstall"))
         install_btn.setObjectName("secondary")
         install_btn
         install_btn.clicked.connect(lambda _, t=tool_id, sb=install_btn, sl=status_lbl: self._cli_install(t, sb, sl))
@@ -464,10 +468,12 @@ class AppearanceMixin:
         invalidate_tool_version_cache(tool_id)
         version = get_tool_version(tool_id) or ""
         installed = bool(version)
-        status_lbl.setText(f"✅ {version}" if installed else "❌ Not installed")
+        status_lbl.setText("✅ " + version if installed
+                           else "❌ " + tr("st.not_installed"))
         status_lbl.setStyleSheet(f"color: {self._c()['success'] if installed else self._c()['danger']}; font-size: {self._c()['fs_tiny']}px;")
         btn.setEnabled(True)
-        btn.setText("🔄 Reinstall" if installed else "⬇️ Install")
+        btn.setText("🔄 " + tr("btn.reinstall") if installed
+                    else "⬇️ " + tr("install"))
 
         # Auto-configure default theme right after a successful install of
         # oh-my-posh / starship. Without this the user had to manually click
@@ -544,14 +550,8 @@ class AppearanceMixin:
 
         terminal = detect_terminal()
         if terminal and terminal in supported_terminals():
-            prompt = (
-                f"Nerd Font '{family}' installed.\n\n"
-                f"Detected terminal: {terminal}\n\n"
-                f"Create a new terminal profile named 'VenvStudio Posh' "
-                f"with this font, so prompt icons render correctly?\n\n"
-                f"You can switch to this profile from your terminal's "
-                f"profile menu after creation."
-            )
+            prompt = tr("msg.nerd_font_profile_prompt").format(
+                family=family, terminal=terminal)
             reply = QMessageBox.question(self, tr("set_up_terminal_profile"), prompt,
                                          QMessageBox.Yes | QMessageBox.No,
                                          QMessageBox.Yes)
@@ -664,43 +664,42 @@ class AppearanceMixin:
             except Exception:
                 pass
 
-        pip_status = "✅ Working" if pip_runnable else "❌ Not working"
-        venv_status = "✅ Available" if venv_available else "❌ Not available"
-        path_status = "✅ Yes" if scripts_in_path else "⚠️ Not in current session"
+        pip_status = ("✅ " + tr("st.working") if pip_runnable
+                      else "❌ " + tr("st.not_working"))
+        venv_status = ("✅ " + tr("st.available") if venv_available
+                       else "❌ " + tr("st.not_available"))
+        path_status = ("✅ " + tr("st.yes") if scripts_in_path
+                       else "⚠️ " + tr("st.not_in_session"))
 
-        msg = (
-            f"Python: {version}\n"
-            f"Path:   {python_path}\n\n"
-            f"pip:              {pip_status}\n"
-            f"venv:            {venv_status}\n"
-            f"Scripts in PATH: {path_status}"
-        )
+        msg = tr("msg.python_check").format(
+            version=version, path=python_path,
+            pip=pip_status, venv=venv_status, scripts=path_status)
         if pip_runnable and pip_version_str:
             msg += "\n\n" + pip_version_str
 
         issues = []
         if not pip_runnable:
-            issues.append("pip is not working — python -m pip failed.")
+            issues.append(tr("msg.pip_not_working"))
         if not venv_available:
             if is_windows:
-                issues.append("venv module not available — try reinstalling Python with 'pip' option enabled.")
+                issues.append(tr("msg.venv_missing_windows"))
             else:
-                issues.append("venv module not available — install python3-venv:\n"
-                              "    Debian/Ubuntu: sudo apt install python3-venv\n"
-                              "    Arch: included in python package")
+                issues.append(tr("msg.venv_missing_unix"))
         if not scripts_in_path:
-            issues.append("Scripts folder not in current PATH — open a new terminal after Set Default.")
+            issues.append(tr("msg.scripts_not_in_path"))
 
         if issues:
-            msg += "\n\nIssues found:\n" + "\n".join("  * " + i for i in issues)
+            msg += ("\n\n" + tr("msg.issues_found") + "\n"
+                    + "\n".join("  * " + i for i in issues))
             fix_actions = []
             if not pip_runnable:
-                fix_actions.append("reinstall pip")
+                fix_actions.append(tr("msg.fix_reinstall_pip"))
             if not venv_available and not is_windows:
-                fix_actions.append("install python3-venv (requires sudo)")
+                fix_actions.append(tr("msg.fix_install_venv"))
 
             if fix_actions:
-                msg += "\n\nWould you like to fix now? (" + ", ".join(fix_actions) + ")"
+                msg += "\n\n" + tr("msg.would_you_like_to_fix").format(
+                    actions=", ".join(fix_actions))
                 reply = QMessageBox.question(self, tr("pip_venv_status"), msg, QMessageBox.Yes | QMessageBox.No)
                 if reply == QMessageBox.Yes:
                     if not pip_runnable:
@@ -1067,20 +1066,21 @@ class AppearanceMixin:
         self.terminal_combo.blockSignals(False)
 
         if not installed:
-            msg = "No supported terminals found on your system.\n\n"
+            msg = tr("msg.no_supported_terminals")
         else:
             names = ", ".join(l for l, _ in installed)
-            msg = f"Found: {names}\n\n"
+            msg = tr("msg.found_list").format(names=names)
 
         if not not_installed:
-            QMessageBox.information(self, tr("terminal_detection"), msg + "All supported terminals are installed.")
+            QMessageBox.information(self, tr("terminal_detection"),
+                                    msg + tr("msg.all_terminals_installed"))
             return
 
-        missing_names = "\n".join(f"  • {l}" for l, _, _ in not_installed)
+        missing_names = "\n".join("  • " + l for l, _, _ in not_installed)
         reply = QMessageBox.question(
             self, tr("terminal_detection"),
-            msg + f"Not installed:\n{missing_names}\n\n"
-            f"Install a terminal? (requires admin password)",
+            msg + tr("msg.not_installed_list").format(list=missing_names)
+            + tr("msg.install_a_terminal"),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:

@@ -110,11 +110,9 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
 
     is_env = _looks_like_python_env(p)
     if is_env:
-        headline = (f"A Python environment already exists at this path, but it "
-                    f"is not listed in VenvStudio.")
+        headline = tr("msg.env_exists_headline")
     else:
-        headline = (f"This folder already exists and does NOT look like a "
-                    f"Python environment. It contains {len(entries)} item(s).")
+        headline = tr("msg.folder_exists_headline").format(n=len(entries))
 
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Warning)
@@ -122,12 +120,11 @@ def _confirm_existing_path(parent, name: str, path) -> bool:
     box.setText(headline)
     # The full path goes here rather than in the inline status label, which
     # elides it -- the user has to see WHICH folder they are agreeing to lose.
-    box.setInformativeText(
-        f"Path:\n{p}\n\nDeleting is permanent and cannot be undone.")
-    box.setDetailedText("Contents:\n" + "\n".join(entries[:200]) +
+    box.setInformativeText(tr("msg.delete_path_warning").format(p=p))
+    box.setDetailedText(tr("msg.contents") + "\n" + "\n".join(entries[:200]) +
                         ("\n..." if len(entries) > 200 else ""))
-    delete_btn = box.addButton("Delete and recreate\u2026", QMessageBox.DestructiveRole)
-    cancel_btn = box.addButton("Cancel", QMessageBox.RejectRole)
+    delete_btn = box.addButton(tr("btn.delete_and_recreate"), QMessageBox.DestructiveRole)
+    cancel_btn = box.addButton(tr("cancel"), QMessageBox.RejectRole)
     box.setDefaultButton(cancel_btn)
     box.exec()
 
@@ -1196,7 +1193,7 @@ class EnvCreateDialog(QDialog):
         default folder."""
         from src.utils.platform_utils import browse_start_dir
         directory = QFileDialog.getExistingDirectory(
-            self, "Select Location for This Environment",
+            self, tr("dlg.select_env_location"),
             browse_start_dir(str(self.config.get_venv_base_dir())),
         )
         if directory:
@@ -1478,12 +1475,8 @@ class EnvCreateDialog(QDialog):
                     pass
 
             if not _tool_found:
-                _msg = (
-                    f"'{_tool_name}' is not installed on your system.\n\n"
-                    f"VenvStudio can try to install it automatically.\n"
-                    f"Manual install: {_tool_install}\n\n"
-                    f"Install '{_tool_name}' now?"
-                )
+                _msg = tr("msg.tool_not_installed").format(
+                    tool=_tool_name, cmd=_tool_install)
                 reply = QMessageBox.question(
                     self, tr("not_found_2").format(tool_name=_tool_name),
                     _msg,

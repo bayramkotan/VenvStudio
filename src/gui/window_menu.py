@@ -272,9 +272,7 @@ class WindowMenuMixin:
         _box.setText("\u2705  " + tr("is_ready").format(
             name=_os_pm.path.basename(_path)))
         _box.setInformativeText(
-            f"{_path}\n\n"
-            f"It is on the File \u2192 Recent Projects menu now.\n"
-            f"Open a terminal there to install its dependencies?")
+            tr("msg.project_created_detail").format(path=_path))
         _box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         _box.setDefaultButton(QMessageBox.Yes)
         _ask = _box.exec()

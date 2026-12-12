@@ -95,6 +95,21 @@ def _under_base(env_path, base_dir) -> bool:
     return _e.startswith(_b + _os.sep)
 
 
+def _envs_count(n: int) -> str:
+    """The "{n} env(s)" part of the summary strip, translated (B272).
+
+    The summary strip is built from f-strings in two places in this file,
+    and both said "env(s)" and "total" in English however the rest of the
+    window read -- which is one of the leftovers Bayram photographed.
+    """
+    return tr("lbl.n_envs").format(n=n)
+
+
+def _more_locations(n: int) -> str:
+    """The "+{n} more location(s)" chip, translated (B272)."""
+    return tr("lbl.n_more_locations").format(n=n)
+
+
 def _location_chips(other_envs, fmt_size, max_chips: int = 3):
     """Build one summary chip per distinct location, plus a tooltip line.
 
@@ -125,14 +140,14 @@ def _location_chips(other_envs, fmt_size, max_chips: int = 3):
     chips = []
     for disp, lst in items[:max_chips]:
         chips.append(f"\U0001f4cd {_shorten_location(disp)}  \u2022  "
-                     f"{len(lst)} env(s)  \u2022  {fmt_size(lst)}")
+                     f"{_envs_count(len(lst))}  \u2022  {fmt_size(lst)}")
     rest = items[max_chips:]
     if rest:
         rest_envs = [e for _d, l in rest for e in l]
-        chips.append(f"\U0001f4cd +{len(rest)} more location(s)  \u2022  "
-                     f"{len(rest_envs)} env(s)  \u2022  {fmt_size(rest_envs)}")
+        chips.append(f"\U0001f4cd {_more_locations(len(rest))}  \u2022  "
+                     f"{_envs_count(len(rest_envs))}  \u2022  {fmt_size(rest_envs)}")
 
-    tooltip_lines = [f"{disp}  \u2022  {len(lst)} env(s)  \u2022  {fmt_size(lst)}"
+    tooltip_lines = [f"{disp}  \u2022  {_envs_count(len(lst))}  \u2022  {fmt_size(lst)}"
                      for disp, lst in items]
     return chips, tooltip_lines
 
@@ -226,30 +241,30 @@ class EnvListMixin:
                 return "?"
 
             parts = [f"\U0001f4c2 {self.venv_manager.base_dir}  \u2022  "
-                     f"{len(_base_envs)} env(s)  \u2022  {_fmt_size(_base_envs)}"]
+                     f"{_envs_count(len(_base_envs))}  \u2022  {_fmt_size(_base_envs)}"]
             _loc_tooltip = []
             if _other_envs:
                 _chips, _loc_tooltip = _location_chips(_other_envs, _fmt_size)
                 parts.extend(_chips)
             if _poetry_envs:
-                parts.append(f"\U0001f4dc poetry  \u2022  {len(_poetry_envs)} "
-                             f"env(s)  \u2022  {_fmt_size(_poetry_envs)}")
+                parts.append(f"\U0001f4dc poetry  \u2022  {_envs_count(len(_poetry_envs))}"
+                             f"  \u2022  {_fmt_size(_poetry_envs)}")
             if _pipx_envs:
-                parts.append(f"\U0001f4e6 pipx  \u2022  {len(_pipx_envs)} "
-                             f"env(s)  \u2022  {_fmt_size(_pipx_envs)}")
+                parts.append(f"\U0001f4e6 pipx  \u2022  {_envs_count(len(_pipx_envs))}"
+                             f"  \u2022  {_fmt_size(_pipx_envs)}")
             if _hatch_envs:
-                parts.append(f"\U0001f3a9 hatch  \u2022  {len(_hatch_envs)} "
-                             f"env(s)  \u2022  {_fmt_size(_hatch_envs)}")
+                parts.append(f"\U0001f3a9 hatch  \u2022  {_envs_count(len(_hatch_envs))}"
+                             f"  \u2022  {_fmt_size(_hatch_envs)}")
             if _pdm_envs:
-                parts.append(f"\U0001f4e6 pdm  \u2022  {len(_pdm_envs)} "
-                             f"env(s)  \u2022  {_fmt_size(_pdm_envs)}")
+                parts.append(f"\U0001f4e6 pdm  \u2022  {_envs_count(len(_pdm_envs))}"
+                             f"  \u2022  {_fmt_size(_pdm_envs)}")
             if _pixi_envs:
-                parts.append(f"\U0001f986 pixi  \u2022  {len(_pixi_envs)} "
-                             f"env(s)  \u2022  {_fmt_size(_pixi_envs)}")
-            parts.append(f"\U0001f5c2 total  \u2022  {_fmt_size(envs)}")
+                parts.append(f"\U0001f986 pixi  \u2022  {_envs_count(len(_pixi_envs))}"
+                             f"  \u2022  {_fmt_size(_pixi_envs)}")
+            parts.append("\U0001f5c2 " + tr("lbl.total") + "  \u2022  " + _fmt_size(envs))
             self.info_label.setText("        ".join(parts))
             self.info_label.setToolTip(
-                "Environments outside the base directory:\n" + "\n".join(_loc_tooltip)
+                tr("hint.envs_outside_base") + "\n" + "\n".join(_loc_tooltip)
                 if _loc_tooltip else "")
         except Exception:
             pass
@@ -706,25 +721,25 @@ class EnvListMixin:
 
         parts = []
         _total_all = _fmt_size(envs)
-        parts.append(f"📂 {self.venv_manager.base_dir}  •  {len(_base_envs)} env(s)  •  {_fmt_size(_base_envs)}")
+        parts.append(f"📂 {self.venv_manager.base_dir}  •  {_envs_count(len(_base_envs))}  •  {_fmt_size(_base_envs)}")
         _loc_tooltip = []
         if _other_envs:
             _chips, _loc_tooltip = _location_chips(_other_envs, _fmt_size)
             parts.extend(_chips)
         if _poetry_envs:
-            parts.append(f"📜 poetry  •  {len(_poetry_envs)} env(s)  •  {_fmt_size(_poetry_envs)}")
+            parts.append(f"📜 poetry  •  {_envs_count(len(_poetry_envs))}  •  {_fmt_size(_poetry_envs)}")
         if _pipx_envs:
-            parts.append(f"📦 pipx  •  {len(_pipx_envs)} env(s)  •  {_fmt_size(_pipx_envs)}")
+            parts.append(f"📦 pipx  •  {_envs_count(len(_pipx_envs))}  •  {_fmt_size(_pipx_envs)}")
         if _hatch_envs:
-            parts.append(f"🎩 hatch  •  {len(_hatch_envs)} env(s)  •  {_fmt_size(_hatch_envs)}")
+            parts.append(f"🎩 hatch  •  {_envs_count(len(_hatch_envs))}  •  {_fmt_size(_hatch_envs)}")
         if _pdm_envs:
-            parts.append(f"📦 pdm  •  {len(_pdm_envs)} env(s)  •  {_fmt_size(_pdm_envs)}")
+            parts.append(f"📦 pdm  •  {_envs_count(len(_pdm_envs))}  •  {_fmt_size(_pdm_envs)}")
         if _pixi_envs:
-            parts.append(f"🦜 pixi  •  {len(_pixi_envs)} env(s)  •  {_fmt_size(_pixi_envs)}")
-        parts.append(f"🗂 total  •  {_total_all}")
+            parts.append(f"🦜 pixi  •  {_envs_count(len(_pixi_envs))}  •  {_fmt_size(_pixi_envs)}")
+        parts.append("🗂 " + tr("lbl.total") + "  •  " + _total_all)
         self.info_label.setText("        ".join(parts))
         self.info_label.setToolTip(
-            "Environments outside the base directory:\n" + "\n".join(_loc_tooltip)
+            tr("hint.envs_outside_base") + "\n" + "\n".join(_loc_tooltip)
             if _loc_tooltip else "")
 
         # Update package panel env dropdown

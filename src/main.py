@@ -170,6 +170,18 @@ def main():
         from src.utils.i18n import apply_saved_language
         apply_saved_language(config, log)
 
+        # B268 / B264: Qt's own standard buttons and the layout direction.
+        # Same reasoning as apply_saved_language -- one function, called by
+        # both launchers, so this file cannot drift from main.py again.
+        try:
+            from src.gui.qt_locale import apply_qt_locale
+            apply_qt_locale(app)
+        except Exception:
+            try:
+                log.warning("[i18n] Qt locale not applied", exc_info=True)
+            except Exception:
+                pass
+
         window = MainWindow()
         window.show()
 

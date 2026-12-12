@@ -325,6 +325,16 @@ class WindowThemeMixin:
             set_language(lang)
         except Exception:
             pass
+
+        # B268 / B264: Qt's own buttons and the layout direction follow the
+        # language too, and unlike the pages they do not need a restart --
+        # the translator is swapped and Qt re-reads them.
+        try:
+            from src.gui.qt_locale import apply_qt_locale
+            apply_qt_locale(None, lang)
+        except Exception:
+            self._log.warning("[i18n] Qt locale not applied", exc_info=True)
+
         _learn = getattr(self, "learn_page", None)
         if _learn is not None and hasattr(_learn, "reload_language"):
             try:

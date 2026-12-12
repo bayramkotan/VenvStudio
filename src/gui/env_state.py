@@ -404,12 +404,14 @@ class EnvStateMixin:
         if hasattr(self, "update_btn"):
             self.update_btn.setEnabled(is_pip_like)
             self.update_btn.setToolTip(
-                "" if is_pip_like else f"Not available for {env_type} environments"
+                "" if is_pip_like
+                else tr("hint.not_available_for_env").format(type=env_type)
             )
         if hasattr(self, "uninstall_btn"):
             self.uninstall_btn.setEnabled(is_pip_like)
             self.uninstall_btn.setToolTip(
-                "" if is_pip_like else f"Not available for {env_type} environments"
+                "" if is_pip_like
+                else tr("hint.not_available_for_env").format(type=env_type)
             )
 
         # Rebuild launcher grid — remove gaps from hidden cards
@@ -817,8 +819,8 @@ class EnvStateMixin:
             _is_project = bool(getattr(self, "_explicit_env_label", ""))
             if hasattr(self, "env_caption_label"):
                 self.env_caption_label.setText(
-                    "\U0001f5c2\ufe0f Project:" if _is_project
-                    else "\U0001f40d Environment:")
+                    "\U0001f5c2\ufe0f " + tr("lbl.project_caption") if _is_project
+                    else "\U0001f40d " + tr("environment"))
         except Exception:
             pass
 
@@ -1009,7 +1011,7 @@ class EnvStateMixin:
 
         # Show loading state immediately
         self.packages_table.setRowCount(1)
-        loading_item = QTableWidgetItem("Loading...")
+        loading_item = QTableWidgetItem(tr("loading"))
         loading_item.setFlags(loading_item.flags() & ~Qt.ItemIsEditable)
         self.packages_table.setItem(0, 0, loading_item)
         self.packages_table.setItem(0, 1, QTableWidgetItem(""))

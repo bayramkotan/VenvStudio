@@ -12,6 +12,7 @@ from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.constants import APP_NAME, APP_VERSION
 from src.utils.i18n import tr
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 import os, subprocess, shutil
 from pathlib import Path
 
@@ -91,6 +92,10 @@ class EditorsMixin:
         self._ed_table.setColumnWidth(4, 120)
         hdr.setSectionResizeMode(5, QHeaderView.Fixed)
         self._ed_table.setColumnWidth(5, 120)
+        # B269: "Set Default" fits 140, "Varsayilan Yap" does not, and a
+        # button in a cell is clipped by the COLUMN rather than by its own
+        # minimum width -- which is why fit_button_width did not save it.
+        _fit_cols(self._ed_table)
         self._ed_table.verticalHeader().setVisible(False)
         self._ed_table.verticalHeader().setDefaultSectionSize(42)
         self._ed_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -193,19 +198,19 @@ class EditorsMixin:
                 def_btn.setMinimumWidth(124)
                 def_btn.setEnabled(ed.installed)
                 def_btn.setToolTip(
-                    f"Open files with {ed.name} from now on"
+                    tr("hint.open_files_with").format(name=ed.name)
                     if ed.installed else
-                    f"{ed.name} is not installed")
+                    tr("hint.not_installed_name").format(name=ed.name))
                 def_btn.clicked.connect(
                     lambda _=None, e=ed: self._set_default_editor(e))
                 self._ed_table.setCellWidget(row, 1, def_btn)
 
             # Col 2: installed / not-found badge
             if ed.installed:
-                status_item = QTableWidgetItem("● Installed")
+                status_item = QTableWidgetItem("● " + tr("st.installed"))
                 status_item.setForeground(QColor("#a6e3a1"))  # green
             else:
-                status_item = QTableWidgetItem("○ Not found")
+                status_item = QTableWidgetItem("○ " + tr("st.not_found"))
                 status_item.setForeground(QColor("#6c7086"))  # dim
             status_item.setTextAlignment(Qt.AlignCenter)
             self._ed_table.setItem(row, 2, status_item)
@@ -217,7 +222,7 @@ class EditorsMixin:
                 path_item.setForeground(QColor(c["accent"]))
             else:
                 path_item = QTableWidgetItem(
-                    "(not registered)" if ed.installed else ""
+                    tr("st.not_registered") if ed.installed else ""
                 )
                 path_item.setForeground(QColor(c["fg_muted"]))
             self._ed_table.setItem(row, 3, path_item)
@@ -228,7 +233,7 @@ class EditorsMixin:
             reg_btn.setMinimumWidth(110)
             reg_btn.setToolTip(
                 ed.note if ed.note else
-                f"Register VenvStudio's venv directory with {ed.name}."
+                tr("hint.register_venv_dir_with").format(name=ed.name)
             )
             reg_btn.clicked.connect(lambda _=None, e=ed: self._register_editor(e))
             self._ed_table.setCellWidget(row, 4, reg_btn)
@@ -240,6 +245,10 @@ class EditorsMixin:
             unreg_btn.setMinimumWidth(110)
             unreg_btn.clicked.connect(lambda _=None, e=ed: self._unregister_editor(e))
             self._ed_table.setCellWidget(row, 5, unreg_btn)
+
+        # The buttons exist only now, so the columns are measured again --
+        # this is the pass that caught "initimi kaldir" (B269).
+        _fit_cols(self._ed_table)
 
     def _register_editor(self, editor):
         """Register with one editor."""

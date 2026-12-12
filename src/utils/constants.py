@@ -3,7 +3,7 @@ VenvStudio - Constants and Popular Package Catalog
 """
 
 APP_NAME = "VenvStudio"
-APP_VERSION = "1.6.127"
+APP_VERSION = "1.6.128"
 
 # ─── Environment cache schema ───────────────────────────────────────────────
 # B213. env_cache.json used to be deleted whenever APP_VERSION changed, so

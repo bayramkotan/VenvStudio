@@ -220,12 +220,8 @@ class EnvCreateMixin:
                     pass
 
             if not _tool_found:
-                _msg = (
-                    f"'{_tool_name}' is not installed on your system.\n\n"
-                    f"VenvStudio can try to install it automatically.\n"
-                    f"Manual install: {_tool_install}\n\n"
-                    f"Install '{_tool_name}' now?"
-                )
+                _msg = tr("msg.tool_not_installed").format(
+                    tool=_tool_name, cmd=_tool_install)
                 reply = QMessageBox.question(
                     self, tr("not_found_2").format(tool_name=_tool_name),
                     _msg,

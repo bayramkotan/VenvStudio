@@ -18,6 +18,7 @@ from src.utils.i18n import tr
 from PySide6.QtCore import Qt, QThread, Signal
 
 from src.utils.logger import get_logger
+from src.utils.platform_utils import fit_table_columns as _fit_cols
 
 _log = get_logger(__name__)
 
@@ -121,6 +122,7 @@ class JupyterServersDialog(QDialog):
         self.table.setColumnWidth(1, 70)
         self.table.setColumnWidth(3, 70)
         self.table.setColumnWidth(5, 80)
+        _fit_cols(self.table)  # B269
         self.table.itemSelectionChanged.connect(self._update_buttons)
         self.table.itemDoubleClicked.connect(lambda *_: self._open())
         root.addWidget(self.table, 1)
@@ -261,10 +263,11 @@ class JupyterServersDialog(QDialog):
         _live = sum(1 for _x in (self._servers or []) if _x.get("alive"))
         self.stop_all_btn.setEnabled(_live > 1)
         self.stop_all_btn.setText(
-            f"\u23f9  Stop all ({_live})" if _live > 1 else "\u23f9  Stop all")
+            "\u23f9  " + (tr("btn.stop_all_n").format(n=_live) if _live > 1
+                          else tr("stop_all")))
         self.forget_all_btn.setText(
-            f"\U0001f9f9  Clear all stale ({_dead})" if _dead > 1
-            else "\U0001f9f9  Clear all stale")
+            "\U0001f9f9  " + (tr("btn.clear_all_stale_n").format(n=_dead) if _dead > 1
+                              else tr("clear_all_stale")))
 
     def _open(self):
         s = self._selected()
@@ -294,7 +297,8 @@ class JupyterServersDialog(QDialog):
 
     def _stop_finished(self, ok, msg):
         self.status.setText(
-            f"Server {msg}." if ok else f"Could not stop it: {msg}")
+            tr("msg.server_stopped").format(msg=msg) if ok
+            else tr("msg.could_not_stop_it").format(msg=msg))
         self._start_scan()
 
     def _forget(self):
@@ -319,16 +323,14 @@ class JupyterServersDialog(QDialog):
         if not _live:
             return
         _kern = sum(int(s.get("kernels") or 0) for s in _live)
-        _msg = (f"Stop {len(_live)} running server(s)?\n\n")
+        _msg = tr("msg.stop_n_servers").format(n=len(_live))
         if _kern:
-            _msg += (f"{_kern} kernel(s) are running on them. Stopping the "
-                     f"servers stops those too, and anything not saved in "
-                     f"those notebooks is lost.\n\n")
-        _msg += "Serving:\n" + "\n".join(
+            _msg += tr("msg.n_kernels_running").format(n=_kern)
+        _msg += tr("msg.serving") + "\n" + "\n".join(
             f"  \u2022  port {s.get('port')} \u2014 {s.get('root_dir', '')}"
             for s in _live[:8])
         if len(_live) > 8:
-            _msg += f"\n  \u2026 and {len(_live) - 8} more"
+            _msg += "\n  " + tr("msg.and_n_more").format(n=len(_live) - 8)
         if QMessageBox.question(self, tr("stop_all_servers"), _msg,
                                 QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return

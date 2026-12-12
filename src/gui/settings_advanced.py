@@ -134,8 +134,8 @@ class AdvancedMixin:
         """Export settings to a JSON file."""
         import json
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export Settings", "venvstudio_settings.json",
-            "JSON Files (*.json);;All Files (*)"
+            self, tr("dlg.export_settings"), "venvstudio_settings.json",
+            tr("flt.json") + ";;" + tr("flt.all")
         )
         if not filepath:
             return
@@ -154,8 +154,8 @@ class AdvancedMixin:
         """Import settings from a JSON file."""
         import json
         filepath, _ = QFileDialog.getOpenFileName(
-            self, "Import Settings", "",
-            "JSON Files (*.json);;All Files (*)"
+            self, tr("dlg.import_settings"), "",
+            tr("flt.json") + ";;" + tr("flt.all")
         )
         if not filepath:
             return
@@ -227,7 +227,7 @@ class AdvancedMixin:
         if not freeze:
             return
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export requirements.txt", "requirements.txt", "Text Files (*.txt)"
+            self, tr("dlg.export_requirements_txt"), "requirements.txt", tr("flt.text")
         )
         if filepath:
             try:
@@ -248,7 +248,7 @@ class AdvancedMixin:
             f"RUN pip install --no-cache-dir -r requirements.txt\n\n"
             f"COPY . .\n# CMD [\"python\", \"main.py\"]\n"
         )
-        filepath, _ = QFileDialog.getSaveFileName(self, "Export Dockerfile", "Dockerfile", "All Files (*)")
+        filepath, _ = QFileDialog.getSaveFileName(self, tr("dlg.export_dockerfile"), "Dockerfile", tr("flt.all"))
         if filepath:
             req_path = Path(filepath).parent / "requirements.txt"
             try:
@@ -274,7 +274,7 @@ class AdvancedMixin:
             f"COPY . .\n"
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export docker-compose.yml", "docker-compose.yml", "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_compose"), "docker-compose.yml", tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             base = Path(filepath).parent
@@ -302,7 +302,7 @@ class AdvancedMixin:
             f'requires-python = ">={py_ver}"\ndependencies = [\n{deps}\n]\n'
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export pyproject.toml", "pyproject.toml", "TOML Files (*.toml);;All Files (*)"
+            self, tr("dlg.export_pyproject"), "pyproject.toml", tr("flt.toml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -323,7 +323,7 @@ class AdvancedMixin:
             f"dependencies:\n  - python={py_ver}\n  - pip\n  - pip:\n{pip_deps}\n"
         )
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "Export environment.yml", "environment.yml", "YAML Files (*.yml);;All Files (*)"
+            self, tr("dlg.export_environment_yml"), "environment.yml", tr("flt.yaml") + ";;" + tr("flt.all")
         )
         if filepath:
             try:
@@ -558,7 +558,9 @@ class AdvancedMixin:
 
         # Status row
         ver = get_terminal_version(terminal_id)
-        status_lbl = QLabel(f"✅ Installed: {ver}" if ver else "❌ Not installed")
+        status_lbl = QLabel(
+            "✅ " + tr("st.installed_version").format(ver=ver) if ver
+            else "❌ " + tr("st.not_installed"))
         status_lbl.setStyleSheet(f"color: {'#a6e3a1' if ver else '#f38ba8'}; font-size: {c['fs_tiny']}px;")
         layout.addWidget(status_lbl)
 
@@ -737,7 +739,7 @@ class AdvancedMixin:
         # is not there, which looks exactly like the setting being ignored.
         from src.utils.platform_utils import browse_start_dir
         path = QFileDialog.getExistingDirectory(
-            self, "Select Shared Cache Directory",
+            self, tr("dlg.select_shared_cache_dir"),
             browse_start_dir(self.shared_cache_input.text()),
         )
         if path:

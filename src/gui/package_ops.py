@@ -1664,6 +1664,19 @@ class PackageOpsMixin:
         if reply != QMessageBox.Yes:
             return
 
+        # B32: the removal half of the Conflict Manager. Asked AFTER the
+        # count is confirmed and before anything is run, so the dialog only
+        # appears when the environment really would be left broken.
+        try:
+            from src.gui.conflict_manager import confirm_removal
+            if not confirm_removal(
+                    self, packages,
+                    getattr(self.pip_manager, "python_exe", ""),
+                    getattr(self, "_current_env_type", "venv")):
+                return
+        except Exception:
+            pass
+
         _env_name = ""
         if self.pip_manager and getattr(self.pip_manager, "venv_path", None):
             _env_name = self.pip_manager.venv_path.name

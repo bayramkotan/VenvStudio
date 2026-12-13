@@ -650,26 +650,61 @@ class LauncherRunMixin:
                 tr("could_not_install_automatically_please_install").format(name=name, message=message) + "\n"
             )
 
-    def _get_orange3_packages(self, python_exe) -> list:
-        """Return the right Orange3 packages based on Python version.
-        Orange3 requires PyQt5 + PyQtWebEngine (uses AnyQt, does not support PySide6).
-        chardet<4.0 required for Orange.data.io_util compatibility.
+    def _env_python_version_string(self, python_exe) -> str:
+        """"3.14.6" for the environment's own interpreter, or "".
+
+        One probe, one place. This ran three times in this file -- once for
+        the min/max gate, once inside _get_orange3_packages and once more
+        in the shortcut path -- each with its own way of reading the output,
+        and each spawning a process to learn the same fact.
         """
+        if not python_exe:
+            return ""
         try:
             from src.utils.platform_utils import subprocess_args
-            result = subprocess.run(
+            _res = subprocess.run(
                 [str(python_exe), "--version"],
-                **subprocess_args(capture_output=True, text=True, timeout=5)
-            )
-            ver_str = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
-            ver_parts = tuple(int(x) for x in ver_str.split(".")[:2])
+                **subprocess_args(capture_output=True, text=True, timeout=5))
+            _out = (_res.stdout or "").strip() or (_res.stderr or "").strip()
+            return _out.replace("Python ", "").strip()
+        except Exception:
+            return ""
+
+    def _get_orange3_packages(self, python_exe) -> list:
+        """Return the right Orange3 packages based on Python version.
+
+        Orange3 needs PyQt5 + PyQtWebEngine: it is built on AnyQt and does
+        not work with PySide6, so this is the one place in VenvStudio that
+        installs PyQt5 on purpose.
+
+        B263, re-measured 2026-12-13 on a clean Python 3.14.6 environment:
+
+        * The `chardet<4.0` pin is GONE. It was added for
+          Orange.data.io_util, and orange3 3.41 asks for `chardet>=3.0.2`
+          with no upper bound of its own. Tested with chardet 7.7.0:
+          io_util imports and `Table("iris")` loads. The pin was not
+          merely unnecessary -- it DOWNGRADED whatever chardet the user's
+          environment already had, for every other package in it.
+
+        * orange3 is no longer capped. 3.41 publishes wheels through
+          Python 3.15 and the canvas ran for 90 s on 3.14.6 with no sign
+          of the orange-canvas-core 0.2.9 registry crash; 0.2.10 fixed it.
+
+        The `<=3.36.2` floor for Python 3.9 and older stays: later Orange
+        releases require 3.10+, and there pip would have nothing to offer.
+        """
+        try:
+            ver_parts = tuple(
+                int(x) for x in
+                self._env_python_version_string(python_exe).split(".")[:2])
+            if len(ver_parts) < 2:
+                raise ValueError(ver_parts)
         except Exception:
             ver_parts = (3, 11)  # safe default
 
         if ver_parts <= (3, 9):
-            return ["PyQt5", "PyQtWebEngine", "chardet<4.0", "orange3<=3.36.2"]
-        else:
-            return ["PyQt5", "PyQtWebEngine", "chardet<4.0", "orange3"]
+            return ["PyQt5", "PyQtWebEngine", "orange3<=3.36.2"]
+        return ["PyQt5", "PyQtWebEngine", "orange3"]
 
     def _launch_script(self, app_def: dict):
         """Let user pick a .py file and run it with the selected framework."""
@@ -925,24 +960,38 @@ class LauncherRunMixin:
             min_py = app_def.get("min_python")
             max_py = app_def.get("max_python")
             note = app_def.get("note", "")
+            # The environment's Python, as a string, for whoever needs it
+            # below. Set here so that the conflict check can read it whether
+            # or not this app declares a version range at all.
+            ver_str = self._env_python_version_string(python_exe)
             if min_py or max_py:
                 try:
-                    from src.utils.platform_utils import subprocess_args
-                    result = subprocess.run(
-                        [str(python_exe), "--version"],
-                        **subprocess_args(capture_output=True, text=True, timeout=5)
-                    )
-                    ver_str = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
                     ver_parts = tuple(int(x) for x in ver_str.split(".")[:2])
 
                     if min_py:
                         min_parts = tuple(int(x) for x in min_py.split(".")[:2])
                         if ver_parts < min_parts:
-                            QMessageBox.warning(
+                            # B274: this used to `return`, and the card for
+                            # the very same app said the opposite -- "the
+                            # latest version needs Python X, pip will use an
+                            # older one". One decision, two files, two
+                            # answers: the card invited the click and the
+                            # install refused it.
+                            #
+                            # The card is the one that is right. min_python
+                            # here is the floor of the CURRENT release, not
+                            # of the package: `pip install ipython` on 3.10
+                            # installs IPython 8.x and the app runs. So ask,
+                            # and let the person decide.
+                            _reply = QMessageBox.question(
                                 self, app_def["name"],
-                                tr("requires_python_this_environment_uses_python").format(p0=app_def['name'], min_py=min_py, ver_str=ver_str, p3=min_py)
+                                tr("msg.app_older_release_install_anyway").format(
+                                    name=app_def["name"], min_py=min_py,
+                                    ver=ver_str),
+                                QMessageBox.Yes | QMessageBox.No,
                             )
-                            return
+                            if _reply != QMessageBox.Yes:
+                                return
 
                     if max_py:
                         max_parts = tuple(int(x) for x in max_py.split(".")[:2])
@@ -955,10 +1004,36 @@ class LauncherRunMixin:
                 except Exception:
                     pass
 
+            # What will actually be installed, worked out BEFORE the question
+            # rather than after it, because the conflict check below needs
+            # the real list: Orange is three packages, not one, and PyQt5 is
+            # the one with rules attached.
+            pkgs_to_install = app_def.get("install_packages", [app_def["package"]])
+            if app_def["package"] == "orange3":
+                pkgs_to_install = self._get_orange3_packages(python_exe)
+
             msg = tr("msg.app_not_in_env_install").format(
                 name=app_def["name"], pkg=app_def["package"])
             if note:
                 msg += "\n\n" + tr("msg.note_prefix").format(note=note)
+
+            # B32: the launcher was the install path that went around the
+            # Conflict Manager. It had its own min/max check on the app's own
+            # fields and never consulted CONFLICT_RULES at all, so a launcher
+            # install of Orange said nothing about PyQt5 while the same
+            # install from the Packages tab did. One source now, and the
+            # findings go in the same dialog that asks the question -- a
+            # second dialog afterwards is a second click for the same answer.
+            try:
+                from src.core.conflict_resolver import check_static as _cs
+                _pre = _cs(pkgs_to_install,
+                           python_version=ver_str,
+                           env_type=getattr(self, "_current_env_type", "venv"))
+                _pre_text = _pre.summary()
+                if _pre_text:
+                    msg += "\n\n" + _pre_text
+            except Exception:
+                pass
 
             reply = QMessageBox.question(
                 self, app_def["name"], msg,
@@ -966,12 +1041,6 @@ class LauncherRunMixin:
             )
             if reply != QMessageBox.Yes:
                 return
-            # Install it — determine packages to install
-            pkgs_to_install = app_def.get("install_packages", [app_def["package"]])
-
-            # Dynamic package resolution for Orange3 based on Python version
-            if app_def["package"] == "orange3":
-                pkgs_to_install = self._get_orange3_packages(python_exe)
             self._set_busy(True)
             self.status_label.setText(tr("installing_4").format(p0=', '.join(pkgs_to_install)))
             # Log launcher-driven installs like Packages-tab installs do.
@@ -1487,16 +1556,14 @@ class LauncherRunMixin:
             from src.utils.platform_utils import get_platform
             platform = get_platform()
 
-            # Detect Python version for better error messages
+            # Detect Python version for better error messages. Third copy
+            # of the same probe in this file until B50/B263; one helper now,
+            # so a change to how the output is parsed cannot fix two of the
+            # three call sites and leave the other reading "Python 3.14.6".
             py_ver_str = ""
             try:
-                python_exe = get_python_executable(self.pip_manager.venv_path)
-                from src.utils.platform_utils import subprocess_args
-                result = subprocess.run(
-                    [str(python_exe), "--version"],
-                    **subprocess_args(capture_output=True, text=True, timeout=5)
-                )
-                py_ver_str = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
+                py_ver_str = self._env_python_version_string(
+                    get_python_executable(self.pip_manager.venv_path))
             except Exception:
                 pass
 
@@ -1564,6 +1631,19 @@ class LauncherRunMixin:
         )
         if reply != QMessageBox.Yes:
             return
+
+        # B32: third removal path. This one matters most of the three --
+        # removing Orange takes PyQt5 and PyQtWebEngine with it, and
+        # anything else in the environment that was using them.
+        try:
+            from src.gui.conflict_manager import confirm_removal
+            if not confirm_removal(
+                    self, pkgs_to_remove,
+                    getattr(self.pip_manager, "python_exe", ""),
+                    getattr(self, "_current_env_type", "venv")):
+                return
+        except Exception:
+            pass
 
         # Log launcher-driven uninstalls too.
         _et2 = getattr(self, "_current_env_type", "venv")

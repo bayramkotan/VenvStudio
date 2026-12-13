@@ -35,6 +35,8 @@ table of things pip will not tell you (that PyQt5 has no 3.13 wheel, that
 Orange3 cannot live in a pipx environment).
 """
 
+import re
+
 
 # ── Name handling ──────────────────────────────────────────────────────────
 
@@ -263,8 +265,29 @@ def check_static(packages, python_version: str = "",
                              for _e in (_rule.get("blocked_envs") or [])]:
             _hits.append(f"cannot be installed into a {_env} environment")
 
-        if not _hits:
+        # B263: the CURRENT release needs a newer Python than min_python.
+        # This is not a failure -- pip quietly resolves to an older release
+        # and the install succeeds -- and that silence is the problem: the
+        # user asks for pandas and gets a two-year-old pandas with no word
+        # said. Measured on the table: 72 of 218 rules sat in this state,
+        # because a package raising its floor leaves the rule untouched.
+        #
+        # It can never block, whatever the rule's severity says. A rule
+        # marked "error" that fires on nothing but this would otherwise
+        # stop an install that works.
+        _soft = []
+        _latest = _py_tuple(_rule.get("latest_python"))
+        if _py and _latest and _py < _latest and not (_min and _py < _min):
+            _soft.append(
+                f"the current release needs Python {_rule['latest_python']}; "
+                f"on {python_version} pip will install an older version "
+                f"of {_name} instead")
+
+        if not _hits and not _soft:
             continue
+
+        # Severity follows what actually fired, not the rule's label.
+        _sev = (_rule.get("severity") or "warning") if _hits else "warning"
 
         _finding = {
             "name": _name,
@@ -272,10 +295,13 @@ def check_static(packages, python_version: str = "",
             # `note` is what the table says about the package in general.
             # They are often different things -- see summary().
             "note": _note,
-            "reasons": _hits,
-            "severity": _rule.get("severity") or "warning",
+            "reasons": _hits + _soft,
+            "severity": _sev,
             "category": _rule.get("category") or "",
-            "alternative": _rule.get("alternative") or "",
+            # Only offered when something really is wrong with this package
+            # here. "Use torch instead" is bad advice when the one finding
+            # is that pip would pick an older TensorFlow.
+            "alternative": (_rule.get("alternative") or "") if _hits else "",
         }
         if _finding["severity"] == "error":
             _rep.blocks.append(_finding)
@@ -355,4 +381,142 @@ def check_compatibility(packages, python_version: str = "", env_type: str = "",
     _rep.dynamic = _dyn.dynamic
     _rep.builds = _dyn.builds
     _rep.resolve_error = _dyn.resolve_error
+    return _rep
+
+
+# ── Layer 3: what breaks if this is REMOVED ────────────────────────────────
+#
+# B32, and the half of the Conflict Manager that has never existed. Every
+# layer above answers "will this install work". Nothing answered "what did
+# I just break", and pip will not say either: `pip uninstall numpy` removes
+# numpy and leaves pandas, scikit-learn and matplotlib sitting in the
+# environment, importing a package that is gone. The failure arrives later,
+# in the user's own code, with nothing to connect it to the uninstall.
+#
+# The answer is in the environment already -- every installed distribution
+# records what it requires -- so this needs no network and no table. It only
+# needs to be read, which is what nobody was doing.
+
+def _canon(name: str) -> str:
+    """PEP 503 normalisation: runs of -, _ and . collapse to one -."""
+    return re.sub(r"[-_.]+", "-", str(name or "").strip()).lower()
+
+
+# Asked for by name rather than guessed: a `requires` line can carry an
+# environment marker ("; python_version < '3.11'") or an extra marker
+# ("; extra == 'dev'"). An extra is optional by definition -- the user did
+# not necessarily ask for it -- so those are skipped; anything else counts.
+_REQ_SCRIPT = r"""
+import json, re
+try:
+    import importlib.metadata as md
+except Exception:
+    import importlib_metadata as md
+
+def canon(n):
+    return re.sub(r"[-_.]+", "-", (n or "").strip()).lower()
+
+out = {}
+for dist in md.distributions():
+    try:
+        name = (dist.metadata.get("Name") or "").strip()
+    except Exception:
+        name = ""
+    if not name:
+        continue
+    needs = []
+    for raw in (dist.requires or []):
+        spec = str(raw)
+        if ";" in spec:
+            head, marker = spec.split(";", 1)
+            if "extra" in marker and "==" in marker:
+                continue
+        else:
+            head = spec
+        m = re.match(r"\s*([A-Za-z0-9._-]+)", head)
+        if m:
+            needs.append(canon(m.group(1)))
+    out[canon(name)] = sorted(set(needs))
+print(json.dumps(out))
+"""
+
+
+def installed_requirements(python_exe, timeout: float = 30.0):
+    """{distribution: [what it requires]} as the ENVIRONMENT records it.
+
+    Read from the target interpreter, not from this one: VenvStudio's own
+    site-packages has nothing to do with the environment being edited, and
+    answering from the wrong one is the mistake this function exists to
+    avoid.
+
+    Returns {} when it cannot be read -- a missing answer must not be
+    mistaken for "nothing depends on it".
+    """
+    if not python_exe:
+        return {}
+    try:
+        import json as _json
+        import subprocess as _sp
+        from src.utils.platform_utils import subprocess_args
+        _res = _sp.run([str(python_exe), "-c", _REQ_SCRIPT],
+                       **subprocess_args(capture_output=True, text=True,
+                                         timeout=timeout))
+        if _res.returncode != 0 or not (_res.stdout or "").strip():
+            return {}
+        _data = _json.loads(_res.stdout.strip().splitlines()[-1])
+        return _data if isinstance(_data, dict) else {}
+    except Exception:
+        return {}
+
+
+def dependents_of(packages, requirements) -> dict:
+    """{package being removed: [installed packages that require it]}.
+
+    Only direct dependents. A transitive chain is reported through its own
+    link -- removing numpy names pandas, and removing pandas names whatever
+    needs pandas -- because naming the whole closure turns one honest
+    sentence into a wall nobody reads.
+    """
+    # normalise() first so that a pinned spec -- "numpy==2.0", "torch[cuda]"
+    # -- is matched by its project name and not by the whole string.
+    _want = {_canon(normalise(_p)): str(_p).strip()
+             for _p in (packages or []) if str(_p).strip()}
+    _removing = set(_want)
+    _out = {}
+    for _dist, _needs in (requirements or {}).items():
+        if _dist in _removing:
+            continue            # going away as well, so it is not a victim
+        for _need in _needs or []:
+            if _need in _removing:
+                _out.setdefault(_want[_need], []).append(_dist)
+    return {_k: sorted(_v) for _k, _v in _out.items()}
+
+
+def check_removal(packages, python_exe="", timeout: float = 30.0):
+    """What this uninstall would break. A ConflictReport, like the others.
+
+    Always a warning, never a block: it is the user's environment and they
+    may well mean it. The point is that they are told, which is new.
+    """
+    _rep = ConflictReport()
+    _reqs = installed_requirements(python_exe, timeout=timeout)
+    if not _reqs:
+        _rep.dynamic = None
+        return _rep
+    _rep.dynamic = True
+
+    for _pkg, _dependents in sorted(dependents_of(packages, _reqs).items()):
+        _shown = ", ".join(_dependents[:8])
+        if len(_dependents) > 8:
+            _shown += f" (+{len(_dependents) - 8} more)"
+        _rep.warnings.append({
+            "name": _pkg,
+            "note": "",
+            "reasons": [f"{len(_dependents)} installed package(s) require it: "
+                        f"{_shown}"],
+            "severity": "warning",
+            "category": "",
+            "alternative": "",
+            "dependents": _dependents,
+        })
     return _rep

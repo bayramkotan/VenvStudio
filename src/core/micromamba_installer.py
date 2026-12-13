@@ -347,6 +347,34 @@ DEFAULT_CONDA_MIRRORS = [
 ]
 
 
+# B38 (Bayram, 2026-08-30): "Kanal yonetimi -- conda kanallarini ekle /
+# kaldir / sirala." The mirror list below answers a different question:
+# a mirror is another copy of conda-forge, a CHANNEL is another repository
+# with other packages in it. bioconda, pytorch and nvidia are channels, and
+# a user who needs one of them had no way to add it -- every call site in
+# this file wrote `channels or ["conda-forge"]` and nothing read any
+# setting at all.
+DEFAULT_CONDA_CHANNELS = ["conda-forge"]
+
+
+def get_conda_channels() -> list:
+    """Channel list from settings, falling back to conda-forge alone.
+
+    Order is kept: conda resolves the first channel that has a package, so
+    putting pytorch above conda-forge is a real decision and not cosmetic.
+    """
+    try:
+        from src.core.config_manager import ConfigManager
+        _c = ConfigManager().get("conda_channels")
+        if isinstance(_c, list) and _c:
+            _out = [str(x).strip() for x in _c if str(x).strip()]
+            if _out:
+                return _out
+    except Exception:
+        pass
+    return list(DEFAULT_CONDA_CHANNELS)
+
+
 def get_conda_mirrors() -> list:
     """Mirror list from settings, falling back to the defaults."""
     try:
@@ -577,7 +605,7 @@ def create_conda_env(env_path: Path, python_version: str = "",
         channels:       Conda channels, defaults to ["conda-forge"]
         progress_cb:    Progress callback(str)
     """
-    channels = channels or ["conda-forge"]
+    channels = channels or get_conda_channels()
     packages = packages or []
 
     if progress_cb:
@@ -739,7 +767,7 @@ def install_conda_packages(env_path: Path, packages: list,
                            channels: list | None = None,
                            progress_cb=None) -> bool:
     """Install packages into an existing conda environment."""
-    channels = channels or ["conda-forge"]
+    channels = channels or get_conda_channels()
     # Preset/catalog entries use PyPI names; conda-forge sometimes differs
     # (factory-boy -> factory_boy). Translate known ones up front.
     packages = _to_conda_names(list(packages))
@@ -973,7 +1001,7 @@ def write_conda_marker(env_path: Path, python_version: str = "",
             "type": "conda",
             "name": env_path.name,
             "python_version": python_version,
-            "channels": channels or ["conda-forge"],
+            "channels": channels or get_conda_channels(),
             "created": datetime.datetime.now().isoformat(),
             "manager": "micromamba",
         }, f, indent=2)

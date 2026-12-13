@@ -1278,6 +1278,13 @@ class ProjectsPageMixin:
         # a plain QFont(t.font()) copy would carry pointSize -1 and Qt would
         # warn when it came to draw the cells.
         from src.utils.platform_utils import bold_font_from as _bold_font
+        # B46: sorting off while the rows go in. With it on, every
+        # insertRow re-sorts what is there so far and the rows visibly
+        # shuffle as the table fills.
+        from src.gui.table_sort import (
+            make_sortable as _sortable, size_item as _size_item,
+            version_item as _ver_item, number_item as _num_item)
+        t.setSortingEnabled(False)
         _cell_font = _bold_font(t)
         for row, path in enumerate(paths):
             meta = (metas or {}).get(path) or read_project_meta(path)
@@ -1300,13 +1307,13 @@ class ProjectsPageMixin:
             _tool.setFont(_cell_font)
             t.setItem(row, 1, _tool)
 
-            _py = QTableWidgetItem(meta["python"] or "\u2014")
+            _py = _ver_item(meta["python"] or "\u2014")
             _py.setFont(_cell_font)
             t.setItem(row, 2, _py)
 
             # "0" rather than a dash: an empty dependencies list is a fact
             # about the project, while a dash reads as "not known".
-            _dep = QTableWidgetItem(
+            _dep = _num_item(
                 str(meta["deps"]) if meta.get("has_deps_key") else "\u2014")
             _dep.setFont(_cell_font)
             _dep.setTextAlignment(Qt.AlignCenter)
@@ -1318,19 +1325,20 @@ class ProjectsPageMixin:
             # environment, and a dash when there is no environment yet. The
             # tooltip names the path, because for poetry it is nowhere obvious.
             if meta["has_env"]:
-                _inst = QTableWidgetItem(str(meta["installed"]))
+                _inst = _num_item(str(meta["installed"]))
                 _inst.setToolTip(
                     tr("packages_installed_in").format(p0=meta['installed'], p1=meta['env_path']))
             else:
-                _inst = QTableWidgetItem("\u2014")
+                _inst = _num_item("\u2014")
                 _inst.setToolTip(
                     tr("no_environment_yet_run_the_project"))
             _inst.setTextAlignment(Qt.AlignCenter)
             _inst.setFont(_cell_font)
             t.setItem(row, 4, _inst)
 
-            _src = QTableWidgetItem(
-                fmt_size(meta["src_bytes"]) if meta["src_bytes"] else "\u2014")
+            _src = _size_item(
+                fmt_size(meta["src_bytes"]) if meta["src_bytes"] else "\u2014",
+                meta["src_bytes"])
             _src.setTextAlignment(Qt.AlignCenter)
             _src.setFont(_cell_font)
             _src.setToolTip(
@@ -1342,9 +1350,10 @@ class ProjectsPageMixin:
             # Bayram spent a while wondering why his uv project had vanished
             # from Quick Launch while .venv sat there in the file manager.
             _broken = meta.get("env_broken") or ""
-            _envsz = QTableWidgetItem(
+            _envsz = _size_item(
                 fmt_size(meta["env_bytes"]) if meta["env_bytes"]
-                else ("\u26a0 broken" if _broken else "\u2014"))
+                else ("\u26a0 " + tr("broken") if _broken else "\u2014"),
+                meta["env_bytes"])
             _envsz.setTextAlignment(Qt.AlignCenter)
             _envsz.setFont(_cell_font)
             if meta["env_path"]:
@@ -1363,6 +1372,11 @@ class ProjectsPageMixin:
             except Exception:
                 pass
             t.setItem(row, 7, _loc)
+
+        # B46: the header sorts the table from here on. No column is
+        # sorted here -- the rows keep the order the scan produced, so
+        # switching this on changes nothing the user did not ask for.
+        _sortable(t)
 
     # ── Actions ───────────────────────────────────────────────────────────
 

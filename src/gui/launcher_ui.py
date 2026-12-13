@@ -135,18 +135,32 @@ class LauncherUIMixin:
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "orange3",
                 "min_python": "3.11",
-                # orangecanvas 0.2.9 breaks on Python 3.14: package_dirname()
-                # reads a widget package's __file__ and gets None, dying with
-                # "TypeError: expected str, bytes or os.PathLike object, not
-                # NoneType" while building the widget registry -- the window
-                # flashes open and closes. Reproduced on a pristine venv with
-                # only orange3 + PyQt5 + PyQtWebEngine, outside VenvStudio, so
-                # it is an upstream incompatibility, not ours. Verified working
-                # on Python 3.13.13 (Bayram, 2026-08-18).
-                "max_python": "3.13",
+                # B263: the "max_python": "3.13" ceiling that used to sit
+                # here is GONE, and this is the second half of the story the
+                # old comment told.
+                #
+                # It was set on 2026-08-18 against orange-canvas-core 0.2.9,
+                # which died building the widget registry on Python 3.14:
+                # package_dirname() read a widget package's __file__, got
+                # None, and raised "TypeError: expected str, bytes or
+                # os.PathLike object, not NoneType". The window flashed open
+                # and shut. That was upstream's bug, not ours, and it was
+                # right to cap it.
+                #
+                # Upstream fixed it. Re-measured 2026-12-13 on a clean
+                # Python 3.14.6 environment with orange3 3.41.0, PyQt5
+                # 5.15.11 and orange-canvas-core 0.2.10: the registry built
+                # with no error and the canvas stayed up for 90 seconds.
+                # orange3 3.41 publishes wheels through cp315.
+                #
+                # The lesson is about the cap, not about Orange: a ceiling
+                # written against a broken dependency keeps blocking long
+                # after the dependency is fixed, and nothing in the code
+                # ever goes back to look. tools/audit_conflict_rules.py is
+                # what goes back to look now.
                 "command": ["-m", "Orange.canvas"],
                 "desc": "Visual programming for data mining and machine learning",
-                "note": "Installs PyQt5 + orange3. chardet<4.0 applied automatically.",
+                "note": "Installs PyQt5 + PyQtWebEngine + orange3.",
                             },
             {
                 "name": "Spyder IDE",
@@ -175,7 +189,7 @@ class LauncherUIMixin:
                 "icon_key": "streamlit",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "streamlit",
-                "min_python": "3.10",
+                "min_python": "3.11",
                 "command": ["-m", "streamlit", "hello", "--server.headless", "true"],
                 "desc": "Build data apps in minutes — launches demo app",
                 "needs_console": True,
@@ -201,7 +215,7 @@ class LauncherUIMixin:
                 "icon_key": "dash",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "dash",
-                "min_python": "3.9",
+                "min_python": "3.10",
                 "command": ["-c", "import dash; from dash import html; app=dash.Dash(); app.layout=html.H1('Dash is running!'); app.run(debug=False)"],
                 "desc": "Interactive dashboards by Plotly",
                 "needs_console": True,
@@ -214,7 +228,7 @@ class LauncherUIMixin:
                 "icon_key": "panel",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "panel",
-                "min_python": "3.10",
+                "min_python": "3.12",
                 "command": ["-m", "panel", "serve", "--show"],
                 "desc": "HoloViz dashboards & data apps",
                 "needs_console": True,
@@ -271,7 +285,7 @@ class LauncherUIMixin:
                 "icon_key": "fastapi",
                 "package": "fastapi",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
-                "min_python": "3.10",
+                "min_python": "3.11",
                 "install_packages": ["fastapi", "uvicorn"],
                 "command": ["-c", "import uvicorn; from fastapi import FastAPI; app=FastAPI(); uvicorn.run(app, host='127.0.0.1', port=8000)"],
                 "desc": "Modern fast web API framework — launches demo",
@@ -285,7 +299,7 @@ class LauncherUIMixin:
                 "icon_key": "datasette",
                 "package": "datasette",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
-                "min_python": "3.9",
+                "min_python": "3.10",
                 "command": ["-m", "datasette"], # headless: VenvStudio opens the browser itself via "open_browser"; without this the app opens one too (Bayram, 2026-08-18)
                 "desc": "Explore & publish SQLite databases",
                 "needs_console": True,
@@ -306,7 +320,8 @@ class LauncherUIMixin:
                 "icon_key": "prefect",
                 "package": "prefect",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
-                "min_python": "3.9",
+                "min_python": "3.11",
+                "max_python": "3.15",
                 "command": ["-c", "import sys; sys.argv=['prefect','server','start']; from prefect.cli import app; app()"],
                 "desc": "Workflow orchestration \u2014 runs the Prefect server UI",
                 "needs_console": True,
@@ -319,7 +334,7 @@ class LauncherUIMixin:
                 "icon_key": "evidently",
                 "package": "evidently",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
-                "min_python": "3.9",
+                "min_python": "3.10",
                 "command": ["-c", "import sys; sys.argv=['evidently','ui']; from evidently.cli import app; app()"],
                 "desc": "Data & model monitoring \u2014 drift, quality, performance",
                 "needs_console": True,
@@ -469,7 +484,7 @@ class LauncherUIMixin:
                 "icon_key": "marimo",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "marimo",
-                "min_python": "3.10",
+                "min_python": "3.11",
                 "command": ["-m", "marimo", "edit", "--headless"], # headless: VenvStudio opens the browser itself via "open_browser"; without this the app opens one too (Bayram, 2026-08-18)
                 "desc": "Reactive notebook — next-gen Jupyter alternative",
                 "needs_console": True,
@@ -790,7 +805,7 @@ class LauncherUIMixin:
                 "icon_key": "shiny",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "shiny",
-                "min_python": "3.10",
+                "min_python": "3.11",
                 # `shiny run` needs an app file; launch an inline demo app via
                 # uvicorn instead (same pattern as Gradio/Dash), so the button
                 # works with no project on disk.
@@ -806,7 +821,7 @@ class LauncherUIMixin:
                 "icon_key": "nicegui",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "nicegui",
-                "min_python": "3.10",
+                "min_python": "3.11",
                 "command": ["-c", "from nicegui import ui; ui.label('NiceGUI is running!'); ui.run(port=8080)"],
                 "desc": "Web-based UI with Python — buttons, charts, 3D & more",
                 "needs_console": True,
@@ -819,7 +834,7 @@ class LauncherUIMixin:
                 "icon_key": "bokeh",
                 "env_types": ["venv", "uv", "hatch", "pdm", "poetry"],
                 "package": "bokeh",
-                "min_python": "3.10",
+                "min_python": "3.12",
                 "command": ["-m", "bokeh", "serve", "--show"],
                 "desc": "Interactive visualization server for modern browsers",
                 "needs_console": True,

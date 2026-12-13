@@ -37,6 +37,7 @@ from .settings_toolchain import ToolchainMixin
 # run at all -- the copy of those methods further down this file was the
 # only one anyone had ever seen.
 from .settings_editors import EditorsMixin
+from .settings_maintenance import MaintenanceMixin
 from .settings_python_download import (
     _DownloadWorker, _UpdateCheckWorker, _FetchWorker, PythonDownloadDialog
 )
@@ -92,7 +93,8 @@ class _RefreshOnOpenComboBox(QComboBox):
 
 
 
-class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, ToolchainMixin, EditorsMixin, QWidget):
+class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
+                   ToolchainMixin, EditorsMixin, MaintenanceMixin, QWidget):
     """Full settings page with all configuration options."""
 
     theme_changed = Signal(str)
@@ -348,6 +350,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         self._setup_cliops_section(layout)
         self._setup_vscode_ui_section(layout)
         self._setup_catalog_ui_section(layout)
+        self._setup_maintenance_section(layout)
         self._setup_diagnostics_section(layout)
         self._setup_general_section(layout)
         self._setup_launch_section(layout)
@@ -803,8 +806,60 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
         self._load_pipx_python_choices()
 
+        # ── Conda Channels (B38) ────────────────────
+        # Above the mirrors on purpose: a channel is WHICH repository to
+        # look in, a mirror is only which copy of conda-forge to fetch it
+        # from. Reading them in the other order makes the mirror list look
+        # like the thing that decides what is available, which it is not.
+        _chan_label = QLabel(tr("cnd.channels"))
+        # B269 again: a QFormLayout sizes its label column from the
+        # widest label it already has, so a longer translation of a
+        # NEW label is simply cut off. Measured headless: "Conda
+        # channels" needed 92 px and was given 80. Both labels ask
+        # for the width their own text needs.
+        for _lbl in (_chan_label,):
+            _lbl.setMinimumWidth(
+                _lbl.fontMetrics().horizontalAdvance(_lbl.text()) + 10)
+        _chan_box = QVBoxLayout()
+
+        self.conda_channel_list = QListWidget()
+        self.conda_channel_list.setFixedHeight(110)
+        self.conda_channel_list.setToolTip(tr("cnd.channels_tip"))
+        _chan_box.addWidget(self.conda_channel_list)
+
+        _chan_btns = QHBoxLayout()
+        for _txt, _w, _fn, _obj in (
+            (tr("add") + "...", 110, self._add_conda_channel, "secondary"),
+            (tr("move_up"), 110, self._move_conda_channel_up, "secondary"),
+            (tr("move_down"), 120, self._move_conda_channel_down, "secondary"),
+            (tr("remove_2"), 110, self._remove_conda_channel, "secondary"),
+            (tr("defaults"), 110, self._reset_conda_channels, "secondary"),
+        ):
+            _b = QPushButton(_txt)
+            _b.setObjectName(_obj)
+            _fit_w(_b, _w)
+            _b.clicked.connect(_fn)
+            _chan_btns.addWidget(_b)
+        _chan_btns.addStretch()
+        _chan_box.addLayout(_chan_btns)
+
+        paths_layout.addRow(_chan_label, _chan_box)
+
+        _chan_note = QLabel(tr("cnd.channels_note"))
+        _chan_note.setStyleSheet(
+            f"color: {self._c()['fg_muted']}; "
+            f"font-size: {self._c()['fs_tiny']}px;"
+        )
+        _chan_note.setWordWrap(True)
+        paths_layout.addRow("", _chan_note)
+
+        self._load_conda_channels()
+
         # ── Conda Mirrors ───────────────────────────────────────────────
         _mirror_label = QLabel(tr("conda_mirrors"))
+        _mirror_label.setMinimumWidth(
+            _mirror_label.fontMetrics().horizontalAdvance(
+                _mirror_label.text()) + 10)
         _mirror_box = QVBoxLayout()
 
         self.conda_mirror_list = QListWidget()
@@ -1133,6 +1188,92 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
 
     # ── Conda mirror list helpers ──────────────────────────────────
 
+    # ── B38: conda channels ───────────────────────
+
+    def _channel_items(self) -> list:
+        return [self.conda_channel_list.item(i).text()
+                for i in range(self.conda_channel_list.count())]
+
+    def _load_conda_channels(self):
+        try:
+            from src.core.micromamba_installer import get_conda_channels
+            _channels = get_conda_channels()
+        except Exception:
+            _channels = []
+        self.conda_channel_list.clear()
+        for _c in _channels:
+            self.conda_channel_list.addItem(_c)
+
+    def _save_conda_channels(self):
+        try:
+            self.config.set("conda_channels", self._channel_items())
+        except Exception:
+            pass
+
+    def _add_conda_channel(self):
+        from PySide6.QtWidgets import QInputDialog
+        _name, _ok = QInputDialog.getText(
+            self, tr("cnd.add_title"), tr("cnd.add_prompt"))
+        _name = (_name or "").strip().rstrip("/")
+        if not _ok or not _name:
+            return
+        # A channel is a NAME ("bioconda") or a full URL for a private one.
+        # Both are legitimate, so the only thing refused is a space -- which
+        # would silently become two channels on the command line.
+        if " " in _name:
+            QMessageBox.warning(self, tr("cnd.add_title"),
+                                tr("cnd.channel_no_spaces"))
+            return
+        if _name in self._channel_items():
+            QMessageBox.information(self, tr("already_listed"),
+                                    tr("cnd.channel_already"))
+            return
+        self.conda_channel_list.addItem(_name)
+        self._save_conda_channels()
+
+    def _move_conda_channel_up(self):
+        _row = self.conda_channel_list.currentRow()
+        if _row <= 0:
+            return
+        _item = self.conda_channel_list.takeItem(_row)
+        self.conda_channel_list.insertItem(_row - 1, _item)
+        self.conda_channel_list.setCurrentRow(_row - 1)
+        self._save_conda_channels()
+
+    def _move_conda_channel_down(self):
+        _row = self.conda_channel_list.currentRow()
+        if _row < 0 or _row >= self.conda_channel_list.count() - 1:
+            return
+        _item = self.conda_channel_list.takeItem(_row)
+        self.conda_channel_list.insertItem(_row + 1, _item)
+        self.conda_channel_list.setCurrentRow(_row + 1)
+        self._save_conda_channels()
+
+    def _remove_conda_channel(self):
+        _row = self.conda_channel_list.currentRow()
+        if _row < 0:
+            return
+        # conda-forge is where almost everything actually comes from, and an
+        # empty list would send micromamba out with --override-channels and
+        # nowhere to look. The last channel stays.
+        if self.conda_channel_list.count() <= 1:
+            QMessageBox.information(self, tr("cnd.channels"),
+                                    tr("cnd.channel_last"))
+            return
+        self.conda_channel_list.takeItem(_row)
+        self._save_conda_channels()
+
+    def _reset_conda_channels(self):
+        try:
+            from src.core.micromamba_installer import DEFAULT_CONDA_CHANNELS
+            _defaults = list(DEFAULT_CONDA_CHANNELS)
+        except Exception:
+            _defaults = ["conda-forge"]
+        self.conda_channel_list.clear()
+        for _c in _defaults:
+            self.conda_channel_list.addItem(_c)
+        self._save_conda_channels()
+
     def _load_conda_mirrors(self):
         """Fill the list widget from settings (or the built-in defaults)."""
         try:
@@ -1158,8 +1299,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
     def _add_conda_mirror(self):
         from PySide6.QtWidgets import QInputDialog
         _url, _ok = QInputDialog.getText(
-            self, "Add Conda Mirror",
-            "Mirror URL (must point at a conda-forge channel):",
+            self, tr("cnd.add_mirror_title"), tr("cnd.add_mirror_prompt"),
             text="https://",
         )
         _url = (_url or "").strip().rstrip("/")

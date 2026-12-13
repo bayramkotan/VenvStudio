@@ -32,6 +32,51 @@ _SEVERITY_COLOR = {
 }
 
 
+def confirm_removal(parent, packages, python_exe, env_type: str = "") -> bool:
+    """Ask before an uninstall that would break something. One function.
+
+    B32. The Conflict Manager is supposed to sit in front of every install
+    AND every removal, and the removal half did not exist: three separate
+    places called pip uninstall and none of them looked at what else in the
+    environment needed the package. pip does not look either -- it removes
+    numpy and leaves pandas importing it.
+
+    Written once here, rather than in each of the three, because the rule
+    that keeps being learned in this project is that the same decision in
+    two files becomes two different decisions. Returns True to go ahead.
+
+    Says nothing when there is nothing to say, so the ordinary case costs
+    the user no extra click. Never refuses on its own: it is the user's
+    environment, and "numpy is needed by pandas" may be exactly why they
+    are removing it.
+    """
+    if not packages:
+        return True
+    try:
+        from src.core.conflict_resolver import check_removal
+        _rep = check_removal(packages, python_exe=python_exe)
+    except Exception:
+        return True                     # a broken check must not block work
+    if not _rep.warnings:
+        return True
+
+    _lines = []
+    for _f in _rep.warnings:
+        _dep = _f.get("dependents") or []
+        _shown = ", ".join(_dep[:10])
+        if len(_dep) > 10:
+            _shown += tr("msg.and_n_more").format(n=len(_dep) - 10)
+        _lines.append("• " + tr("msg.removal_breaks_one").format(
+            pkg=_f.get("name", ""), n=len(_dep), dependents=_shown))
+
+    _reply = QMessageBox.warning(
+        parent, tr("dlg.removal_dependents"),
+        tr("msg.removal_dependents_body").format(details="\n".join(_lines)),
+        QMessageBox.Yes | QMessageBox.No,
+    )
+    return _reply == QMessageBox.Yes
+
+
 def _normalize(pkg: str) -> str:
     return pkg.strip().lower().replace("_", "-")
 

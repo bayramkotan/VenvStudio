@@ -800,10 +800,20 @@ class ToolchainMixin:
         py_note = QLabel(tr("enable_checkbox_to_select_python_and"))
         py_note.setStyleSheet(
             f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
+        # B269: this line grows with what it reports -- the number of
+        # interpreters, the number of environments and how long ago the scan
+        # ran -- and in Japanese it passed the width of the row it sits in.
+        # Measured headless: 920 px of text in 897 px of space. It wraps
+        # rather than being cut, which is what a status line should do.
+        py_note.setWordWrap(True)
         self._tc_py_note = py_note
         note_row.addWidget(py_note, 1)
         refresh_btn = QPushButton("🔄 " + tr("refresh"))
-        refresh_btn.setFixedWidth(100)
+        # B269: 100 px fits "Refresh" and cuts "Aktualisieren" by a
+        # character. fit_button_width only ever widens, so the row keeps its
+        # shape in English and grows where the word is longer.
+        from src.utils.platform_utils import fit_button_width as _fit_btn
+        _fit_btn(refresh_btn, 100)
         refresh_btn.setToolTip(
             tr("rescan_pythons_environments_and_tool_status"))
 
@@ -1267,8 +1277,55 @@ class ToolchainMixin:
         cache[key] = tag
         return tag
 
+    def _tc_forget_tool_paths(self):
+        """Drop the memo below. Called after anything that moves a tool."""
+        self._tc_path_memo = {}
+
     def _tc_find_tool(self, tool, py_exe):
-        """Find tool exe for the GIVEN Python. Returns path or ''."""
+        """Find tool exe for the GIVEN Python, remembering the answer.
+
+        B50 (Eyup's machine, Python in C:\\Program Files\\Python313):
+
+            [TC] find hatch:   22:05:06
+            [TC] find pdm:     22:05:07
+            [TC] find pipx:    22:05:07
+            [TC] find pixi:    22:05:08
+            [TC] find poetry:  22:05:08
+            [TC] find uv:      22:05:10
+
+        Four seconds for six tools, where Bayram's machine answers
+        instantly. The cause is not the search: it is that every file
+        access under `Program Files` goes through Defender and an ACL check,
+        and the search below touches up to eight candidate paths per tool,
+        plus shutil.which, plus -- when nothing is found -- a `pip show`
+        subprocess.
+
+        The search cannot be made cheaper without making it wrong; the
+        v1.6.77 attempt to skip steps is what produced a row that claimed a
+        tool was installed in the wrong interpreter. What CAN change is how
+        often it runs: _tc_find_tool is called from six places and was
+        answering the same question each time, from scratch. Now it answers
+        once per (tool, interpreter) and the memo is dropped by
+        _tc_forget_tool_paths() whenever a tool is installed, upgraded or
+        removed -- so a stale answer cannot survive the one event that
+        invalidates it.
+
+        Deliberately in memory and not on disk: the row set already has a
+        disk cache (_tc_cache_read), and a second disk cache for the same
+        facts is the duplication this project keeps paying for.
+        """
+        _memo = getattr(self, "_tc_path_memo", None)
+        if _memo is None:
+            _memo = self._tc_path_memo = {}
+        _key = (str(tool), str(py_exe))
+        if _key in _memo:
+            return _memo[_key]
+        _found = self._tc_find_tool_uncached(tool, py_exe)
+        _memo[_key] = _found
+        return _found
+
+    def _tc_find_tool_uncached(self, tool, py_exe):
+        """The search itself. Everything goes through _tc_find_tool."""
         import os, sys, shutil
 
         # N66 (Bayram, 2026-08-27): conda is resolved here too, not only in the
@@ -1478,6 +1535,12 @@ class ToolchainMixin:
         import os
         if not py_exe or not hasattr(self,"_tc_table"):
             return
+        if force:
+            # B50: force=True means the disk just changed -- an install, an
+            # upgrade, a removal, or the user pressing Refresh because they
+            # changed something outside VenvStudio. That is exactly when a
+            # remembered tool path becomes a lie, so the memo goes with it.
+            self._tc_forget_tool_paths()
         if not force:
             cached = self._tc_cache_read(py_exe)
             if cached is not None:

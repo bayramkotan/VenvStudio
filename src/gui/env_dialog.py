@@ -267,7 +267,45 @@ class EnvCreateDialog(QDialog):
         except Exception:
             pass
 
+        # B1 (Bayram, 2026-08-27): the last entry opens the Python installer.
+        # Someone who gets this far has already looked for the version they
+        # wanted and not found it, so the way to get it belongs HERE, at the
+        # bottom of the list they just read -- not in Settings, three pages
+        # away, where they would have to know to look.
+        #
+        # "__install__" is an identifier and stays English. B273 was the
+        # whole of v1.6.130: a translated word used as combo data broke every
+        # non-English build, silently.
+        self.python_combo.insertSeparator(self.python_combo.count())
+        self.python_combo.addItem("⬇ " + tr("install_other_versions"),
+                                  "__install__")
+
         self._on_python_changed(0)
+
+    def _open_python_installer_from_combo(self):
+        """Open the installer, then rebuild the list and keep the old pick.
+
+        Rebuilding is the point: a version installed here has to appear in
+        the combo without closing the dialog, or the user is sent round the
+        loop again.
+        """
+        _previous = self.python_combo.currentData()
+        try:
+            from src.gui.settings_python_download import PythonDownloadDialog
+            PythonDownloadDialog(self).exec()
+        except Exception as _exc:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(self, tr("error"), str(_exc))
+
+        try:
+            from src.utils.platform_utils import find_system_pythons
+            self.pythons = find_system_pythons()
+        except Exception:
+            pass
+        self._populate_python_combo()
+
+        _at = self.python_combo.findData(_previous) if _previous else 0
+        self.python_combo.setCurrentIndex(_at if _at >= 0 else 0)
 
     def _setup_ui(self):
         # B120: imported at the TOP of this method, not halfway down.
@@ -818,6 +856,14 @@ class EnvCreateDialog(QDialog):
         """Seçili Python'un tam yolunu göster."""
         import shutil, sys
         data = self.python_combo.currentData()
+        # B1: the installer entry is an action, not an interpreter. Handled
+        # before anything reads it as a path.
+        if data == "__install__":
+            from PySide6.QtCore import QTimer
+            # Deferred: opening a modal dialog from inside the combo's own
+            # index-changed signal leaves the popup half closed on Windows.
+            QTimer.singleShot(0, self._open_python_installer_from_combo)
+            return
         if data:
             self.python_path_label.setText(f"📍 {data}")
         else:

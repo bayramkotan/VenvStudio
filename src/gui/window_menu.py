@@ -76,11 +76,20 @@ class WindowMenuMixin:
     def _setup_menubar(self):
         menubar = self.menuBar()
 
+        # B39: every shortcut in this menu bar comes from
+        # src/gui/shortcuts.py, and every QAction that has one is kept
+        # here so Tools -> Shortcuts can re-apply a change without a
+        # restart. A literal setShortcut() in this file again would be a
+        # shortcut the dialog cannot show.
+        from src.gui import shortcuts as _sc
+        self._shortcut_actions = {}
+
         file_menu = menubar.addMenu(tr("file"))
         new_env_action = QAction(f"➕ &{tr('new_environment')}", self)
-        new_env_action.setShortcut("Ctrl+N")
+        _sc.apply_to(new_env_action, "new_env", getattr(self, "config", None))
         new_env_action.triggered.connect(self._create_env)
         file_menu.addAction(new_env_action)
+        self._shortcut_actions["new_env"] = new_env_action
 
         # N55/B26: File -> New Project... -- create a project skeleton with
         # uv, poetry, hatch, pdm or pixi.
@@ -91,11 +100,12 @@ class WindowMenuMixin:
         # already exist. Environment first, since that is what most sessions
         # start with.
         new_proj_action = QAction(f"📁 {tr('new_project')}", self)
-        new_proj_action.setShortcut("Ctrl+Shift+N")
+        _sc.apply_to(new_proj_action, "new_project", getattr(self, "config", None))
         new_proj_action.setStatusTip(
             tr("create_a_project_with_uv_poetry"))
         new_proj_action.triggered.connect(self._new_project)
         file_menu.addAction(new_proj_action)
+        self._shortcut_actions["new_project"] = new_proj_action
 
         file_menu.addSeparator()
         # N11: File -> Install Launcher... -- pick an app, get a
@@ -124,15 +134,17 @@ class WindowMenuMixin:
         # ─────────────────────────────────────────────────────────────────
 
         quit_action = QAction(f"❌ {tr('quit')}", self)
-        quit_action.setShortcut("Ctrl+Q")
+        _sc.apply_to(quit_action, "quit", getattr(self, "config", None))
         quit_action.triggered.connect(self.close)
         file_menu.addAction(quit_action)
+        self._shortcut_actions["quit"] = quit_action
 
         view_menu = menubar.addMenu(tr("view"))
         refresh_action = QAction(f"🔄 {tr('refresh')}", self)
-        refresh_action.setShortcut("F5")
+        _sc.apply_to(refresh_action, "refresh", getattr(self, "config", None))
         refresh_action.triggered.connect(self._refresh_env_list)
         view_menu.addAction(refresh_action)
+        self._shortcut_actions["refresh"] = refresh_action
         view_menu.addSeparator()
         dark_action = QAction(f"🌙 {tr('dark_theme')}", self)
         dark_action.triggered.connect(lambda: self._set_theme("dark"))
@@ -144,6 +156,17 @@ class WindowMenuMixin:
         settings_view_action = QAction(f"⚙️ {tr('settings')}", self)
         settings_view_action.triggered.connect(self._open_settings)
         view_menu.addAction(settings_view_action)
+        _sc.apply_to(settings_view_action, "settings", getattr(self, "config", None))
+        self._shortcut_actions["settings"] = settings_view_action
+
+        # B39: the search box has always been there and had no key. The
+        # action exists for the shortcut, so the dialog can list it and
+        # change it like the rest.
+        find_pkg_action = QAction("\U0001f50d " + tr("find_package"), self)
+        _sc.apply_to(find_pkg_action, "find_package", getattr(self, "config", None))
+        find_pkg_action.triggered.connect(self._focus_package_search)
+        view_menu.addAction(find_pkg_action)
+        self._shortcut_actions["find_package"] = find_pkg_action
 
         tools_menu = menubar.addMenu(tr("menu_tools"))
         shortcut_action = QAction(f"🖥️ {tr('create_shortcut')}", self)
@@ -157,6 +180,8 @@ class WindowMenuMixin:
         )
         conflict_action.triggered.connect(self._show_conflict_manager)
         tools_menu.addAction(conflict_action)
+        _sc.apply_to(conflict_action, "conflicts", getattr(self, "config", None))
+        self._shortcut_actions["conflicts"] = conflict_action
 
         # B30: the Code Map. Reads a tree with ast and shows what is
         # where, what calls what, and -- the part that pays for it --
@@ -193,6 +218,15 @@ class WindowMenuMixin:
             tr("view_commands_tip"))
         commands_action.triggered.connect(self._show_command_history)
         tools_menu.addAction(commands_action)
+        _sc.apply_to(commands_action, "commands", getattr(self, "config", None))
+        self._shortcut_actions["commands"] = commands_action
+
+        shortcuts_action = QAction("\u2328\ufe0f " + tr("sc.title"), self)
+        shortcuts_action.setToolTip(tr("sc.explain"))
+        _sc.apply_to(shortcuts_action, "shortcuts", getattr(self, "config", None))
+        shortcuts_action.triggered.connect(self._show_shortcuts)
+        tools_menu.addAction(shortcuts_action)
+        self._shortcut_actions["shortcuts"] = shortcuts_action
 
         logs_action = QAction(f"🪵 {tr('view_logs')}", self)
         logs_action.triggered.connect(self._show_log_viewer)
@@ -659,6 +693,33 @@ class WindowMenuMixin:
         except Exception as e:
             QMessageBox.warning(self, tr("code_map"),
                                 tr("could_not_open_the_code_map").format(e=e))
+
+    def _show_shortcuts(self):
+        """Tools -> Shortcuts (B39). Lists them, and lets them be changed."""
+        try:
+            from src.gui.shortcuts_dialog import ShortcutsDialog
+            ShortcutsDialog(self, getattr(self, "config", None)).exec()
+        except Exception as _exc:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(self, tr("sc.title"), str(_exc))
+
+    def _focus_package_search(self):
+        """Put the cursor in the installed-packages filter (B39).
+
+        Switches to the Packages page first: a shortcut that silently
+        focuses a box on a page the user cannot see does nothing visible,
+        which reads as a broken shortcut.
+        """
+        try:
+            if hasattr(self, "_switch_page"):
+                self._switch_page(0)
+            _panel = getattr(self, "package_panel", None)
+            _box = getattr(_panel, "search_input", None) if _panel else None
+            if _box is not None:
+                _box.setFocus()
+                _box.selectAll()
+        except Exception:
+            pass
 
     def _show_conflict_manager(self):
         """Open the Conflict Manager dialog."""

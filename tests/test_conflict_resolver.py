@@ -64,16 +64,34 @@ def test_py_tuple(given, want):
 
 # ── Layer 1: the table ─────────────────────────────────────────────────────
 
+# B263 (2026-12-13): the examples in this file used to be PyQt5 at Python
+# 3.13, because the table said PyQt5 had no 3.13 wheel. It does -- its
+# wheels are cp38-abi3, which run on 3.8 and every later version, and it
+# was measured running on 3.14.6. The ceiling came off, so the example had
+# to move to a package that is STILL blocked: PySide2, whose own
+# requires-python says <3.11 and which names PySide6 as its replacement.
+#
+# The behaviour under test did not change. What changed is that the file
+# no longer depends on a rule that was wrong.
+
+
 def test_max_python_blocks():
-    """PyQt5 has no 3.13 wheel; the table says so and severity is error."""
-    rep = cr.check_static(["PyQt5"], python_version="3.13")
+    """PySide2 stops at 3.10; the table says so and severity is error."""
+    rep = cr.check_static(["PySide2"], python_version="3.13")
     assert rep.blocks and not rep.ok
-    assert rep.blocks[0]["name"] == "pyqt5"
-    assert any("3.12" in r for r in rep.blocks[0]["reasons"])
+    assert rep.blocks[0]["name"] == "pyside2"
+    assert any("3.10" in r for r in rep.blocks[0]["reasons"])
 
 
 def test_max_python_silent_when_old_enough():
-    assert cr.check_static(["PyQt5"], python_version="3.11").empty
+    assert cr.check_static(["PySide2"], python_version="3.10").empty
+
+
+def test_a_lifted_ceiling_says_nothing():
+    """PyQt5 at 3.13 and 3.14 was the old example of a block. It is now
+    the example of a rule that was measured and corrected."""
+    assert cr.check_static(["PyQt5"], python_version="3.13").empty
+    assert cr.check_static(["PyQt5"], python_version="3.14").empty
 
 
 def test_min_python_blocks():
@@ -109,7 +127,7 @@ def test_unknown_package_says_nothing():
 
 def test_no_python_version_skips_version_rules():
     """An unknown Python must not be read as an incompatible one."""
-    rep = cr.check_static(["PyQt5"], python_version="")
+    rep = cr.check_static(["PySide2"], python_version="")
     assert not rep.blocks
 
 
@@ -119,8 +137,8 @@ def test_empty_and_blank_inputs():
 
 
 def test_several_packages_are_all_reported():
-    rep = cr.check_static(["PyQt5", "tensorflow", "numpy"],
-                          python_version="3.13", env_type="venv")
+    rep = cr.check_static(["PySide2", "pygame", "numpy"],
+                          python_version="3.14", env_type="venv")
     assert len(rep.blocks) == 2
 
 
@@ -194,7 +212,7 @@ def test_static_block_skips_pip(monkeypatch):
     import src.core.package_check as pc
     monkeypatch.setattr(pc, "will_build_from_source",
                         lambda *a, **k: called.append(1) or (True, []))
-    rep = cr.check_compatibility(["PyQt5"], python_version="3.13",
+    rep = cr.check_compatibility(["PySide2"], python_version="3.13",
                                  env_type="venv", python_exe="/usr/bin/python3")
     assert rep.blocks and not called
 
@@ -231,8 +249,8 @@ def test_summary_empty_when_nothing_found():
 
 
 def test_summary_names_the_package_and_the_alternative():
-    out = cr.check_static(["PyQt5"], python_version="3.13").summary()
-    assert "pyqt5" in out and "PySide6" in out
+    out = cr.check_static(["PySide2"], python_version="3.13").summary()
+    assert "pyside2" in out and "PySide6" in out
 
 
 def test_summary_carries_pips_own_words(monkeypatch):
@@ -267,7 +285,7 @@ def test_summary_states_the_reason_that_fired_not_the_table_note():
 
 
 def test_summary_marks_errors_and_warnings_differently():
-    rep = cr.check_static(["PyQt5", "numpy"], python_version="3.13",
+    rep = cr.check_static(["PySide2", "numpy"], python_version="3.13",
                           env_type="pipx")
     out = rep.summary()
     assert "⛔" in out and "⚠️" in out
@@ -374,8 +392,8 @@ def test_requires_python_excludes_the_sdist_too():
 # themselves. These assert the three pieces the install dialog now uses.
 
 def test_the_alternative_is_offered_not_just_the_refusal():
-    rep = cr.check_static(["PyQt5"], python_version="3.13")
-    assert rep.alternatives() == [("pyqt5", "PySide6")]
+    rep = cr.check_static(["PySide2"], python_version="3.13")
+    assert rep.alternatives() == [("pyside2", "PySide6")]
 
 
 def test_alternatives_is_empty_when_the_table_names_none():
@@ -390,12 +408,12 @@ def test_blocking_alternatives_covers_every_blocker_or_none():
     Swapping two of three blockers leaves the install just as doomed, so an
     offer that cannot fix the problem is not made at all.
     """
-    rep = cr.check_static(["PyQt5"], python_version="3.13")
-    assert rep.blocking_alternatives() == {"pyqt5": "PySide6"}
+    rep = cr.check_static(["PySide2"], python_version="3.13")
+    assert rep.blocking_alternatives() == {"pyside2": "PySide6"}
 
     # orange3 blocks in a pipx environment and has no alternative; the
-    # offer has to disappear entirely rather than cover PyQt5 alone.
-    rep2 = cr.check_static(["PyQt5", "orange3"], python_version="3.13",
+    # offer has to disappear entirely rather than cover PySide2 alone.
+    rep2 = cr.check_static(["PySide2", "orange3"], python_version="3.13",
                            env_type="pipx")
     assert len(rep2.blocks) >= 2
     assert rep2.blocking_alternatives() == {}
@@ -409,15 +427,15 @@ def test_blocking_alternatives_ignores_warnings():
 
 
 def test_render_findings_says_what_to_use_instead():
-    rep = cr.check_static(["PyQt5"], python_version="3.13")
+    rep = cr.check_static(["PySide2"], python_version="3.13")
     out = cr.render_findings(rep.blocks)
     assert "Use instead: PySide6" in out
-    assert "pyqt5" in out
+    assert "pyside2" in out
 
 
 def test_render_findings_is_the_only_formatter():
     """summary() must not grow a second way of describing a finding."""
-    rep = cr.check_static(["PyQt5"], python_version="3.13")
+    rep = cr.check_static(["PySide2"], python_version="3.13")
     assert cr.render_findings(rep.blocks + rep.warnings) in rep.summary()
 
 

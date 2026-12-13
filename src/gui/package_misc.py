@@ -665,6 +665,19 @@ class PackageMiscMixin:
         if reply != QMessageBox.Yes:
             return
 
+        # B32: second of the three removal paths. Same function as the
+        # Packages tab and the launcher use -- a preset can easily hold the
+        # one package that half the environment is built on.
+        try:
+            from src.gui.conflict_manager import confirm_removal
+            if not confirm_removal(
+                    self, installed_pkgs,
+                    getattr(self.pip_manager, "python_exe", ""),
+                    getattr(self, "_current_env_type", "venv")):
+                return
+        except Exception:
+            pass
+
         # Log it like every other package operation, and go through the shared
         # worker factory. This path used to call pip_manager directly, which
         # meant two things: nothing appeared in the log, and conda or pipx

@@ -75,12 +75,67 @@ def python_side(packages, python_version, env_type):
     return {"blocks": report.blocks, "warnings": report.warnings}
 
 
+def rust_json(binary, *args):
+    """Run vs-core and parse its JSON.
+
+    B277. `encoding="utf-8"`, NOT `text=True`. text=True decodes the
+    child's output with the platform's locale encoding, which on a Windows
+    runner is cp1252, and vs-core writes UTF-8. One rule in the table has
+    a non-ASCII note -- winreg's em dash -- and that one rule is what
+    turned the whole Windows job red while the Linux job stayed green.
+
+    The failure was also read backwards for a while, which is the reason
+    this function carries a paragraph about it. Python's stdout was cp1252
+    too, so the CORRECT em dash went out as the single byte 0x97 and the
+    UTF-8 log viewer rendered it as a replacement character, while the
+    three-character mojibake went out as E2 80 94 and rendered as a
+    perfect em dash. The log showed Python broken and Rust fine. It was
+    the other way round. Hence `ensure_ascii=True` wherever this script
+    prints a difference: a diagnostic that cannot be trusted to say which
+    side is wrong is worse than no diagnostic.
+    """
+    proc = subprocess.run([binary, *args], capture_output=True,
+                          encoding="utf-8", errors="strict")
+    if proc.returncode not in (0, 3):
+        raise RuntimeError("vs-core %s exited %d: %s"
+                           % (" ".join(args), proc.returncode,
+                              proc.stderr.strip()))
+    try:
+        return json.loads(proc.stdout)
+    except ValueError as exc:
+        raise RuntimeError("vs-core %s did not print JSON: %s"
+                           % (" ".join(args), exc))
+
+
+def python_json(*args):
+    """Run the Python CLI and parse its JSON.
+
+    Through the real entry point, `src.main`, rather than by importing a
+    function: the point is to compare what the two COMMANDS print, and
+    `python -m src.cli` does not dispatch at all -- it prints nothing and
+    exits 0, which looked for a minute like an empty-output bug in the
+    application.
+    """
+    proc = subprocess.run([sys.executable, "-m", "src.main", *args],
+                          capture_output=True, encoding="utf-8",
+                          errors="strict", cwd=ROOT)
+    if proc.returncode not in (0, 3):
+        raise RuntimeError("vs %s exited %d: %s"
+                           % (" ".join(args), proc.returncode,
+                              proc.stderr.strip()))
+    try:
+        return json.loads(proc.stdout)
+    except ValueError as exc:
+        raise RuntimeError("vs %s did not print JSON: %s"
+                           % (" ".join(args), exc))
+
+
 def rust_side(binary, packages, python_version, env_type):
     """What vs-core says, as plain dicts."""
     proc = subprocess.run(
         [binary, "check", "--json", "--python", python_version,
          "--env-type", env_type, "--"] + list(packages),
-        capture_output=True, text=True)
+        capture_output=True, encoding="utf-8", errors="strict")
     # Exit 3 means it refused, which is an answer, not a failure. Only a
     # code outside {0, 3} means the binary itself went wrong.
     if proc.returncode not in (0, 3):
@@ -120,6 +175,111 @@ def differences(want, got, python_version, env_type):
                         "what": field,
                         "in_python": fa.get(field), "in_rust": fb.get(field),
                     })
+    return out
+
+
+#: `vs show --json` carries one key this binary cannot fill: knowing which
+#: environments hold a package is environment discovery. It is null on the
+#: Rust side rather than absent or [], and the comparison below skips it
+#: and asserts it is the ONLY thing skipped -- a declared gap that is
+#: checked, rather than an accidental one that is not.
+SHOW_UNFILLED = ("installed",)
+
+
+def compare_commands(binary):
+    """The other five commands, not just `check`.
+
+    B277. The grid below only ever compared `check`, which is one command
+    out of six, and the only non-ASCII text it touches is a single rule's
+    note. Meanwhile all 39 catalogue category names are emoji and 21
+    application descriptions are non-ASCII -- so the commands carrying
+    almost all of the awkward text were never compared at all. The
+    encoding bug happened to land in the one place that was.
+
+    Comparing them also caught something worse: the shapes did not match.
+    `vs catalog --json` emits a bare list and vs-core emitted
+    {count, packages}; `vs search --json` a bare list against
+    {count, query, results}; `vs show --json` a different key set. The
+    Rust side had been written to shapes nobody checked against the
+    thing it was supposed to agree with.
+    """
+    problems = []
+
+    cases = [
+        ("catalog", ["catalog", "--json"]),
+        ("catalog --categories", ["catalog", "--categories", "--json"]),
+        ("search pandas", ["search", "pandas", "--json"]),
+        ("search dataframe", ["search", "dataframe", "--json"]),
+        # A query with no hits: an empty list, not a null or an object.
+        ("search zzzznothing", ["search", "zzzznothing", "--json"]),
+    ]
+    for label, args in cases:
+        want, got = python_json(*args), rust_json(binary, *args)
+        if want != got:
+            problems.append(_describe(label, want, got))
+
+    # show: every key but the declared one, over a spread of packages --
+    # one with a rule and a catalogue entry, one with neither, one whose
+    # note is the non-ASCII one that started all this.
+    for package in ("pandas", "flask", "winreg", "tensorflow", "pyside2"):
+        args = ["show", package, "--json"]
+        want, got = python_json(*args), rust_json(binary, *args)
+        skipped = [k for k in want if k not in got or k in SHOW_UNFILLED]
+        if sorted(skipped) != sorted(SHOW_UNFILLED):
+            problems.append({
+                "command": "show %s" % package,
+                "what": "which keys are unfilled",
+                "expected_to_skip": list(SHOW_UNFILLED),
+                "actually_skipped": sorted(skipped),
+            })
+        trimmed_want = {k: v for k, v in want.items()
+                        if k not in SHOW_UNFILLED}
+        trimmed_got = {k: v for k, v in got.items()
+                       if k not in SHOW_UNFILLED}
+        if trimmed_want != trimmed_got:
+            problems.append(_describe("show %s" % package,
+                                      trimmed_want, trimmed_got))
+
+    return problems
+
+
+def _describe(label, want, got):
+    """One difference, in a form that survives any console."""
+    out = {"command": label}
+    if type(want) is not type(got):
+        out["what"] = "different JSON shape"
+        out["in_python"] = type(want).__name__
+        out["in_rust"] = type(got).__name__
+        return out
+    if isinstance(want, list):
+        out["what"] = "different list"
+        out["python_length"] = len(want)
+        out["rust_length"] = len(got)
+        for i, (a, b) in enumerate(zip(want, got)):
+            if a != b:
+                out["first_difference_at"] = i
+                out["in_python"] = a
+                out["in_rust"] = b
+                break
+        return out
+    if isinstance(want, dict):
+        out["what"] = "different object"
+        only_py = sorted(set(want) - set(got))
+        only_rs = sorted(set(got) - set(want))
+        if only_py:
+            out["only_in_python"] = only_py
+        if only_rs:
+            out["only_in_rust"] = only_rs
+        for key in sorted(set(want) & set(got)):
+            if want[key] != got[key]:
+                out["first_differing_key"] = key
+                out["in_python"] = want[key]
+                out["in_rust"] = got[key]
+                break
+        return out
+    out["what"] = "different value"
+    out["in_python"] = want
+    out["in_rust"] = got
     return out
 
 
@@ -179,6 +339,15 @@ def main(argv=None):
             len(probes), "ok" if not alias_problems else
             "%d fark" % len(alias_problems)))
 
+    # The other five commands. This is where the catalogue's 39 emoji
+    # category names and the application descriptions actually live.
+    command_problems = compare_commands(binary)
+    problems.extend(command_problems)
+    if not args.quiet:
+        print("  commands       %s" % (
+            "ok" if not command_problems
+            else "%d fark" % len(command_problems)))
+
     if args.json:
         with open(args.json, "w", encoding="utf-8") as fh:
             json.dump(problems, fh, indent=2, ensure_ascii=False)
@@ -187,13 +356,20 @@ def main(argv=None):
     if problems:
         print("%d DIFFERENCE(S):" % len(problems))
         for p in problems[:25]:
-            print("  -", json.dumps(p, ensure_ascii=False))
+            # ensure_ascii=True on purpose. A console that cannot encode
+            # the character being argued about will mangle it, and a
+            # mangled diagnostic pointed at the wrong side of this
+            # comparison for a whole debugging session. \\u2014 is ugly and
+            # unambiguous; an em dash rendered through two encodings is
+            # neither.
+            print("  -", json.dumps(p, ensure_ascii=True))
         if len(problems) > 25:
             print("  ... and %d more" % (len(problems) - 25))
         return 1
 
-    print("%d answers compared, the two implementations agree."
-          % (compared + len(probes)))
+    print("%d answers and %d command outputs compared, "
+          "the two implementations agree."
+          % (compared + len(probes), 10))
     return 0
 
 

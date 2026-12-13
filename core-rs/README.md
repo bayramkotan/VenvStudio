@@ -53,12 +53,59 @@ and every removal goes through. So:
 python3 tools/check_rust_parity.py
 ```
 
-runs both implementations over all 218 rules across 7 Python versions and
-8 environment types — 12,233 answers — and compares name, note, reasons,
-severity, category and alternative on each. CI runs it on Linux and
-Windows. The harness is checked by breaking Rust on purpose and
-confirming it fails; it catches, for instance, `latest_python` being made
-to block, which is the B263 regression.
+runs both implementations over all 218 rules across 10 Python versions and
+8 environment types — 17,465 answers — and compares name, note, reasons,
+severity, category and alternative on each, **and** compares the output of
+`catalog`, `catalog --categories`, `search` and `show` directly. CI runs
+it on Linux and Windows. The harness is checked by breaking Rust on
+purpose and confirming it fails; it catches, for instance, `latest_python`
+being made to block, which is the B263 regression.
+
+For a while it compared only `check`, which is one command out of six, and
+the only non-ASCII text that command touches is a single rule's note. All
+39 catalogue category names are emoji. That gap is how five of the six
+commands came to disagree without anyone noticing — see the contract
+below.
+
+## The --json contract
+
+`--json` is read by scripts, so the shape is the Python CLI's shape, not a
+nicer one. Getting this wrong is not cosmetic: the same command name
+returning a bare list from `vs` and an object from `vs-core` is exactly
+the drift this crate exists to avoid, and it happened.
+
+| command | shape |
+|---|---|
+| `catalog` | `[{category, name, description}]` |
+| `catalog --categories` | `{category name: count}` |
+| `search Q` | `[{category, name, description}]` |
+| `show PKG` | `{name, catalog, rule, installed}` |
+
+`show`'s `rule` is the stored record passed straight through, so it
+carries the six or eight keys that rule actually has — only some rules
+have an `alternative` or a `latest_python`, and rebuilding the object from
+typed fields gave every rule the same eight.
+
+`show`'s `installed` is **null** here, where the Python side lists the
+environments holding the package. Null means not known; `[]` would claim
+it is installed nowhere, which this binary has not checked and cannot.
+The harness skips that one key and asserts it is the only key skipped.
+
+## Encoding
+
+Everything this binary writes is UTF-8, on every platform. Anything
+reading it must say so: `subprocess.run(..., text=True)` decodes with the
+platform's locale, which on a Windows runner is cp1252, and that one
+detail turned the Windows job red over a single em dash while Linux
+stayed green.
+
+The log then read backwards for an entire debugging session, which is
+worth knowing about: Python's stdout was cp1252 too, so the *correct* em
+dash went out as the single byte `0x97` and the UTF-8 log viewer rendered
+it as `�`, while the three-character mojibake went out as `E2 80 94` and
+rendered as a perfect `—`. The broken side looked fine and the working
+side looked broken. The harness now prints differences `\u`-escaped for
+that reason.
 
 ## Exit codes
 

@@ -2825,8 +2825,44 @@ def run_cli(argv=None) -> int:
         os.environ["VENVSTUDIO_QUIET"] = "1"
         os.environ.pop("VENVSTUDIO_DEBUG", None)
 
+    def _silence_stdout():
+        """Point stdout at the void so nothing else tries to write to a
+        pipe nobody is reading."""
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except Exception:
+            pass
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
+
     try:
-        return args.func(args)
+        code = args.func(args)
     except KeyboardInterrupt:
         print("\nAborted.")
         return 130
+    except BrokenPipeError:
+        _silence_stdout()
+        return 0
+
+    # B277. `vs catalog --json | head` closes the pipe once head has its
+    # ten lines, and this printed a BrokenPipeError traceback on the way
+    # out for doing something completely ordinary.
+    #
+    # Catching it around the command is not enough, and that is the whole
+    # point of this flush. print() writes into a buffer, so on Python 3.14
+    # the write often succeeds and the pipe is only found to be closed
+    # when the INTERPRETER flushes stdout during shutdown -- reported as
+    # "Exception ignored while flushing sys.stdout", from a place no
+    # except clause can reach. Flushing here moves that failure somewhere
+    # it can be caught, and pointing stdout at the void afterwards leaves
+    # the interpreter's own flush with nothing to fail on.
+    try:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        _silence_stdout()
+        return 0
+    except Exception:
+        pass
+    return code

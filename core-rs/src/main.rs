@@ -135,10 +135,32 @@ struct DataArgs {
     json: bool,
 }
 
+/// Write one line, and treat a closed pipe as the end rather than a crash.
+///
+/// B277. `vs-core catalog | head` panicked: head takes its ten lines, closes
+/// the pipe, and `println!` has nowhere to write, so the process died with
+/// `failed printing to stdout: Broken pipe` and a note about RUST_BACKTRACE.
+/// Piping output into head is completely ordinary use, and the right answer
+/// to a reader that has stopped reading is to stop writing.
+macro_rules! out {
+    ($($arg:tt)*) => {{
+        use std::io::Write;
+        let stdout = std::io::stdout();
+        let mut lock = stdout.lock();
+        if let Err(e) = writeln!(lock, $($arg)*) {
+            if e.kind() == std::io::ErrorKind::BrokenPipe {
+                std::process::exit(0);
+            }
+            eprintln!("vs-core: could not write to stdout: {}", e);
+            std::process::exit(1);
+        }
+    }};
+}
+
 fn print_json(value: serde_json::Value) -> i32 {
     match serde_json::to_string_pretty(&value) {
         Ok(text) => {
-            println!("{}", text);
+            out!("{}", text);
             0
         }
         Err(e) => {
@@ -162,20 +184,20 @@ fn cmd_check(data: &Data, args: &CheckArgs) -> i32 {
         }));
     }
 
-    println!(
+    out!(
         "{} requested package(s), Python {}, {}",
         args.packages.len(),
         if args.python.is_empty() { "?" } else { &args.python },
         args.env_type
     );
     if report.is_empty() {
-        println!("No conflicts found.");
+        out!("No conflicts found.");
         return 0;
     }
-    println!();
+    out!();
     let mut all = report.blocks.clone();
     all.extend(report.warnings.clone());
-    println!("{}", conflict::render(&all));
+    out!("{}", conflict::render(&all));
     if report.blocks.is_empty() {
         0
     } else {
@@ -210,38 +232,45 @@ fn cmd_search(data: &Data, args: &SearchArgs) -> i32 {
         .collect();
 
     if args.json {
-        return print_json(json!({
-            "query": args.query,
-            "count": hits.len(),
-            "results": hits.iter().map(|(c, n, d)| json!({
-                "category": c, "name": n, "description": d,
-            })).collect::<Vec<_>>(),
-        }));
+        // B277: a bare list, because that is what `vs search --json`
+        // emits. The shape of --json is a contract a script reads, and
+        // two commands with the same name returning different shapes is
+        // the drift this whole exercise exists to prevent. The first
+        // version of this wrapped the list in {query, count, results},
+        // which was nicer and wrong.
+        return print_json(serde_json::Value::Array(
+            hits.iter()
+                .map(|(c, n, d)| json!({
+                    "category": c, "name": n, "description": d,
+                }))
+                .collect(),
+        ));
     }
 
     if hits.is_empty() {
-        println!("Nothing in the catalogue matches {:?}.", args.query);
+        out!("Nothing in the catalogue matches {:?}.", args.query);
         return 0;
     }
     let width = hits.iter().map(|(_, n, _)| n.len()).max().unwrap_or(0);
     for (category, name, desc) in &hits {
-        println!("{:<width$}  {}", name, desc, width = width);
-        println!("{:<width$}  {}", "", category, width = width);
+        out!("{:<width$}  {}", name, desc, width = width);
+        out!("{:<width$}  {}", "", category, width = width);
     }
-    println!();
-    println!("{} package(s)", hits.len());
+    out!();
+    out!("{} package(s)", hits.len());
     0
 }
 
 fn cmd_catalog(data: &Data, args: &CatalogArgs) -> i32 {
     if args.categories {
         if args.json {
-            return print_json(json!({
-                "count": data.categories.len(),
-                "categories": data.categories.iter().map(|(name, c)| json!({
-                    "name": name, "packages": c.packages.len(),
-                })).collect::<Vec<_>>(),
-            }));
+            // {category name: how many packages}, which is what
+            // `vs catalog --categories --json` emits.
+            let mut map = serde_json::Map::new();
+            for (name, cat) in &data.categories {
+                map.insert(name.clone(), json!(cat.packages.len()));
+            }
+            return print_json(serde_json::Value::Object(map));
         }
         let width = data
             .categories
@@ -251,10 +280,10 @@ fn cmd_catalog(data: &Data, args: &CatalogArgs) -> i32 {
             .unwrap_or(0);
         for (name, cat) in &data.categories {
             let pad = width - name.chars().count();
-            println!("{}{}  {}", name, " ".repeat(pad), cat.packages.len());
+            out!("{}{}  {}", name, " ".repeat(pad), cat.packages.len());
         }
-        println!();
-        println!(
+        out!();
+        out!(
             "{} categories, {} packages",
             data.categories.len(),
             catalog_rows(data).len()
@@ -274,27 +303,28 @@ fn cmd_catalog(data: &Data, args: &CatalogArgs) -> i32 {
     }
 
     if args.json {
-        return print_json(json!({
-            "count": rows.len(),
-            "packages": rows.iter().map(|(c, n, d)| json!({
-                "category": c, "name": n, "description": d,
-            })).collect::<Vec<_>>(),
-        }));
+        return print_json(serde_json::Value::Array(
+            rows.iter()
+                .map(|(c, n, d)| json!({
+                    "category": c, "name": n, "description": d,
+                }))
+                .collect(),
+        ));
     }
 
     let mut current = "";
     for (category, name, desc) in &rows {
         if *category != current {
             if !current.is_empty() {
-                println!();
+                out!();
             }
-            println!("{}", category);
+            out!("{}", category);
             current = category;
         }
-        println!("  {:<24}  {}", name, desc);
+        out!("  {:<24}  {}", name, desc);
     }
-    println!();
-    println!("{} package(s)", rows.len());
+    out!();
+    out!("{} package(s)", rows.len());
     0
 }
 
@@ -316,55 +346,66 @@ fn cmd_show(data: &Data, args: &ShowArgs) -> i32 {
     }
 
     if args.json {
+        // The keys `vs show --json` emits, in that order. `installed` is
+        // the one this side cannot fill: knowing which environments hold
+        // the package is environment discovery, which this binary does
+        // not do yet.
+        //
+        // It is null rather than absent or [], and the difference
+        // matters: [] says "installed nowhere", which would be a claim
+        // this binary has not checked and cannot make. null says "not
+        // known", and a script reading it gets a value rather than a
+        // KeyError.
         return print_json(json!({
             "name": key,
-            "category": catalogue.map(|(c, _, _)| c),
-            "description": catalogue.map(|(_, _, d)| d),
-            "rule": rule.map(|r| json!({
-                "category": r.category,
-                "alternative": r.alternative,
-                "max_python": r.max_python,
-                "min_python": r.min_python,
-                "latest_python": r.latest_python,
-                "blocked_envs": r.blocked_envs,
-                "note": r.note,
-                "severity": r.severity(),
-            })),
-            "launches_as": launches.iter().map(|a| &a.name).collect::<Vec<_>>(),
+            "catalog": catalogue.map(|(c, _, d)| vec![json!({
+                "category": c, "description": d,
+            })]).unwrap_or_default(),
+            // The stored record, passed through. Rebuilding it from the
+            // typed fields gave every rule the same eight keys, where
+            // `vs show --json` emits the six or eight that rule actually
+            // carries.
+            "rule": rule.map(|r| serde_json::Value::Object(r.raw.clone())),
+            "installed": serde_json::Value::Null,
         }));
+        // No `launches_as` here, though the human-readable output below
+        // prints it. `vs show --json` does not emit that key, and an
+        // extra key is drift in the same way a missing one is: the
+        // contract is Python's shape, not Python's shape plus whatever
+        // else this side happens to know.
     }
 
-    println!("{}", key);
+    out!("{}", key);
     if let Some((category, _, desc)) = catalogue {
-        println!("  category     {}", category);
-        println!("  description  {}", desc);
+        out!("  category     {}", category);
+        out!("  description  {}", desc);
     }
     if let Some(rule) = rule {
         if !rule.category.is_empty() {
-            println!("  rule         {}", rule.category);
+            out!("  rule         {}", rule.category);
         }
         if let Some(v) = &rule.max_python {
-            println!("  max_python   {}  (blocks above this)", v);
+            out!("  max_python   {}  (blocks above this)", v);
         }
         if let Some(v) = &rule.min_python {
-            println!("  min_python   {}  (asks below this)", v);
+            out!("  min_python   {}  (asks below this)", v);
         }
         if let Some(v) = &rule.latest_python {
-            println!("  latest       {}  (never blocks; below it pip picks an older release)", v);
+            out!("  latest       {}  (never blocks; below it pip picks an older release)", v);
         }
         if !rule.blocked_envs.is_empty() {
-            println!("  blocked in   {}", rule.blocked_envs.join(", "));
+            out!("  blocked in   {}", rule.blocked_envs.join(", "));
         }
         if !rule.note.is_empty() {
-            println!("  note         {}", rule.note);
+            out!("  note         {}", rule.note);
         }
         if !rule.alternative.is_empty() {
-            println!("  alternative  {}", rule.alternative);
+            out!("  alternative  {}", rule.alternative);
         }
     }
     if !launches.is_empty() {
         let names: Vec<&str> = launches.iter().map(|a| a.name.as_str()).collect();
-        println!("  launches as  {}", names.join(", "));
+        out!("  launches as  {}", names.join(", "));
     }
     0
 }
@@ -400,13 +441,13 @@ fn cmd_apps(data: &Data, args: &AppsArgs) -> i32 {
     }
 
     if apps.is_empty() {
-        println!("No applications match.");
+        out!("No applications match.");
         return 0;
     }
     let width = apps.iter().map(|a| a.name.chars().count()).max().unwrap_or(0);
     for app in &apps {
         let pad = width - app.name.chars().count();
-        println!("{}{}  {}", app.name, " ".repeat(pad), app.desc);
+        out!("{}{}  {}", app.name, " ".repeat(pad), app.desc);
         let how = if app.system_app {
             "installed from outside pip".to_string()
         } else if app.command.is_empty() {
@@ -414,10 +455,10 @@ fn cmd_apps(data: &Data, args: &AppsArgs) -> i32 {
         } else {
             format!("python -m {}", app.command.join(" ").trim_start_matches("-m ").to_string())
         };
-        println!("{}  {}", " ".repeat(width), how);
+        out!("{}  {}", " ".repeat(width), how);
     }
-    println!();
-    println!("{} application(s)", apps.len());
+    out!();
+    out!("{} application(s)", apps.len());
     0
 }
 
@@ -432,14 +473,14 @@ fn cmd_data(data: &Data, args: &DataArgs) -> i32 {
             "applications": data.applications.len(),
         }));
     }
-    println!("Compiled in from src/utils/*.json at build time:");
-    println!("  conflict rules   {}", data.rules.len());
-    println!("  aliases          {}", data.aliases.len());
-    println!("  categories       {}", data.categories.len());
-    println!("  packages         {}", packages);
-    println!("  applications     {}", data.applications.len());
-    println!();
-    println!("The same files the Python side reads at run time.");
+    out!("Compiled in from src/utils/*.json at build time:");
+    out!("  conflict rules   {}", data.rules.len());
+    out!("  aliases          {}", data.aliases.len());
+    out!("  categories       {}", data.categories.len());
+    out!("  packages         {}", packages);
+    out!("  applications     {}", data.applications.len());
+    out!();
+    out!("The same files the Python side reads at run time.");
     0
 }
 

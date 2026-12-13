@@ -50,6 +50,18 @@ pub struct Rule {
     pub section: Option<String>,
     #[serde(default, rename = "_history")]
     pub history: Vec<String>,
+
+    /// The record exactly as written, minus the editor-only keys.
+    ///
+    /// B277. `vs show --json` passes the stored rule straight through, so
+    /// the keys it emits are the keys that rule happens to carry -- six
+    /// for pandas, eight for tensorflow, because only some rules have an
+    /// `alternative` or a `latest_python`. Rebuilding the object from the
+    /// typed fields above produced a fixed key set instead, and the two
+    /// commands disagreed for every rule that is missing a field. Passing
+    /// the original through cannot drift.
+    #[serde(skip)]
+    pub raw: Map<String, serde_json::Value>,
 }
 
 impl Rule {
@@ -168,8 +180,22 @@ impl Data {
 
         let mut rules = Vec::with_capacity(conflicts.rules.len());
         for (name, value) in conflicts.rules {
+            // Keep the record as written, without the editor-only keys,
+            // before the typed view consumes it.
+            let raw: Map<String, serde_json::Value> = match value.as_object() {
+                Some(obj) => obj
+                    .iter()
+                    .filter(|(k, _)| !k.starts_with('_'))
+                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .collect(),
+                None => fail("conflict_rules.json",
+                             format!("rule {} is not an object", name)),
+            };
             match serde_json::from_value::<Rule>(value) {
-                Ok(rule) => rules.push((name, rule)),
+                Ok(mut rule) => {
+                    rule.raw = raw;
+                    rules.push((name, rule))
+                }
                 Err(e) => fail("conflict_rules.json", format!("rule {}: {}", name, e)),
             }
         }

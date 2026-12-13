@@ -37,10 +37,20 @@ def _read(path):
 
 
 def _binary():
+    """A built vs-core that is not older than core-rs/src.
+
+    B277. A binary left over from a previous delivery is worse than no
+    binary: the tests pass it happily and report differences that are
+    really one missing rebuild. See tests/test_b277_parity_encoding.py.
+    """
+    newest_source = max(
+        (p.stat().st_mtime for p in _CORE.rglob("*.rs")
+         if "target" not in p.parts),
+        default=0)
     for name in ("vs-core", "vs-core.exe"):
         for profile in ("debug", "release"):
             candidate = _CORE / "target" / profile / name
-            if candidate.exists():
+            if candidate.exists() and candidate.stat().st_mtime >= newest_source:
                 return str(candidate)
     return ""
 

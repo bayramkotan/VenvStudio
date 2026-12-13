@@ -14,7 +14,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 2833 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 2869 | VenvStudio - Command Line Interface |
 | `src/core/__init__.py` | 2 | - |
 | `src/core/cli_tools_manager.py` | 1054 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |
@@ -143,9 +143,9 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | File | Lines | What it holds |
 |---|---|---|
 | `core-rs/src/conflict.rs` | 258 | check_static, ported from src/core/conflict_resolver.py. |
-| `core-rs/src/data.rs` | 216 | The data tables, read from the same JSON the Python side reads. |
+| `core-rs/src/data.rs` | 242 | The data tables, read from the same JSON the Python side reads. |
 | `core-rs/src/lib.rs` | 11 | VenvStudio's core as a library, so the binary and the parity harness |
-| `core-rs/src/main.rs` | 459 | VenvStudio's core as a standalone binary. |
+| `core-rs/src/main.rs` | 500 | VenvStudio's core as a standalone binary. |
 | `core-rs/tests/behaviour.rs` | 302 | What the core must do, checked against the real data tables. |
 
 ## Definitions

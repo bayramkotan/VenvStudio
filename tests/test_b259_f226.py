@@ -271,15 +271,17 @@ class TestShellCompletion:
         _src = (_SRC / "cli.py").read_text(encoding="utf-8")
         # The lookbehind matters: "preset_sub.add_parser" also ends in
         # "sub.add_parser", and without it the preset subcommands are
-        # counted as top-level ones.
-        _declared = set(re.findall(r'(?<![_a-z])sub\.add_parser\("([a-z]+)"',
+        # counted as top-level ones. The \s* matters too: a parser with
+        # enough arguments to wrap puts its name on the next line, and
+        # without it `launch` read as a command the CLI did not have.
+        _declared = set(re.findall(r'(?<![_a-z])sub\.add_parser\(\s*"([a-z]+)"',
                                    _src))
         assert _declared == set(COMMANDS), _declared.symmetric_difference(COMMANDS)
 
     def test_the_preset_subcommands_match_too(self):
         from src.cli import PRESET_SUB
         _src = (_SRC / "cli.py").read_text(encoding="utf-8")
-        _declared = set(re.findall(r'preset_sub\.add_parser\("([a-z]+)"', _src))
+        _declared = set(re.findall(r'preset_sub\.add_parser\(\s*"([a-z]+)"', _src))
         assert _declared == set(PRESET_SUB), _declared.symmetric_difference(PRESET_SUB)
 
     def test_both_command_names_are_completed(self):

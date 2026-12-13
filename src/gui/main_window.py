@@ -38,6 +38,7 @@ from src.utils.platform_utils import (
     get_activate_command, open_terminal_at, get_platform,
 )
 from src.utils.constants import APP_NAME, APP_VERSION, UI_TOOLTIPS
+from src.utils import links
 from src.utils.i18n import tr, trd
 
 from .widgets import PathElideMiddleDelegate, SidebarButton
@@ -575,6 +576,19 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.bookmark_frame.hide()
         sidebar_layout.addWidget(self.bookmark_frame)
         sidebar_layout.addStretch()
+
+        # B278. The strip above the licence line was empty. The two marks
+        # go there, and they are buttons: the VenvStudio mark opens
+        # venvstudio.com, the Kotan Tech mark opens kotan.tech.
+        #
+        # brand_row returns None when neither mark is installed rather
+        # than an empty row, so a copy that shipped without the brand
+        # assets loses the pictures and nothing else.
+        from src.gui.about_dialog import brand_row
+        self.brand_row = brand_row(size=26, spacing=8, parent=sidebar)
+        if self.brand_row is not None:
+            self.brand_row.setContentsMargins(8, 0, 8, 2)
+            sidebar_layout.addWidget(self.brand_row)
 
         self.footer_label = QLabel("  LGPL-3.0 License")
         self.footer_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
@@ -1792,12 +1806,12 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.statusBar().showMessage(tr("settings_saved_status"))
 
     def _show_about(self):
-        import sys as _sys
-        from PySide6.QtCore import __version__ as qt_ver
-        QMessageBox.about(
-            self, tr("about_2").format(app_name=APP_NAME),
-            tr("h2_v_h2_p_b_lightweight").format(app_name=APP_NAME, app_version=APP_VERSION, p2=get_platform().title(), p3=_sys.version.split()[0], qt_ver=qt_ver)
-        )
+        # B278. Was QMessageBox.about handed one enormous HTML string from
+        # the translation table -- which is how the four URLs came to be
+        # written into all eleven language files, and how the dialog ended
+        # up with an empty rectangle beside the icon.
+        from src.gui.about_dialog import show_about
+        show_about(self, self._c())
 
     def _check_for_updates(self):
         """Manually check for updates from Help menu."""
@@ -1823,7 +1837,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
                 if reply == QMessageBox.Yes:
                     from src.utils.platform_utils import open_url
-                    open_url(result.get("release_url", "https://github.com/bayramkotan/VenvStudio/releases"))
+                    open_url(result.get("release_url", links.GITHUB_RELEASES))
             else:
                 QMessageBox.information(
                     self, "✅ " + tr("up_to_date"),
@@ -1833,7 +1847,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
             progress.close()
             QMessageBox.warning(
                 self, tr("update_check_failed"),
-                tr("could_not_check_for_updates_br").format(e=e)
+                tr("could_not_check_for_updates_br").format(
+                    e=e, link=links.anchor(links.PYPI_PROJECT))
             )
 
     def closeEvent(self, event):

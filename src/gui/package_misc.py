@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QThread, Signal
 
 from src.utils.i18n import tr
+from src.utils import links  # B278: the addresses, written once
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.gui.package_panel_common import WorkerThread
 
@@ -155,7 +156,7 @@ class PackageMiscMixin:
             from_pypi = True
             try:
                 import socket, ssl, json as _json
-                host = "pypi.org"
+                host = links.PYPI_HOST
                 path = f"/pypi/{pkg_name}/json"
                 ctx = ssl.create_default_context()
                 with socket.create_connection((host, 443), timeout=8) as sock:
@@ -269,7 +270,7 @@ class PackageMiscMixin:
         pypi_btn.setObjectName("secondary")
         pypi_btn.setToolTip(
             tr("open_pkg_on_pypi_tip").format(pkg=pkg_name))
-        pypi_btn.clicked.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(f"https://pypi.org/project/{pkg_name}/"))
+        pypi_btn.clicked.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(links.pypi_project(pkg_name)))
         btn_row.addWidget(pypi_btn)
         copy_btn = QPushButton(f"📋 {tr('copy')}")
         copy_btn.setObjectName("secondary")
@@ -294,7 +295,7 @@ class PackageMiscMixin:
     def _open_pypi(self, package_name):
         """Open package page on PyPI."""
         from src.utils.platform_utils import open_url
-        open_url(f"https://pypi.org/project/{package_name}/")
+        open_url(links.pypi_project(package_name))
 
     def _filter_installed(self, text: str):
         for row in range(self.packages_table.rowCount()):

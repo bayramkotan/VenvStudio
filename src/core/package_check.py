@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 from src.utils.logger import get_logger
+from src.utils import links  # B278: the addresses, written once
 
 _log = get_logger("venvstudio.pkgcheck")
 
@@ -108,7 +109,7 @@ def verify(name: str, timeout: float = 4.0):
 
     try:
         _req = urllib.request.Request(
-            f"https://pypi.org/pypi/{urllib.parse.quote(_n)}/json",
+            links.pypi_json(_n),
             headers={"User-Agent": "VenvStudio"})
         with urllib.request.urlopen(_req, timeout=timeout) as _r:
             if _r.status == 200:
@@ -329,7 +330,7 @@ def wheel_availability(pkg_name: str, py_major: int, py_minor: int,
     try:
         import json as _json
         _req = urllib.request.Request(
-            f"https://pypi.org/pypi/{urllib.parse.quote(_n)}/json",
+            links.pypi_json(_n),
             headers={"User-Agent": "VenvStudio"})
         with urllib.request.urlopen(_req, timeout=timeout) as _r:
             _data = _json.load(_r)

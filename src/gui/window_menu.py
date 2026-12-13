@@ -20,6 +20,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction
 
 from src.utils.i18n import tr
+from src.utils import links  # B278: the addresses, written once
 # N11: shared with N9's pre-flight (package_ops.py) so Install
 # Launcher consults the SAME compatibility data instead of only its
 # own env_types/min_python fields -- Bayram (2026-08-13) wants every
@@ -259,15 +260,15 @@ class WindowMenuMixin:
         help_menu.addSeparator()
 
         github_action = QAction(f"⭐ {tr('github_repository')}", self)
-        github_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://github.com/bayramkotan/VenvStudio"))
+        github_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(links.GITHUB_REPO))
         help_menu.addAction(github_action)
 
         pypi_action = QAction(f"📦 {tr('pypi_page')}", self)
-        pypi_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://pypi.org/project/venvstudio/"))
+        pypi_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(links.PYPI_PROJECT))
         help_menu.addAction(pypi_action)
 
         issues_action = QAction(f"🐛 {tr('report_a_bug')}", self)
-        issues_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url("https://github.com/bayramkotan/VenvStudio/issues"))
+        issues_action.triggered.connect(lambda: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(links.GITHUB_ISSUES))
         help_menu.addAction(issues_action)
 
 

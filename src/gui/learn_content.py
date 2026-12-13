@@ -5,6 +5,8 @@ Auto-split from learn_page.py. This is pure data (no logic); the UI
 classes in learn_page.py import LEARN_CATEGORIES from here.
 """
 
+from src.utils import links  # B278: the addresses, written once
+
 LEARN_CATEGORIES = [
     # ═══════════════════════════════════════════════════════════════════════════
     # Quick Start
@@ -64,7 +66,7 @@ LEARN_CATEGORIES = [
                 ),
                 "snippet": "# Install a package\npip install requests\n\n# Install specific version\npip install requests==2.31.0\n\n# Install from requirements.txt\npip install -r requirements.txt\n\n# List installed packages\npip list\n\n# Show package info\npip show requests\n\n# Uninstall\npip uninstall requests\n\n# Search PyPI at https://pypi.org",
                 "links": [
-                    ("🌐 PyPI", "https://pypi.org"),
+                    ("🌐 PyPI", links.PYPI_HOME),
                     ("📖 pip Docs", "https://pip.pypa.io/en/stable/"),
                 ],
             },
@@ -177,7 +179,7 @@ LEARN_CATEGORIES = [
                     "vs --help                                # full command reference\n"
                     "vs --create NAME                        # --<command> also works"
                 ),
-                "links": [("🌐 README — CLI reference", "https://github.com/bayramkotan/VenvStudio#-quick-start")],
+                "links": [("🌐 README — CLI reference", links.GITHUB_README_QUICKSTART)],
             },
             {
                 "title": "pyproject.toml — Modern Project Config",

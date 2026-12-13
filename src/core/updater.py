@@ -8,8 +8,9 @@ import socket
 import ssl
 
 from src.utils.constants import APP_VERSION
+from src.utils import links  # B278: the addresses, written once
 
-PYPI_HOST = "pypi.org"
+PYPI_HOST = links.PYPI_HOST
 PYPI_PATH = "/pypi/venvstudio/json"
 
 
@@ -87,8 +88,8 @@ def check_for_update() -> dict:
         "update_available": False,
         "latest_version": APP_VERSION,
         "current_version": APP_VERSION,
-        "download_url": "https://pypi.org/project/venvstudio/",
-        "release_url": "https://github.com/bayramkotan/VenvStudio/releases/latest",
+        "download_url": links.PYPI_PROJECT,
+        "release_url": links.GITHUB_RELEASES_LATEST,
         "error": None,
     }
 

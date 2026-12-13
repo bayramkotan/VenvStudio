@@ -31,6 +31,7 @@ than by writing 525 essays. Three decisions behind it:
 """
 
 from src.utils.constants import PACKAGE_CATALOG
+from src.utils import links  # B278: the addresses, written once
 
 CATEGORY_ID = "package_reference"
 CATEGORY_TITLE = "Package Reference"
@@ -167,8 +168,12 @@ DOCS = {
 
 
 def pypi_url(name: str) -> str:
-    """Always correct, because it is derived rather than remembered."""
-    return f"https://pypi.org/project/{name}/"
+    """Always correct, because it is derived rather than remembered.
+
+    B278: the template itself lives in src/utils/links.py, with every
+    other address. This name stays because the page and its tests use it.
+    """
+    return links.pypi_project(name)
 
 
 def _sections() -> dict:
@@ -253,7 +258,7 @@ def build_category() -> dict:
                 "copy its name into Packages → Manual Install, or find it in "
                 "Packages → Catalog where the same list is installable."
             ),
-            "links": [("\U0001f4e6 PyPI", "https://pypi.org/")],
+            "links": [("\U0001f4e6 PyPI", links.PYPI_HOME)],
         })
 
     return {

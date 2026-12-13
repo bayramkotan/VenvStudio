@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "venvstudio"
-version = "1.6.132"
+version = "1.6.133"
 description = "Lightweight Python Virtual Environment Manager with modern GUI"
 readme = "README_PYPI.md"
 license = {text = "LGPL-3.0-or-later"}
@@ -122,6 +122,14 @@ packages = ["src", "src.core", "src.gui", "src.utils"]
     "assets/app_icons/*.png",
     "assets/app_icons/*.ico",
 ]
+
+# B278. The two brand marks: VenvStudio's own and Kotan Tech's. Same place
+# and same reasoning as the launcher card icons above -- under sys.prefix,
+# where a pip install puts data whether it went to the system or into a
+# venv. Listing them under package-data would put them nowhere at all,
+# which is B132 and the reason that paragraph is still at the top of this
+# file.
+"share/venvstudio/brand" = ["assets/brand/*.png"]
 
 [tool.ruff]
 line-length = 120

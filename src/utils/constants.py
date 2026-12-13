@@ -5,7 +5,7 @@ VenvStudio - Constants and Popular Package Catalog
 from src.utils import data_files as _data_files
 
 APP_NAME = "VenvStudio"
-APP_VERSION = "1.6.132"
+APP_VERSION = "1.6.133"
 
 # ─── Environment cache schema ───────────────────────────────────────────────
 # B213. env_cache.json used to be deleted whenever APP_VERSION changed, so

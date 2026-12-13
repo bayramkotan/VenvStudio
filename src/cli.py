@@ -47,7 +47,7 @@ import sys
 # invocation, so a command missing from it launches the GUI instead of
 # running. It is defined ONCE and the completion section below reuses it.
 COMMANDS = ("list", "create", "delete", "info", "clone", "rename", "path",
-            "python", "activate", "run", "packages", "install",
+            "python", "activate", "run", "launch", "packages", "install",
             "uninstall", "upgrade", "outdated", "freeze", "export",
             "import", "check", "preset", "search", "catalog", "show",
             "pythons", "tools", "cache", "doctor", "config", "gui",
@@ -612,11 +612,15 @@ def _cmd_preset_op(args, install: bool) -> int:
 
 # ── B187: update ───────────────────────────────────────────────────────────
 
-PYPI_JSON = "https://pypi.org/pypi/venvstudio/json"
-# B203: a second, independently cached view of the same releases. See
-# _latest_version for why one endpoint is not enough.
-PYPI_SIMPLE = "https://pypi.org/simple/venvstudio/"
-RELEASES_URL = "https://github.com/bayramkotan/VenvStudio/releases/latest"
+# B278: the addresses live in src/utils/links.py, written once. These
+# names stay, because the rest of this file and its tests use them.
+# B203: PYPI_SIMPLE is a second, independently cached view of the same
+# releases -- see _latest_version for why one endpoint is not enough.
+from src.utils.links import (  # noqa: E402
+    PYPI_JSON,
+    PYPI_SIMPLE,
+    GITHUB_RELEASES_LATEST as RELEASES_URL,
+)
 
 
 def _version_key(v: str):
@@ -1617,6 +1621,203 @@ def _cmd_run(args) -> int:
         return 130
 
 
+
+def _applications():
+    """The launcher's application table, as the window reads it."""
+    from src.utils.data_files import load_applications
+    return load_applications()
+
+
+def _find_application(query):
+    """One application by name or by the package it installs.
+
+    Matched case-insensitively and by prefix, so `vs launch ml jupyter`
+    is enough when only one application starts with it. An ambiguous
+    query lists the candidates rather than picking one -- guessing which
+    of JupyterLab and Jupyter Notebook was meant is not a thing to guess.
+    """
+    from src.core.conflict_resolver import normalise
+    needle = (query or "").strip().lower()
+    if not needle:
+        return None, []
+    apps = _applications()
+    exact = [a for a in apps
+             if a["name"].lower() == needle
+             or normalise(a.get("package", "")) == normalise(needle)
+             or a.get("icon_key", "").lower() == needle]
+    if len(exact) == 1:
+        return exact[0], []
+    partial = [a for a in apps if needle in a["name"].lower()
+               or needle in a.get("package", "").lower()]
+    if len(partial) == 1:
+        return partial[0], []
+    return None, exact or partial
+
+
+
+def _has_package(info, package) -> bool:
+    """Is this distribution installed in the environment?
+
+    Names are compared PEP 503 style, so jupyter_core and jupyter-core
+    are the same package -- which is the comparison the conflict rules
+    use and the one pip itself means.
+    """
+    from src.core.conflict_resolver import normalise
+    try:
+        pm = _pip_manager_for(info)
+        installed = pm.list_packages() or []
+    except Exception:
+        # A listing that fails is not proof of absence. Let the launch go
+        # ahead and let the real error speak.
+        return True
+    wanted = normalise(package)
+    for item in installed:
+        name = (item.get("name") if isinstance(item, dict)
+                else getattr(item, "name", str(item)))
+        if normalise(name or "") == wanted:
+            return True
+    return False
+
+def _cmd_launch(args) -> int:
+    """Start a launcher application from the terminal.
+
+        vs launch ml jupyterlab
+        vs launch ml orange3
+        vs launch --list
+
+    B279. This could not exist until B275: the table of 45 applications
+    was an 830-line literal inside _create_launcher_tab() in
+    src/gui/launcher_ui.py, and a command-line tool cannot import the
+    body of a method that builds Qt widgets. It is applications.json now
+    and both sides read it.
+
+    The gates are the window's gates, not a second set written here.
+    max_python blocks, min_python asks, env_types decides whether the
+    application runs in this kind of environment at all, and the working
+    directory comes from src/core/launch_plan.py -- the same function the
+    Launch button calls, which is why `vs launch ml jupyterlab` starts in
+    the folder the setting says rather than wherever the terminal was.
+    """
+    import subprocess
+
+    apps = _applications()
+    if getattr(args, "list", False) or not args.app:
+        wanted = (args.env or "").strip()
+        info = None
+        if wanted:
+            _vm, info = _env_or_exit(wanted)
+            if not info:
+                return 1
+        rows = []
+        for app in apps:
+            if app.get("system_app"):
+                continue
+            rows.append((app["name"], app.get("package", ""),
+                         ", ".join(app.get("env_types") or [])))
+        if getattr(args, "json", False):
+            return _print_json([{"name": n, "package": p, "env_types": e.split(", ") if e else []}
+                                for n, p, e in rows])
+        width = max((len(n) for n, _, _ in rows), default=0)
+        for name, package, env_types in rows:
+            print(f"  {name:<{width}}  {package}")
+        print()
+        print(f"{len(rows)} application(s). Start one with: vs launch ENV NAME")
+        return 0
+
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+
+    app, candidates = _find_application(args.app)
+    if app is None:
+        if candidates:
+            print(f"'{args.app}' matches more than one application:")
+            for c in candidates:
+                print(f"  {c['name']}")
+            print("Use the full name.")
+            return 2
+        print(f"Error: no application called '{args.app}'.")
+        print("See them all with: vs launch --list")
+        return 2
+
+    if app.get("system_app"):
+        print(f"{app['name']} is not installed with pip; VenvStudio only "
+              f"finds it on your system.")
+        url = app.get("download_url")
+        if url:
+            print(f"Get it from {url}")
+        return 1
+
+    # The same three gates the card applies, in the same order.
+    env_types = [e.lower() for e in (app.get("env_types") or [])]
+    kind = (getattr(info, "env_type", "") or "venv").lower()
+    if env_types and kind not in env_types:
+        print(f"{app['name']} does not run in a {kind} environment "
+              f"(it wants: {', '.join(env_types)}).")
+        return EXIT_REFUSED
+
+    from src.core.conflict_resolver import _py_tuple
+    version = _env_python_version(info)
+    ceiling = app.get("max_python")
+    if version and ceiling and _py_tuple(version) > _py_tuple(ceiling):
+        print(f"{app['name']} needs Python {ceiling} or older; "
+              f"'{info.name}' is {version}.")
+        return EXIT_REFUSED
+
+    floor = app.get("min_python")
+    if version and floor and _py_tuple(version) < _py_tuple(floor):
+        # B274: a floor asks, it does not refuse. pip resolves to an
+        # older release, which usually works and sometimes does not.
+        print(f"{app['name']} wants Python {floor} or newer; "
+              f"'{info.name}' is {version}.")
+        if not getattr(args, "yes", False):
+            if not sys.stdin.isatty():
+                # The rule the removal path uses: an empty stdin is not a
+                # yes, and taking it for one is how a script starts
+                # something its user would have declined.
+                print("Refusing without a terminal to ask at. Pass -y to go ahead.")
+                return EXIT_REFUSED
+            if input("Start it anyway? [y/N] ").strip().lower() not in ("y", "yes"):
+                return EXIT_REFUSED
+
+    # Say it plainly rather than letting the interpreter say it. Without
+    # this the user gets "No module named jupyter" from Python itself,
+    # which is true, unhelpful, and not what the card says when the same
+    # application is not installed.
+    package = app.get("package", "")
+    if package and not _has_package(info, package):
+        print(f"{app['name']} is not installed in '{info.name}'.")
+        print(f"Install it with: vs install {info.name} {package}")
+        return 1
+
+    from src.core.launch_plan import resolve_launch_workdir
+    from src.core.config_manager import ConfigManager
+    try:
+        settings = ConfigManager().config
+    except Exception:
+        settings = {}
+    workdir, app = resolve_launch_workdir(settings, info.path, app,
+                                          no_browser=False)
+
+    cmd = [_interpreter_path(info)] + [str(c) for c in app.get("command") or []]
+    if not app.get("command"):
+        print(f"Error: {app['name']} declares no command to run.")
+        return 1
+
+    print(f"{app['name']}  --  {' '.join(cmd[1:])}")
+    if workdir:
+        print(f"working directory: {workdir}")
+    try:
+        return subprocess.call(cmd, env=_env_with_venv(info),
+                               cwd=workdir or os.getcwd())
+    except FileNotFoundError:
+        print(f"Error: {app['name']} is not installed in '{info.name}'.")
+        print(f"Install it with: vs install {info.name} {app.get('package', '')}")
+        return 127
+    except KeyboardInterrupt:
+        return 130
+
+
 # ── packages ───────────────────────────────────────────────────────────────
 
 def _cmd_outdated(args) -> int:
@@ -2456,6 +2657,9 @@ def run_cli(argv=None) -> int:
             "WORKING IN AN ENVIRONMENT\n"
             "  vs run ENV CMD [ARGS ...]         Run a command inside it\n"
             "                                     vs run ml jupyter lab\n"
+            "  vs launch [ENV] [APP]             Start a launcher application\n"
+            "                                     vs launch --list\n"
+            "                                     vs launch ml jupyterlab\n"
             "  vs activate ENV [-s SHELL]        Print the activation line\n"
             "                                     eval \"$(vs activate ml)\"\n"
             "  vs python ENV                     Print the interpreter path\n"
@@ -2626,6 +2830,38 @@ def run_cli(argv=None) -> int:
     p.add_argument("cmd", nargs=argparse.REMAINDER,
                    help="The command and its arguments")
     p.set_defaults(func=_cmd_run)
+
+    p = sub.add_parser(
+        "launch",
+        help="Start a launcher application in an environment",
+        description=(
+            "Start a launcher application in an environment.\n"
+            "\n"
+            "The same applications the Launcher tab offers, from a terminal:\n"
+            "\n"
+            "  vs launch --list              what is on offer\n"
+            "  vs launch ml jupyterlab       start JupyterLab in the env 'ml'\n"
+            "  vs launch ml jupyter          ambiguous -- it lists the matches\n"
+            "  vs launch ml orange3 --yes    do not ask about the Python floor\n"
+            "\n"
+            "The name is matched case-insensitively, by prefix, and against\n"
+            "the package an application installs, so 'vs launch ml notebook'\n"
+            "finds Jupyter Notebook. The working directory is resolved the\n"
+            "same way the Launch button resolves it."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument("env", nargs="?", default="",
+                   help="The environment to start it in")
+    p.add_argument("app", nargs="?", default="",
+                   help="Application name, or the package it installs")
+    p.add_argument("-l", "--list", action="store_true",
+                   help="List the applications instead of starting one")
+    p.add_argument("-y", "--yes", action="store_true",
+                   help="Do not ask when the Python version is below the floor")
+    p.add_argument("--json", action="store_true",
+                   help="Print the applications as JSON (with --list)")
+    p.set_defaults(func=_cmd_launch)
 
     p = sub.add_parser("upgrade", help="Upgrade packages in an environment")
     p.add_argument("env")

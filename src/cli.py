@@ -2625,6 +2625,33 @@ def _cmd_completion(args) -> int:
 
 def run_cli(argv=None) -> int:
     """Parse arguments and run the requested subcommand. Returns exit code."""
+    # B280. On Windows, Python encodes stdout with the console code page --
+    # cp1252 on the GitHub runners and on most machines in Turkey and western
+    # Europe. The catalogue's 39 category names are emoji and 21 application
+    # descriptions are non-ASCII, so `vs catalog --json`, `vs catalog
+    # --categories`, `vs search`, `vs search --json`, `vs show` and
+    # `vs show --json` all died outright:
+    #
+    #     UnicodeEncodeError: 'charmap' codec can't encode character
+    #     '\U0001f52c' in position 25: character maps to <undefined>
+    #
+    # Six ordinary commands, a crash rather than a garbled line, for every
+    # Windows user and not only in CI. It never showed on Linux or macOS
+    # because the same code path is UTF-8 there, and it never showed in the
+    # Windows job either until B277 started comparing `catalog --json`
+    # instead of `check` alone. The red job was the messenger.
+    #
+    # What a command-line tool writes is UTF-8 whatever the console happens
+    # to be set to: a pipe then receives correct bytes, and a terminal that
+    # cannot draw an emoji is the terminal's problem, not a reason to abort
+    # halfway through valid JSON. errors stays strict on purpose -- quietly
+    # replacing characters would hide exactly this class of fault.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
     from src.utils.constants import APP_VERSION
     parser = argparse.ArgumentParser(
         prog="vs",

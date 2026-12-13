@@ -14,7 +14,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 3105 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 3132 | VenvStudio - Command Line Interface |
 | `src/core/__init__.py` | 2 | - |
 | `src/core/cli_tools_manager.py` | 1054 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |

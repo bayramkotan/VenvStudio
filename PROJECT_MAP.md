@@ -136,6 +136,18 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `src/utils/conflict_rules.json` | 19 aliases, 218 rules | The conflict rules, read by src/utils/constants.py and by tools/audit_conflict_rules.py. Hand-edited; the auditor checks every rule against PyPI with --online. |
 | `src/utils/package_catalog.json` | 39 categories | The package catalogue shown in the Packages tab and by vs search / vs catalog / vs show. |
 
+## Rust core
+
+`core-rs/` -- the conflict check and the catalogue as a binary that needs no Python. Reads the same data files as the Python side; `tools/check_rust_parity.py` checks the two agree.
+
+| File | Lines | What it holds |
+|---|---|---|
+| `core-rs/src/conflict.rs` | 258 | check_static, ported from src/core/conflict_resolver.py. |
+| `core-rs/src/data.rs` | 216 | The data tables, read from the same JSON the Python side reads. |
+| `core-rs/src/lib.rs` | 11 | VenvStudio's core as a library, so the binary and the parity harness |
+| `core-rs/src/main.rs` | 459 | VenvStudio's core as a standalone binary. |
+| `core-rs/tests/behaviour.rs` | 302 | What the core must do, checked against the real data tables. |
+
 ## Definitions
 
 ### `src/cli.py`

@@ -66,6 +66,40 @@ def iter_data_files():
         yield path
 
 
+def iter_rust_files():
+    """The Rust core's own sources.
+
+    B276. The map walks src/*.py, so a whole crate sitting beside it in
+    core-rs/ was absent from the map of the codebase. Not parsed the way
+    the Python files are -- that would mean an AST for a second language
+    in here -- but listed, because a map that omits a crate is the kind
+    of lie PROJECT_MAP exists to prevent.
+    """
+    crate = REPO_ROOT / "core-rs"
+    if not crate.is_dir():
+        return
+    for path in sorted(crate.rglob("*.rs")):
+        if "target" in path.parts:
+            continue
+        yield path
+
+
+def rust_summary(path: Path):
+    """The first line of a Rust file's //! module comment."""
+    try:
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if line.startswith("//!"):
+                text = line[3:].strip()
+                if text:
+                    return text
+            elif line and not line.startswith("//"):
+                break
+    except OSError:
+        pass
+    return "-"
+
+
 def data_file_summary(path: Path):
     """(records, what it is) for one data file.
 
@@ -252,6 +286,24 @@ def render() -> str:
             rel = path.relative_to(REPO_ROOT).as_posix()
             counts, note = data_file_summary(path)
             add(f"| `{rel}` | {counts or '-'} | {note} |")
+        add("")
+
+    # ---- the Rust core ---------------------------------------------------
+    rust = list(iter_rust_files())
+    if rust:
+        add("## Rust core")
+        add("")
+        add("`core-rs/` -- the conflict check and the catalogue as a binary "
+            "that needs no Python. Reads the same data files as the Python "
+            "side; `tools/check_rust_parity.py` checks the two agree.")
+        add("")
+        add("| File | Lines | What it holds |")
+        add("|---|---|---|")
+        for path in rust:
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            line_count = path.read_text(
+                encoding="utf-8", errors="replace").count("\n") + 1
+            add(f"| `{rel}` | {line_count} | {rust_summary(path)} |")
         add("")
 
     # ---- per-file detail ------------------------------------------------

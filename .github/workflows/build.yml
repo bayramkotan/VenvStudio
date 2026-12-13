@@ -39,6 +39,54 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
 
+  # B276. The Rust core: build it, run its own tests, and -- the part that
+  # matters -- check that it answers the conflict question exactly the way
+  # the Python side does, across every rule in the table.
+  #
+  # Reading the same JSON stops the DATA drifting apart. Nothing about that
+  # stops the LOGIC drifting apart, and the logic here is the layer every
+  # install and removal goes through. tools/check_rust_parity.py compares
+  # 12,233 answers; a rule that starts behaving differently fails here.
+  #
+  # NOTHING DEPENDS ON THIS JOB YET, on purpose. The Rust core ships no
+  # artifact at this stage, so a failure in it must not stop a release of
+  # the Python application. The day vs-core is shipped, this becomes a
+  # `needs:` of the build jobs -- shipping a binary whose answers were
+  # never compared is the whole mistake this is here to prevent.
+  rust-core:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: core-rs
+        run: cargo build --locked
+      - name: Rust tests
+        working-directory: core-rs
+        run: cargo test --locked
+      - name: Does it agree with the Python core
+        run: python tools/check_rust_parity.py
+      - name: Release build
+        working-directory: core-rs
+        run: cargo build --release --locked
+      - name: What came out
+        working-directory: core-rs
+        shell: bash
+        run: |
+          BIN=target/release/vs-core
+          [ -f "$BIN" ] || BIN=target/release/vs-core.exe
+          ls -l "$BIN"
+          ./"$BIN" data
+      - name: The release binary agrees too
+        run: python tools/check_rust_parity.py --binary core-rs/target/release/vs-core
+
   build-windows:
     needs: [tests]
     runs-on: windows-latest

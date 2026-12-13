@@ -15,3 +15,8 @@ VENVSTUDIO_TODO.md
 
 # Temporary diagnostic scripts (see v1.6.92)
 _*.py
+
+# Rust core build output (B276). Cargo.lock IS committed: CI builds
+# with --locked, so a dependency cannot change under a release without
+# somebody choosing it.
+core-rs/target/

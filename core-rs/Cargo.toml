@@ -1,0 +1,27 @@
+[package]
+name = "venvstudio-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "VenvStudio's core, as a single binary that needs no Python"
+license = "LGPL-3.0-or-later"
+repository = "https://github.com/bayramkotan/VenvStudio"
+publish = false
+
+[lib]
+name = "venvstudio_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vs-core"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5.23", features = ["derive"] }
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = { version = "1.0.134", features = ["preserve_order"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

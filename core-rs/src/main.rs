@@ -1,0 +1,458 @@
+//! VenvStudio's core as a standalone binary.
+//!
+//! B276, step one of the Rust core. What is here is everything that can
+//! be answered from the data tables alone: the conflict check, the
+//! package catalogue and the launcher's application table. Nothing here
+//! discovers environments, runs pip or touches the network -- that is
+//! the next piece of work, and mixing it in would have made this one
+//! impossible to check against the Python side.
+//!
+//! WHY THIS EXISTS. VenvStudio's job is managing Pythons, but it needs a
+//! Python to run, so it cannot be the first thing installed on a clean
+//! machine. This binary can. It also starts in about five milliseconds
+//! rather than a quarter of a second, and it cannot be broken by the
+//! user upgrading the interpreter it happens to be installed under.
+//!
+//! WHAT IT IS NOT: faster at the real work. Everything slow in VenvStudio
+//! is a pip subprocess and the network, and no amount of Rust makes `pip
+//! install torch` finish sooner. Anybody expecting that from this is
+//! going to be disappointed, and should be told so rather than left to
+//! find out.
+//!
+//! EXIT CODES, the same four the Python CLI documents, because a script
+//! has to be able to tell these apart:
+//!   0  done
+//!   1  failed
+//!   2  bad arguments  (clap's own, deliberately not changed)
+//!   3  refused by the conflict check
+
+use venvstudio_core::{conflict, data};
+
+use clap::{Args, Parser, Subcommand};
+use data::Data;
+use serde_json::json;
+
+/// Refused by the conflict check -- separate from 1 so a script can tell
+/// "this would break your environment" from "pip fell over".
+const EXIT_REFUSED: i32 = 3;
+
+#[derive(Parser)]
+#[command(
+    name = "vs-core",
+    about = "VenvStudio's core: the conflict check and the catalogue, \
+             with no Python needed",
+    long_about = None,
+    version,
+    after_help = "\
+Exit codes:
+  0  done
+  1  failed
+  2  bad arguments
+  3  refused by the conflict check
+
+This binary answers only what the data tables know. Creating
+environments, installing packages and reading what is installed still
+live in the Python CLI (vs); see core-rs/README.md."
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Would these packages work on this Python, in this kind of environment
+    Check(CheckArgs),
+    /// Find a package in the catalogue
+    Search(SearchArgs),
+    /// The package catalogue
+    Catalog(CatalogArgs),
+    /// Everything known about one package
+    Show(ShowArgs),
+    /// The applications the launcher can start
+    Apps(AppsArgs),
+    /// Where the data came from, and how much of it there is
+    Data(DataArgs),
+}
+
+#[derive(Args)]
+struct CheckArgs {
+    /// Packages to check. A requirement specifier is fine: numpy>=1.26
+    #[arg(required = true)]
+    packages: Vec<String>,
+    /// The Python version to check against, as X.Y
+    #[arg(short, long, default_value = "")]
+    python: String,
+    /// venv, uv, poetry, hatch, pdm, pixi, conda or pipx
+    #[arg(short = 't', long = "env-type", default_value = "venv")]
+    env_type: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct SearchArgs {
+    /// Matched against package names and descriptions, case-insensitively
+    query: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct CatalogArgs {
+    /// List the categories rather than every package in them
+    #[arg(long)]
+    categories: bool,
+    /// Only this category
+    #[arg(short, long, default_value = "")]
+    category: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct ShowArgs {
+    package: String,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct AppsArgs {
+    /// Only applications that run in this kind of environment
+    #[arg(short = 't', long = "env-type", default_value = "")]
+    env_type: String,
+    /// Include the ones installed from outside pip (VS Code, Git, RStudio)
+    #[arg(long)]
+    system: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
+struct DataArgs {
+    #[arg(long)]
+    json: bool,
+}
+
+fn print_json(value: serde_json::Value) -> i32 {
+    match serde_json::to_string_pretty(&value) {
+        Ok(text) => {
+            println!("{}", text);
+            0
+        }
+        Err(e) => {
+            eprintln!("vs-core: could not write JSON: {}", e);
+            1
+        }
+    }
+}
+
+fn cmd_check(data: &Data, args: &CheckArgs) -> i32 {
+    let report = conflict::check_static(data, &args.packages, &args.python, &args.env_type);
+
+    if args.json {
+        return print_json(json!({
+            "python": args.python,
+            "env_type": args.env_type,
+            "checked": "requested",
+            "count": args.packages.len(),
+            "blocks": report.blocks,
+            "warnings": report.warnings,
+        }));
+    }
+
+    println!(
+        "{} requested package(s), Python {}, {}",
+        args.packages.len(),
+        if args.python.is_empty() { "?" } else { &args.python },
+        args.env_type
+    );
+    if report.is_empty() {
+        println!("No conflicts found.");
+        return 0;
+    }
+    println!();
+    let mut all = report.blocks.clone();
+    all.extend(report.warnings.clone());
+    println!("{}", conflict::render(&all));
+    if report.blocks.is_empty() {
+        0
+    } else {
+        EXIT_REFUSED
+    }
+}
+
+/// `[(category, package, description)]` over the whole catalogue.
+///
+/// One function, because three commands read it and the Python side had
+/// the shape wrong in one of them: read as `{category: {name: desc}}`,
+/// every description came back as a list and `vs search` raised
+/// AttributeError. The category name carries its own emoji, which is why
+/// the `icon` key is not used for display.
+fn catalog_rows(data: &Data) -> Vec<(&str, &str, &str)> {
+    let mut rows = Vec::new();
+    for (category, entry) in &data.categories {
+        for pkg in &entry.packages {
+            rows.push((category.as_str(), pkg.name.as_str(), pkg.desc.as_str()));
+        }
+    }
+    rows
+}
+
+fn cmd_search(data: &Data, args: &SearchArgs) -> i32 {
+    let needle = args.query.to_lowercase();
+    let hits: Vec<(&str, &str, &str)> = catalog_rows(data)
+        .into_iter()
+        .filter(|(_, name, desc)| {
+            name.to_lowercase().contains(&needle) || desc.to_lowercase().contains(&needle)
+        })
+        .collect();
+
+    if args.json {
+        return print_json(json!({
+            "query": args.query,
+            "count": hits.len(),
+            "results": hits.iter().map(|(c, n, d)| json!({
+                "category": c, "name": n, "description": d,
+            })).collect::<Vec<_>>(),
+        }));
+    }
+
+    if hits.is_empty() {
+        println!("Nothing in the catalogue matches {:?}.", args.query);
+        return 0;
+    }
+    let width = hits.iter().map(|(_, n, _)| n.len()).max().unwrap_or(0);
+    for (category, name, desc) in &hits {
+        println!("{:<width$}  {}", name, desc, width = width);
+        println!("{:<width$}  {}", "", category, width = width);
+    }
+    println!();
+    println!("{} package(s)", hits.len());
+    0
+}
+
+fn cmd_catalog(data: &Data, args: &CatalogArgs) -> i32 {
+    if args.categories {
+        if args.json {
+            return print_json(json!({
+                "count": data.categories.len(),
+                "categories": data.categories.iter().map(|(name, c)| json!({
+                    "name": name, "packages": c.packages.len(),
+                })).collect::<Vec<_>>(),
+            }));
+        }
+        let width = data
+            .categories
+            .iter()
+            .map(|(n, _)| n.chars().count())
+            .max()
+            .unwrap_or(0);
+        for (name, cat) in &data.categories {
+            let pad = width - name.chars().count();
+            println!("{}{}  {}", name, " ".repeat(pad), cat.packages.len());
+        }
+        println!();
+        println!(
+            "{} categories, {} packages",
+            data.categories.len(),
+            catalog_rows(data).len()
+        );
+        return 0;
+    }
+
+    let wanted = args.category.to_lowercase();
+    let rows: Vec<(&str, &str, &str)> = catalog_rows(data)
+        .into_iter()
+        .filter(|(c, _, _)| wanted.is_empty() || c.to_lowercase().contains(&wanted))
+        .collect();
+
+    if !wanted.is_empty() && rows.is_empty() {
+        eprintln!("No category matches {:?}.", args.category);
+        return 1;
+    }
+
+    if args.json {
+        return print_json(json!({
+            "count": rows.len(),
+            "packages": rows.iter().map(|(c, n, d)| json!({
+                "category": c, "name": n, "description": d,
+            })).collect::<Vec<_>>(),
+        }));
+    }
+
+    let mut current = "";
+    for (category, name, desc) in &rows {
+        if *category != current {
+            if !current.is_empty() {
+                println!();
+            }
+            println!("{}", category);
+            current = category;
+        }
+        println!("  {:<24}  {}", name, desc);
+    }
+    println!();
+    println!("{} package(s)", rows.len());
+    0
+}
+
+fn cmd_show(data: &Data, args: &ShowArgs) -> i32 {
+    let key = conflict::normalise(&args.package);
+    let catalogue = catalog_rows(data)
+        .into_iter()
+        .find(|(_, name, _)| conflict::normalise(name) == key);
+    let rule = conflict::rule_for(data, &args.package);
+    let launches: Vec<&data::Application> = data
+        .applications
+        .iter()
+        .filter(|a| conflict::normalise(&a.package) == key)
+        .collect();
+
+    if catalogue.is_none() && rule.is_none() && launches.is_empty() {
+        eprintln!("Nothing known about {:?}.", args.package);
+        return 1;
+    }
+
+    if args.json {
+        return print_json(json!({
+            "name": key,
+            "category": catalogue.map(|(c, _, _)| c),
+            "description": catalogue.map(|(_, _, d)| d),
+            "rule": rule.map(|r| json!({
+                "category": r.category,
+                "alternative": r.alternative,
+                "max_python": r.max_python,
+                "min_python": r.min_python,
+                "latest_python": r.latest_python,
+                "blocked_envs": r.blocked_envs,
+                "note": r.note,
+                "severity": r.severity(),
+            })),
+            "launches_as": launches.iter().map(|a| &a.name).collect::<Vec<_>>(),
+        }));
+    }
+
+    println!("{}", key);
+    if let Some((category, _, desc)) = catalogue {
+        println!("  category     {}", category);
+        println!("  description  {}", desc);
+    }
+    if let Some(rule) = rule {
+        if !rule.category.is_empty() {
+            println!("  rule         {}", rule.category);
+        }
+        if let Some(v) = &rule.max_python {
+            println!("  max_python   {}  (blocks above this)", v);
+        }
+        if let Some(v) = &rule.min_python {
+            println!("  min_python   {}  (asks below this)", v);
+        }
+        if let Some(v) = &rule.latest_python {
+            println!("  latest       {}  (never blocks; below it pip picks an older release)", v);
+        }
+        if !rule.blocked_envs.is_empty() {
+            println!("  blocked in   {}", rule.blocked_envs.join(", "));
+        }
+        if !rule.note.is_empty() {
+            println!("  note         {}", rule.note);
+        }
+        if !rule.alternative.is_empty() {
+            println!("  alternative  {}", rule.alternative);
+        }
+    }
+    if !launches.is_empty() {
+        let names: Vec<&str> = launches.iter().map(|a| a.name.as_str()).collect();
+        println!("  launches as  {}", names.join(", "));
+    }
+    0
+}
+
+fn cmd_apps(data: &Data, args: &AppsArgs) -> i32 {
+    let wanted = args.env_type.trim().to_lowercase();
+    let apps: Vec<&data::Application> = data
+        .applications
+        .iter()
+        .filter(|a| args.system || !a.system_app)
+        .filter(|a| {
+            wanted.is_empty()
+                || a.env_types.iter().any(|e| e.to_lowercase() == wanted)
+        })
+        .collect();
+
+    if args.json {
+        return print_json(json!({
+            "count": apps.len(),
+            "applications": apps.iter().map(|a| json!({
+                "name": a.name,
+                "package": a.package,
+                "description": a.desc,
+                "env_types": a.env_types,
+                "min_python": a.min_python,
+                "max_python": a.max_python,
+                "command": a.command,
+                "needs_console": a.needs_console,
+                "open_browser": a.open_browser,
+                "system_app": a.system_app,
+            })).collect::<Vec<_>>(),
+        }));
+    }
+
+    if apps.is_empty() {
+        println!("No applications match.");
+        return 0;
+    }
+    let width = apps.iter().map(|a| a.name.chars().count()).max().unwrap_or(0);
+    for app in &apps {
+        let pad = width - app.name.chars().count();
+        println!("{}{}  {}", app.name, " ".repeat(pad), app.desc);
+        let how = if app.system_app {
+            "installed from outside pip".to_string()
+        } else if app.command.is_empty() {
+            format!("pip install {}", app.package)
+        } else {
+            format!("python -m {}", app.command.join(" ").trim_start_matches("-m ").to_string())
+        };
+        println!("{}  {}", " ".repeat(width), how);
+    }
+    println!();
+    println!("{} application(s)", apps.len());
+    0
+}
+
+fn cmd_data(data: &Data, args: &DataArgs) -> i32 {
+    let packages = catalog_rows(data).len();
+    if args.json {
+        return print_json(json!({
+            "rules": data.rules.len(),
+            "aliases": data.aliases.len(),
+            "categories": data.categories.len(),
+            "packages": packages,
+            "applications": data.applications.len(),
+        }));
+    }
+    println!("Compiled in from src/utils/*.json at build time:");
+    println!("  conflict rules   {}", data.rules.len());
+    println!("  aliases          {}", data.aliases.len());
+    println!("  categories       {}", data.categories.len());
+    println!("  packages         {}", packages);
+    println!("  applications     {}", data.applications.len());
+    println!();
+    println!("The same files the Python side reads at run time.");
+    0
+}
+
+fn main() {
+    let cli = Cli::parse();
+    let data = Data::load();
+    let code = match &cli.command {
+        Command::Check(args) => cmd_check(&data, args),
+        Command::Search(args) => cmd_search(&data, args),
+        Command::Catalog(args) => cmd_catalog(&data, args),
+        Command::Show(args) => cmd_show(&data, args),
+        Command::Apps(args) => cmd_apps(&data, args),
+        Command::Data(args) => cmd_data(&data, args),
+    };
+    std::process::exit(code);
+}

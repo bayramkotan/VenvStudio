@@ -1311,10 +1311,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin, To
         # because "show me the command" and "mirror the whole log into my
         # terminal" are different wants and were tangled in one env var.
         self.console_log_combo = NoScrollComboBox()
+        # "auto" / "on" / "off" are written into the config and read back
+        # by findData; they are identifiers, not words on screen.
         self.console_log_combo.addItem(
-            tr("automatic_on_when_started_from_a"), tr("auto"))
+            tr("automatic_on_when_started_from_a"), "auto")
         self.console_log_combo.addItem(tr("always_on"), "on")
-        self.console_log_combo.addItem(tr("always_off"), tr("off"))
+        self.console_log_combo.addItem(tr("always_off"), "off")
         self.console_log_combo.setToolTip(
             tr("whether_the_log_is_mirrored_to")
         )

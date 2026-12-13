@@ -73,7 +73,16 @@ def _visible_literals(name):
                  else f.id if isinstance(f, ast.Name) else None)
         if fname not in UI_CALLS:
             continue
-        for a in node.args:
+        for i, a in enumerate(node.args):
+            # B273: addItem(LABEL, DATA) -- the second argument never
+            # reaches the screen. It is the identifier the code and the
+            # config file compare against ("all", "home", "pwsh"), and
+            # this test demanding a tr() call on it is what pushed those
+            # identifiers through the dictionary in the first place. In
+            # Turkish "all" became "tumu", selected == "all" stopped
+            # matching, and the catalog came up empty.
+            if fname in ("addItem", "setItemData", "setData") and i >= 1:
+                continue
             if not (isinstance(a, ast.Constant) and isinstance(a.value, str)):
                 continue
             s = a.value

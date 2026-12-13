@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 import os, subprocess, shutil
 from pathlib import Path
 
@@ -196,7 +196,9 @@ class AppearanceMixin:
         for p in presets:
             label = p
             if preset_descriptions and p in preset_descriptions:
-                label = f"{p}  \u2014  {preset_descriptions[p]}"
+                # The id stays the data; only the description is translated.
+                label = (p + "  \u2014  "
+                         + trd({}, "preset_desc", p, preset_descriptions[p]))
             combo.addItem(label, p)
         combo.setObjectName(f"preset_{tool_id.replace('-','_')}")
         # Always enabled — no checkbox to gate it any more
@@ -212,7 +214,7 @@ class AppearanceMixin:
             def _update_preset_hint(idx, _dh=desc_hint, _c=combo, _pd=preset_descriptions):
                 key = _c.itemData(idx)
                 if key and key in _pd:
-                    _dh.setText(_pd[key])
+                    _dh.setText(trd({}, "preset_desc", key, _pd[key]))
                 else:
                     _dh.setText("")
 
@@ -909,7 +911,7 @@ class AppearanceMixin:
             if t.get("enabled", True):
                 name = t.get("name", "")
                 if self.terminal_combo.findData(f"custom:{name}") < 0:
-                    self.terminal_combo.addItem(f"⚡ {name}", tr("custom_2").format(name=name))
+                    self.terminal_combo.addItem(f"⚡ {name}", "custom:" + name)
 
     def _save_custom_terminals(self):
         """Save custom terminals from table to config."""
@@ -960,7 +962,7 @@ class AppearanceMixin:
                 chk.setCheckState(Qt.Checked)
                 self.custom_term_table.setItem(row, 2, chk)
                 # Add to combo
-                self.terminal_combo.addItem(f"⚡ {name}", tr("custom_2").format(name=name))
+                self.terminal_combo.addItem(f"⚡ {name}", "custom:" + name)
 
     def _edit_custom_terminal(self):
         """Edit selected custom terminal."""
@@ -1055,7 +1057,7 @@ class AppearanceMixin:
         current_data = self.terminal_combo.currentData()
         self.terminal_combo.blockSignals(True)
         self.terminal_combo.clear()
-        self.terminal_combo.addItem(tr("system_default"), tr("default_2"))
+        self.terminal_combo.addItem(tr("system_default"), "default")
         for label, data in installed:
             self.terminal_combo.addItem(f"✅ {label}", data)
         for label, data, _ in not_installed:

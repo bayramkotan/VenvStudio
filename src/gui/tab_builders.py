@@ -125,9 +125,12 @@ class TabBuildersMixin:
         cat_layout.addWidget(cat_label)
 
         self.category_combo = QComboBox()
-        self.category_combo.addItem(tr("all_categories"), tr("filter_all"))
+        self.category_combo.addItem(tr("all_categories"), "all")
         for cat_name in PACKAGE_CATALOG:
-            self.category_combo.addItem(cat_name, cat_name)
+            # The label is translated, the data stays the catalog's own key
+            # -- B273 is exactly what happens when those two are confused.
+            self.category_combo.addItem(trd({}, "cat", cat_name, cat_name),
+                                        cat_name)
         # Add custom categories from config
         from src.core.config_manager import ConfigManager
         try:
@@ -142,7 +145,10 @@ class TabBuildersMixin:
         except Exception:
             pass
         if self.category_combo.findData("⭐ Custom") < 0:
-            self.category_combo.addItem(f"⭐ {tr('custom')}", f"⭐ {tr('custom')}")
+            # The label is translated, the data is not: _populate_catalog
+            # groups custom packages under the literal "⭐ Custom" and
+            # findData() above looks for that same literal.
+            self.category_combo.addItem(f"⭐ {tr('custom')}", "⭐ Custom")
         self.category_combo.currentIndexChanged.connect(self._populate_catalog)
         cat_layout.addWidget(self.category_combo, 1)
 

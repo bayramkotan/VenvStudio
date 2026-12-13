@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QColor
 
-from src.utils.i18n import tr
+from src.utils.i18n import tr, trd
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import PACKAGE_CATALOG, COMMAND_HINTS
@@ -477,7 +477,7 @@ class PackageOpsMixin:
                 desc_item.setFlags(desc_item.flags() & ~Qt.ItemIsEditable)
                 self.catalog_table.setItem(row, 2, desc_item)
 
-                cat_item = QTableWidgetItem(cat_name)
+                cat_item = QTableWidgetItem(trd({}, "cat", cat_name, cat_name))
                 cat_item.setFlags(cat_item.flags() & ~Qt.ItemIsEditable)
                 self.catalog_table.setItem(row, 3, cat_item)
 

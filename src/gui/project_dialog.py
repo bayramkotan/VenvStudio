@@ -229,22 +229,24 @@ class NewProjectDialog(QDialog):
         self._layout_choice.blockSignals(True)
         self._layout_choice.clear()
         if _id == "uv":
-            self._layout_choice.addItem(tr("application"), tr("app"))
-            self._layout_choice.addItem(tr("library"), tr("lib"))
+            # uv's own flags. The label is for the person, the data is
+            # what goes on the command line -- it must stay English.
+            self._layout_choice.addItem(tr("application"), "app")
+            self._layout_choice.addItem(tr("library"), "lib")
         elif _id == "poetry":
-            self._layout_choice.addItem(tr("src_layout"), tr("src"))
-            self._layout_choice.addItem(tr("flat_layout"), tr("flat"))
+            self._layout_choice.addItem(tr("src_layout"), "src")
+            self._layout_choice.addItem(tr("flat_layout"), "flat")
         elif _id == "hatch":
             self._layout_choice.addItem(tr("standard"), "")
-            self._layout_choice.addItem(tr("with_a_command_line_interface"), tr("cli"))
+            self._layout_choice.addItem(tr("with_a_command_line_interface"), "cli")
         elif _id == "pixi":
-            self._layout_choice.addItem("pyproject.toml", tr("pyproject"))
+            self._layout_choice.addItem("pyproject.toml", "pyproject")
             self._layout_choice.addItem("pixi.toml", "pixi")
         else:                       # pdm
-            self._layout_choice.addItem(tr("pdm_backend"), tr("pdm_backend"))
-            self._layout_choice.addItem(tr("hatchling"), tr("hatchling"))
-            self._layout_choice.addItem(tr("setuptools"), tr("setuptools"))
-            self._layout_choice.addItem(tr("flit_core"), tr("flit_core"))
+            self._layout_choice.addItem(tr("pdm_backend"), "pdm-backend")
+            self._layout_choice.addItem(tr("hatchling"), "hatchling")
+            self._layout_choice.addItem(tr("setuptools"), "setuptools")
+            self._layout_choice.addItem(tr("flit_core"), "flit-core")
         self._layout_choice.blockSignals(False)
         self._layout_choice.currentIndexChanged.connect(self._update_preview)
 

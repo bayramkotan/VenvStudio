@@ -2812,14 +2812,16 @@ class ToolchainMixin:
         if _platform == "windows":
             import os as _os2, shutil as _sh2
             # Windows PowerShell (5.1, ships with Windows) — always present
-            self.terminal_combo.addItem(tr("windows_powershell"), tr("powershell"))
+            # platform_utils compares terminal_type against these exact
+            # words when it opens a terminal.
+            self.terminal_combo.addItem(tr("windows_powershell"), "powershell")
             # PowerShell 7+ (pwsh.exe) — cross-version: detect by executable,
             # not a hardcoded version, so pwsh 7/8/9 all work. Installed via
             # MSI/winget/store; lives on PATH as pwsh.exe.
             _pwsh = _sh2.which("pwsh") or _sh2.which("pwsh.exe")
             if _pwsh:
-                self.terminal_combo.addItem(tr("powershell_7"), tr("pwsh"))
-            self.terminal_combo.addItem(tr("cmd"), tr("cmd_2"))
+                self.terminal_combo.addItem(tr("powershell_7"), "pwsh")
+            self.terminal_combo.addItem(tr("cmd"), "cmd")
             self.terminal_combo.addItem(tr("windows_terminal"), "wt")
             _git_paths = [
                 r"C:/Program Files/Git/bin/bash.exe",
@@ -2827,13 +2829,13 @@ class ToolchainMixin:
                 _os2.path.join(_os2.environ.get("LOCALAPPDATA",""), "Programs","Git","bin","bash.exe"),
             ]
             if any(_os2.path.isfile(p) for p in _git_paths) or _sh2.which("git-bash"):
-                self.terminal_combo.addItem(tr("git_bash"), tr("git_bash_2"))
+                self.terminal_combo.addItem(tr("git_bash"), "git-bash")
         elif _platform == "macos":
-            self.terminal_combo.addItem(tr("terminal"), tr("terminal_2"))
-            self.terminal_combo.addItem(tr("iterm2"), tr("iterm2_2"))
+            self.terminal_combo.addItem(tr("terminal"), "terminal")
+            self.terminal_combo.addItem(tr("iterm2"), "iterm2")
         else:
             import shutil as _sh3
-            self.terminal_combo.addItem(tr("system_default"), tr("default_2"))
+            self.terminal_combo.addItem(tr("system_default"), "default")
             # B91 (Bayram, 2026-09-08: "Linux de ne yaparsam yapayim hep Mate
             # terminal cikiyor"). This list used to be added WHOLE, with no
             # check that any of it was installed. On his machine only
@@ -3155,9 +3157,11 @@ class ToolchainMixin:
         jupyter_dir_row.addWidget(self.jupyter_workdir_cb)
 
         self.jupyter_workdir_combo = NoScrollComboBox()
-        self.jupyter_workdir_combo.addItem("🏠 " + tr("home_directory"), tr("home_2"))
-        self.jupyter_workdir_combo.addItem("📁 " + tr("environment_folder"), tr("env"))
-        self.jupyter_workdir_combo.addItem("📂 " + tr("custom_path"), tr("custom_3"))
+        # config["jupyter_workdir"] holds one of these three words and
+        # _on_jupyter_workdir_changed tests data == "custom".
+        self.jupyter_workdir_combo.addItem("🏠 " + tr("home_directory"), "home")
+        self.jupyter_workdir_combo.addItem("📁 " + tr("environment_folder"), "env")
+        self.jupyter_workdir_combo.addItem("📂 " + tr("custom_path"), "custom")
         self.jupyter_workdir_combo.setEnabled(False)
         self.jupyter_workdir_combo.currentIndexChanged.connect(self._on_jupyter_workdir_changed)
         jupyter_dir_row.addWidget(self.jupyter_workdir_combo, 1)

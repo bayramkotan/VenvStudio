@@ -1,0 +1,2330 @@
+{
+  "_about": [
+    "The conflict rules, read by src/utils/constants.py and by tools/audit_conflict_rules.py. Hand-edited; the auditor checks every rule against PyPI with --online.",
+    "Fields: category, alternative, max_python (blocks above it), min_python (asks below it), latest_python (never blocks -- the current release needs it, below it pip resolves to an older one), blocked_envs, note, severity.",
+    "Fields starting with _ are for whoever edits this file and are ignored by the program: _section groups the rules, _history records why a rule reads the way it does."
+  ],
+  "_history": [],
+  "aliases": {
+    "torch": "torch",
+    "pytorch": "torch",
+    "tensorflow-cpu": "tensorflow-cpu",
+    "tensorflow_cpu": "tensorflow-cpu",
+    "tensorflow-gpu": "tensorflow-gpu",
+    "tensorflow_gpu": "tensorflow-gpu",
+    "tf": "tensorflow",
+    "keras": "keras",
+    "pyqt5": "pyqt5",
+    "PyQt5": "pyqt5",
+    "pyqtwebengine": "pyqtwebengine",
+    "PyQtWebEngine": "pyqtwebengine",
+    "orange3": "orange3",
+    "Orange3": "orange3",
+    "ta_lib": "ta-lib",
+    "talib": "ta-lib",
+    "zipline": "zipline-reloaded",
+    "rdkit-pypi": "rdkit",
+    "rdkit_pypi": "rdkit"
+  },
+  "rules": {
+    "pyqtwebengine": {
+      "_section": "PyQt5",
+      "_history": [
+        "B235 (Bayram, 2026-12-04): the \"pyqt5\" rule that used to sit here was a DUPLICATE. A second one is defined further down under \"GUI toolkits\", and in a dict literal the later key simply replaces the earlier one -- so this entry never took effect, and editing it changed nothing. The two differed in min_python (None here, \"3.8\" there); \"3.8\" is the one that has been running. The surviving rule is the one below."
+      ],
+      "category": "GUI toolkits",
+      "alternative": "PySide6",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PyQtWebEngine 5.15.7 ships stable-ABI wheels (cp38-abi3) and imported cleanly on Python 3.14.6. It needs PyQt5, and only AnyQt/PyQt applications can use it -- a PySide6 application cannot.",
+      "severity": "error"
+    },
+    "tensorflow": {
+      "_section": "TensorFlow",
+      "category": "GPU / ML frameworks",
+      "alternative": "torch",
+      "max_python": "3.14",
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "TensorFlow 2.22 publishes wheels through Python 3.14. Measured 2026-12-13; the earlier 3.12 ceiling predated those wheels.",
+      "severity": "error"
+    },
+    "tensorflow-cpu": {
+      "category": "GPU / ML frameworks",
+      "alternative": "torch",
+      "max_python": "3.14",
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "TensorFlow-CPU 2.22 publishes wheels through Python 3.14. Measured 2026-12-13.",
+      "severity": "error"
+    },
+    "tensorflow-gpu": {
+      "category": "GPU / ML frameworks",
+      "alternative": "torch",
+      "max_python": "3.11",
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Discontinued: 2.12.0 was the last release and it targeted Python 3.8-3.11. The GPU build is part of the tensorflow package now, so install that instead -- this name only yields a stub.",
+      "severity": "error"
+    },
+    "keras": {
+      "category": "GPU / ML frameworks",
+      "alternative": "torch",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Keras 3.16 is a pure-Python wheel and runs wherever its backend does; the old 3.13 ceiling came from TensorFlow, which now publishes wheels through Python 3.14. Measured 2026-12-13.",
+      "severity": "warning"
+    },
+    "orange3": {
+      "_section": "Orange3",
+      "category": "GUI toolkits",
+      "max_python": "3.15",
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Orange3 3.41 publishes wheels through Python 3.15 and its canvas started cleanly on 3.14.6 with PyQt5 and orange-canvas-core 0.2.10. The 3.13 ceiling was set against orange-canvas-core 0.2.9, which crashed while building the widget registry; that is fixed. Re-measured 2026-12-13.",
+      "severity": "error"
+    },
+    "torch": {
+      "_section": "Torch / PyTorch",
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PyTorch requires Python 3.9+. GPU support requires CUDA-compatible hardware.",
+      "severity": "warning"
+    },
+    "torchvision": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "torchvision must match the installed PyTorch version exactly.",
+      "severity": "warning"
+    },
+    "torchaudio": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "torchaudio must match the installed PyTorch version exactly.",
+      "severity": "warning"
+    },
+    "spyder": {
+      "_section": "Spyder",
+      "category": "GUI toolkits",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Spyder 6.1 is a pure-Python wheel with no upper bound. It pulls in PyQt5, whose stable-ABI wheels cover 3.8 and later. pipx is not supported. Measured 2026-12-13.",
+      "severity": "warning"
+    },
+    "bitsandbytes": {
+      "_section": "bitsandbytes",
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "bitsandbytes requires CUDA on Linux/Windows. CPU-only support is limited.",
+      "severity": "warning"
+    },
+    "ta-lib": {
+      "_section": "ta-lib",
+      "category": "Compiled/native needing a C compiler",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "ta-lib requires the TA-Lib C library to be installed on the system first (not a pure Python package).",
+      "severity": "warning"
+    },
+    "zipline-reloaded": {
+      "_section": "Zipline",
+      "category": "Finance / quantitative",
+      "max_python": "3.14",
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "zipline-reloaded 3.2.1 declares <3.15 and publishes wheels through Python 3.14. Measured 2026-12-13.",
+      "severity": "warning"
+    },
+    "apache-airflow": {
+      "_section": "apache-airflow",
+      "category": "Data engineering / big data",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx",
+        "pixi"
+      ],
+      "note": "Apache Airflow requires a dedicated environment and is not suited for pipx or pixi.",
+      "severity": "warning"
+    },
+    "scapy": {
+      "_section": "scapy",
+      "category": "Security / networking tools",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Scapy requires root/admin privileges for raw packet operations.",
+      "severity": "warning"
+    },
+    "rdkit": {
+      "_section": "rdkit",
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "RDKit is best installed via conda-forge (conda env). PyPI wheel may be incomplete.",
+      "severity": "warning"
+    },
+    "cartopy": {
+      "_section": "cartopy",
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Cartopy requires GEOS and PROJ C libraries. Best installed via conda-forge.",
+      "severity": "warning"
+    },
+    "panda3d": {
+      "_section": "panda3d",
+      "category": "Games / 3D graphics",
+      "max_python": "3.14",
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Panda3D 1.10.16 publishes wheels through Python 3.14. Measured 2026-12-13.",
+      "severity": "error"
+    },
+    "pywin32": {
+      "_section": "pywin32",
+      "category": "Windows-only",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "pywin32 is Windows-only and will fail on Linux/macOS.",
+      "severity": "error"
+    },
+    "winreg": {
+      "category": "Windows-only",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "winreg is a Windows built-in module — not installable via pip.",
+      "severity": "error"
+    },
+    "asyncpg": {
+      "_section": "asyncpg",
+      "category": "Database drivers needing system libs",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "asyncpg requires PostgreSQL to be running and accessible.",
+      "severity": "warning"
+    },
+    "qutip": {
+      "_section": "qutip",
+      "category": "Scientific / conda-preferred",
+      "max_python": "3.14",
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "QuTiP 5.3.1 publishes wheels through Python 3.14. Above that pip falls back to building from source, which needs a C compiler. Measured 2026-12-13.",
+      "severity": "warning"
+    },
+    "pygame": {
+      "_section": "pygame",
+      "category": "Games / 3D graphics",
+      "alternative": "pygame-ce",
+      "max_python": "3.13",
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "pygame 2.6.1 ships wheels through Python 3.13 only. On 3.14 and later pip falls back to building from source, which fails because pygame's legacy build script imports distutils.msvccompiler -- removed from the standard library in 3.12. Use Python 3.13 or earlier, or pygame-ce (the community fork, which does publish 3.14 wheels).",
+      "severity": "error"
+    },
+    "pyqt5": {
+      "_section": "GUI toolkits",
+      "category": "GUI toolkits",
+      "alternative": "PySide6",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PyQt5 5.15.11 ships stable-ABI wheels (cp38-abi3), so one wheel covers Python 3.8 and every later version -- verified running on 3.14.6. PySide6 is still the better choice for new code: it is the Qt Company's own binding and the one VenvStudio itself uses.",
+      "severity": "error"
+    },
+    "pyqt6": {
+      "category": "GUI toolkits",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PyQt6 is GPL/commercial-licensed (unlike PySide6's LGPL) -- check licensing before using it in a distributed app.",
+      "severity": "warning"
+    },
+    "pyside2": {
+      "category": "GUI toolkits",
+      "alternative": "PySide6",
+      "max_python": "3.10",
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PySide2 is Qt5-based and no longer maintained; officially superseded by PySide6. Wheels stop at Python 3.10.",
+      "severity": "error"
+    },
+    "wxpython": {
+      "category": "GUI toolkits",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "wxPython has no prebuilt wheel for many Linux distros -- pip falls back to a from-source build that needs GTK dev headers and can take 20+ minutes.",
+      "severity": "warning"
+    },
+    "kivy": {
+      "category": "GUI toolkits",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Kivy needs SDL2/GStreamer system libraries for multimedia features; the pip wheel alone may not include them on Linux.",
+      "severity": "warning"
+    },
+    "kivymd": {
+      "category": "GUI toolkits",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "KivyMD requires Kivy itself to be installed and working first -- install Kivy before this.",
+      "severity": "warning"
+    },
+    "jax": {
+      "_section": "GPU / ML frameworks",
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "jax's CPU-only wheel is what pip installs by default; GPU support needs a separate jax[cuda12] install matching your installed CUDA version exactly.",
+      "severity": "warning"
+    },
+    "jaxlib": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "jaxlib version must match jax's version exactly, and the GPU build requires a matching CUDA toolkit already installed on the system.",
+      "severity": "warning"
+    },
+    "cupy": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "cupy requires a specific cupy-cudaXXX package matching your installed CUDA version -- plain 'cupy' from PyPI is usually a source distribution that needs the CUDA toolkit to build.",
+      "severity": "warning"
+    },
+    "onnxruntime-gpu": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires a matching CUDA/cuDNN version already installed; conflicts with the plain 'onnxruntime' (CPU) package if both are installed.",
+      "severity": "warning"
+    },
+    "catboost": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Large wheel (100+ MB) with bundled GPU support; CPU-only environments still download the full package.",
+      "severity": "warning"
+    },
+    "detectron2": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Not published on PyPI -- must be installed from Facebook Research's GitHub repo with a matching PyTorch + CUDA version. 'pip install detectron2' will fail with a package-not-found error.",
+      "severity": "error"
+    },
+    "mmcv": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "mmcv's full version (with CUDA ops) must be installed via OpenMMLab's own index URL matching your PyTorch/CUDA versions -- the plain PyPI wheel is the lightweight 'mmcv-lite' equivalent.",
+      "severity": "warning"
+    },
+    "deepspeed": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Requires a CUDA-capable GPU, a matching PyTorch install, and (on Windows) is largely unsupported -- Linux is strongly recommended.",
+      "severity": "warning"
+    },
+    "flash-attn": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Needs an NVIDIA GPU with compute capability 7.5+, a matching CUDA toolkit, and compiles native extensions on install -- often takes 10+ minutes and fails without a CUDA dev environment.",
+      "severity": "warning"
+    },
+    "horovod": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Requires MPI (OpenMPI/MPICH) already installed on the system, plus the deep learning framework(s) it's built against (TensorFlow/PyTorch) installed first.",
+      "severity": "warning"
+    },
+    "nvidia-cudnn-cu12": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "This is a redistributed CUDA library, not a Python package in the usual sense -- only useful alongside a matching PyTorch/TensorFlow CUDA build.",
+      "severity": "warning"
+    },
+    "nvidia-cublas-cu12": {
+      "category": "GPU / ML frameworks",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Redistributed CUDA library, same caveat as nvidia-cudnn-cu12 -- only meaningful paired with a matching GPU framework install.",
+      "severity": "warning"
+    },
+    "gdal": {
+      "_section": "Geospatial (conda-forge preferred)",
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "The GDAL Python bindings version must match the system GDAL C library version EXACTLY, or imports fail with a version-mismatch error. conda-forge handles this automatically; pip does not.",
+      "severity": "error"
+    },
+    "fiona": {
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on GDAL being installed and version-matched on the system first -- same caveat as the gdal package itself.",
+      "severity": "error"
+    },
+    "rasterio": {
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on GDAL being installed and version-matched on the system first -- same caveat as the gdal package itself.",
+      "severity": "error"
+    },
+    "geopandas": {
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on GDAL/GEOS/PROJ C libraries via fiona/shapely/pyproj -- conda-forge is the recommended install path to get matching versions.",
+      "severity": "warning"
+    },
+    "pyproj": {
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.11",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on the system PROJ C library; mismatched versions between the Python binding and the system PROJ install cause silent coordinate-transform errors.",
+      "severity": "warning"
+    },
+    "shapely": {
+      "category": "Geospatial (conda-forge preferred)",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on the system GEOS C library; conda-forge bundles a matching GEOS automatically, pip wheels usually do too but can conflict with a separately-installed GEOS.",
+      "severity": "warning"
+    },
+    "openbabel": {
+      "_section": "Scientific / conda-preferred",
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "The PyPI wheel is community-maintained and less reliable than the conda-forge build; conda-forge is the officially recommended install path.",
+      "severity": "warning"
+    },
+    "mdanalysis": {
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Some optional analysis modules need additional C libraries (e.g. for trajectory formats) that conda-forge bundles but pip does not.",
+      "severity": "warning"
+    },
+    "ase": {
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Calculator backends (VASP, Gaussian, etc.) are separate external programs ASE calls out to -- installing the Python package alone doesn't include them.",
+      "severity": "warning"
+    },
+    "pymatgen": {
+      "category": "Scientific / conda-preferred",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Some features need external codes (e.g. BoltzTraP2, Zeo++) that are not pip-installable and must be compiled/installed separately.",
+      "severity": "warning"
+    },
+    "psycopg2": {
+      "_section": "Database drivers needing system libs",
+      "category": "Database drivers needing system libs",
+      "alternative": "psycopg2-binary",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs PostgreSQL's libpq dev headers to build from source (pg_config not found errors are common). Use psycopg2-binary for a self-contained wheel instead, especially for development.",
+      "severity": "warning"
+    },
+    "mysqlclient": {
+      "category": "Database drivers needing system libs",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs MySQL/MariaDB client dev headers (mysql_config) to build; frequently fails on systems without a MySQL dev package installed.",
+      "severity": "error"
+    },
+    "pyodbc": {
+      "category": "Database drivers needing system libs",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs unixODBC (Linux/macOS) or the Microsoft ODBC Driver (Windows) installed on the system, plus a configured DSN/driver for the actual database.",
+      "severity": "warning"
+    },
+    "cx-oracle": {
+      "category": "Database drivers needing system libs",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Oracle Instant Client libraries installed and on the system library path -- pip install alone does not provide them.",
+      "severity": "error"
+    },
+    "ibm-db": {
+      "category": "Database drivers needing system libs",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Bundles or requires the IBM Db2 client libraries; build can fail without a matching Db2 driver already present.",
+      "severity": "warning"
+    },
+    "pyaudio": {
+      "_section": "Audio/video needing system tools",
+      "category": "Audio/video needing system tools",
+      "alternative": "sounddevice",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs PortAudio's dev headers to build (portaudio.h not found is a common error on Linux). Consider sounddevice as a pure-wheel alternative.",
+      "severity": "warning"
+    },
+    "moviepy": {
+      "category": "Audio/video needing system tools",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires ffmpeg to be installed and on PATH at runtime -- moviepy itself is pure Python, but does nothing useful without the ffmpeg binary.",
+      "severity": "warning"
+    },
+    "winshell": {
+      "_section": "Windows-only",
+      "category": "Windows-only",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Windows-only (uses the Windows shell API via pywin32) -- will fail to import on Linux/macOS.",
+      "severity": "error"
+    },
+    "comtypes": {
+      "category": "Windows-only",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Windows-only (COM automation) -- will fail to import on Linux/macOS.",
+      "severity": "error"
+    },
+    "pywin32-ctypes": {
+      "category": "Windows-only",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Windows-only helper package -- will fail to import on Linux/macOS.",
+      "severity": "error"
+    },
+    "pycairo": {
+      "_section": "Compiled/native needing a C compiler",
+      "category": "Compiled/native needing a C compiler",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs Cairo's dev headers (libcairo2-dev on Debian/Ubuntu) to build from source when no prebuilt wheel matches your platform.",
+      "severity": "warning"
+    },
+    "pygobject": {
+      "category": "Compiled/native needing a C compiler",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs GObject-Introspection and GTK dev headers on the system -- notoriously difficult to install on Windows outside of conda-forge or MSYS2.",
+      "severity": "warning"
+    },
+    "pyzmq": {
+      "category": "Compiled/native needing a C compiler",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Bundles its own libzmq by default, but can conflict with a separately-installed system libzmq if ZMQ_PREFIX is set.",
+      "severity": "warning"
+    },
+    "python-levenshtein": {
+      "category": "Compiled/native needing a C compiler",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Compiles a C extension on install; needs a working C compiler if no prebuilt wheel matches your platform/Python version.",
+      "severity": "warning"
+    },
+    "pyspark": {
+      "_section": "Big data needing a Java runtime",
+      "category": "Data engineering / big data",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires a Java Runtime Environment (JRE 8/11/17 depending on version) installed and on PATH -- pip install alone does not include Java.",
+      "severity": "error"
+    },
+    "dlib": {
+      "_section": "dlib-based (CMake + C++ compiler)",
+      "category": "dlib-based (CMake + C++ compiler)",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Compiles from source via CMake and a C++ compiler -- no prebuilt wheels for most platforms. Needs Visual Studio Build Tools on Windows or build-essential on Linux; can take 10+ minutes.",
+      "severity": "error"
+    },
+    "face-recognition": {
+      "category": "dlib-based (CMake + C++ compiler)",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on dlib, which compiles from source (CMake + C++ compiler required) -- see the dlib entry for the same install caveats.",
+      "severity": "error"
+    },
+    "pycrypto": {
+      "_section": "Legacy/deprecated crypto",
+      "category": "Legacy/deprecated crypto",
+      "alternative": "pycryptodome",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Deprecated and unmaintained since 2013, with known security issues. Use pycryptodome instead -- it's a drop-in replacement with the same import name.",
+      "severity": "error"
+    },
+    "m2crypto": {
+      "category": "Legacy/deprecated crypto",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs OpenSSL dev headers (libssl-dev) to build from source when no matching prebuilt wheel exists.",
+      "severity": "warning"
+    },
+    "uwsgi": {
+      "_section": "Unix-only servers",
+      "category": "Unix-only servers",
+      "alternative": "waitress",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [],
+      "note": "Unix-only (uses fork() and other POSIX APIs) -- will not build or run on Windows. Use waitress on Windows instead.",
+      "severity": "error"
+    },
+    "gunicorn": {
+      "category": "Unix-only servers",
+      "alternative": "waitress",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Unix-only (uses fork() via the os module) -- will not run on Windows. Use waitress on Windows instead.",
+      "severity": "error"
+    },
+    "fasttext": {
+      "_section": "NLP with heavy native dependencies",
+      "category": "NLP with heavy native dependencies",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Compiles a C++ extension on install; needs a working C++ compiler if no prebuilt wheel matches your platform.",
+      "severity": "warning"
+    },
+    "sentencepiece": {
+      "category": "NLP with heavy native dependencies",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Compiles a C++ extension on install when no prebuilt wheel matches; rarely an issue on common platforms but can fail on less common architectures.",
+      "severity": "warning"
+    },
+    "accelerate": {
+      "_section": "Popular packages — baseline Python version floor (PyPI-declared, not a known conflict, just avoids a live PyPI round-trip for very common packages)",
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "aiohttp": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "alembic": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "anthropic": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "apscheduler": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "arrow": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "attrs": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "authlib": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "azure-storage-blob": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "bcrypt": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "beautifulsoup4": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "black": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "bokeh": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "boto3": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "botocore": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "celery": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "certifi": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "cffi": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "chardet": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "charset-normalizer": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "chromadb": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "click": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "coverage": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "cryptography": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "dash": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "dask": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "dataclasses-json": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "datasets": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "django": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "docutils": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "duckdb": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "dynaconf": {
+      "category": "Popular packages",
+      "max_python": "3.14",
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ and declares <3.15, so 3.15 is barred by the package itself. Measured 2026-12-13.",
+      "severity": "warning"
+    },
+    "environs": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "factory-boy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "faker": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "fastapi": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "flake8": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "flask": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "flask-sqlalchemy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "freezegun": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "google-cloud-storage": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "gradio": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "grpcio": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "httpx": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "hypercorn": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "hyperopt": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "hypothesis": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "imageio": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "invoke": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "isort": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "jinja2": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "jsonschema": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "kombu": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "langchain": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "lightgbm": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "llama-index": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "loguru": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.5",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.5+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "lxml": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "markupsafe": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "marshmallow": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "matplotlib": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "mkdocs": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "msgpack": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "mypy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "networkx": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "nox": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "numpy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "openai": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "openpyxl": {
+      "_history": [
+        "B235: \"opencv-python\" was defined here AND under \"Computer Vision / Image Processing\" below. The later definition won, so this one never applied -- which also means opencv-python has never actually been in the 'Popular packages' category this entry claimed, and the short note here was never shown. The surviving rule carries the real warning about the three OpenCV distributions sharing one cv2 namespace."
+      ],
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "optuna": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pandas": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "panel": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "paramiko": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pendulum": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pillow": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pip": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "playwright": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "plotly": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "polars": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pre-commit": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "protobuf": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "psutil": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.6+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pyarrow": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pycparser": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pydantic": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pygments": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pyjwt": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pylint": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pymongo": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pytest": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pytest-asyncio": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pytest-cov": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "python-docx": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "python-dotenv": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "python-pptx": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "python-socketio": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "pyyaml": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "redis": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "regex": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "requests": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "rich": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "ruff": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "schedule": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "scikit-image": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "scikit-learn": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "scipy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "scrapy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "seaborn": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "selenium": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sentence-transformers": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sentry-sdk": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.6",
+      "latest_python": "3.7",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.6+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "setuptools": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sh": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "shap": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sphinx": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "latest_python": "3.13",
+      "blocked_envs": [],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sqlalchemy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.7",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.7+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sqlmodel": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "starlette": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "statsmodels": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "streamlit": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "structlog": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "sympy": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "tox": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "tqdm": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "transformers": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "typer": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "urllib3": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "uvicorn": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.10",
+      "latest_python": "3.11",
+      "blocked_envs": [],
+      "note": "Requires Python 3.10+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "waitress": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "watchdog": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "latest_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "websockets": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.11+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "wheel": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.9+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "xgboost": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.12+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "xlsxwriter": {
+      "category": "Popular packages",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires Python 3.8+ (PyPI-declared minimum, checked 2026-08-13).",
+      "severity": "warning"
+    },
+    "opencv-python": {
+      "_section": "Computer Vision / Image Processing",
+      "category": "Computer Vision / Image Processing",
+      "alternative": "opencv-python-headless",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "The three OpenCV PyPI packages (opencv-python, opencv-python-headless, opencv-contrib-python) install into the SAME 'cv2' module namespace -- having more than one installed in the same environment causes unpredictable import behavior. Pick exactly one. This one needs system GUI libraries (libGL) present; use opencv-python-headless on servers/Docker without a display.",
+      "severity": "warning"
+    },
+    "opencv-contrib-python": {
+      "category": "Computer Vision / Image Processing",
+      "alternative": "opencv-python-headless",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Includes extra/experimental modules beyond opencv-python, but shares the same 'cv2' import namespace -- installing this alongside plain opencv-python or opencv-python-headless in the same environment causes unpredictable behavior. Pick exactly one OpenCV variant.",
+      "severity": "warning"
+    },
+    "opencv-python-headless": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": "3.6",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Built without GUI/display dependencies (no libGL needed) -- the right choice for servers, Docker, and CI. Shares the 'cv2' import namespace with opencv-python/opencv-contrib-python; installing more than one OpenCV variant in the same environment causes unpredictable behavior.",
+      "severity": "warning"
+    },
+    "av": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": "3.11",
+      "latest_python": "3.12",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "PyAV wheels bundle their own FFmpeg build, but building from source (when no matching wheel exists) requires FFmpeg's dev headers and libraries already installed on the system.",
+      "severity": "warning"
+    },
+    "pytesseract": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": "3.8",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "This is only a thin Python wrapper -- it calls the Tesseract OCR binary, which is NOT installed by pip and must be installed separately (e.g. via apt/brew/the official Windows installer) and be on PATH, or pytesseract raises TesseractNotFoundError at runtime.",
+      "severity": "error"
+    },
+    "mediapipe": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "Wheel availability lags behind current Python releases and is inconsistent across platforms/architectures (notably Apple Silicon and ARM Linux) -- check PyPI for your exact platform before relying on it in a new environment.",
+      "severity": "warning"
+    },
+    "pyzbar": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": null,
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Needs the system ZBar library (libzbar) installed and on the library path -- the Python package alone does not bundle it, so barcode/QR decoding fails at import or at runtime without it.",
+      "severity": "error"
+    },
+    "kornia": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": "3.11",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Requires PyTorch to already be installed (not a bundled dependency in all cases) -- GPU acceleration additionally depends on that PyTorch build having matching CUDA support.",
+      "severity": "warning"
+    },
+    "pillow-simd": {
+      "category": "Computer Vision / Image Processing",
+      "alternative": "pillow",
+      "max_python": null,
+      "min_python": "3.7",
+      "latest_python": "3.10",
+      "blocked_envs": [
+        "pipx",
+        "conda",
+        "pixi"
+      ],
+      "note": "A drop-in performance replacement for Pillow that installs into the SAME 'PIL' import namespace -- having both pillow and pillow-simd installed in the same environment causes one to silently shadow the other depending on install order. Uninstall pillow first.",
+      "severity": "warning"
+    },
+    "albumentations": {
+      "category": "Computer Vision / Image Processing",
+      "max_python": null,
+      "min_python": "3.9",
+      "blocked_envs": [
+        "pipx"
+      ],
+      "note": "Depends on OpenCV for many transforms -- inherits the multi-package 'cv2' namespace conflict risk (see the opencv-python entry) if more than one OpenCV variant ends up installed alongside it.",
+      "severity": "warning"
+    }
+  }
+}

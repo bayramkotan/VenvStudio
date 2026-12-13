@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 import os
 
 import re
@@ -48,6 +49,50 @@ def iter_source_files():
         if "__pycache__" in path.parts:
             continue
         yield path
+
+
+def iter_data_files():
+    """The JSON the program reads at runtime.
+
+    B275. The map walked *.py only, so when the conflict rules, the
+    package catalogue and the launcher's application table stopped being
+    Python literals the map stopped mentioning them at all -- a map of
+    the code that leaves out where the data lives is the kind of lie
+    PROJECT_MAP exists to prevent.
+    """
+    for path in sorted(SRC_DIR.rglob("*.json")):
+        if "__pycache__" in path.parts:
+            continue
+        yield path
+
+
+def data_file_summary(path: Path):
+    """(records, what it is) for one data file.
+
+    Read from the file's own "_about" block rather than written out here,
+    so the description cannot contradict the file it describes.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "", "unreadable"
+    if not isinstance(payload, dict):
+        return "", "-"
+    about = payload.get("_about")
+    note = ""
+    if isinstance(about, list) and about:
+        note = str(about[0])
+    elif isinstance(about, str):
+        note = about
+    keys = [k for k in payload if not k.startswith("_")]
+    # A file shaped {name: [...]} -- launcher_links.json -- has one key per
+    # record, and enumerating those fills the column with noise. Only a
+    # file whose top level is a handful of named tables gets counted out.
+    if len(keys) > 6:
+        return "%d entries" % len(keys), note or "-"
+    counts = ["%d %s" % (len(payload[k]), k)
+              for k in keys if isinstance(payload[k], (dict, list))]
+    return ", ".join(counts), note or "-"
 
 
 def collect_definitions(path: Path):
@@ -192,6 +237,22 @@ def render() -> str:
         summary = module_summary(path) or "-"
         add(f"| `{rel}` | {line_count} | {summary} |")
     add("")
+
+    # ---- the data the program reads -------------------------------------
+    data = list(iter_data_files())
+    if data:
+        add("## Data")
+        add("")
+        add("Read at runtime, not compiled in. Hand-edited; "
+            "`tools/audit_conflict_rules.py` checks them.")
+        add("")
+        add("| File | Holds | What it is |")
+        add("|---|---|---|")
+        for path in data:
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            counts, note = data_file_summary(path)
+            add(f"| `{rel}` | {counts or '-'} | {note} |")
+        add("")
 
     # ---- per-file detail ------------------------------------------------
     add("## Definitions")

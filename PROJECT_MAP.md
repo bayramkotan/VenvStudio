@@ -55,7 +55,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/jupyter_servers_dialog.py` | 396 | VenvStudio - Tools -> Running Jupyter Servers. |
 | `src/gui/launcher_run.py` | 1934 | VenvStudio - Package Panel: Launcher Run Mixin |
 | `src/gui/launcher_shortcuts.py` | 358 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
-| `src/gui/launcher_ui.py` | 1580 | VenvStudio - Package Panel: Launcher UI Mixin |
+| `src/gui/launcher_ui.py` | 821 | VenvStudio - Package Panel: Launcher UI Mixin |
 | `src/gui/learn_content.py` | 4207 | learn_page content data — VenvStudio Learn categories/topics. |
 | `src/gui/learn_install_dialog.py` | 446 | learn_install_dialog.py — LearnInstallDialog |
 | `src/gui/learn_page.py` | 1000 | learn_page.py — VenvStudio Learn Panel |
@@ -96,7 +96,8 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/workers.py` | 256 | VenvStudio — Background worker threads. |
 | `src/main.py` | 213 | VenvStudio entry point for PyPI installation. |
 | `src/utils/__init__.py` | 2 | - |
-| `src/utils/constants.py` | 3287 | VenvStudio - Constants and Popular Package Catalog |
+| `src/utils/constants.py` | 605 | VenvStudio - Constants and Popular Package Catalog |
+| `src/utils/data_files.py` | 175 | The static data tables, read from JSON instead of from Python source. |
 | `src/utils/i18n.py` | 136 | VenvStudio - Internationalization (i18n) System |
 | `src/utils/i18n_data/__init__.py` | 1 | - |
 | `src/utils/i18n_data/ar.py` | 1572 | VenvStudio i18n — ar translations (auto-split from i18n.py). |
@@ -123,6 +124,17 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/logger.py` | 1397 | VenvStudio - Comprehensive Logging & Crash Protection System |
 | `src/utils/platform_utils.py` | 2512 | VenvStudio - Platform-specific utilities |
 | `src/utils/sort_keys.py` | 65 | VenvStudio — turning a formatted cell back into something comparable. |
+
+## Data
+
+Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` checks them.
+
+| File | Holds | What it is |
+|---|---|---|
+| `src/gui/launcher_links.json` | 42 entries | - |
+| `src/utils/applications.json` | 45 applications | The launcher's application table. It used to be an 830-line literal inside _create_launcher_tab() in src/gui/launcher_ui.py, which is why vs launch could not exist: the CLI cannot import a GUI method body. |
+| `src/utils/conflict_rules.json` | 19 aliases, 218 rules | The conflict rules, read by src/utils/constants.py and by tools/audit_conflict_rules.py. Hand-edited; the auditor checks every rule against PyPI with --online. |
+| `src/utils/package_catalog.json` | 39 categories | The package catalogue shown in the Packages tab and by vs search / vs catalog / vs show. |
 
 ## Definitions
 
@@ -1190,15 +1202,15 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 
 ### `src/gui/launcher_ui.py`
 
-**class LauncherUIMixin** (line 22)
+**class LauncherUIMixin** (line 23)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_open_learn_topic` | 23 | Show the Learn page at the topic covering this app (N46). |
-| `_create_launcher_tab` | 64 | App Launcher tab — launch Orange, JupyterLab, Notebook from the env. |
-| `_create_app_card` | 894 | Create a single app launcher card. |
-| `_update_launcher_status` | 1230 | Update launcher cards to show installed/not-installed status. |
-| `_update_quick_sidebar` | 1477 | Update sidebar buttons — show only installed apps. |
+| `_open_learn_topic` | 24 | Show the Learn page at the topic covering this app (N46). |
+| `_create_launcher_tab` | 65 | App Launcher tab — launch Orange, JupyterLab, Notebook from the env. |
+| `_create_app_card` | 135 | Create a single app launcher card. |
+| `_update_launcher_status` | 471 | Update launcher cards to show installed/not-installed status. |
+| `_update_quick_sidebar` | 718 | Update sidebar buttons — show only installed apps. |
 
 ### `src/gui/learn_content.py`
 
@@ -2157,6 +2169,23 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 |---|---|---|
 | `main` | 21 | Main entry point — CLI if a subcommand is given, otherwise the GUI. |
 
+### `src/utils/data_files.py`
+
+**class DataFileError** (line 83)
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `path_for` | 93 | The absolute path of a data file. |
+| `_read` | 98 | Parse one data file, once per process. |
+| `_strip` | 119 | One record with its editor-only keys removed. |
+| `load_conflict_rules` | 124 | (rules, aliases) in the shape CONFLICT_RULES has always had. |
+| `load_package_catalog` | 138 | {category: {"icon": str, "packages": [{"name", "desc"}]}}. |
+| `load_applications` | 148 | The launcher's application table, as a list of plain dicts. |
+| `raw` | 163 | A data file exactly as written, underscore keys included. |
+| `forget` | 172 | Drop the parsed copies. For tests that write a data file. |
+
 ### `src/utils/i18n.py`
 
 **module-level functions**
@@ -2337,4 +2366,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-110 files, 104 classes, 1292 functions/methods, 35 flagged.
+111 files, 105 classes, 1300 functions/methods, 35 flagged.

@@ -47,10 +47,18 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 VALID_SEVERITY = ("error", "warning")
-VALID_KEYS = {
-    "category", "alternative", "max_python", "min_python", "latest_python",
-    "blocked_envs", "note", "severity",
-}
+# B275: the field list used to be written out again here, next to the one
+# in the loader. Two copies of the list of legal fields means a field can
+# be added to one and rejected by the other, which is the whole class of
+# bug this project keeps paying for. One list, imported.
+from src.utils.data_files import RULE_FIELDS as _RULE_FIELDS  # noqa: E402
+
+VALID_KEYS = set(_RULE_FIELDS)
+
+#: Keys a rule may carry for whoever edits the JSON. The loader strips
+#: them, so audit_offline never sees them and cannot check them -- that
+#: is what audit_data_files is for.
+EDITOR_KEYS = {"_section", "_history"}
 
 # PyPI is asked for the current release only. 40 s because tensorflow's
 # metadata document is large and the runner is not always fast.
@@ -170,6 +178,117 @@ def audit_offline(rules, aliases):
         if target not in rules:
             problems.append("CONFLICT_RULES_ALIASES[%r] points at %r, which "
                             "is not a rule" % (alias, target))
+
+    return problems
+
+
+# ── the data files themselves ──────────────────────────────────────────────
+
+def audit_data_files():
+    """B275. Check the JSON as written, not as the loaders hand it over.
+
+    The loaders drop every key beginning with an underscore, so a typo in
+    one -- `_histroy`, say -- disappears silently and the paragraph
+    explaining why a rule reads the way it does is simply gone. Nothing
+    would ever say so. This is the check that says so.
+    """
+    from src.utils import data_files as df
+
+    problems = []
+
+    def need(payload, key, kind, where):
+        value = payload.get(key)
+        if not isinstance(value, kind) or not value:
+            problems.append("%s has no usable %r" % (where, key))
+            return None
+        return value
+
+    # conflict_rules.json
+    where = df.CONFLICT_RULES_FILE
+    try:
+        payload = df.raw(df.CONFLICT_RULES_FILE)
+    except df.DataFileError as exc:
+        return ["%s" % exc]
+    rules = need(payload, "rules", dict, where)
+    need(payload, "aliases", dict, where)
+    need(payload, "_about", list, where)
+    for name, rule in sorted((rules or {}).items()):
+        if not isinstance(rule, dict):
+            continue
+        strays = {k for k in rule if k.startswith("_")} - EDITOR_KEYS
+        if strays:
+            problems.append("%s[%r] has unknown editor field(s): %s -- the "
+                            "loader drops these, so whatever was written "
+                            "there is not being read"
+                            % (where, name, ", ".join(sorted(strays))))
+        section = rule.get("_section")
+        if "_section" in rule and not (isinstance(section, str) and section.strip()):
+            problems.append("%s[%r] has an empty _section" % (where, name))
+        history = rule.get("_history")
+        if "_history" in rule:
+            if not isinstance(history, list) or not history:
+                problems.append("%s[%r] has an empty _history" % (where, name))
+            elif not all(isinstance(p, str) and p.strip() for p in history):
+                problems.append("%s[%r] _history should be paragraphs of text"
+                                % (where, name))
+
+    # package_catalog.json
+    where = df.PACKAGE_CATALOG_FILE
+    cats = need(df.raw(df.PACKAGE_CATALOG_FILE), "categories", dict, where)
+    for cat, entry in sorted((cats or {}).items()):
+        if not isinstance(entry, dict):
+            problems.append("%s[%r] is not an object" % (where, cat))
+            continue
+        if not entry.get("icon"):
+            problems.append("%s[%r] has no icon" % (where, cat))
+        packages = entry.get("packages")
+        if not isinstance(packages, list) or not packages:
+            problems.append("%s[%r] has no packages" % (where, cat))
+            continue
+        for pkg in packages:
+            if not isinstance(pkg, dict) or not pkg.get("name"):
+                problems.append("%s[%r] has a package with no name"
+                                % (where, cat))
+            elif not pkg.get("desc"):
+                problems.append("%s[%r] package %r has no description"
+                                % (where, cat, pkg["name"]))
+
+    # applications.json
+    where = df.APPLICATIONS_FILE
+    apps = need(df.raw(df.APPLICATIONS_FILE), "applications", list, where)
+    seen = set()
+    for app in apps or []:
+        if not isinstance(app, dict):
+            problems.append("%s has an entry that is not an object" % where)
+            continue
+        name = app.get("name")
+        if not name:
+            problems.append("%s has an application with no name" % where)
+            continue
+        if name in seen:
+            problems.append("%s has two applications called %r -- the "
+                            "launcher would draw two identical cards"
+                            % (where, name))
+        seen.add(name)
+        strays = ({k for k in app if k.startswith("_")} - {"_history"})
+        if strays:
+            problems.append("%s[%r] has unknown editor field(s): %s"
+                            % (where, name, ", ".join(sorted(strays))))
+        unknown = set(app) - set(df.APP_FIELDS) - {"_history"}
+        if unknown:
+            problems.append("%s[%r] has unknown field(s): %s -- the loader "
+                            "drops these" % (where, name, ", ".join(sorted(unknown))))
+        for field in ("icon_key", "desc", "env_types", "package"):
+            if not app.get(field):
+                problems.append("%s[%r] has no %s" % (where, name, field))
+        lo, hi = py_tuple(app.get("min_python")), py_tuple(app.get("max_python"))
+        if lo and hi and lo > hi:
+            problems.append("%s[%r] asks for Python %s+ but blocks above %s"
+                            % (where, name, app["min_python"], app["max_python"]))
+        workdir = app.get("workdir")
+        if workdir is not None and workdir not in ("flag", "cwd", "none"):
+            problems.append("%s[%r] has workdir %r, which the run path does "
+                            "not understand" % (where, name, workdir))
 
     return problems
 
@@ -341,7 +460,7 @@ def main(argv=None):
     rules, aliases = load_rules()
     print("CONFLICT_RULES: %d rules, %d aliases" % (len(rules), len(aliases)))
 
-    problems = audit_offline(rules, aliases)
+    problems = audit_offline(rules, aliases) + audit_data_files()
     if problems:
         print("\n%d internal problem(s):" % len(problems))
         for p in problems:

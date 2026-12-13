@@ -1,0 +1,1239 @@
+{
+  "_about": [
+    "The launcher's application table. It used to be an 830-line literal inside _create_launcher_tab() in src/gui/launcher_ui.py, which is why vs launch could not exist: the CLI cannot import a GUI method body.",
+    "min_python asks rather than blocks (B274); max_python blocks. workdir: flag|cwd|none declares how the working directory is passed instead of sniffing the command for 'jupyter' (N50)."
+  ],
+  "applications": [
+    {
+      "name": "JupyterLab",
+      "icon": "🔬",
+      "icon_key": "jupyterlab",
+      "desc": "Next-generation notebook interface for interactive computing",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "jupyterlab",
+      "min_python": "3.10",
+      "command": [
+        "-m",
+        "jupyter",
+        "lab"
+      ],
+      "workdir": "flag",
+      "needs_console": true,
+      "open_browser": "http://localhost:8888/lab",
+      "_history": [
+        "N50: declare workdir handling explicitly instead of letting launcher_run.py sniff for \"jupyter\" in the command.",
+        "Bayram (2026-08-14): \"Launch\" appeared to do nothing -- unlike every other server-style app here (Streamlit, Gradio, Dash...), JupyterLab/Notebook never had an open_browser entry, so the browser-auto-open code in launcher_run.py never fired. Console window (needs_console) shows the real token-bearing URL if this default port/path guess doesn't match."
+      ]
+    },
+    {
+      "name": "Jupyter Notebook",
+      "icon": "📓",
+      "icon_key": "jupyter_notebook",
+      "desc": "Classic Jupyter Notebook — simple, document-centric interface",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "notebook",
+      "min_python": "3.10",
+      "command": [
+        "-m",
+        "jupyter",
+        "notebook"
+      ],
+      "workdir": "flag",
+      "needs_console": true,
+      "open_browser": "http://localhost:8888/tree",
+      "_history": [
+        "N50: declare workdir handling explicitly instead of letting launcher_run.py sniff for \"jupyter\" in the command.",
+        "Same missing-open_browser issue as JupyterLab above."
+      ]
+    },
+    {
+      "name": "Orange Data Mining",
+      "icon": "🍊",
+      "icon_key": "orange3",
+      "desc": "Visual programming for data mining and machine learning",
+      "note": "Installs PyQt5 + PyQtWebEngine + orange3.",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "orange3",
+      "min_python": "3.11",
+      "command": [
+        "-m",
+        "Orange.canvas"
+      ],
+      "_history": [
+        "B263: the \"max_python\": \"3.13\" ceiling that used to sit here is GONE, and this is the second half of the story the old comment told.",
+        "It was set on 2026-08-18 against orange-canvas-core 0.2.9, which died building the widget registry on Python 3.14: package_dirname() read a widget package's __file__, got None, and raised \"TypeError: expected str, bytes or os.PathLike object, not NoneType\". The window flashed open and shut. That was upstream's bug, not ours, and it was right to cap it.",
+        "Upstream fixed it. Re-measured 2026-12-13 on a clean Python 3.14.6 environment with orange3 3.41.0, PyQt5 5.15.11 and orange-canvas-core 0.2.10: the registry built with no error and the canvas stayed up for 90 seconds. orange3 3.41 publishes wheels through cp315.",
+        "The lesson is about the cap, not about Orange: a ceiling written against a broken dependency keeps blocking long after the dependency is fixed, and nothing in the code ever goes back to look. tools/audit_conflict_rules.py is what goes back to look now."
+      ]
+    },
+    {
+      "name": "Spyder IDE",
+      "icon": "🕷️",
+      "icon_key": "spyder",
+      "desc": "Scientific Python development environment",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "spyder",
+      "min_python": "3.9",
+      "command": [
+        "-m",
+        "spyder.app.start"
+      ]
+    },
+    {
+      "name": "IPython",
+      "icon": "🐍",
+      "icon_key": "ipython",
+      "desc": "Enhanced interactive Python shell",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "ipython",
+      "min_python": "3.11",
+      "command": [
+        "-m",
+        "IPython"
+      ],
+      "needs_console": true
+    },
+    {
+      "name": "Streamlit",
+      "icon": "🎈",
+      "icon_key": "streamlit",
+      "desc": "Build data apps in minutes — launches demo app",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "streamlit",
+      "min_python": "3.11",
+      "command": [
+        "-m",
+        "streamlit",
+        "hello",
+        "--server.headless",
+        "true"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8501",
+      "browser_delay": 3
+    },
+    {
+      "name": "Gradio",
+      "icon": "🤗",
+      "icon_key": "gradio",
+      "desc": "Build ML model demos & web apps",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "gradio",
+      "min_python": "3.10",
+      "command": [
+        "-c",
+        "import gradio as gr; gr.Interface(lambda x: x, 'text', 'text', title='Gradio Demo').launch()"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:7860",
+      "browser_delay": 4
+    },
+    {
+      "name": "Dash",
+      "icon": "📊",
+      "icon_key": "dash",
+      "desc": "Interactive dashboards by Plotly",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "dash",
+      "min_python": "3.10",
+      "command": [
+        "-c",
+        "import dash; from dash import html; app=dash.Dash(); app.layout=html.H1('Dash is running!'); app.run(debug=False)"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8050",
+      "browser_delay": 3
+    },
+    {
+      "name": "Panel",
+      "icon": "🔲",
+      "icon_key": "panel",
+      "desc": "HoloViz dashboards & data apps",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "panel",
+      "min_python": "3.12",
+      "command": [
+        "-m",
+        "panel",
+        "serve",
+        "--show"
+      ],
+      "needs_console": true
+    },
+    {
+      "name": "Voilà",
+      "icon": "📓",
+      "icon_key": "voila",
+      "desc": "Turn notebooks into standalone web apps",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "voila",
+      "min_python": "3.10",
+      "command": [
+        "-m",
+        "voila",
+        "--no-browser"
+      ],
+      "workdir": "cwd",
+      "needs_console": true,
+      "open_browser": "http://localhost:8866",
+      "browser_delay": 3,
+      "_history": [
+        "\"cwd\", not \"flag\": Voila serves its working directory by default, so the setting is honoured without inventing a command-line flag for it. Before this, Voila silently ignored jupyter_workdir entirely (Bayram, 2026-08-19)."
+      ]
+    },
+    {
+      "name": "MLflow UI",
+      "icon": "🧪",
+      "icon_key": "mlflow",
+      "desc": "ML experiment tracking & model registry",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "mlflow",
+      "min_python": "3.10",
+      "command": [
+        "-m",
+        "mlflow",
+        "ui"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:5000",
+      "browser_delay": 3
+    },
+    {
+      "name": "TensorBoard",
+      "icon": "📈",
+      "icon_key": "tensorboard",
+      "desc": "Visualize training metrics — pick a log directory",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "tensorboard",
+      "min_python": "3.9",
+      "command": [
+        "-m",
+        "tensorboard.main",
+        "--logdir",
+        "."
+      ],
+      "needs_console": true,
+      "script_launcher": true,
+      "pick_logdir": true,
+      "open_browser": "http://localhost:6006",
+      "browser_delay": 6
+    },
+    {
+      "name": "FastAPI",
+      "icon": "⚡",
+      "icon_key": "fastapi",
+      "desc": "Modern fast web API framework — launches demo",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "fastapi",
+      "install_packages": [
+        "fastapi",
+        "uvicorn"
+      ],
+      "min_python": "3.11",
+      "command": [
+        "-c",
+        "import uvicorn; from fastapi import FastAPI; app=FastAPI(); uvicorn.run(app, host='127.0.0.1', port=8000)"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8000/docs",
+      "browser_delay": 3
+    },
+    {
+      "name": "Datasette",
+      "icon": "🗄️",
+      "icon_key": "datasette",
+      "desc": "Explore & publish SQLite databases",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "datasette",
+      "min_python": "3.10",
+      "command": [
+        "-m",
+        "datasette"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8001",
+      "browser_delay": 3,
+      "_history": [
+        "headless: VenvStudio opens the browser itself via \"open_browser\"; without this the app opens one too (Bayram, 2026-08-18)"
+      ]
+    },
+    {
+      "name": "Prefect",
+      "icon": "🌊",
+      "icon_key": "prefect",
+      "desc": "Workflow orchestration — runs the Prefect server UI",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "prefect",
+      "min_python": "3.11",
+      "max_python": "3.15",
+      "command": [
+        "-c",
+        "import sys; sys.argv=['prefect','server','start']; from prefect.cli import app; app()"
+      ],
+      "needs_console": true,
+      "open_browser": "http://127.0.0.1:4200",
+      "browser_delay": 6
+    },
+    {
+      "name": "Evidently",
+      "icon": "📉",
+      "icon_key": "evidently",
+      "desc": "Data & model monitoring — drift, quality, performance",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "evidently",
+      "min_python": "3.10",
+      "command": [
+        "-c",
+        "import sys; sys.argv=['evidently','ui']; from evidently.cli import app; app()"
+      ],
+      "needs_console": true,
+      "open_browser": "http://127.0.0.1:8000",
+      "browser_delay": 5
+    },
+    {
+      "name": "Notebook (classic)",
+      "icon": "📓",
+      "icon_key": "nbclassic",
+      "desc": "The classic Jupyter Notebook interface on modern Jupyter Server",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "nbclassic",
+      "min_python": "3.9",
+      "command": [
+        "-m",
+        "nbclassic",
+        "--no-browser"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8888",
+      "browser_delay": 4
+    },
+    {
+      "name": "napari",
+      "icon": "🔬",
+      "icon_key": "napari",
+      "desc": "n-dimensional image viewer for scientific data",
+      "note": "conda-forge install: 149 MB, 175 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "napari"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "napari.exe"
+        ],
+        "linux": [
+          "napari"
+        ],
+        "macos": [
+          "napari"
+        ]
+      }
+    },
+    {
+      "name": "Glue",
+      "icon": "🔗",
+      "icon_key": "glueviz",
+      "desc": "Linked-view exploration of related datasets",
+      "note": "conda-forge install: 340 MB, 265 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "glueviz"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "glue.exe"
+        ],
+        "linux": [
+          "glue"
+        ],
+        "macos": [
+          "glue"
+        ]
+      }
+    },
+    {
+      "name": "Veusz",
+      "icon": "📐",
+      "icon_key": "veusz",
+      "desc": "Scientific plotting and graphing",
+      "note": "conda-forge install: 148 MB, 17 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "veusz"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "veusz.exe"
+        ],
+        "linux": [
+          "veusz"
+        ],
+        "macos": [
+          "veusz"
+        ]
+      }
+    },
+    {
+      "name": "OpenRefine",
+      "icon": "🧹",
+      "icon_key": "openrefine",
+      "desc": "Clean and transform messy data",
+      "note": "conda-forge install: 328 MB, 3 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "openrefine"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "refine.exe"
+        ],
+        "linux": [
+          "refine"
+        ],
+        "macos": [
+          "refine"
+        ]
+      }
+    },
+    {
+      "name": "ParaView",
+      "icon": "🌐",
+      "icon_key": "paraview",
+      "desc": "Large-scale scientific visualisation",
+      "note": "conda-forge install: 272 MB, 102 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "paraview"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "paraview.exe"
+        ],
+        "linux": [
+          "paraview"
+        ],
+        "macos": [
+          "paraview"
+        ]
+      }
+    },
+    {
+      "name": "JupyterHub",
+      "icon": "🎛️",
+      "icon_key": "jupyterhub",
+      "desc": "Multi-user Jupyter server",
+      "note": "conda-forge install: 55 MB, 78 packages.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "jupyterhub"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "jupyterhub.exe"
+        ],
+        "linux": [
+          "jupyterhub"
+        ],
+        "macos": [
+          "jupyterhub"
+        ]
+      }
+    },
+    {
+      "name": "MinIO",
+      "icon": "🪣",
+      "icon_key": "minio-server",
+      "desc": "S3-compatible object storage server",
+      "note": "conda-forge install: 33 MB, 1 package.",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "minio-server"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "minio.exe"
+        ],
+        "linux": [
+          "minio"
+        ],
+        "macos": [
+          "minio"
+        ]
+      }
+    },
+    {
+      "name": "Marimo",
+      "icon": "🌊",
+      "icon_key": "marimo",
+      "desc": "Reactive notebook — next-gen Jupyter alternative",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "marimo",
+      "min_python": "3.11",
+      "command": [
+        "-m",
+        "marimo",
+        "edit",
+        "--headless"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:2718",
+      "browser_delay": 3,
+      "_history": [
+        "headless: VenvStudio opens the browser itself via \"open_browser\"; without this the app opens one too (Bayram, 2026-08-18)"
+      ]
+    },
+    {
+      "name": "R Console",
+      "icon": "📐",
+      "icon_key": "r_console",
+      "desc": "R statistical computing language — open R console",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_packages": [
+        "r-base"
+      ],
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "needs_console": true,
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "R.exe",
+          "--no-save"
+        ],
+        "linux": [
+          "R",
+          "--no-save"
+        ],
+        "macos": [
+          "R",
+          "--no-save"
+        ]
+      },
+      "system_search_paths": {
+        "windows": [
+          "C:\\Program Files\\R",
+          "C:\\Program Files (x86)\\R"
+        ]
+      },
+      "system_exe_glob": {
+        "windows": "R-*\\bin\\R.exe"
+      }
+    },
+    {
+      "name": "Visual Studio Code",
+      "icon": "💠",
+      "icon_key": "vscode",
+      "desc": "Code editor — extensions, debugger, integrated terminal",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "code.exe"
+        ],
+        "linux": [
+          "code"
+        ],
+        "macos": [
+          "code"
+        ]
+      },
+      "download_url": "https://code.visualstudio.com/download",
+      "install_note": "Not in any conda channel (checked conda-forge on 2026-09-10). The pip name `code` is something else entirely."
+    },
+    {
+      "name": "Antigravity",
+      "icon": "🪐",
+      "icon_key": "antigravity",
+      "desc": "Google's agent-first IDE",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "antigravity.exe"
+        ],
+        "linux": [
+          "antigravity"
+        ],
+        "macos": [
+          "antigravity"
+        ]
+      },
+      "download_url": "https://antigravity.google/product/antigravity-ide",
+      "install_note": "Not in any conda channel. NOTE: `antigravity` on PyPI is Python's own joke module, not this."
+    },
+    {
+      "name": "Weka",
+      "icon": "🦜",
+      "icon_key": "weka",
+      "desc": "Machine learning workbench — classifiers, clustering, visualisation",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "weka.exe"
+        ],
+        "linux": [
+          "weka"
+        ],
+        "macos": [
+          "weka"
+        ]
+      },
+      "download_url": "https://ml.cms.waikato.ac.nz/weka/downloading.html",
+      "install_note": "The PyPI package `weka` is a Python WRAPPER around the Java library, not the workbench itself. Installing it would give you an import, not an application."
+    },
+    {
+      "name": "KNIME",
+      "icon": "🧩",
+      "icon_key": "knime",
+      "desc": "Visual data pipelines — drag-and-drop analytics",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "knime.exe"
+        ],
+        "linux": [
+          "knime"
+        ],
+        "macos": [
+          "knime"
+        ]
+      },
+      "download_url": "https://www.knime.com/downloads",
+      "install_note": "The PyPI package `knime` reads and executes workflows; it is not the Analytics Platform."
+    },
+    {
+      "name": "Git",
+      "icon": "🌿",
+      "icon_key": "git",
+      "desc": "Version control — the tool VenvStudio's own commands assume",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "git.exe"
+        ],
+        "linux": [
+          "git"
+        ],
+        "macos": [
+          "git"
+        ]
+      },
+      "download_url": "https://git-scm.com/downloads",
+      "install_note": "conda-forge DOES carry git, but installing it into a Python environment gives you a copy that exists only inside that environment. Git is a system tool; install it once, system-wide."
+    },
+    {
+      "name": "Code::Blocks",
+      "icon": "🧱",
+      "icon_key": "codeblocks",
+      "desc": "C/C++ IDE — the real one, with compiler integration",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "codeblocks.exe"
+        ],
+        "linux": [
+          "codeblocks"
+        ],
+        "macos": [
+          "codeblocks"
+        ]
+      },
+      "download_url": "https://www.codeblocks.org/downloads/",
+      "install_note": "Not in any conda channel."
+    },
+    {
+      "name": "GPT4All",
+      "icon": "🧠",
+      "icon_key": "gpt4all",
+      "desc": "Run language models locally — desktop chat application",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "gpt4all.exe"
+        ],
+        "linux": [
+          "gpt4all"
+        ],
+        "macos": [
+          "gpt4all"
+        ]
+      },
+      "download_url": "https://www.nomic.ai/gpt4all",
+      "install_note": "The PyPI package `gpt4all` is the Python BINDINGS. The desktop application is a separate download."
+    },
+    {
+      "name": "Jan",
+      "icon": "🌐",
+      "icon_key": "jan",
+      "desc": "Offline ChatGPT alternative — runs models on your machine",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "jan.exe"
+        ],
+        "linux": [
+          "jan"
+        ],
+        "macos": [
+          "jan"
+        ]
+      },
+      "download_url": "https://jan.ai/",
+      "install_note": "Not on PyPI or in any conda channel."
+    },
+    {
+      "name": "OpenCode",
+      "icon": "⌨️",
+      "icon_key": "opencode",
+      "desc": "Terminal-based coding agent",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry",
+        "conda"
+      ],
+      "package": "__system__",
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "opencode.exe"
+        ],
+        "linux": [
+          "opencode"
+        ],
+        "macos": [
+          "opencode"
+        ]
+      },
+      "download_url": "https://opencode.ai/",
+      "install_note": "Not on PyPI or in any conda channel."
+    },
+    {
+      "name": "RStudio",
+      "icon": "🎯",
+      "icon_key": "rstudio",
+      "desc": "RStudio IDE — full R development environment",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "rstudio.exe"
+        ],
+        "linux": [
+          "rstudio"
+        ],
+        "macos": [
+          "open",
+          "-a",
+          "RStudio"
+        ]
+      },
+      "system_search_paths": {
+        "windows": [
+          "C:\\Program Files\\RStudio\\bin",
+          "C:\\Program Files (x86)\\RStudio\\bin"
+        ],
+        "linux": [
+          "/usr/lib/rstudio/bin",
+          "/usr/local/lib/rstudio/bin",
+          "/opt/rstudio/bin"
+        ]
+      },
+      "download_url": "https://posit.co/download/rstudio-desktop/",
+      "install_note": "rstudio-desktop exists in no channel. Plain rstudio exists ONLY in the Anaconda defaults channel, which requires a licence for commercial use. R itself IS installable and the R Console card does that, from conda-forge r-base.",
+      "_history": [
+        "conda-forge package is \"rstudio-desktop\" (not \"rstudio\"); list r-base first so the R interpreter RStudio needs is present in the same env."
+      ]
+    },
+    {
+      "name": "Ollama",
+      "icon": "🦙",
+      "icon_key": "ollama",
+      "desc": "Run local LLMs (Llama, Mistral, Gemma…) — starts Ollama server",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "needs_console": true,
+      "open_browser": "http://localhost:11434",
+      "browser_delay": 3,
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "ollama.exe",
+          "serve"
+        ],
+        "linux": [
+          "ollama",
+          "serve"
+        ],
+        "macos": [
+          "ollama",
+          "serve"
+        ]
+      },
+      "download_url": "https://ollama.com/download",
+      "install_note": "The conda-forge package did not give a working install, so VenvStudio points at the official installer rather than leaving you with something half-installed.",
+      "_history": [
+        "B111 (Bayram): the conda-forge package resolves but the install does not give a working Ollama here, so this card sends people to the official installer instead of pretending. Moved to Tools -> External Apps."
+      ]
+    },
+    {
+      "name": "DBeaver",
+      "icon": "🦫",
+      "icon_key": "dbeaver",
+      "desc": "Universal database manager — explore SQLite, PostgreSQL, MySQL…",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "dbeaver.exe"
+        ],
+        "linux": [
+          "dbeaver"
+        ],
+        "macos": [
+          "open",
+          "-a",
+          "DBeaver"
+        ]
+      },
+      "system_search_paths": {
+        "windows": [
+          "C:\\Program Files\\DBeaver",
+          "C:\\Program Files (x86)\\DBeaver"
+        ],
+        "linux": [
+          "/usr/share/dbeaver",
+          "/opt/dbeaver",
+          "/snap/bin"
+        ]
+      },
+      "download_url": "https://dbeaver.io/download/",
+      "install_note": "Neither dbeaver-ce nor plain dbeaver exists in any conda channel (same check)."
+    },
+    {
+      "name": "Quarto",
+      "icon": "📝",
+      "icon_key": "quarto",
+      "desc": "Publish documents, reports & dashboards from Python/R notebooks",
+      "note": "Installs Quarto binary inside the environment (~100MB). No system install needed.",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "quarto-cli",
+      "command": [
+        "-m",
+        "quarto_cli.quarto",
+        "preview"
+      ],
+      "needs_console": true
+    },
+    {
+      "name": "jamovi",
+      "icon": "🧩",
+      "icon_key": "jamovi",
+      "desc": "Point-and-click statistics — SPSS alternative, free & open source",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "jamovi.exe"
+        ],
+        "linux": [
+          "jamovi"
+        ],
+        "macos": [
+          "open",
+          "-a",
+          "jamovi"
+        ]
+      },
+      "download_url": "https://www.jamovi.org/download.html",
+      "install_note": "Not in ANY conda channel. Checked with micromamba 2.9.0 on 2026-09-09 against conda-forge, bioconda, defaults, r and anaconda: jamovi exists in none of them."
+    },
+    {
+      "name": "JASP",
+      "icon": "📊",
+      "icon_key": "jasp",
+      "desc": "Bayesian & frequentist statistics — beautiful, free, open source",
+      "env_types": [
+        "conda"
+      ],
+      "package": "__system__",
+      "conda_channels": [
+        "conda-forge"
+      ],
+      "system_app": true,
+      "system_commands": {
+        "windows": [
+          "JASP.exe"
+        ],
+        "linux": [
+          "JASP"
+        ],
+        "macos": [
+          "open",
+          "-a",
+          "JASP"
+        ]
+      },
+      "download_url": "https://jasp-stats.org/download/",
+      "install_note": "Not in any conda channel -- same check as jamovi, same result."
+    },
+    {
+      "name": "Shiny",
+      "icon": "✨",
+      "icon_key": "shiny",
+      "desc": "Reactive web apps in pure Python (Posit Shiny)",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "shiny",
+      "min_python": "3.11",
+      "command": [
+        "-c",
+        "from shiny import App, ui; import uvicorn; app=App(ui.page_fluid(ui.h1('Shiny is running!')), lambda i,o,s: None); uvicorn.run(app, host='127.0.0.1', port=8012)"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8012",
+      "browser_delay": 3,
+      "_history": [
+        "`shiny run` needs an app file; launch an inline demo app via uvicorn instead (same pattern as Gradio/Dash), so the button works with no project on disk."
+      ]
+    },
+    {
+      "name": "NiceGUI",
+      "icon": "🎯",
+      "icon_key": "nicegui",
+      "desc": "Web-based UI with Python — buttons, charts, 3D & more",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "nicegui",
+      "min_python": "3.11",
+      "command": [
+        "-c",
+        "from nicegui import ui; ui.label('NiceGUI is running!'); ui.run(port=8080)"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8080",
+      "browser_delay": 3
+    },
+    {
+      "name": "Bokeh",
+      "icon": "🌈",
+      "icon_key": "bokeh",
+      "desc": "Interactive visualization server for modern browsers",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "bokeh",
+      "min_python": "3.12",
+      "command": [
+        "-m",
+        "bokeh",
+        "serve",
+        "--show"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:5006",
+      "browser_delay": 3
+    },
+    {
+      "name": "Chainlit",
+      "icon": "💬",
+      "icon_key": "chainlit",
+      "desc": "Build conversational LLM/chat UIs quickly",
+      "env_types": [
+        "venv",
+        "uv",
+        "hatch",
+        "pdm",
+        "poetry"
+      ],
+      "package": "chainlit",
+      "min_python": "3.10",
+      "max_python": "3.13",
+      "command": [
+        "-m",
+        "chainlit",
+        "hello",
+        "-h"
+      ],
+      "needs_console": true,
+      "open_browser": "http://localhost:8000",
+      "browser_delay": 4,
+      "_history": [
+        "headless: VenvStudio opens the browser itself via \"open_browser\"; without this the app opens one too (Bayram, 2026-08-18)"
+      ]
+    }
+  ]
+}

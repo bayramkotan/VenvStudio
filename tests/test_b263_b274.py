@@ -420,20 +420,26 @@ class TestOrangeInstall:
     """Re-measured on Python 3.14.6, 2026-12-13."""
 
     def _app(self, name):
-        text = _src(_GUI / "launcher_ui.py")
-        at = text.find('"package": "%s",' % name)
-        assert at > 0, name
-        start = text.rfind('"name": "', 0, at)
-        end = text.find('"name": "', at)
-        return text[start:end if end > 0 else len(text)]
+        """One application's record, by the package it installs.
+
+        B275: this used to slice launcher_ui.py's source between two
+        `"name": "` markers, because the table was an 830-line literal in
+        the body of a GUI method. It is applications.json now, so the
+        record can simply be looked up -- and the CLI can read it too,
+        which was the point of moving it.
+        """
+        from src.utils.data_files import raw, APPLICATIONS_FILE
+        apps = raw(APPLICATIONS_FILE)["applications"]
+        found = [a for a in apps if a.get("package") == name]
+        assert len(found) == 1, (name, len(found))
+        return found[0]
 
     def test_orange_has_no_ceiling_any_more(self):
-        block = self._app("orange3")
-        entries = [ln for ln in block.splitlines()
-                   if '"max_python"' in ln and not ln.strip().startswith("#")]
-        assert entries == [], entries
-        assert "0.2.10" in block           # the fix that lifted it
-        assert "3.14.6" in block           # what it was measured on
+        app = self._app("orange3")
+        assert "max_python" not in app, app.get("max_python")
+        why = " ".join(app.get("_history", []))
+        assert "0.2.10" in why             # the fix that lifted it
+        assert "3.14.6" in why             # what it was measured on
 
     def test_the_chardet_pin_is_gone(self):
         """orange3 3.41 asks for chardet>=3.0.2 with no upper bound, and
@@ -457,13 +463,12 @@ class TestOrangeInstall:
         ("nicegui", "3.11"), ("bokeh", "3.12"),
     ])
     def test_the_launcher_floors_match_pypi(self, package, floor):
-        block = self._app(package)
-        found = re.search(r'"min_python": "([0-9.]+)"', block)
-        assert found and found.group(1) == floor, (package, found)
+        app = self._app(package)
+        assert app.get("min_python") == floor, (package, app.get("min_python"))
 
     def test_chainlit_keeps_the_ceiling_it_declares(self):
-        block = self._app("chainlit")
-        assert '"max_python": "3.13"' in block     # requires-python <3.14.0
+        app = self._app("chainlit")
+        assert app.get("max_python") == "3.13"    # requires-python <3.14.0
 
 
 # ── B48: disk usage, and what may be deleted ───────────────────────────────

@@ -396,21 +396,15 @@ class TestTheLaunchCardsAndToolCards:
 
     def test_every_launch_card_description_has_a_key(self):
         """The card's own icon_key is the dictionary key, so a new card
-        cannot be added without one being noticed."""
-        import ast
-        src = (_GUI / "launcher_ui.py").read_text(encoding="utf-8")
-        tree = ast.parse(src)
-        found = {}
-        for n in ast.walk(tree):
-            if isinstance(n, ast.Dict):
-                keys = [k.value for k in n.keys
-                        if isinstance(k, ast.Constant)]
-                if "desc" in keys and "icon_key" in keys:
-                    d = {k.value: v for k, v in zip(n.keys, n.values)
-                         if isinstance(k, ast.Constant)}
-                    ik = d["icon_key"]
-                    if isinstance(ik, ast.Constant):
-                        found[ik.value] = True
+        cannot be added without one being noticed.
+
+        B275: the table used to be a literal inside launcher_ui.py and
+        this walked its AST for dicts carrying both desc and icon_key.
+        It is applications.json now, so the records are read directly.
+        """
+        from src.utils.data_files import load_applications
+        found = {a["icon_key"]: True for a in load_applications()
+                 if a.get("desc") and a.get("icon_key")}
         assert len(found) >= 45, len(found)
         en = i18n.TRANSLATIONS["en"]
         missing = sorted(k for k in found if f"app.{k}" not in en)

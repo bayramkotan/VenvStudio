@@ -7,22 +7,30 @@ works identically for `pip install venvstudio` and frozen builds
 install as entry points and behave identically -- `vs` is just shorter.
 
 Usage examples:
-    vs list
-    vs create ml
-    vs create fast --python /usr/bin/python3.12
-    vs create web --type uv
-    vs create api --type poetry --python /usr/bin/python3.12
-    vs create cnd --type conda --python 3.13
-    vs packages ml
-    vs install ml numpy pandas
-    vs uninstall ml numpy
-    vs preset list
+    vs list                      vs info ml
+    vs create ml                 vs clone ml ml-copy
+    vs create web --type uv      vs rename ml ml2 [--full]
+    vs delete ml -y              vs doctor [ml]
+
+    vs packages ml               vs outdated ml
+    vs install ml numpy pandas   vs upgrade ml --all
+    vs uninstall ml numpy        vs check ml [numpy ...]
     vs preset install data-science-starter ml
-    vs preset remove llm-app-starter ml
-    vs delete ml -y
-    vs update
-    vs update --check
-    vs version
+
+    vs run ml jupyter lab        vs activate ml
+    vs python ml                 vs path ml
+
+    vs freeze ml -o req.txt      vs import ml req.txt
+    vs export ml -f dockerfile -o ./deploy
+
+    vs search dataframe          vs catalog --categories
+    vs show pandas               vs tools / vs pythons
+    vs cache [--clean]           vs config list
+
+    vs update [--check]          vs version / vs gui
+
+Every install and removal goes through the Conflict Manager, which is the
+one thing this CLI did not do before v1.6.132.
 """
 # B237: console-flash suppression + UTF-8 decoding for every subprocess.
 try:
@@ -35,8 +43,15 @@ import argparse
 import os
 import sys
 
-COMMANDS = ("list", "create", "delete", "packages", "install", "uninstall",
-            "preset", "update", "version")
+# B200 again, with teeth: this tuple decides what counts as a CLI
+# invocation, so a command missing from it launches the GUI instead of
+# running. It is defined ONCE and the completion section below reuses it.
+COMMANDS = ("list", "create", "delete", "info", "clone", "rename", "path",
+            "python", "activate", "run", "packages", "install",
+            "uninstall", "upgrade", "outdated", "freeze", "export",
+            "import", "check", "preset", "search", "catalog", "show",
+            "pythons", "tools", "cache", "doctor", "config", "gui",
+            "update", "version", "completion")
 
 
 # argparse is case-sensitive, so `vs -v` failed with "the following arguments
@@ -475,6 +490,20 @@ def _pkg_op(args, install: bool) -> int:
     if not info:
         print(f"Error: environment '{args.env}' not found. Try: vs list")
         return 1
+
+    # B32: this is the line that was missing. Before v1.6.132 the CLI
+    # mentioned neither check_static nor check_removal, so the window
+    # refused an install that the CLI performed in silence -- the same
+    # program answering two ways depending on how it was asked.
+    _rc = (_preflight_install(info, args.packages,
+                              force=getattr(args, "force", False))
+           if install else
+           _preflight_removal(info, args.packages,
+                              assume_yes=getattr(args, "yes", False),
+                              force=getattr(args, "force", False)))
+    if _rc:
+        return _rc
+
     pm = _pip_manager_for(info)
     verb = "Installing" if install else "Uninstalling"
     print(f"{verb} in '{args.env}': {' '.join(args.packages)}")
@@ -559,6 +588,16 @@ def _cmd_preset_op(args, install: bool) -> int:
     if not info:
         print(f"Error: environment '{args.env}' not found. Try: vs list")
         return 1
+
+    # B32: a preset is a dozen packages at once, so it is the install
+    # most worth checking before it runs.
+    _rc = (_preflight_install(info, pkgs, force=getattr(args, "force", False))
+           if install else
+           _preflight_removal(info, pkgs,
+                              assume_yes=getattr(args, "yes", False),
+                              force=getattr(args, "force", False)))
+    if _rc:
+        return _rc
 
     pm = _pip_manager_for(info)
     verb = "Installing" if install else "Removing"
@@ -1193,13 +1232,1069 @@ def _cmd_version(args) -> int:
 
 
 # ──────────────────────────────────────────────────────────────────────
+# B19 / B32 — the CLI catches up with the window
+#
+# Bayram, 2026-12-13, having asked whether the CLI already did everything:
+# "tamam yap o zaman, tum komutlar hatta fazlasi olsun." It did not. It had
+# ten commands covering the environment lifecycle, packages and presets --
+# roughly a quarter of what the application can do -- and, worse, it went
+# round the one safety layer the rest of the program is built on. Measured
+# before this version: src/cli.py mentioned check_static and check_removal
+# ZERO times, so `vs install tensorflow` into a Python 3.9 environment
+# warned about nothing while the same install from the window was blocked.
+#
+# That is the half of B32 that was still open, and it is fixed first below:
+# the conflict check is not a new command, it is something the existing
+# commands now do.
+#
+# Exit codes are part of the interface for a CLI, so they are fixed:
+#   0  did what was asked
+#   1  the operation failed
+#   2  the arguments were wrong (argparse)
+#   3  refused by the conflict check -- distinct from 1 so that a script
+#      can tell "this would break your environment" from "pip fell over"
+# ──────────────────────────────────────────────────────────────────────
+
+EXIT_REFUSED = 3
+
+
+def _env_or_exit(name: str):
+    """(venv_manager, info) for `name`, or print and return (vm, None)."""
+    _config, vm = _managers()
+    info = _find_env(vm, name)
+    if not info:
+        print(f"Error: environment '{name}' not found. Try: vs list")
+    return vm, info
+
+
+def _env_python_version(info, timeout: float = 10.0) -> str:
+    """"3.12" for an environment, or "" when it cannot be asked.
+
+    Two digits, because that is what every rule in CONFLICT_RULES is
+    written against; the third would never match anything.
+    """
+    import subprocess
+    try:
+        from src.utils.platform_utils import get_python_executable
+        exe = get_python_executable(info.path)
+        res = subprocess.run([str(exe), "--version"],
+                             **subprocess_args(capture_output=True, text=True,
+                                               timeout=timeout))
+        raw = (res.stdout or "").strip() or (res.stderr or "").strip()
+        parts = raw.replace("Python ", "").split(".")
+        return ".".join(parts[:2]) if len(parts) >= 2 else ""
+    except Exception:
+        return ""
+
+
+def _preflight_install(info, packages, force: bool = False) -> int:
+    """The conflict check in front of every install. 0 to proceed.
+
+    Same three layers the window uses, from the same table, so the two
+    cannot disagree about whether a package belongs in an environment.
+    A block is a refusal with a non-zero exit code; a warning is printed
+    and the install goes ahead, because a warning that stops the command
+    is a block under another name.
+    """
+    # The try covers the CALL and not merely the import. Written round the
+    # import alone, the comment below was wrong: a check_static that raised
+    # took the whole command down, so a fault in the safety net stopped the
+    # install it was supposed to be advising on. A test raises on purpose.
+    try:
+        from src.core.conflict_resolver import check_static
+        report = check_static(
+            packages, python_version=_env_python_version(info),
+            env_type=getattr(info, "env_type", "venv") or "venv")
+    except Exception:
+        return 0                      # a broken check must not block work
+    if report.empty:
+        return 0
+    text = report.summary()
+    if report.blocks and not force:
+        print(text)
+        print()
+        print("Refused. Pass --force to install anyway.")
+        return EXIT_REFUSED
+    if report.blocks:
+        print(text)
+        print()
+        print("--force given; installing anyway.")
+        return 0
+    print(text)
+    print()
+    return 0
+
+
+def _preflight_removal(info, packages, assume_yes: bool = False,
+                       force: bool = False) -> int:
+    """The check in front of every uninstall. 0 to proceed.
+
+    B32's other half. pip removes numpy and leaves pandas importing
+    something that is gone; this reads the environment's own metadata and
+    says so first. It never refuses on its own -- removing a package
+    other things need may be exactly the intention -- but in a script
+    (-y) it still prints what it found, so the record is in the log.
+    """
+    try:
+        from src.core.conflict_resolver import check_removal
+        report = check_removal(packages,
+                               python_exe=_interpreter_path(info))
+    except Exception:
+        return 0                      # as above: never block on a fault
+    if not report.warnings:
+        return 0
+    for finding in report.warnings:
+        deps = finding.get("dependents") or []
+        shown = ", ".join(deps[:10])
+        if len(deps) > 10:
+            shown += f" (+{len(deps) - 10} more)"
+        print(f"{finding.get('name')}: {len(deps)} installed package(s) "
+              f"need it -- {shown}")
+    print()
+    if assume_yes or force:
+        print("Continuing (-y given).")
+        return 0
+    if not sys.stdin.isatty():
+        print("Refused: nothing confirmed this and stdin is not a terminal.")
+        print("Pass -y to remove anyway.")
+        return EXIT_REFUSED
+    reply = input("Remove anyway? [y/N] ").strip().lower()
+    if reply not in ("y", "yes", "e", "evet"):
+        print("Aborted.")
+        return EXIT_REFUSED
+    return 0
+
+
+def _interpreter_path(info) -> str:
+    try:
+        from src.utils.platform_utils import get_python_executable
+        return str(get_python_executable(info.path))
+    except Exception:
+        return ""
+
+
+def _print_json(payload) -> int:
+    import json
+    print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
+    return 0
+
+
+# ── environments ───────────────────────────────────────────────────────────
+
+def _cmd_info(args) -> int:
+    """One environment in detail. --json for scripts.
+
+    The size is measured, not cached: `vs info` is asked for one
+    environment on purpose, and a number that might be hours old is
+    worse than a second of waiting.
+    """
+    vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    import os as _os
+    total = 0
+    try:
+        for root, _dirs, files in _os.walk(str(info.path)):
+            for f in files:
+                try:
+                    total += _os.path.getsize(_os.path.join(root, f))
+                except OSError:
+                    pass
+    except Exception:
+        total = 0
+    exe = _interpreter_path(info)
+    pm = _pip_manager_for(info)
+    try:
+        pkgs = pm.list_packages() or []
+    except Exception:
+        pkgs = []
+    data = {
+        "name": info.name,
+        "type": getattr(info, "env_type", "venv") or "venv",
+        "python": _env_python_version(info) or
+                  (getattr(info, "python_version", "") or ""),
+        "interpreter": exe,
+        "path": str(info.path),
+        "packages": len(pkgs),
+        "size_bytes": total,
+        "interpreter_present": bool(exe) and _os.path.exists(exe),
+    }
+    if getattr(args, "json", False):
+        return _print_json(data)
+    from src.core.tool_caches import human
+    print(f"Name         {data['name']}")
+    print(f"Type         {data['type']}")
+    print(f"Python       {data['python'] or '?'}")
+    print(f"Interpreter  {data['interpreter'] or '(not found)'}")
+    print(f"Path         {data['path']}")
+    print(f"Packages     {data['packages']}")
+    print(f"Size         {human(total)}")
+    if not data["interpreter_present"]:
+        print()
+        print("The interpreter is missing -- this environment is broken. "
+              "Try: vs doctor " + info.name)
+    return 0
+
+
+def _cmd_clone(args) -> int:
+    vm, info = _env_or_exit(args.source)
+    if not info:
+        return 1
+    if _find_env(vm, args.target):
+        print(f"Error: environment '{args.target}' already exists.")
+        return 1
+    print(f"Cloning '{args.source}' -> '{args.target}' ...")
+    ok, msg = vm.clone_venv(
+        args.source, args.target,
+        callback=(lambda m: print(f"  {m}")) if args.verbose else None,
+        source_path=str(info.path),
+        source_type=getattr(info, "env_type", "venv") or "venv",
+    )
+    print(msg)
+    return 0 if ok else 1
+
+
+def _cmd_rename(args) -> int:
+    """Folder rename by default, full rename with --full.
+
+    The window offers both and explains the difference; so does this.
+    A folder rename is instant but leaves absolute paths inside the
+    environment pointing at the old name, which is fine for a venv whose
+    scripts are re-generated and wrong for one with compiled console
+    scripts. --full reinstalls everything into a new environment, which
+    is slow and always correct.
+    """
+    vm, info = _env_or_exit(args.old)
+    if not info:
+        return 1
+    if _find_env(vm, args.new):
+        print(f"Error: environment '{args.new}' already exists.")
+        return 1
+    etype = getattr(info, "env_type", "venv") or "venv"
+    if args.full:
+        print(f"Full rename '{args.old}' -> '{args.new}' "
+              f"(reinstalling packages) ...")
+        ok, msg = vm.rename_full_venv(
+            args.old, args.new,
+            callback=(lambda m: print(f"  {m}")) if args.verbose else None,
+            old_path=str(info.path), env_type=etype)
+    else:
+        ok, msg = vm.rename_venv(args.old, args.new,
+                                 old_path=str(info.path), env_type=etype)
+    print(msg)
+    return 0 if ok else 1
+
+
+def _cmd_path(args) -> int:
+    """The environment's directory, and nothing else, for use in scripts."""
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    print(str(info.path))
+    return 0
+
+
+def _cmd_python(args) -> int:
+    """The interpreter path, for an editor or a shebang."""
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    exe = _interpreter_path(info)
+    if not exe:
+        print("Error: no interpreter found in this environment.")
+        return 1
+    print(exe)
+    return 0
+
+
+# shell -> (the script inside the environment, how it is invoked).
+#
+# Split in two so the path is built with os.path.join and comes out with
+# the right separator on the machine it is printed for. Written as one
+# template string with a backslash in it, `vs activate demo -s powershell`
+# on Linux printed /tmp/envs/demo/bin\Activate.ps1 -- both separators in
+# one path, which no shell will take. pwsh runs on Linux too, so this is
+# not a Windows-only line.
+_ACTIVATE = {
+    "bash": ("activate", "source {path}"),
+    "zsh": ("activate", "source {path}"),
+    "fish": ("activate.fish", "source {path}"),
+    "powershell": ("Activate.ps1", "{path}"),
+    "cmd": ("activate.bat", "{path}"),
+    "nu": ("activate.nu", "overlay use {path}"),
+}
+
+
+def _cmd_activate(args) -> int:
+    """PRINT the activation command; a child process cannot activate for
+    its parent shell.
+
+    This is the one command that deliberately does not do what it says.
+    A process cannot change its parent's environment, so `vs activate`
+    can only hand back the line to run -- and saying that plainly beats
+    appearing to work and leaving the shell untouched. The line is
+    printed on its own so it can be evaluated:
+
+        eval "$(vs activate ml)"        bash / zsh
+        vs activate ml | source         fish
+        vs activate ml -s powershell | Invoke-Expression
+    """
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    shell = args.shell or _guess_shell()
+    entry = _ACTIVATE.get(shell)
+    if not entry:
+        print(f"Error: unknown shell '{shell}'. "
+              f"One of: {', '.join(sorted(_ACTIVATE))}")
+        return 2
+    script, template = entry
+    import os as _os
+    bindir = _os.path.join(str(info.path),
+                           "Scripts" if _os.name == "nt" else "bin")
+    print(template.format(path=_os.path.join(bindir, script)))
+    return 0
+
+
+def _guess_shell() -> str:
+    """The shell this was most likely typed into."""
+    import os as _os
+    if _os.name == "nt":
+        return "powershell" if _os.environ.get("PSModulePath") else "cmd"
+    shell = (_os.environ.get("SHELL") or "").rsplit("/", 1)[-1]
+    return shell if shell in _ACTIVATE else "bash"
+
+
+def _env_with_venv(info):
+    """A copy of os.environ with this environment in front of PATH.
+
+    What activation actually does, minus the shell prompt: VIRTUAL_ENV
+    set, the environment's bin directory first on PATH, and
+    PYTHONHOME removed because a stray one breaks the interpreter.
+    """
+    import os as _os
+    env = dict(_os.environ)
+    bindir = _os.path.join(str(info.path),
+                           "Scripts" if _os.name == "nt" else "bin")
+    env["VIRTUAL_ENV"] = str(info.path)
+    env["PATH"] = bindir + _os.pathsep + env.get("PATH", "")
+    env.pop("PYTHONHOME", None)
+    return env
+
+
+def _cmd_run(args) -> int:
+    """Run a command inside an environment, exit code and all.
+
+    This is what makes the launcher unnecessary from a terminal:
+
+        vs run ml jupyter lab
+        vs run ml python -c "import torch; print(torch.__version__)"
+        vs run api uvicorn main:app --reload
+
+    The child's exit code is returned unchanged, so `vs run` works in a
+    Makefile or CI step. Output is not captured -- it goes straight to
+    the terminal, which is the only way an interactive program (a REPL,
+    a server with a reload loop) is usable at all.
+    """
+    import subprocess
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    cmd = list(args.cmd or [])
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if not cmd:
+        print("Error: no command given. Example: vs run ml python -V")
+        return 2
+    try:
+        return subprocess.call(cmd, env=_env_with_venv(info),
+                               cwd=os.getcwd())
+    except FileNotFoundError:
+        print(f"Error: '{cmd[0]}' not found in environment '{info.name}'.")
+        print(f"Try: vs install {info.name} <package>")
+        return 127
+    except KeyboardInterrupt:
+        return 130
+
+
+# ── packages ───────────────────────────────────────────────────────────────
+
+def _cmd_outdated(args) -> int:
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    pm = _pip_manager_for(info)
+    rows = pm.list_outdated() or []
+    data = []
+    for p in rows:
+        name = p.get("name") if isinstance(p, dict) else getattr(p, "name", "")
+        cur = (p.get("version") if isinstance(p, dict)
+               else getattr(p, "version", "")) or ""
+        latest = (p.get("latest_version") if isinstance(p, dict)
+                  else getattr(p, "latest_version", "")) or ""
+        data.append({"name": name, "version": cur, "latest": latest})
+    if getattr(args, "json", False):
+        return _print_json(data)
+    if not data:
+        print("Everything is up to date.")
+        return 0
+    w = max(len(r["name"]) for r in data) + 2
+    print(f"{'PACKAGE':<{w}}{'INSTALLED':<14}LATEST")
+    for r in data:
+        print(f"{r['name']:<{w}}{r['version']:<14}{r['latest']}")
+    print()
+    print(f"{len(data)} package(s) can be upgraded. "
+          f"Try: vs upgrade {info.name} --all")
+    return 0
+
+
+def _cmd_upgrade(args) -> int:
+    """Upgrade named packages, or every outdated one with --all."""
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    pm = _pip_manager_for(info)
+    targets = list(args.packages or [])
+    if args.all:
+        rows = pm.list_outdated() or []
+        targets = [(p.get("name") if isinstance(p, dict)
+                    else getattr(p, "name", "")) for p in rows]
+        targets = [t for t in targets if t]
+        if not targets:
+            print("Everything is up to date.")
+            return 0
+    if not targets:
+        print("Error: name a package, or pass --all.")
+        return 2
+
+    rc = _preflight_install(info, targets, force=args.force)
+    if rc:
+        return rc
+    print(f"Upgrading in '{info.name}': {' '.join(targets)}")
+    ok, output = pm.install_packages(targets, upgrade=True)
+    if output:
+        print(output.strip())
+    print("OK" if ok else "FAILED")
+    return 0 if ok else 1
+
+
+def _cmd_freeze(args) -> int:
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    text = _pip_manager_for(info).freeze() or ""
+    if not args.output:
+        print(text.strip())
+        return 0
+    try:
+        with open(args.output, "w", encoding="utf-8") as fh:
+            fh.write(text.strip() + "\n")
+    except OSError as exc:
+        print(f"Error: {exc}")
+        return 1
+    print(f"Wrote {args.output}")
+    return 0
+
+
+def _cmd_export(args) -> int:
+    """Every format the window exports, from the same text generators.
+
+    src/core/env_export_text.py holds the text; the window adds a file
+    dialog and this adds a path. Two formats write more than one file --
+    a Dockerfile needs its requirements.txt beside it -- so what will be
+    written is printed before it is.
+    """
+    from pathlib import Path
+    from src.core import env_export_text as ex
+
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    pm = _pip_manager_for(info)
+    freeze = pm.freeze() or ""
+    if not freeze.strip() and args.format != "json":
+        print(f"'{info.name}' has no packages installed; nothing to export.")
+        return 1
+    py_ver = _env_python_version(info) or "3.12"
+
+    text = ex.render(args.format, info.name, freeze, py_ver)
+    if not args.output:
+        print(text, end="")
+        return 0
+
+    out = Path(args.output)
+    if out.is_dir():
+        out = out / ex.DEFAULT_NAME[args.format]
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        written = [str(out)]
+        for extra in ex.EXTRA_FILES.get(args.format, ()):
+            side = out.parent / extra
+            side.write_text(ex.render_extra(args.format, extra, freeze, py_ver),
+                            encoding="utf-8")
+            written.append(str(side))
+    except OSError as exc:
+        print(f"Error: {exc}")
+        return 1
+    for path in written:
+        print(f"Wrote {path}")
+    if args.format == "dockerfile":
+        print()
+        print(f"Build it with: docker build -t {info.name} {out.parent}")
+    return 0
+
+
+def _cmd_import(args) -> int:
+    """Install from a requirements file. B35's first half, from the CLI.
+
+    The conflict check runs over the file's contents first, so a
+    requirements.txt that cannot work in this environment is refused
+    before pip spends five minutes finding out.
+    """
+    from pathlib import Path
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    path = Path(args.file)
+    if not path.is_file():
+        print(f"Error: no such file: {args.file}")
+        return 1
+    wanted = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line and not line.startswith(("#", "-")):
+            wanted.append(line)
+    if not wanted:
+        print("Nothing to install: the file lists no packages.")
+        return 0
+    print(f"{len(wanted)} package(s) from {path}")
+    rc = _preflight_install(info, wanted, force=args.force)
+    if rc:
+        return rc
+    ok, msg = _pip_manager_for(info).import_requirements(
+        path, callback=(lambda m: print(f"  {m}")) if args.verbose else None)
+    print(msg)
+    return 0 if ok else 1
+
+
+def _cmd_check(args) -> int:
+    """Run the Conflict Manager without installing anything.
+
+    With package names it answers "would these work here"; with none it
+    checks what is already installed, which is how a problem that
+    arrived with a newer Python gets found.
+    """
+    from src.core.conflict_resolver import check_static
+    _vm, info = _env_or_exit(args.env)
+    if not info:
+        return 1
+    names = list(args.packages or [])
+    source = "requested"
+    if not names:
+        source = "installed"
+        for p in (_pip_manager_for(info).list_packages() or []):
+            name = (p.get("name") if isinstance(p, dict)
+                    else getattr(p, "name", ""))
+            if name:
+                names.append(name)
+    if not names:
+        print("Nothing to check.")
+        return 0
+    py_ver = _env_python_version(info)
+    report = check_static(names, python_version=py_ver,
+                          env_type=getattr(info, "env_type", "venv") or "venv")
+    if getattr(args, "json", False):
+        return _print_json({
+            "environment": info.name, "python": py_ver, "checked": source,
+            "count": len(names),
+            "blocks": report.blocks, "warnings": report.warnings,
+        })
+    print(f"{len(names)} {source} package(s), Python {py_ver or '?'}, "
+          f"{getattr(info, 'env_type', 'venv') or 'venv'}")
+    if report.empty:
+        print("No conflicts found.")
+        return 0
+    print()
+    print(report.summary())
+    return EXIT_REFUSED if report.blocks else 0
+
+
+# ── the catalogue ──────────────────────────────────────────────────────────
+
+def _catalog_rows():
+    """[(category, package, description)] over the whole catalogue.
+
+    PACKAGE_CATALOG is {category: {"icon": str, "packages": [{"name",
+    "desc"}, ...]}} -- read once here so that three commands do not each
+    make their own assumption about the shape and two of them get it
+    wrong. The category name carries its own emoji, which is why the
+    "icon" key is not used for display.
+    """
+    from src.utils.constants import PACKAGE_CATALOG
+    rows = []
+    for category, entry in PACKAGE_CATALOG.items():
+        for pkg in (entry or {}).get("packages", []) or []:
+            rows.append((category, pkg.get("name", ""),
+                         pkg.get("desc", "")))
+    return [r for r in rows if r[1]]
+
+
+def _catalog_counts():
+    """{category: package count}, in the catalogue's own order."""
+    from src.utils.constants import PACKAGE_CATALOG
+    return {category: len((entry or {}).get("packages", []) or [])
+            for category, entry in PACKAGE_CATALOG.items()}
+
+
+def _cmd_search(args) -> int:
+    """Search the catalogue by name, description or category.
+
+    Not PyPI: this is the 535-package catalogue the window shows, which
+    is curated and has a description per package. `vs show` falls back to
+    PyPI for anything outside it.
+    """
+    query = (args.query or "").strip().lower()
+    if not query:
+        print("Error: nothing to search for.")
+        return 2
+    hits = [(c, n, d) for c, n, d in _catalog_rows()
+            if query in n.lower() or query in (d or "").lower()
+            or query in c.lower()]
+    if getattr(args, "json", False):
+        return _print_json([{"category": c, "name": n, "description": d}
+                            for c, n, d in hits])
+    if not hits:
+        print(f"Nothing in the catalogue matches '{args.query}'.")
+        return 1
+    width = max(len(n) for _c, n, _d in hits) + 2
+    for category, name, desc in sorted(hits, key=lambda r: (r[1], r[0])):
+        print(f"{name:<{width}}{(desc or '')[:60]}")
+        print(f"{'':<{width}}{category}")
+    print()
+    print(f"{len(hits)} match(es).")
+    return 0
+
+
+def _cmd_catalog(args) -> int:
+    """Browse the catalogue: categories, or one category's packages."""
+    counts = _catalog_counts()
+    if args.categories:
+        if getattr(args, "json", False):
+            return _print_json(counts)
+        for category, total in counts.items():
+            print(f"{total:>4}  {category}")
+        print()
+        print(f"{len(counts)} categories, {sum(counts.values())} packages.")
+        return 0
+
+    if args.category:
+        wanted = args.category.strip().lower()
+        rows = [r for r in _catalog_rows() if wanted in r[0].lower()]
+        if not rows:
+            print(f"No category matches '{args.category}'. "
+                  f"Try: vs catalog --categories")
+            return 1
+        shown = None
+        for category, name, desc in rows:
+            if category != shown:
+                if shown is not None:
+                    print()
+                print(category)
+                shown = category
+            print(f"    {name:<24}{(desc or '')[:50]}")
+        return 0
+
+    rows = _catalog_rows()
+    if getattr(args, "json", False):
+        return _print_json([{"category": c, "name": n, "description": d}
+                            for c, n, d in rows])
+    for category, name, desc in rows:
+        print(f"{name:<24}{(desc or '')[:50]}")
+    print()
+    print(f"{len(rows)} packages. Narrow it down with: "
+          f"vs catalog --category NAME")
+    return 0
+
+
+def _cmd_show(args) -> int:
+    """What is known about one package: the catalogue, the rules, and
+    where it is installed.
+
+    The three answers a person actually wants before installing
+    something, in one place -- and the conflict rule is the one the
+    window would apply, not a guess.
+    """
+    name = args.package.strip()
+    key = name.lower().replace("_", "-")
+    catalog = [(c, n, d) for c, n, d in _catalog_rows()
+               if n.lower().replace("_", "-") == key]
+
+    from src.utils.constants import CONFLICT_RULES, CONFLICT_RULES_ALIASES
+    rule_key = CONFLICT_RULES_ALIASES.get(key, key)
+    rule = CONFLICT_RULES.get(rule_key)
+
+    _config, vm = _managers()
+    installed = []
+    for info in vm.list_venvs_fast(skip_calc=True):
+        try:
+            for p in (_pip_manager_for(info).list_packages() or []):
+                pname = (p.get("name") if isinstance(p, dict)
+                         else getattr(p, "name", ""))
+                if (pname or "").lower().replace("_", "-") == key:
+                    ver = (p.get("version") if isinstance(p, dict)
+                           else getattr(p, "version", "")) or ""
+                    installed.append({"env": info.name, "version": ver})
+                    break
+        except Exception:
+            continue
+
+    if getattr(args, "json", False):
+        return _print_json({
+            "name": name,
+            "catalog": [{"category": c, "description": d}
+                        for c, _n, d in catalog],
+            "rule": rule,
+            "installed": installed,
+        })
+
+    print(name)
+    if catalog:
+        for category, _n, desc in catalog:
+            print(f"  category     {category}")
+            if desc:
+                print(f"  description  {desc}")
+    else:
+        print("  (not in the VenvStudio catalogue)")
+    if rule:
+        print(f"  rule         {rule.get('category', '')}")
+        for field in ("min_python", "max_python", "latest_python"):
+            if rule.get(field):
+                print(f"  {field:<12} {rule[field]}")
+        if rule.get("blocked_envs"):
+            print(f"  blocked in   {', '.join(rule['blocked_envs'])}")
+        if rule.get("alternative"):
+            print(f"  instead use  {rule['alternative']}")
+        if rule.get("note"):
+            print(f"  note         {rule['note']}")
+    if installed:
+        print("  installed in")
+        for row in installed:
+            print(f"      {row['env']:<20}{row['version']}")
+    else:
+        print("  installed in (none of your environments)")
+    return 0
+
+
+# ── the machine this runs on ───────────────────────────────────────────────
+
+def _cmd_pythons(args) -> int:
+    """Every interpreter VenvStudio can find, newest first."""
+    from src.utils.platform_utils import find_system_pythons
+    found = find_system_pythons() or []
+    if getattr(args, "json", False):
+        return _print_json([{"version": v, "path": p} for v, p in found])
+    if not found:
+        print("No Python installations found.")
+        return 1
+    width = max(len(v) for v, _p in found) + 2
+    for version, path in found:
+        print(f"{version:<{width}}{path}")
+    print()
+    print(f"{len(found)} interpreter(s). Use one with: "
+          f"vs create NAME --python PATH")
+    return 0
+
+
+# Named here rather than discovered, because the point of the table is to
+# say what VenvStudio MANAGES -- a `conda` on PATH that VenvStudio did not
+# install still belongs in the list, and a random executable called `uv`
+# in a project directory does not.
+MANAGED_TOOLS = ("uv", "poetry", "pdm", "hatch", "pixi", "micromamba",
+                 "pipx", "conda", "mamba")
+
+
+def _version_number(text: str) -> str:
+    """"uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32".
+
+    Every tool answers --version in its own shape: a bare number, a
+    sentence ("Poetry (version 2.4.3)"), a number with the build triple
+    after it. Printed as given, the longest of them ran over the column
+    and into the PATH beside it. The first dotted number is the part
+    anyone reads.
+    """
+    import re as _re
+    first = (text or "").strip().splitlines()[0] if (text or "").strip() else ""
+    found = _re.search(r"\d+\.\d+(?:\.\d+)?(?:[-.\w]*)?", first)
+    return found.group(0) if found else first[:24]
+
+
+def _cmd_tools(args) -> int:
+    """Which environment tools are installed, where, and what version."""
+    import shutil
+    import subprocess
+    rows = []
+    for tool in MANAGED_TOOLS:
+        path = shutil.which(tool) or ""
+        version = ""
+        if path and not args.fast:
+            try:
+                res = subprocess.run(
+                    [path, "--version"],
+                    **subprocess_args(capture_output=True, text=True,
+                                      timeout=8))
+                raw_out = ((res.stdout or "").strip() or
+                           (res.stderr or "").strip())
+                version = _version_number(raw_out)
+            except Exception:
+                version = ""
+        rows.append({"tool": tool, "path": path, "version": version,
+                     "installed": bool(path)})
+    if getattr(args, "json", False):
+        return _print_json(rows)
+    width = max(len(r["tool"]) for r in rows) + 2
+    print(f"{'TOOL':<{width}}{'VERSION':<26}PATH")
+    for r in rows:
+        print(f"{r['tool']:<{width}}"
+              f"{(r['version'] or '-'):<26}{r['path'] or '(not installed)'}")
+    missing = [r["tool"] for r in rows if not r["installed"]]
+    if missing:
+        print()
+        print("Not installed: " + ", ".join(missing))
+    return 0
+
+
+def _cmd_cache(args) -> int:
+    """B48 from the terminal: what the toolchain left on this disk.
+
+    The same module the Settings page uses, so the same rule holds here:
+    a cache can be cleaned, and the rows marked data -- every application
+    pipx installed, every environment poetry made -- are shown with their
+    size and cannot be cleaned from here at all.
+    """
+    from src.core import tool_caches as tc
+    rows = tc.find_caches()
+    for row in rows:
+        row["size"] = tc.dir_size(row["path"], 3.0)
+
+    if getattr(args, "json", False):
+        return _print_json([
+            {"tool": r["tool"], "kind": r["kind"], "label": r["label"],
+             "path": str(r["path"]), "size_bytes": r["size"],
+             "cleaned_by": tc.clean_plan(r)[0]} for r in rows])
+
+    if not rows:
+        print("Nothing found on this machine.")
+        return 0
+
+    width = max(len(r["tool"]) for r in rows) + 2
+    print(f"{'TOOL':<{width}}{'WHAT':<22}{'SIZE':>10}  PATH")
+    for row in rows:
+        kind, _detail = tc.clean_plan(row)
+        what = row["kind"] if row["label"] in ("cache", "data") \
+            else f"{row['kind']} / {row['label']}"
+        print(f"{row['tool']:<{width}}{what:<22}"
+              f"{tc.human(row['size']):>10}  {row['path']}")
+    reclaimable = sum(r["size"] or 0 for r in rows if r["kind"] == tc.CACHE)
+    total = sum(r["size"] or 0 for r in rows)
+    print()
+    print(f"{tc.human(total)} in all, {tc.human(reclaimable)} can be freed.")
+
+    if not args.clean:
+        if reclaimable:
+            print("Clean it with: vs cache --clean")
+        return 0
+
+    targets = [r for r in rows if r["kind"] == tc.CACHE]
+    if args.clean != "all":
+        targets = [r for r in targets if r["tool"] == args.clean]
+        if not targets:
+            print(f"No cache for '{args.clean}'.")
+            return 1
+    if not args.yes and sys.stdin.isatty():
+        reply = input(f"Clean {len(targets)} cache(s)? [y/N] ").strip().lower()
+        if reply not in ("y", "yes", "e", "evet"):
+            print("Aborted.")
+            return 1
+    freed, failed = 0, []
+    for row in targets:
+        ok, msg = tc.clean(row)
+        if ok:
+            freed += row["size"] or 0
+        else:
+            failed.append(f"{row['tool']}: {msg}")
+    print(f"Freed {tc.human(freed)}.")
+    for line in failed:
+        print("  failed: " + line)
+    return 1 if failed else 0
+
+
+def _cmd_doctor(args) -> int:
+    """Check an environment, or all of them, and say what is wrong.
+
+    Every check prints OK or a line saying what to do about it; the exit
+    code is non-zero if anything failed, so this is usable in CI. The
+    checks are the ones that have actually broken for people: a missing
+    interpreter after a folder was moved, a venv with no pip, and a
+    package whose rule says it cannot work on this Python.
+    """
+    import os as _os
+    _config, vm = _managers()
+    if args.env:
+        info = _find_env(vm, args.env)
+        if not info:
+            print(f"Error: environment '{args.env}' not found. Try: vs list")
+            return 1
+        targets = [info]
+    else:
+        targets = vm.list_venvs_fast(skip_calc=True)
+    if not targets:
+        print("No environments found.")
+        return 0
+
+    problems = 0
+    for info in targets:
+        print(f"{info.name}")
+        exe = _interpreter_path(info)
+        if exe and _os.path.exists(exe):
+            print(f"  interpreter   OK  {exe}")
+        else:
+            problems += 1
+            print("  interpreter   MISSING -- the environment was moved or "
+                  "partly deleted.")
+            print(f"                Recreate it: vs delete {info.name} -y && "
+                  f"vs create {info.name}")
+            continue
+
+        py_ver = _env_python_version(info)
+        print(f"  python        OK  {py_ver or 'unknown'}")
+
+        pm = _pip_manager_for(info)
+        try:
+            pkgs = pm.list_packages() or []
+            print(f"  packages      OK  {len(pkgs)} installed")
+        except Exception as exc:
+            problems += 1
+            pkgs = []
+            print(f"  packages      FAILED -- {exc}")
+
+        names = [(p.get("name") if isinstance(p, dict)
+                  else getattr(p, "name", "")) for p in pkgs]
+        names = [n for n in names if n]
+        if names:
+            from src.core.conflict_resolver import check_static
+            report = check_static(
+                names, python_version=py_ver,
+                env_type=getattr(info, "env_type", "venv") or "venv")
+            if report.blocks:
+                problems += 1
+                print(f"  conflicts     {len(report.blocks)} package(s) "
+                      f"cannot work here:")
+                for finding in report.blocks:
+                    print(f"                {finding['name']}: "
+                          f"{finding['reasons'][0]}")
+            elif report.warnings:
+                print(f"  conflicts     {len(report.warnings)} warning(s) -- "
+                      f"vs check {info.name}")
+            else:
+                print("  conflicts     OK  none")
+        print()
+
+    if problems:
+        print(f"{problems} problem(s) found.")
+        return 1
+    print("No problems found.")
+    return 0
+
+
+def _cmd_config(args) -> int:
+    """Read and write the same settings file the window uses."""
+    from src.core.config_manager import ConfigManager
+    config = ConfigManager()
+    if args.config_command == "get":
+        value = config.get(args.key)
+        if value is None:
+            print(f"(not set) {args.key}")
+            return 1
+        print(value if not isinstance(value, (dict, list))
+              else _json_text(value))
+        return 0
+    if args.config_command == "set":
+        # Numbers and booleans typed on a command line arrive as strings,
+        # and a config file full of "true" is a config file that silently
+        # does nothing. They are converted here, where the mistake is
+        # visible, rather than in whatever reads the value later.
+        raw = args.value
+        value = raw
+        if raw.lower() in ("true", "false"):
+            value = raw.lower() == "true"
+        else:
+            try:
+                value = int(raw)
+            except ValueError:
+                try:
+                    value = float(raw)
+                except ValueError:
+                    value = raw
+        config.set(args.key, value)
+        print(f"{args.key} = {value!r}")
+        return 0
+
+    data = getattr(config, "_settings", None)
+    if not isinstance(data, dict):
+        print("Could not read the configuration.")
+        return 1
+    if getattr(args, "json", False):
+        return _print_json(data)
+    width = max((len(k) for k in data), default=10) + 2
+    for key in sorted(data):
+        value = data[key]
+        if isinstance(value, (dict, list)):
+            value = f"<{type(value).__name__}, {len(value)} item(s)>"
+        print(f"{key:<{width}}{value}")
+    print()
+    print(f"{len(data)} setting(s) in {config.config_file_path}")
+    return 0
+
+
+def _json_text(value) -> str:
+    import json
+    return json.dumps(value, indent=2, ensure_ascii=False, default=str)
+
+
+def _cmd_gui(args) -> int:
+    """Start the window from the CLI.
+
+    `vs` with no arguments already does this; `vs gui` exists so that a
+    shortcut, a .desktop file or a script can be explicit about it
+    instead of relying on the absence of arguments.
+    """
+    import subprocess
+    exe = sys.executable
+    if getattr(sys, "frozen", False):
+        cmd = [exe]
+    else:
+        cmd = [exe, "-m", "src.main"]
+    try:
+        if args.wait:
+            return subprocess.call(cmd)
+        subprocess.Popen(cmd, **subprocess_args())
+        print("VenvStudio is starting.")
+        return 0
+    except Exception as exc:
+        print(f"Error: could not start the GUI: {exc}")
+        return 1
+
+
+# ──────────────────────────────────────────────────────────────────────
 # F54 (completion half): `vs completion <shell>`
 # ──────────────────────────────────────────────────────────────────────
 
-COMMANDS = ("list", "create", "delete", "packages", "install", "uninstall",
-            "preset", "update", "version", "completion")
 PRESET_SUB = ("list", "install", "remove")
+CONFIG_SUB = ("list", "get", "set")
 GLOBAL_FLAGS = ("--help", "--version", "--verbose", "--quiet")
+EXPORT_FORMATS = ("requirements", "dockerfile", "compose", "pyproject",
+                  "conda", "json")
 
 COMPLETION_SHELLS = ("bash", "zsh", "fish")
 
@@ -1222,6 +2317,8 @@ def completion_script(shell: str) -> str:
     _cmds = " ".join(COMMANDS)
     _flags = " ".join(GLOBAL_FLAGS)
     _pre = " ".join(PRESET_SUB)
+    _cfg = " ".join(CONFIG_SUB)
+    _fmts = " ".join(EXPORT_FORMATS)
 
     if shell == "bash":
         return f"""# VenvStudio completion for bash.
@@ -1232,6 +2329,14 @@ _venvstudio_complete() {{
     prev="${{COMP_WORDS[COMP_CWORD-1]}}"
     if [ "$prev" = "preset" ]; then
         COMPREPLY=( $(compgen -W "{_pre}" -- "$cur") )
+        return
+    fi
+    if [ "$prev" = "config" ]; then
+        COMPREPLY=( $(compgen -W "{_cfg}" -- "$cur") )
+        return
+    fi
+    if [ "$prev" = "-f" ] || [ "$prev" = "--format" ]; then
+        COMPREPLY=( $(compgen -W "{_fmts}" -- "$cur") )
         return
     fi
     if [ "$COMP_CWORD" -eq 1 ]; then
@@ -1262,6 +2367,18 @@ _venvstudio() {{
         _describe 'preset command' sub
         return
     fi
+    if [[ "${{words[2]}}" == "config" ]] && (( CURRENT == 3 )); then
+        local -a sub
+        sub=({_cfg})
+        _describe 'config command' sub
+        return
+    fi
+    if [[ "${{words[CURRENT-1]}}" == "-f" || "${{words[CURRENT-1]}}" == "--format" ]]; then
+        local -a fmts
+        fmts=({_fmts})
+        _describe 'format' fmts
+        return
+    fi
     _arguments '*:flag:({_flags})'
 }}
 compdef _venvstudio vs
@@ -1281,6 +2398,13 @@ compdef _venvstudio venvstudio
                 _lines.append(
                     f"complete -c {_bin} -n '__fish_seen_subcommand_from "
                     f"preset' -a '{_p}'")
+            for _c in CONFIG_SUB:
+                _lines.append(
+                    f"complete -c {_bin} -n '__fish_seen_subcommand_from "
+                    f"config' -a '{_c}'")
+            _lines.append(
+                f"complete -c {_bin} -n '__fish_seen_subcommand_from export' "
+                f"-s f -l format -a '{' '.join(EXPORT_FORMATS)}'")
             for _f in GLOBAL_FLAGS:
                 _lines.append(
                     f"complete -c {_bin} -l '{_f.lstrip(chr(45))}'")
@@ -1305,25 +2429,64 @@ def run_cli(argv=None) -> int:
         prog="vs",
         description="VenvStudio CLI — manage Python environments without the GUI.",
         epilog=(
-            "Examples:\n"
-            "  vs                                Launch GUI\n"
+            "ENVIRONMENTS\n"
+            "  vs                                Launch the GUI\n"
             "  vs list                           List all environments\n"
+            "  vs info ENV                       One environment in detail\n"
             "  vs create NAME                    Create a plain venv\n"
-            "  vs create NAME -t uv              Create a uv-managed venv\n"
-            "  vs create NAME -t poetry --python PATH\n"
-            "                                     Create a Poetry-managed venv\n"
-            "  vs create NAME -t conda --python 3.13\n"
-            "                                     Create a conda-managed venv\n"
-            "  vs delete NAME [-y]               Delete an environment\n"
-            "  vs packages ENV                   List packages in an environment\n"
-            "  vs install ENV PKG [PKG ...]      Install packages\n"
-            "  vs uninstall ENV PKG [PKG ...]    Uninstall packages\n"
+            "  vs create NAME -t uv              uv, poetry, conda, hatch,\n"
+            "                                     pdm or pixi\n"
+            "  vs create NAME --python PATH      Use a specific interpreter\n"
+            "  vs clone SRC DST                  Copy an environment\n"
+            "  vs rename OLD NEW [--full]        Rename it\n"
+            "  vs delete NAME [-y]               Delete it\n"
+            "  vs doctor [ENV]                   Check for problems\n"
+            "\n"
+            "PACKAGES\n"
+            "  vs packages ENV                   What is installed\n"
+            "  vs install ENV PKG [PKG ...]      Install (conflict-checked)\n"
+            "  vs uninstall ENV PKG [PKG ...]    Uninstall (dependents checked)\n"
+            "  vs upgrade ENV [PKG ...] [--all]  Upgrade\n"
+            "  vs outdated ENV                   What has a newer release\n"
+            "  vs check ENV [PKG ...]            Conflict check, installs nothing\n"
             "  vs preset list                    List all presets\n"
             "  vs preset install NAME ENV        Install a preset into ENV\n"
             "  vs preset remove NAME ENV         Remove a preset from ENV\n"
-            "  vs update                         Check for a newer version and install it\n"
-            "  vs update --check                 Only report what is available\n"
-            "  vs version                        Show version\n"
+            "\n"
+            "WORKING IN AN ENVIRONMENT\n"
+            "  vs run ENV CMD [ARGS ...]         Run a command inside it\n"
+            "                                     vs run ml jupyter lab\n"
+            "  vs activate ENV [-s SHELL]        Print the activation line\n"
+            "                                     eval \"$(vs activate ml)\"\n"
+            "  vs python ENV                     Print the interpreter path\n"
+            "  vs path ENV                       Print the directory\n"
+            "\n"
+            "MOVING AN ENVIRONMENT SOMEWHERE ELSE\n"
+            "  vs freeze ENV [-o FILE]           pip freeze\n"
+            "  vs import ENV FILE                Install a requirements file\n"
+            "  vs export ENV -f FORMAT [-o PATH] requirements, dockerfile,\n"
+            "                                     compose, pyproject, conda, json\n"
+            "\n"
+            "FINDING THINGS\n"
+            "  vs search QUERY                   Search the 535-package catalogue\n"
+            "  vs catalog [--categories]         Browse it\n"
+            "  vs show PKG                       Catalogue entry, conflict rule,\n"
+            "                                     and where it is installed\n"
+            "\n"
+            "THIS MACHINE\n"
+            "  vs pythons                        Interpreters found\n"
+            "  vs tools                          uv, poetry, pdm, hatch, pixi,\n"
+            "                                     micromamba, pipx, conda\n"
+            "  vs cache [--clean [TOOL]]         Toolchain disk usage\n"
+            "  vs config list|get KEY|set K V    Settings\n"
+            "  vs update [--check]               Update VenvStudio itself\n"
+            "  vs version / vs gui\n"
+            "\n"
+            "  --json                            On info, outdated, check, search,\n"
+            "                                     catalog, show, pythons, tools,\n"
+            "                                     cache and config\n"
+            "  Exit codes: 0 done, 1 failed, 2 bad arguments,\n"
+            "              3 refused by the conflict check\n"
             "\n"
             "  vs --verbose install ENV PKG      Show every command on the console\n"
             "  vs --quiet update                 Console silent; the log file still\n"
@@ -1390,11 +2553,17 @@ def run_cli(argv=None) -> int:
     p = sub.add_parser("install", help="Install packages into an environment")
     p.add_argument("env")
     p.add_argument("packages", nargs="+")
+    p.add_argument("-f", "--force", action="store_true",
+                   help="Install even if the conflict check refuses")
     p.set_defaults(func=_cmd_install)
 
     p = sub.add_parser("uninstall", help="Uninstall packages from an environment")
     p.add_argument("env")
     p.add_argument("packages", nargs="+")
+    p.add_argument("-y", "--yes", action="store_true",
+                   help="Do not ask when other packages need these")
+    p.add_argument("-f", "--force", action="store_true",
+                   help="Same as -y")
     p.set_defaults(func=_cmd_uninstall)
 
     p = sub.add_parser("preset", help="List, install, or remove a preset (works with any env type)")
@@ -1403,10 +2572,181 @@ def run_cli(argv=None) -> int:
     pp = preset_sub.add_parser("install", help="Install a preset's packages into an environment")
     pp.add_argument("preset", help="Preset name or slug, e.g. data-science-starter")
     pp.add_argument("env")
+    pp.add_argument("-f", "--force", action="store_true",
+                    help="Install even if the conflict check refuses")
     pp = preset_sub.add_parser("remove", help="Uninstall a preset's packages from an environment")
     pp.add_argument("preset", help="Preset name or slug, e.g. data-science-starter")
     pp.add_argument("env")
+    pp.add_argument("-y", "--yes", action="store_true",
+                    help="Do not ask when other packages need these")
     p.set_defaults(func=_cmd_preset)
+
+
+    # ── B19: the rest of the application, from the terminal ─────────────
+    # Grouped the way the help lists them: environments, then packages,
+    # then the machine. Every one of these had a window equivalent and no
+    # command.
+
+    p = sub.add_parser("info", help="Show one environment in detail")
+    p.add_argument("env")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_info)
+
+    p = sub.add_parser("clone", help="Copy an environment under a new name")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.set_defaults(func=_cmd_clone)
+
+    p = sub.add_parser("rename", help="Rename an environment")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.add_argument("--full", action="store_true",
+                   help="Reinstall every package instead of renaming the "
+                        "folder (slower, fixes absolute paths)")
+    p.set_defaults(func=_cmd_rename)
+
+    p = sub.add_parser("path", help="Print an environment's directory")
+    p.add_argument("env")
+    p.set_defaults(func=_cmd_path)
+
+    p = sub.add_parser("python", help="Print an environment's interpreter path")
+    p.add_argument("env")
+    p.set_defaults(func=_cmd_python)
+
+    p = sub.add_parser("activate",
+                       help="Print the activation command for your shell")
+    p.add_argument("env")
+    p.add_argument("-s", "--shell", choices=sorted(_ACTIVATE),
+                   help="Which shell to print for (default: the one you are in)")
+    p.set_defaults(func=_cmd_activate)
+
+    p = sub.add_parser("run",
+                       help="Run a command inside an environment")
+    p.add_argument("env")
+    p.add_argument("cmd", nargs=argparse.REMAINDER,
+                   help="The command and its arguments")
+    p.set_defaults(func=_cmd_run)
+
+    p = sub.add_parser("upgrade", help="Upgrade packages in an environment")
+    p.add_argument("env")
+    p.add_argument("packages", nargs="*")
+    p.add_argument("-a", "--all", action="store_true",
+                   help="Upgrade everything that is outdated")
+    p.add_argument("-f", "--force", action="store_true",
+                   help="Upgrade even if the conflict check refuses")
+    p.set_defaults(func=_cmd_upgrade)
+
+    p = sub.add_parser("outdated", help="List packages with a newer release")
+    p.add_argument("env")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_outdated)
+
+    p = sub.add_parser("freeze", help="Print pip freeze for an environment")
+    p.add_argument("env")
+    p.add_argument("-o", "--output", help="Write to this file instead of stdout")
+    p.set_defaults(func=_cmd_freeze)
+
+    p = sub.add_parser("export",
+                       help="Export an environment (requirements, Dockerfile, "
+                            "compose, pyproject, conda, json)")
+    p.add_argument("env")
+    p.add_argument("-f", "--format", choices=list(EXPORT_FORMATS),
+                   default="requirements")
+    p.add_argument("-o", "--output",
+                   help="File or directory to write to (default: stdout)")
+    p.set_defaults(func=_cmd_export)
+
+    p = sub.add_parser("import",
+                       help="Install everything in a requirements file")
+    p.add_argument("env")
+    p.add_argument("file")
+    p.add_argument("-f", "--force", action="store_true",
+                   help="Install even if the conflict check refuses")
+    p.set_defaults(func=_cmd_import)
+
+    p = sub.add_parser("check",
+                       help="Run the Conflict Manager without installing")
+    p.add_argument("env")
+    p.add_argument("packages", nargs="*",
+                   help="Packages to check (default: what is installed)")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_check)
+
+    p = sub.add_parser("search", help="Search the package catalogue")
+    p.add_argument("query")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_search)
+
+    p = sub.add_parser("catalog", help="Browse the package catalogue")
+    p.add_argument("-c", "--category", help="Show one category")
+    p.add_argument("--categories", action="store_true",
+                   help="List the categories and how many packages each has")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_catalog)
+
+    p = sub.add_parser("show",
+                       help="What is known about one package: catalogue entry, "
+                            "conflict rule, where it is installed")
+    p.add_argument("package")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_show)
+
+    p = sub.add_parser("pythons", help="List the Python interpreters found")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_pythons)
+
+    p = sub.add_parser("tools",
+                       help="Which environment tools are installed (uv, poetry, "
+                            "pdm, hatch, pixi, micromamba, pipx, conda)")
+    p.add_argument("--fast", action="store_true",
+                   help="Skip the version lookups")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_tools)
+
+    p = sub.add_parser("cache",
+                       help="What the toolchain left on this disk, and clean it")
+    p.add_argument("--clean", nargs="?", const="all", metavar="TOOL",
+                   help="Clean every cache, or one tool's cache")
+    p.add_argument("-y", "--yes", action="store_true",
+                   help="Do not ask for confirmation")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_cache)
+
+    p = sub.add_parser("doctor",
+                       help="Check environments and report what is wrong")
+    p.add_argument("env", nargs="?", help="One environment (default: all)")
+    p.set_defaults(func=_cmd_doctor)
+
+    p = sub.add_parser("config", help="Read and write VenvStudio settings")
+    config_sub = p.add_subparsers(dest="config_command")
+    # --json on the subparsers as well as the parent: argparse hands every
+    # argument after the subcommand name to the SUBparser, so with it only
+    # on `config` the usable spelling was `vs config --json list` -- flag
+    # before the verb, which nobody types.
+    # default=SUPPRESS matters: a subparser flag with an ordinary default
+    # OVERWRITES whatever the parent parsed, so with plain store_true here
+    # `vs config --json list` came back as a plain table -- the flag was
+    # accepted and then silently undone. SUPPRESS leaves the attribute
+    # alone unless the flag is actually given, so both spellings work.
+    _cl = config_sub.add_parser("list", help="Show every setting")
+    _cl.add_argument("--json", action="store_true",
+                     default=argparse.SUPPRESS,
+                     help="Machine-readable output")
+    cp = config_sub.add_parser("get", help="Print one setting")
+    cp.add_argument("key")
+    cp.add_argument("--json", action="store_true",
+                    default=argparse.SUPPRESS,
+                    help="Machine-readable output")
+    cp = config_sub.add_parser("set", help="Change one setting")
+    cp.add_argument("key")
+    cp.add_argument("value")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_config, config_command=None)
+
+    p = sub.add_parser("gui", help="Start the graphical interface")
+    p.add_argument("--wait", action="store_true",
+                   help="Stay in the foreground until the window closes")
+    p.set_defaults(func=_cmd_gui)
 
     p = sub.add_parser("update", help="Check for a newer VenvStudio and install it")
     p.add_argument("-c", "--check", action="store_true",

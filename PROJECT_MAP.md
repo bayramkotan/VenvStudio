@@ -14,13 +14,14 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 1493 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 2833 | VenvStudio - Command Line Interface |
 | `src/core/__init__.py` | 2 | - |
 | `src/core/cli_tools_manager.py` | 1054 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |
 | `src/core/config_manager.py` | 183 | VenvStudio - Configuration Manager |
 | `src/core/conflict_resolver.py` | 523 | VenvStudio - will this install work, asked before it runs. |
 | `src/core/editor_integration.py` | 664 | editor_integration.py — Register VenvStudio's venv directory as the default |
+| `src/core/env_export_text.py` | 193 | VenvStudio — the text of every export format, with no Qt anywhere. |
 | `src/core/jupyter_servers.py` | 223 | VenvStudio - find the Jupyter servers that are running, and stop them. |
 | `src/core/micromamba_installer.py` | 1008 | micromamba installer + MicromambaEnv manager |
 | `src/core/package_check.py` | 584 | VenvStudio - does this package actually exist? |
@@ -45,7 +46,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/env_dialog_create.py` | 996 | VenvStudio - Env Create Dialog: Create Mixin |
 | `src/gui/env_dialog_tools.py` | 361 | VenvStudio - Env Create Dialog: Tools Mixin |
 | `src/gui/env_dialog_ui.py` | 591 | VenvStudio - Env Create Dialog: UI Mixin |
-| `src/gui/env_export.py` | 412 | VenvStudio - MainWindow: Environment Export Mixin |
+| `src/gui/env_export.py` | 366 | VenvStudio - MainWindow: Environment Export Mixin |
 | `src/gui/env_list.py` | 1591 | VenvStudio - MainWindow: Environment List Mixin |
 | `src/gui/env_operations.py` | 1020 | VenvStudio - MainWindow: Environment Operations Mixin |
 | `src/gui/env_state.py` | 1192 | VenvStudio - Package Panel: Environment State Mixin |
@@ -131,45 +132,79 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 
 | Function | Line | Doc |
 |---|---|---|
-| `_normalize_argv` | 54 | Accept `--create NAME` as an alias for `create NAME` (and the |
-| `is_cli_invocation` | 83 | True if argv asks for CLI mode: a known subcommand, or ANY |
-| `_managers` | 113 | Build core managers exactly like the GUI does (shared config). |
-| `_find_env` | 121 | Resolve an environment by name; returns VenvInfo or None. |
-| `_cmd_list` | 129 | - |
-| `_find_tool` | 145 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
-| `_create_uv_env` | 154 | Create a uv-managed venv. Returns (ok, message). |
-| `_create_poetry_env` | 182 | Create a Poetry-managed venv. Covers the common path (poetry new |
-| `_create_conda_env` | 267 | Create a conda-managed venv via micromamba. Returns (ok, message). |
-| `_create_modern_env` | 309 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
-| `_cmd_create` | 388 | - |
-| `_cmd_delete` | 418 | - |
-| `_pip_manager_for` | 438 | - |
-| `_cmd_packages` | 446 | - |
-| `_cmd_install` | 464 | - |
-| `_cmd_uninstall` | 468 | - |
-| `_pkg_op` | 472 | - |
-| `_slugify` | 489 | Turn a preset name like "📊 Data Science Starter" into a |
-| `_preset_lookup` | 498 | Resolve a user-typed preset query (slug, or a plain-text |
-| `_cmd_preset` | 527 | - |
-| `_cmd_preset_list` | 533 | - |
-| `_cmd_preset_op` | 547 | - |
-| `_version_key` | 583 | A comparable key for "1.6.107". |
-| `_install_method` | 601 | How THIS copy was installed: (method, where, how to upgrade it). |
-| `_versions_from_simple` | 732 | Every version named by a filename on the simple index. |
-| `_pypi_latest_json` | 758 | (version, age_in_seconds) from the JSON API. |
-| `_pypi_latest_simple` | 771 | (version, age_in_seconds) from the simple index. |
-| `_latest_version` | 788 | The newest version PyPI will admit to, and how fresh that answer is. |
-| `_elevation_cmd` | 839 | How to run a command as root here, or None if we should not try. |
-| `_run_upgrade` | 866 | Run the upgrade and say what happened. |
-| `_python_for` | 881 | The interpreter an upgrade command will run, or "" if it is not one. |
-| `_installed_version` | 896 | What `python_exe` says venvstudio's version is, or None. |
-| `_install_facts` | 926 | Everything `vs update` should be able to say about this copy. |
-| `_report_upgrade` | 984 | Check what is installed now and say so. Returns the exit code. |
-| `_cmd_update` | 1041 | - |
-| `_cmd_version` | 1189 | - |
-| `completion_script` | 1207 | The completion script for `shell`, as text. |
-| `_cmd_completion` | 1292 | - |
-| `run_cli` | 1301 | Parse arguments and run the requested subcommand. Returns exit code. |
+| `_normalize_argv` | 69 | Accept `--create NAME` as an alias for `create NAME` (and the |
+| `is_cli_invocation` | 98 | True if argv asks for CLI mode: a known subcommand, or ANY |
+| `_managers` | 128 | Build core managers exactly like the GUI does (shared config). |
+| `_find_env` | 136 | Resolve an environment by name; returns VenvInfo or None. |
+| `_cmd_list` | 144 | - |
+| `_find_tool` | 160 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
+| `_create_uv_env` | 169 | Create a uv-managed venv. Returns (ok, message). |
+| `_create_poetry_env` | 197 | Create a Poetry-managed venv. Covers the common path (poetry new |
+| `_create_conda_env` | 282 | Create a conda-managed venv via micromamba. Returns (ok, message). |
+| `_create_modern_env` | 324 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
+| `_cmd_create` | 403 | - |
+| `_cmd_delete` | 433 | - |
+| `_pip_manager_for` | 453 | - |
+| `_cmd_packages` | 461 | - |
+| `_cmd_install` | 479 | - |
+| `_cmd_uninstall` | 483 | - |
+| `_pkg_op` | 487 | - |
+| `_slugify` | 518 | Turn a preset name like "📊 Data Science Starter" into a |
+| `_preset_lookup` | 527 | Resolve a user-typed preset query (slug, or a plain-text |
+| `_cmd_preset` | 556 | - |
+| `_cmd_preset_list` | 562 | - |
+| `_cmd_preset_op` | 576 | - |
+| `_version_key` | 622 | A comparable key for "1.6.107". |
+| `_install_method` | 640 | How THIS copy was installed: (method, where, how to upgrade it). |
+| `_versions_from_simple` | 771 | Every version named by a filename on the simple index. |
+| `_pypi_latest_json` | 797 | (version, age_in_seconds) from the JSON API. |
+| `_pypi_latest_simple` | 810 | (version, age_in_seconds) from the simple index. |
+| `_latest_version` | 827 | The newest version PyPI will admit to, and how fresh that answer is. |
+| `_elevation_cmd` | 878 | How to run a command as root here, or None if we should not try. |
+| `_run_upgrade` | 905 | Run the upgrade and say what happened. |
+| `_python_for` | 920 | The interpreter an upgrade command will run, or "" if it is not one. |
+| `_installed_version` | 935 | What `python_exe` says venvstudio's version is, or None. |
+| `_install_facts` | 965 | Everything `vs update` should be able to say about this copy. |
+| `_report_upgrade` | 1023 | Check what is installed now and say so. Returns the exit code. |
+| `_cmd_update` | 1080 | - |
+| `_cmd_version` | 1228 | - |
+| `_env_or_exit` | 1261 | (venv_manager, info) for `name`, or print and return (vm, None). |
+| `_env_python_version` | 1270 | "3.12" for an environment, or "" when it cannot be asked. |
+| `_preflight_install` | 1290 | The conflict check in front of every install. 0 to proceed. |
+| `_preflight_removal` | 1328 | The check in front of every uninstall. 0 to proceed. |
+| `_interpreter_path` | 1368 | - |
+| `_print_json` | 1376 | - |
+| `_cmd_info` | 1384 | One environment in detail. --json for scripts. |
+| `_cmd_clone` | 1439 | - |
+| `_cmd_rename` | 1457 | Folder rename by default, full rename with --full. |
+| `_cmd_path` | 1488 | The environment's directory, and nothing else, for use in scripts. |
+| `_cmd_python` | 1497 | The interpreter path, for an editor or a shebang. |
+| `_cmd_activate` | 1528 | PRINT the activation command; a child process cannot activate for |
+| `_guess_shell` | 1559 | The shell this was most likely typed into. |
+| `_env_with_venv` | 1568 | A copy of os.environ with this environment in front of PATH. |
+| `_cmd_run` | 1585 | Run a command inside an environment, exit code and all. |
+| `_cmd_outdated` | 1622 | - |
+| `_cmd_upgrade` | 1651 | Upgrade named packages, or every outdated one with --all. |
+| `_cmd_freeze` | 1681 | - |
+| `_cmd_export` | 1699 | Every format the window exports, from the same text generators. |
+| `_cmd_import` | 1748 | Install from a requirements file. B35's first half, from the CLI. |
+| `_cmd_check` | 1781 | Run the Conflict Manager without installing anything. |
+| `_catalog_rows` | 1825 | [(category, package, description)] over the whole catalogue. |
+| `_catalog_counts` | 1843 | {category: package count}, in the catalogue's own order. |
+| `_cmd_search` | 1850 | Search the catalogue by name, description or category. |
+| `_cmd_catalog` | 1879 | Browse the catalogue: categories, or one category's packages. |
+| `_cmd_show` | 1920 | What is known about one package: the catalogue, the rules, and |
+| `_cmd_pythons` | 1991 | Every interpreter VenvStudio can find, newest first. |
+| `_version_number` | 2017 | "uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32". |
+| `_cmd_tools` | 2032 | Which environment tools are installed, where, and what version. |
+| `_cmd_cache` | 2067 | B48 from the terminal: what the toolchain left on this disk. |
+| `_cmd_doctor` | 2132 | Check an environment, or all of them, and say what is wrong. |
+| `_cmd_config` | 2210 | Read and write the same settings file the window uses. |
+| `_json_text` | 2260 | - |
+| `_cmd_gui` | 2265 | Start the window from the CLI. |
+| `completion_script` | 2302 | The completion script for `shell`, as text. |
+| `_cmd_completion` | 2416 | - |
+| `run_cli` | 2425 | Parse arguments and run the requested subcommand. Returns exit code. |
 
 ### `src/core/cli_tools_manager.py`
 
@@ -347,6 +382,23 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `_unregister_pycharm` | 601 | - |
 | `register_all` | 622 | Register VenvStudio with every installed editor (or a subset). |
 | `current_registered_path` | 635 | Return whatever path is currently set in the editor's config (or None). |
+
+### `src/core/env_export_text.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_dep_lines` | 33 | The real requirement lines out of a freeze, comments dropped. |
+| `requirements` | 39 | pip's own format, unchanged. Here so that every format is in one |
+| `dockerfile` | 46 | A Dockerfile that builds from the requirements.txt beside it. |
+| `compose_dockerfile` | 67 | The shorter Dockerfile that ships with docker-compose.yml. |
+| `docker_compose` | 83 | - |
+| `pyproject` | 100 | - |
+| `conda_yml` | 115 | - |
+| `env_json` | 129 | - |
+| `render` | 168 | The main file's text for `fmt`. Raises ValueError on an unknown one. |
+| `render_extra` | 185 | The text of one of EXTRA_FILES for `fmt`. |
 
 ### `src/core/jupyter_servers.py`
 
@@ -945,12 +997,12 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `_export_cmd` | 103 | Show the command behind an export. |
 | `_export_requirements` | 121 | - |
 | `_export_dockerfile` | 138 | - |
-| `_export_docker_compose` | 173 | - |
-| `_export_pyproject` | 220 | - |
-| `_export_conda_yml` | 246 | - |
-| `_export_clipboard` | 272 | - |
-| `_export_frozen` | 282 | Export requirements with SHA-256 hashes (--require-hashes compatible). |
-| `_export_json` | 378 | Export environment info as JSON. |
+| `_export_docker_compose` | 167 | - |
+| `_export_pyproject` | 196 | - |
+| `_export_conda_yml` | 215 | - |
+| `_export_clipboard` | 237 | - |
+| `_export_frozen` | 247 | Export requirements with SHA-256 hashes (--require-hashes compatible). |
+| `_export_json` | 343 | Export environment info as JSON. |
 
 ### `src/gui/env_list.py`
 
@@ -2285,4 +2337,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-109 files, 104 classes, 1248 functions/methods, 35 flagged.
+110 files, 104 classes, 1292 functions/methods, 35 flagged.

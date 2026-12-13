@@ -653,11 +653,19 @@ sudo zypper install libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
 
 ### CLI
 
-VenvStudio is a GUI first, but the core actions work headless too — handy over SSH,
-in scripts, or when you just want one quick thing done.
+VenvStudio is a GUI first, but **everything the window does, `vs` does** — handy
+over SSH, in scripts, in CI, or when you just want one quick thing done.
 
 Installing with pip gives you two names for the same tool: **`vs`** to type and
 **`venvstudio`** to read. Use whichever you like.
+
+Every install and every removal goes through the same Conflict Manager the window
+uses, so `vs install` refuses what the window would refuse and `vs uninstall`
+tells you what else needs the package first — which pip never does.
+
+Exit codes: `0` done · `1` failed · `2` bad arguments · `3` refused by the
+conflict check. `--json` is available on `info`, `outdated`, `check`, `search`,
+`catalog`, `show`, `pythons`, `tools`, `cache` and `config`.
 
 | Short | Full | What it does |
 |:------|:-----|:-------------|
@@ -678,16 +686,46 @@ Installing with pip gives you two names for the same tool: **`vs`** to type and
 | `vs preset list` | `venvstudio preset list` | List every preset with its packages |
 | `vs preset install NAME ENV` | `venvstudio preset install NAME ENV` | Install a whole preset into ENV |
 | `vs preset remove NAME ENV` | `venvstudio preset remove NAME ENV` | Uninstall a preset's packages from ENV |
+| `vs install ENV PKG... -f` | | Install even if the conflict check refuses |
+| `vs uninstall ENV PKG... -y` | | Remove without being asked about dependents |
+| `vs info ENV` | | One environment in detail: type, Python, size, packages |
+| `vs clone SRC DST` | | Copy an environment under a new name |
+| `vs rename OLD NEW` | | Rename it (`--full` reinstalls, fixing absolute paths) |
+| `vs doctor [ENV]` | | Check environments and report what is wrong |
+| `vs upgrade ENV [PKG...]` | | Upgrade packages (`--all` for everything outdated) |
+| `vs outdated ENV` | | What has a newer release |
+| `vs check ENV [PKG...]` | | Run the Conflict Manager, install nothing |
+| `vs run ENV CMD...` | | Run a command inside ENV — `vs run ml jupyter lab` |
+| `vs activate ENV` | | Print the activation line for your shell |
+| `vs python ENV` / `vs path ENV` | | Print the interpreter / the directory |
+| `vs freeze ENV [-o FILE]` | | `pip freeze` for ENV |
+| `vs import ENV FILE` | | Install a requirements file (conflict-checked first) |
+| `vs export ENV -f FORMAT` | | requirements, dockerfile, compose, pyproject, conda, json |
+| `vs search QUERY` | | Search the 535-package catalogue |
+| `vs catalog --categories` | | Browse the catalogue |
+| `vs show PKG` | | Catalogue entry, conflict rule, and where it is installed |
+| `vs pythons` | | Every Python interpreter found on this machine |
+| `vs tools` | | uv, poetry, pdm, hatch, pixi, micromamba, pipx, conda |
+| `vs cache [--clean]` | | What the toolchain left on this disk, and clean it |
+| `vs config list\|get KEY\|set K V` | | Read and write VenvStudio settings |
+| `vs gui` | | Start the window explicitly |
 | `vs update` | `venvstudio update` | Update VenvStudio itself to the latest release |
 | `vs update -c` | `venvstudio update -c` | Only check — print the available version, change nothing |
 | `vs update -y` | `venvstudio update -y` | Update without the confirmation prompt |
+| `vs completion bash\|zsh\|fish` | | Print a shell completion script |
 | `vs -V` | `venvstudio -V` | Show version (also: `version`) |
-| `vs -h` | `venvstudio -h` | Show help |
+| `vs -h` | `venvstudio -h` | Show help, grouped by what you are doing |
 
 ```bash
 vs                        # short and sweet
 venvstudio list           # or spell it out
 vs install myenv requests httpx
+
+vs run myenv jupyter lab               # no activation needed
+eval "$(vs activate myenv)"            # or activate this shell
+vs export myenv -f dockerfile -o ./deploy
+vs doctor                              # check every environment
+vs cache --clean                       # reclaim the toolchain caches
 ```
 
 On Windows, `venvstudio-gui` starts the GUI without a console window.
@@ -759,12 +797,12 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-109 Python files under `src/`, 107,866 lines in all.
+110 Python files under `src/`, 109,352 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|
 | `src/` | 3 | application entry point and package root |
-| `src/core/` | 22 | everything that works without a window: environments, pip/uv/poetry/pdm/hatch/pixi/conda drivers, the conflict resolver, the Python downloader, config |
+| `src/core/` | 23 | everything that works without a window: environments, pip/uv/poetry/pdm/hatch/pixi/conda drivers, the conflict resolver, the Python downloader, config |
 | `src/gui/` | 56 | the interface: pages, dialogs, the launcher, settings mixins, themes |
 | `src/utils/` | 6 | constants, the i18n tables, platform helpers, logging |
 | `src/utils/i18n_data/` | 22 | one dictionary per language |
@@ -775,12 +813,12 @@ The ten longest modules, which is also the queue for splitting them up:
 - `src/utils/constants.py` — 3,286 lines
 - `src/gui/settings_toolchain.py` — 3,253 lines
 - `src/gui/projects_page.py` — 2,940 lines
+- `src/cli.py` — 2,832 lines
 - `src/utils/i18n_data/learn_fr.py` — 2,704 lines
 - `src/utils/i18n_data/learn_de.py` — 2,690 lines
 - `src/utils/i18n_data/learn_es.py` — 2,626 lines
 - `src/utils/i18n_data/learn_pt.py` — 2,611 lines
 - `src/utils/i18n_data/learn_ru.py` — 2,555 lines
-- `src/utils/i18n_data/learn_tr.py` — 2,547 lines
 
 Every class and function, with the file and line it is defined on, is in [PROJECT_MAP.md](PROJECT_MAP.md) — generated by `tools/gen_project_map.py`, so it cannot drift from the source. This section is generated by the same script.
 

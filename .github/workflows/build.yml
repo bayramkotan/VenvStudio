@@ -55,6 +55,12 @@ jobs:
         run: python -m pip install --upgrade pip pytest "tomli; python_version < '3.11'"
       - name: Run tests
         run: python -m pytest -q
+      # B284: the configuration tests above are not the wheel. This builds
+      # one, installs it with --user into an empty user base -- the install
+      # that left v1.6.133 without its brand marks -- and asks for every
+      # mark with sys.prefix pointed nowhere. Every build job waits on this.
+      - name: Check the wheel carries the brand marks
+        run: python tools/check_wheel_brand.py
 
   # B276. The Rust core: build it, run its own tests, and -- the part that
   # matters -- check that it answers the conflict question exactly the way
@@ -659,6 +665,11 @@ jobs:
           mv build.py _pyinstaller_build.py.bak
           python -m build
           mv _pyinstaller_build.py.bak build.py
+
+      # B284: the exact file about to be uploaded, installed the way a user
+      # installs it. A wheel without the brand marks does not reach PyPI.
+      - name: Check the wheel carries the brand marks
+        run: python tools/check_wheel_brand.py --wheel "dist/*.whl"
 
       # Provenance is wanted back: it is the verified badge on the PyPI
       # page, and PyPI raises a Loss of provenance warning on a release

@@ -23,6 +23,7 @@ import io
 import json
 import os
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -323,7 +324,12 @@ class TestTheFilesOnDisk:
         Bayram's desktop. These files sit in src/utils/ precisely because
         *.json there is already covered."""
         pyproject = _src(_ROOT / "pyproject.toml")
-        assert '"src.utils" = ["*.json"]' in pyproject
+        # B281 added brand/*.png to the same line, so the whole line is
+        # no longer a fixed string; what this test is about is that
+        # *.json is covered for src.utils.
+        patterns = tomllib.loads(pyproject)["tool"]["setuptools"][
+            "package-data"]["src.utils"]
+        assert "*.json" in patterns
         manifest = _src(_ROOT / "MANIFEST.in")
         assert "recursive-include src *.py *.json" in manifest
         assert Path(df.path_for(name)).parent == _UTILS

@@ -86,12 +86,27 @@ BRAND_SIZES = (48, 128, 256)
 def brand_icon(name, size=128):
     """The file for one brand mark, or "" when it is not installed.
 
-    The search order is the one the launcher card icons use and for the
-    same reason (B132): pyproject installs these under
-    sys.prefix/share/venvstudio/brand, which is where a pip install puts
-    data whether it went to the system or into a venv, and that directory
-    is looked at FIRST so an installed copy finds its own files rather
-    than a checkout that happens to be lying around.
+    B281. These live NEXT TO THIS FILE, in src/utils/brand/, and that is
+    the whole point. v1.6.133 shipped them as data-files under
+    sys.prefix/share/venvstudio/brand, copying what the launcher card
+    icons do -- and on Bayram's Windows machine the About dialog drew its
+    links with no marks beside them and the sidebar strip stayed empty.
+    The code was there; the pictures were not.
+
+    sys.prefix is not where every install puts data. A `pip install
+    --user` writes to the user base, a different prefix entirely, and the
+    interpreter then looks somewhere the files never were. The reasoning
+    that put them there was mistaken too: it claimed package-data would
+    put them "nowhere at all, which is B132", but B132 was that assets/
+    sits inside no package. A path that really is inside one works, which
+    is how src/utils/*.json has shipped since B275.
+
+    os.path.dirname(__file__) needs no such luck. It is right for a
+    system install, a venv, a --user install and a frozen build alike,
+    because the file it points at is the one that was imported.
+
+    sys.prefix is still searched, second, so a machine that installed
+    v1.6.133 keeps finding the copy that release left behind.
 
     Returning "" rather than raising is deliberate -- a missing brand
     mark should cost the picture, not the dialog.
@@ -100,13 +115,11 @@ def brand_icon(name, size=128):
         size = min(BRAND_SIZES, key=lambda s: (abs(s - size), s))
     filename = "%s_%d.png" % (name, size)
 
-    bases = [os.path.join(sys.prefix, "share", "venvstudio", "brand")]
-    if getattr(sys, "frozen", False):
-        bases.append(os.path.join(getattr(sys, "_MEIPASS", ""),
-                                  "assets", "brand"))
     here = os.path.dirname(os.path.abspath(__file__))
-    bases.append(os.path.join(os.path.dirname(os.path.dirname(here)),
-                              "assets", "brand"))
+    bases = [
+        os.path.join(here, "brand"),
+        os.path.join(sys.prefix, "share", "venvstudio", "brand"),
+    ]
 
     for base in bases:
         candidate = os.path.join(base, filename)

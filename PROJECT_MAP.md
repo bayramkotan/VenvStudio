@@ -123,7 +123,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/i18n_data/ru.py` | 1576 | VenvStudio i18n — ru translations (auto-split from i18n.py). |
 | `src/utils/i18n_data/tr.py` | 1576 | VenvStudio i18n — tr translations (auto-split from i18n.py). |
 | `src/utils/i18n_data/zh.py` | 1576 | VenvStudio i18n — zh translations (auto-split from i18n.py). |
-| `src/utils/links.py` | 183 | Every address the program can send someone to, written once. |
+| `src/utils/links.py` | 196 | Every address the program can send someone to, written once. |
 | `src/utils/logger.py` | 1397 | VenvStudio - Comprehensive Logging & Crash Protection System |
 | `src/utils/platform_utils.py` | 2512 | VenvStudio - Platform-specific utilities |
 | `src/utils/sort_keys.py` | 65 | VenvStudio — turning a formatted cell back into something comparable. |
@@ -2256,11 +2256,11 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | Function | Line | Doc |
 |---|---|---|
 | `brand_icon` | 86 | The file for one brand mark, or "" when it is not installed. |
-| `pypi_project` | 133 | The PyPI page of any package, derived rather than remembered. |
-| `pypi_json` | 142 | The PyPI JSON endpoint of any package. |
-| `short` | 147 | How a URL reads to a person: no scheme, no trailing slash. |
-| `anchor` | 159 | One link as HTML, with the address written exactly once. |
-| `about_links_html` | 178 | One row of links as HTML, or all of them when row is None. |
+| `pypi_project` | 146 | The PyPI page of any package, derived rather than remembered. |
+| `pypi_json` | 155 | The PyPI JSON endpoint of any package. |
+| `short` | 160 | How a URL reads to a person: no scheme, no trailing slash. |
+| `anchor` | 172 | One link as HTML, with the address written exactly once. |
+| `about_links_html` | 191 | One row of links as HTML, or all of them when row is None. |
 
 ### `src/utils/logger.py`
 

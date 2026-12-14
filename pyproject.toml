@@ -78,7 +78,24 @@ packages = ["src", "src.core", "src.gui", "src.utils"]
 # on Bayram's machine the installed package had no assets directory.
 #
 # Only paths that really are inside a package belong here.
-"src.utils" = ["*.json"]
+#
+# B281. The brand marks are here rather than under data-files, and the
+# comment that used to sit beside them in data-files was wrong: it said
+# package-data would put them "nowhere at all, which is B132". B132 was
+# that assets/ sits inside NO package. A path that really is inside one
+# works -- the *.json line above has been shipping the data files that
+# way since B275.
+#
+# It matters because data-files land under sys.prefix, and sys.prefix is
+# not where every install puts them: a `pip install --user` writes to the
+# user base instead, and the running interpreter then looks in the wrong
+# place. Measured on Bayram's Windows machine at v1.6.133: the About
+# dialog drew its links but no marks, and the sidebar strip stayed empty.
+#
+# Next to the code there is no such question. os.path.dirname(__file__)
+# is right for a system install, a venv, a --user install and a frozen
+# build alike.
+"src.utils" = ["*.json", "brand/*.png"]
 
 # The application icon, installed where an icon belongs rather than inside
 # the Python package. Both a pip install into the system and one into a venv
@@ -123,13 +140,6 @@ packages = ["src", "src.core", "src.gui", "src.utils"]
     "assets/app_icons/*.ico",
 ]
 
-# B278. The two brand marks: VenvStudio's own and Kotan Tech's. Same place
-# and same reasoning as the launcher card icons above -- under sys.prefix,
-# where a pip install puts data whether it went to the system or into a
-# venv. Listing them under package-data would put them nowhere at all,
-# which is B132 and the reason that paragraph is still at the top of this
-# file.
-"share/venvstudio/brand" = ["assets/brand/*.png"]
 
 [tool.ruff]
 line-length = 120

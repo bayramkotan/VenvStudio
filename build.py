@@ -271,6 +271,15 @@ def build_command(one_file=True, debug=False):
         cmd.extend(["--add-data", f"config{sep}config"])
     if ICON_DIR.exists():
         cmd.extend(["--add-data", f"assets{sep}assets"])
+    # B281. The brand marks live inside the package, at src/utils/brand/,
+    # so dirname(__file__) finds them in every install. A frozen build has
+    # to be told, because PyInstaller bundles a package's modules but not
+    # the files sitting beside them -- and with the marks gone from
+    # assets/, the assets line above no longer carries them.
+    _brand = Path("src/utils/brand")
+    if _brand.exists():
+        cmd.extend(["--add-data", f"{_brand}{sep}src/utils/brand"])
+
     _links_json = Path("src/gui/launcher_links.json")
     if _links_json.exists():
         # Launcher link definitions — without this, frozen builds (AppImage/

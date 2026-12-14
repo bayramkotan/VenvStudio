@@ -197,8 +197,13 @@ class TestTheParityHarness:
 
     def test_it_says_how_to_build_rather_than_failing_obscurely(self):
         import check_rust_parity as harness
+        # B282. On Windows the binary is vs-core.exe. find_binary already
+        # tries the .exe names; this list did not, so on Bayram's machine
+        # a correct answer read as "fell through to something else".
         assert harness.find_binary("/nonexistent/vs-core") in (
-            "", harness.DEFAULT_BINARY, harness.RELEASE_BINARY), \
+            "", harness.DEFAULT_BINARY, harness.RELEASE_BINARY,
+            harness.DEFAULT_BINARY + ".exe",
+            harness.RELEASE_BINARY + ".exe"), \
             "a bad --binary silently fell through to something else"
 
 

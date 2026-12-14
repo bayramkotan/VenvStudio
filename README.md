@@ -797,7 +797,7 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-114 Python files under `src/`, 106,881 lines in all.
+114 Python files under `src/`, 106,894 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|

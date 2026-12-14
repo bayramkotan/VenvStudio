@@ -221,7 +221,8 @@ class TestTheBrandMarks:
     @pytest.mark.parametrize("name", ["venvstudio", "kotan_tech"])
     @pytest.mark.parametrize("size", links.BRAND_SIZES)
     def test_each_mark_exists_at_each_size(self, name, size):
-        path = _ROOT / "assets" / "brand" / ("%s_%d.png" % (name, size))
+        # B281 moved these from assets/brand/ into the package itself.
+        path = _ROOT / "src" / "utils" / "brand" / ("%s_%d.png" % (name, size))
         assert path.is_file(), path
         assert path.stat().st_size > 400
 
@@ -234,21 +235,23 @@ class TestTheBrandMarks:
         assert links.brand_icon("no-such-mark", 48) == ""
 
     def test_they_are_listed_for_packaging(self):
-        """B132: assets listed under package-data sit inside no package
-        and are never copied, so every wheel ships without them and
-        nothing says so until the pictures are missing."""
+        """B281 changed this decision. They were data-files under
+        sys.prefix, which is not where a --user install puts them, and
+        on Windows the dialog came up with no marks. They are
+        package-data now -- see tests/test_b281_brand_location.py."""
         pyproject = _read(_ROOT / "pyproject.toml")
-        assert '"share/venvstudio/brand" = ["assets/brand/*.png"]' in pyproject
+        assert '"src.utils" = ["*.json", "brand/*.png"]' in pyproject
+        assert "share/venvstudio/brand" not in pyproject
         manifest = _read(_ROOT / "MANIFEST.in")
-        assert "recursive-include assets" in manifest
+        assert "recursive-include src *.py *.json *.png" in manifest
 
-    def test_the_installed_location_is_searched_first(self):
-        """So an installed copy finds its own files rather than a
-        checkout that happens to be lying around."""
+    def test_the_package_directory_is_searched_first(self):
+        """So a copy finds the marks that belong to the code running,
+        whatever prefix the install used."""
         source = _read(_ROOT / "src" / "utils" / "links.py")
-        prefix_at = source.index("sys.prefix")
-        checkout_at = source.index('"assets", "brand"')
-        assert prefix_at < checkout_at
+        bases = source[source.index("    bases = ["):]
+        bases = bases[:bases.index("]")]
+        assert bases.index('os.path.join(here, "brand")') < bases.index("sys.prefix")
 
     def test_each_mark_has_an_address(self):
         for name, label, url in links.BRANDS:

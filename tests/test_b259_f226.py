@@ -294,17 +294,26 @@ class TestShellCompletion:
     def test_the_bash_script_is_valid_bash(self):
         import shutil as _sh
         import subprocess as _sp
-        import tempfile
         if not _sh.which("bash"):                          # pragma: no cover
             pytest.skip("no bash here")
         from src.cli import completion_script
-        with tempfile.NamedTemporaryFile("w", suffix=".bash",
-                                         delete=False) as _f:
-            _f.write(completion_script("bash"))
-            _path = _f.name
-        _r = _sp.run(["bash", "-n", _path], capture_output=True, text=True)
-        os.unlink(_path)
-        assert _r.returncode == 0, _r.stderr
+        # B282. The script goes in on stdin, not as a file path. On
+        # Windows the bash on PATH is Git Bash or WSL, and a path like
+        # C:\Users\...\tmp.bash reaches it with every backslash eaten:
+        # "C:UsersbayramAppData...: No such file or directory". That was
+        # the failure, not the script. With no file argument bash reads
+        # its program from stdin, and -n still only parses it.
+        #
+        # And as BYTES. A text-mode pipe on Windows turns every \n into
+        # \r\n on the way out, and bash then reads `{\r` and stops with
+        # "syntax error near unexpected token". Measured on Bayram's
+        # machine after the first half of this fix. The script itself has
+        # no \r in it; the assertion below says so.
+        _script = completion_script("bash")
+        assert "\r" not in _script
+        _r = _sp.run(["bash", "-n"], input=_script.encode("utf-8"),
+                     capture_output=True)
+        assert _r.returncode == 0, _r.stderr.decode("utf-8", "replace")
 
     def test_the_command_runs_and_prints(self, capsys):
         from src.cli import run_cli

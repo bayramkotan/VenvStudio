@@ -1,9 +1,22 @@
 name: Build & Release VenvStudio
 
+# B283, Bayram: every run in the Actions list reads version first, then a
+# short title. A tag push already does -- its name is the commit title,
+# vX.Y.Z: ... A manual run had no name of its own and showed up as the
+# bare workflow name. It now takes one: gh workflow run build.yml --ref
+# main -f title=... GitHub uses the event's own name when run-name comes
+# out empty, so a tag push is named exactly as before.
+run-name: ${{ inputs.title }}
+
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      title:
+        description: 'Run title - version first, e.g. v1.6.133: what this run checks'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -35,7 +48,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
+        # B283: tomli on 3.10 only -- tomllib is its stdlib name from 3.11.
+        # pytest pulls it in on 3.10 today for its own config; naming it
+        # here keeps the TOML tests from running on someone else's choice.
+        # Without it those tests would skip on the oldest supported Python.
+        run: python -m pip install --upgrade pip pytest "tomli; python_version < '3.11'"
       - name: Run tests
         run: python -m pytest -q
 

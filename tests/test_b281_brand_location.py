@@ -19,10 +19,21 @@ src/utils/*.json has shipped since B275.
 
 import os
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+
+# B283: tomllib arrived in Python 3.11 and the project supports 3.10, where
+# CI runs this suite too. tomli is the same parser under its pre-stdlib
+# name; CI installs it on 3.10. Without either, only the tests that read
+# pyproject.toml skip -- never the whole module.
+try:
+    import tomllib
+except ModuleNotFoundError:
+    try:
+        import tomli as tomllib  # type: ignore[no-redef]
+    except ModuleNotFoundError:
+        tomllib = None  # type: ignore[assignment]
 
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
@@ -37,6 +48,8 @@ _EXPECTED = {"%s_%d.png" % (name, size)
 
 @pytest.fixture(scope="module")
 def pyproject():
+    if tomllib is None:
+        pytest.skip("no TOML parser: Python 3.10 without tomli")
     with open(_ROOT / "pyproject.toml", "rb") as fh:
         return tomllib.load(fh)
 

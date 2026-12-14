@@ -23,10 +23,21 @@ import io
 import json
 import os
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+
+# B283: tomllib arrived in Python 3.11 and the project supports 3.10, where
+# CI runs this suite too. tomli is the same parser under its pre-stdlib
+# name; CI installs it on 3.10. Without either, only the tests that read
+# pyproject.toml skip -- never the whole module.
+try:
+    import tomllib
+except ModuleNotFoundError:
+    try:
+        import tomli as tomllib  # type: ignore[no-redef]
+    except ModuleNotFoundError:
+        tomllib = None  # type: ignore[assignment]
 
 _ROOT = Path(__file__).resolve().parent.parent
 _UTILS = _ROOT / "src" / "utils"
@@ -323,6 +334,8 @@ class TestTheFilesOnDisk:
         without them. Nothing said so until the icons were missing on
         Bayram's desktop. These files sit in src/utils/ precisely because
         *.json there is already covered."""
+        if tomllib is None:
+            pytest.skip("no TOML parser: Python 3.10 without tomli")
         pyproject = _src(_ROOT / "pyproject.toml")
         # B281 added brand/*.png to the same line, so the whole line is
         # no longer a fixed string; what this test is about is that

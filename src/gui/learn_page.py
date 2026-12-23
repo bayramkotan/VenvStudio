@@ -5,6 +5,7 @@ Sidebar Learn section: categories, snippets, links, Install & Try
 from __future__ import annotations
 import re
 from src.gui.styles import alpha, plain, themed
+from src.gui.flow_layout import FlowLayout
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QScrollArea, QFrame, QTextEdit, QApplication, QSizePolicy,
@@ -171,6 +172,9 @@ class TopicCard(QFrame):
 
         # Body (hidden by default)
         self._body_widget = QWidget()
+        self._body_widget.setObjectName("topicBody")
+        self._body_widget.setStyleSheet(
+            "QWidget#topicBody { background: transparent; }")
         self._body_widget.setVisible(False)
         bl = QVBoxLayout(self._body_widget)
         bl.setContentsMargins(18, 4, 18, 18)
@@ -201,9 +205,9 @@ class TopicCard(QFrame):
         # instead — works for both light and dark themes because the
         # alpha channel keeps it subtle either way.
         for kind, icon, border_color, title_text in (
-            ("tip",     "💡", c.get("success", "#a6e3a1"), "Tip"),
-            ("note",    "ℹ",  c.get("info",    c.get("accent", "#89b4fa")), "Note"),
-            ("warning", "⚠",  c.get("warning", "#fab387"), "Warning"),
+            ("tip",     "💡", c.get("success", "#a6e3a1"), tr("callout.tip")),
+            ("note",    "ℹ",  c.get("info",    c.get("accent", "#89b4fa")), tr("callout.note")),
+            ("warning", "⚠",  c.get("warning", "#fab387"), tr("callout.warning")),
         ):
             text_val = self._topic.get(kind)
             if not text_val:
@@ -305,7 +309,17 @@ class TopicCard(QFrame):
                 f"padding: 12px; font-family: Consolas, 'Courier New', monospace; "
                 f"font-size: 12px;")
             )
-            bl.addWidget(diag_lbl)
+            # Drawn to a fixed width, so it scrolls by itself rather than
+            # making the whole page do it.
+            diag_area = QScrollArea()
+            diag_area.setWidget(diag_lbl)
+            diag_area.setFrameShape(QFrame.NoFrame)
+            diag_area.setStyleSheet("background: transparent;")
+            diag_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            diag_area.setFixedHeight(
+                diag_lbl.sizeHint().height()
+                + diag_area.horizontalScrollBar().sizeHint().height())
+            bl.addWidget(diag_area)
 
         # Code snippet
         if self._topic.get("snippet"):
@@ -440,8 +454,7 @@ class TopicCard(QFrame):
             bl.addWidget(snippet_frame)
 
         # Bottom row: links + install button
-        bottom = QHBoxLayout()
-        bottom.setSpacing(8)
+        bottom = FlowLayout(spacing=8)
 
         # Links
         for link_text, link_url in self._topic.get("links", []):
@@ -480,8 +493,6 @@ class TopicCard(QFrame):
         self._bm_btn.setCursor(Qt.PointingHandCursor)
         self._bm_btn.clicked.connect(self._toggle_bookmark)
         bottom.addWidget(self._bm_btn)
-
-        bottom.addStretch()
 
         # Install & Try button
         pkgs = self._topic.get("packages", [])
@@ -645,8 +656,10 @@ class CategoryPanel(QWidget):
             f"color: {themed(self._cat['color'])}; font-size: 28px; font-weight: bold; "
             "border: none; letter-spacing: 0.5px; padding-left: 6px;"
         )
-        title_row.addWidget(title_lbl)
-        title_row.addStretch()
+        # A sentence that cannot wrap is the narrowest the page can be:
+        # these two made 15 of the 17 categories scroll sideways in Turkish.
+        title_lbl.setWordWrap(True)
+        title_row.addWidget(title_lbl, 1)
 
         count_lbl = QLabel(tr("n_topics").format(
             n=len(self._cat.get("topics", []))))
@@ -662,6 +675,7 @@ class CategoryPanel(QWidget):
             f"color: {c['fg_muted']}; font-size: 16px; border: none; "
             "padding-left: 4px; padding-top: 2px;"
         )
+        desc_lbl.setWordWrap(True)
         hl.addWidget(desc_lbl)
         layout.addWidget(header)
 
@@ -687,7 +701,7 @@ class LearnPage(QWidget):
         self._colors_fn = colors_fn
         self._config = config
         _raw = (config.get("bookmarked_topics", []) if config else []) or []
-        self._bookmarks = set(_raw)
+        self._bookmarks = {self._local_title(t) for t in _raw}
         # Phase 1: the tree in the current language. Held on the
         # instance so a language change can swap it (see
         # _reload_language) without every call site having to ask.
@@ -768,6 +782,7 @@ class LearnPage(QWidget):
 
     def _jump_to_topic(self, topic_title: str):
         """Switch to the category containing this topic and expand the card."""
+        topic_title = self._local_title(topic_title)
         for i, cat in enumerate(self._cats):
             for topic in cat.get("topics", []):
                 if topic["title"] == topic_title:
@@ -776,6 +791,13 @@ class LearnPage(QWidget):
                     from PySide6.QtCore import QTimer
                     QTimer.singleShot(100, lambda t=topic_title: self._expand_topic_card(t))
                     return
+
+    @staticmethod
+    def _local_title(title: str) -> str:
+        """Callers know a topic by its English title (B304)."""
+        from src.gui.learn_content import local_topic_title
+        from src.utils.i18n import get_language
+        return local_topic_title(title, get_language())
 
     def _expand_topic_card(self, topic_title: str):
         """Find the TopicCard with the given title and expand it."""
@@ -950,6 +972,7 @@ class LearnPage(QWidget):
         adds the "did it exist" answer, so a wrong title is reported rather than
         silently doing nothing.
         """
+        topic_title = self._local_title(topic_title)
         for cat in self._cats:
             for topic in cat.get("topics", []):
                 if topic.get("title") == topic_title:

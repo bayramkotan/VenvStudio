@@ -32,6 +32,7 @@ not there to ask.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -289,47 +290,58 @@ def _make_environments(home):
     env(poetry / "not-a-poetry-name")
 
 
-def compare_environments(binary):
-    """list, packages, path, python and show, over the machine above."""
+@contextlib.contextmanager
+def empty_machine():
+    """A home directory of its own for both sides, removed afterwards.
+
+    Without it `show` read the environments of whoever ran this, asked pip
+    in each of them, and reported a difference that was theirs, not ours.
+    """
     import tempfile
-    problems = []
-    with tempfile.TemporaryDirectory() as home:
+    saved = dict(os.environ)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         home = os.path.realpath(home)
-        _make_environments(home)
-        saved = dict(os.environ)
         os.environ.update(HOME=home, USERPROFILE=home, APPDATA=home,
                           LOCALAPPDATA=home, XDG_CONFIG_HOME=home,
                           XDG_DATA_HOME=os.path.join(home, "share"))
         os.environ.pop("PIPX_HOME", None)
         try:
-            # Twice: the first Python listing has no cache and files one,
-            # and B295 to B297 were each a difference between the two.
-            for label in ("list, nothing cached", "list, cached"):
-                want = python_json("list", "--json")
-                got = rust_json(binary, "list", "--json")
-                for row in want + got:
-                    row["path"] = os.path.normcase(os.path.normpath(row["path"]))
-                if want != got:
-                    problems.append(_describe(label, want, got))
-            for name in [r["name"] for r in want if r["type"] != "system_tools"]:
-                args = ["packages", name, "--json"]
-                key = lambda p: p["name"].lower()
-                a = sorted(python_json(*args), key=key)
-                b = sorted(rust_json(binary, *args), key=key)
-                if a != b:
-                    problems.append(_describe("packages " + name, a, b))
-            for package in ("six", "typing-ext", "nowhere-to-be-found"):
-                args = ["show", package, "--json"]
-                try:
-                    a = python_json(*args)["installed"]
-                    b = rust_json(binary, *args)["installed"]
-                except RuntimeError:
-                    continue            # unknown everywhere: both refuse
-                if a != b:
-                    problems.append(_describe("show " + package, a, b))
+            yield home
         finally:
             os.environ.clear()
             os.environ.update(saved)
+
+
+def compare_environments(binary):
+    """list, packages, path, python and show, over the machine above."""
+    problems = []
+    with empty_machine() as home:
+        _make_environments(home)
+        # Twice: the first Python listing has no cache and files one,
+        # and B295 to B297 were each a difference between the two.
+        for label in ("list, nothing cached", "list, cached"):
+            want = python_json("list", "--json")
+            got = rust_json(binary, "list", "--json")
+            for row in want + got:
+                row["path"] = os.path.normcase(os.path.normpath(row["path"]))
+            if want != got:
+                problems.append(_describe(label, want, got))
+        for name in [r["name"] for r in want if r["type"] != "system_tools"]:
+            args = ["packages", name, "--json"]
+            key = lambda p: p["name"].lower()
+            a = sorted(python_json(*args), key=key)
+            b = sorted(rust_json(binary, *args), key=key)
+            if a != b:
+                problems.append(_describe("packages " + name, a, b))
+        for package in ("six", "typing-ext", "nowhere-to-be-found"):
+            args = ["show", package, "--json"]
+            try:
+                a = python_json(*args)["installed"]
+                b = rust_json(binary, *args)["installed"]
+            except RuntimeError:
+                continue            # unknown everywhere: both refuse
+            if a != b:
+                problems.append(_describe("show " + package, a, b))
     return problems
 
 
@@ -431,7 +443,8 @@ def main(argv=None):
 
     # The other five commands. This is where the catalogue's 39 emoji
     # category names and the application descriptions actually live.
-    command_problems = compare_commands(binary)
+    with empty_machine():
+        command_problems = compare_commands(binary)
     problems.extend(command_problems)
     if not args.quiet:
         print("  commands       %s" % (

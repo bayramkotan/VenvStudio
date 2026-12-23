@@ -218,16 +218,15 @@ def section_for_package(name: str) -> str:
     return ""
 
 
-def build_category() -> dict:
-    """The Learn category, built fresh from the catalog.
+def build_category(lang: str = "en") -> dict:
+    """The Learn category, built fresh from the catalog, in `lang`.
 
-    Marked generated=True: its text is the catalog's own descriptions, which
-    are English everywhere else in VenvStudio -- the Catalog tab, the
-    install log, PyPI itself. Translating them here alone would put the
-    reference out of step with the page it describes, so the translation
-    coverage check skips generated categories rather than reporting a debt
-    nobody should pay.
+    generated=True keeps it out of the Learn translation count: nobody
+    writes these pages, so nobody owes them a translation. Their
+    descriptions come from the same place as the Catalog tab's (N29).
     """
+    from src.utils.i18n import TRANSLATIONS, catalog_text
+    _words = {**TRANSLATIONS["en"], **TRANSLATIONS.get(lang, {})}
     _topics = []
     for _section, _rows in _sections().items():
         _rows = sorted(_rows, key=lambda _r: _r[0].lower())
@@ -237,27 +236,19 @@ def build_category() -> dict:
             _doc = DOCS.get(_pkg.lower())
             if _doc:
                 _links += f" · [Docs]({_doc})"
-            _table_rows.append([f"`{_pkg}`", _desc or "—", _links])
+            _table_rows.append([f"`{_pkg}`", catalog_text(_desc, lang) or "—",
+                                _links])
 
+        _name = _topic_title(_words.get(f"cat.{_section}", _section))
         _topics.append({
-            "title": _topic_title(_section),
-            "body": (
-                f"The **{len(_rows)} packages** VenvStudio offers under "
-                f"*{_topic_title(_section)}*, with what each one is for.\n\n"
-                "Every PyPI link opens the project's own page, which carries "
-                "its homepage, documentation and source. Where a project has "
-                "a stable documentation site of its own, it is linked "
-                "directly as well."
-            ),
+            "title": _name,
+            "body": _words["ref.body"].format(count=len(_rows), section=_name),
             "table": {
-                "headers": ["Package", "What it is for", "Links"],
+                "headers": [_words["ref.package"], _words["ref.purpose"],
+                            _words["ref.links"]],
                 "rows": _table_rows,
             },
-            "tip": (
-                "Nothing here has to be installed to be read. To try one, "
-                "copy its name into Packages → Manual Install, or find it in "
-                "Packages → Catalog where the same list is installable."
-            ),
+            "tip": _words["ref.tip"],
             "links": [("\U0001f4e6 PyPI", links.PYPI_HOME)],
         })
 

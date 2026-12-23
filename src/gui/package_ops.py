@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QColor
 
-from src.utils.i18n import tr, trd
+from src.utils.i18n import catalog_text, tr, trd
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import PACKAGE_CATALOG, COMMAND_HINTS
@@ -485,7 +485,9 @@ class PackageOpsMixin:
                     name_item.setForeground(QColor(themed("#a6e3a1")))
                 self.catalog_table.setItem(row, 1, name_item)
 
-                desc_item = QTableWidgetItem(pkg["desc"])
+                desc_item = QTableWidgetItem(catalog_text(pkg["desc"]))
+                # The search box matches the English as well.
+                desc_item.setData(Qt.UserRole, pkg["desc"])
                 desc_item.setFlags(desc_item.flags() & ~Qt.ItemIsEditable)
                 self.catalog_table.setItem(row, 2, desc_item)
 

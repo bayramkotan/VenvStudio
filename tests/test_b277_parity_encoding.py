@@ -316,14 +316,14 @@ class TestTheCommandsAgree:
 
     @pytest.mark.parametrize("package", [
         "pandas", "flask", "winreg", "tensorflow", "pyside2"])
-    def test_show_matches_except_the_declared_key(self, package):
+    def test_show_matches(self, package):
+        """On a machine with nothing on it: which environments hold the
+        package is compared in compare_environments, on environments made
+        for it, and not on whatever this computer happens to have."""
         import check_rust_parity as harness
-        want = self._python("show", package, "--json")
-        got = self._rust("show", package, "--json")
-        for key in harness.SHOW_UNFILLED:
-            want.pop(key, None)
-            got.pop(key, None)
-        assert want == got
+        with harness.empty_machine():
+            assert (self._python("show", package, "--json")
+                    == self._rust("show", package, "--json"))
 
     def test_show_passes_the_stored_rule_through(self):
         """Not a fixed key set. pandas carries six fields and tensorflow
@@ -334,13 +334,6 @@ class TestTheCommandsAgree:
         assert "latest_python" not in pandas
         assert tensorflow["alternative"] == "torch"
         assert tensorflow["latest_python"] == "3.10"
-
-    def test_show_says_it_does_not_know_what_is_installed(self):
-        """null, not [] and not absent. [] would claim it is installed
-        nowhere, which this binary has not checked."""
-        got = self._rust("show", "pandas", "--json")
-        assert "installed" in got
-        assert got["installed"] is None
 
     def test_the_winreg_note_survives_intact(self):
         got = self._rust("show", "winreg", "--json")

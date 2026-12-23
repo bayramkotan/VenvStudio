@@ -117,6 +117,24 @@ def apply_saved_language(config, log=None) -> str:
     return lang
 
 
+def catalog_text(description: str, lang: str = "") -> str:
+    """A package description from the catalogue, in the interface's language.
+
+    Keyed by the English sentence, so one that is reworded shows its new
+    English until it is translated again rather than a stale translation.
+    The commands do not use this: `vs search --json` is a contract.
+    """
+    lang = lang or _current_lang
+    if lang == "en" or not description:
+        return description
+    try:
+        from src.utils.data_files import load_catalog_translations
+        return load_catalog_translations().get(lang, {}).get(
+            description, description)
+    except Exception:
+        return description
+
+
 def trd(table, prefix, key, fallback=""):
     """Translate a value that lives in a data table in constants.py.
 

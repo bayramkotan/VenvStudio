@@ -71,18 +71,18 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/launcher_run.py` | 1874 | VenvStudio - Package Panel: Launcher Run Mixin |
 | `src/gui/launcher_shortcuts.py` | 360 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
 | `src/gui/launcher_ui.py` | 812 | VenvStudio - Package Panel: Launcher UI Mixin |
-| `src/gui/learn_content.py` | 4209 | learn_page content data — VenvStudio Learn categories/topics. |
+| `src/gui/learn_content.py` | 4245 | learn_page content data — VenvStudio Learn categories/topics. |
 | `src/gui/learn_install_dialog.py` | 447 | learn_install_dialog.py — LearnInstallDialog |
-| `src/gui/learn_page.py` | 1030 | learn_page.py — VenvStudio Learn Panel |
+| `src/gui/learn_page.py` | 1053 | learn_page.py — VenvStudio Learn Panel |
 | `src/gui/linux_fixes.py` | 201 | VenvStudio - MainWindow: Linux-specific Fixes Mixin |
 | `src/gui/log_viewer.py` | 423 | VenvStudio - Log Viewer Dialog |
 | `src/gui/main_window.py` | 1984 | VenvStudio - Main Application Window |
 | `src/gui/package_export.py` | 314 | VenvStudio - Package Panel: Export Mixin |
-| `src/gui/package_misc.py` | 998 | VenvStudio - Package Panel: Misc Mixin |
-| `src/gui/package_ops.py` | 1726 | VenvStudio - Package Panel: Package Operations Mixin |
+| `src/gui/package_misc.py` | 1000 | VenvStudio - Package Panel: Misc Mixin |
+| `src/gui/package_ops.py` | 1728 | VenvStudio - Package Panel: Package Operations Mixin |
 | `src/gui/package_panel.py` | 927 | VenvStudio - Package Management Panel |
 | `src/gui/package_panel_common.py` | 203 | VenvStudio - Package Panel: Common/Shared Classes |
-| `src/gui/package_reference.py` | 274 | VenvStudio - Package reference (F226). |
+| `src/gui/package_reference.py` | 265 | VenvStudio - Package reference (F226). |
 | `src/gui/platform_utils.py` | 146 | VenvStudio - launching a command in a new terminal window. |
 | `src/gui/project_dialog.py` | 422 | VenvStudio - New Project dialog (N55 / B26). |
 | `src/gui/projects_page.py` | 2128 | VenvStudio - Projects page (B43, stage 1). |
@@ -115,16 +115,16 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/__init__.py` | 2 | - |
 | `src/utils/console.py` | 65 | Give a windowed Windows build its console back for the command line (B292). |
 | `src/utils/constants.py` | 605 | VenvStudio - Constants and Popular Package Catalog |
-| `src/utils/data_files.py` | 175 | The static data tables, read from JSON instead of from Python source. |
-| `src/utils/i18n.py` | 136 | VenvStudio - Internationalization (i18n) System |
+| `src/utils/data_files.py` | 187 | The static data tables, read from JSON instead of from Python source. |
+| `src/utils/i18n.py` | 154 | VenvStudio - Internationalization (i18n) System |
 | `src/utils/i18n_data/__init__.py` | 1 | - |
-| `src/utils/i18n_data/ar.py` | 1576 | VenvStudio i18n — ar translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/de.py` | 1576 | VenvStudio i18n — de translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/en.py` | 1576 | VenvStudio i18n — en translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/es.py` | 1576 | VenvStudio i18n — es translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/fr.py` | 1576 | VenvStudio i18n — fr translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/ja.py` | 1576 | VenvStudio i18n — ja translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/ko.py` | 1576 | VenvStudio i18n — ko translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/ar.py` | 1584 | VenvStudio i18n — ar translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/de.py` | 1584 | VenvStudio i18n — de translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/en.py` | 1584 | VenvStudio i18n — en translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/es.py` | 1584 | VenvStudio i18n — es translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/fr.py` | 1584 | VenvStudio i18n — fr translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/ja.py` | 1584 | VenvStudio i18n — ja translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/ko.py` | 1584 | VenvStudio i18n — ko translations (auto-split from i18n.py). |
 | `src/utils/i18n_data/learn_ar.py` | 2318 | VenvStudio - Learn, Arabic (العربية). |
 | `src/utils/i18n_data/learn_de.py` | 2691 | VenvStudio - Learn, German (Deutsch). |
 | `src/utils/i18n_data/learn_es.py` | 2627 | VenvStudio - Learn, Spanish (Espanol). |
@@ -135,10 +135,10 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/i18n_data/learn_ru.py` | 2556 | VenvStudio - Learn, Russian (русский). |
 | `src/utils/i18n_data/learn_tr.py` | 2880 | VenvStudio — Learn, Turkish (Learn multi-language, phase 2). |
 | `src/utils/i18n_data/learn_zh.py` | 1629 | VenvStudio - Learn, Chinese (Simplified) (简体中文). |
-| `src/utils/i18n_data/pt.py` | 1576 | VenvStudio i18n — pt translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/ru.py` | 1576 | VenvStudio i18n — ru translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/tr.py` | 1576 | VenvStudio i18n — tr translations (auto-split from i18n.py). |
-| `src/utils/i18n_data/zh.py` | 1576 | VenvStudio i18n — zh translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/pt.py` | 1584 | VenvStudio i18n — pt translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/ru.py` | 1584 | VenvStudio i18n — ru translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/tr.py` | 1584 | VenvStudio i18n — tr translations (auto-split from i18n.py). |
+| `src/utils/i18n_data/zh.py` | 1584 | VenvStudio i18n — zh translations (auto-split from i18n.py). |
 | `src/utils/links.py` | 196 | Every address the program can send someone to, written once. |
 | `src/utils/logger.py` | 1401 | VenvStudio - Comprehensive Logging & Crash Protection System |
 | `src/utils/platform_utils.py` | 2619 | VenvStudio - Platform-specific utilities |
@@ -152,7 +152,9 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `src/gui/launcher_links.json` | 42 entries | - |
 | `src/utils/applications.json` | 45 applications | The launcher's application table. It used to be an 830-line literal inside _create_launcher_tab() in src/gui/launcher_ui.py, which is why vs launch could not exist: the CLI cannot import a GUI method body. |
+| `src/utils/catalog_i18n.json` | 10 entries | Catalogue descriptions in the interface's languages, keyed by the English text in package_catalog.json. A description that is reworded there falls back to English here until it is translated again; tests/test_n29_catalog.py names it. |
 | `src/utils/conflict_rules.json` | 19 aliases, 218 rules | The conflict rules, read by src/utils/constants.py and by tools/audit_conflict_rules.py. Hand-edited; the auditor checks every rule against PyPI with --online. |
+| `src/utils/learn_tables_i18n.json` | 10 entries | Cells of the tables in the Learn pages, keyed by the English cell in learn_content.py. Code is not in here: it is the same in every language. |
 | `src/utils/package_catalog.json` | 39 categories | The package catalogue shown in the Packages tab and by vs search / vs catalog / vs show. |
 
 ## Rust core
@@ -165,7 +167,7 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `core-rs/src/commands.rs` | 788 | The commands that need an environment. Same names, same --json shapes and |
 | `core-rs/src/conflict.rs` | 258 | check_static, ported from src/core/conflict_resolver.py. |
 | `core-rs/src/data.rs` | 242 | The data tables, read from the same JSON the Python side reads. |
-| `core-rs/src/env.rs` | 495 | Which environments are on this machine, and what is in them. |
+| `core-rs/src/env.rs` | 505 | Which environments are on this machine, and what is in them. |
 | `core-rs/src/lib.rs` | 8 | VenvStudio's core as a library, so the binary, the tests and the parity |
 | `core-rs/src/machine.rs` | 184 | The programs on this computer: interpreters and environment tools. |
 | `core-rs/src/main.rs` | 518 | VenvStudio's core as a standalone binary. |
@@ -1457,8 +1459,10 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `_load_learn_translations` | 3124 | The overlay for `lang`, or {} when there is none. |
 | `get_learn_categories` | 3149 | LEARN_CATEGORIES in `lang`, falling back field by field to English. |
-| `_generated_categories` | 3204 | Categories built from data rather than written out (F226). |
-| `learn_translation_coverage` | 3230 | (translated, total) text fields, for the tests and the TODO. |
+| `_fold` | 3206 | No case, no accents, no dotless i: for comparing titles. |
+| `local_topic_title` | 3214 | The title this topic has in `lang`, whatever language `title` is in. |
+| `_generated_categories` | 3240 | Categories built from data rather than written out (F226). |
+| `learn_translation_coverage` | 3266 | (translated, total) text fields, for the tests and the TODO. |
 
 ### `src/gui/learn_install_dialog.py`
 
@@ -1479,48 +1483,49 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/learn_page.py`
 
-**class TopicCard** (line 115)
+**class TopicCard** (line 116)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_setup` | 129 | - |
-| `_copy_snippet` | 513 | - |
-| `_open_snippet_in_editor` | 517 | N45: write the snippet to a file and open it in an editor. |
-| `_open_url` | 583 | - |
-| `_toggle_bookmark` | 587 | - |
-| `mousePressEvent` | 595 | - |
-| `_toggle` | 599 | - |
+| `_setup` | 130 | - |
+| `_copy_snippet` | 524 | - |
+| `_open_snippet_in_editor` | 528 | N45: write the snippet to a file and open it in an editor. |
+| `_open_url` | 594 | - |
+| `_toggle_bookmark` | 598 | - |
+| `mousePressEvent` | 606 | - |
+| `_toggle` | 610 | - |
 
-**class CategoryPanel** (line 605)
-
-| Method | Line | Doc |
-|---|---|---|
-| `_setup` | 618 | - |
-
-**class LearnPage** (line 679)
+**class CategoryPanel** (line 616)
 
 | Method | Line | Doc |
 |---|---|---|
-| `apply_theme` | 705 | Re-apply theme across the Learn page. |
-| `_on_bookmark_toggled` | 759 | - |
-| `_jump_to_topic` | 769 | Switch to the category containing this topic and expand the card. |
-| `_expand_topic_card` | 780 | Find the TopicCard with the given title and expand it. |
-| `_scroll_to_card` | 796 | Scroll the scroll area to make the card visible. |
-| `remove_bookmark` | 811 | Remove a bookmark externally (called from main_window sidebar). |
-| `_c` | 819 | - |
-| `_setup` | 822 | - |
-| `open_topic` | 942 | Open the Learn card for this exact topic title. |
-| `_build_category` | 960 | Fill the placeholder for category `idx`, if it is still empty (N85). |
-| `_switch_cat` | 983 | - |
-| `reload_language` | 989 | Re-read the Learn tree in the new language (phase 6). |
-| `refresh_theme` ⚠ | 1027 | Re-apply theme colors. |
+| `_setup` | 629 | - |
+
+**class LearnPage** (line 693)
+
+| Method | Line | Doc |
+|---|---|---|
+| `apply_theme` | 719 | Re-apply theme across the Learn page. |
+| `_on_bookmark_toggled` | 773 | - |
+| `_jump_to_topic` | 783 | Switch to the category containing this topic and expand the card. |
+| `_local_title` | 796 | Callers know a topic by its English title (B304). |
+| `_expand_topic_card` | 802 | Find the TopicCard with the given title and expand it. |
+| `_scroll_to_card` | 818 | Scroll the scroll area to make the card visible. |
+| `remove_bookmark` | 833 | Remove a bookmark externally (called from main_window sidebar). |
+| `_c` | 841 | - |
+| `_setup` | 844 | - |
+| `open_topic` | 964 | Open the Learn card for this exact topic title. |
+| `_build_category` | 983 | Fill the placeholder for category `idx`, if it is still empty (N85). |
+| `_switch_cat` | 1006 | - |
+| `reload_language` | 1012 | Re-read the Learn tree in the new language (phase 6). |
+| `refresh_theme` ⚠ | 1050 | Re-apply theme colors. |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_md_to_html` | 23 | Lightweight Markdown-ish formatter for Learn body / info / table cells. |
-| `_categories` | 97 | The Learn tree in the language the user picked (phase 1/6). |
+| `_md_to_html` | 24 | Lightweight Markdown-ish formatter for Learn body / info / table cells. |
+| `_categories` | 98 | The Learn tree in the language the user picked (phase 1/6). |
 
 ### `src/gui/linux_fixes.py`
 
@@ -1644,12 +1649,12 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_copy_launcher_commands` | 629 | Copy both install and run commands, and SHOW them (B142c). |
 | `_uninstall_preset` | 645 | Uninstall all packages in a preset with confirmation. |
 | `_filter_catalog` | 726 | Filter catalog rows by search text. |
-| `_set_busy` | 737 | - |
-| `_skip_conda_mirror` ⚠ | 748 | Abandon the current conda mirror and move to the next one. |
-| `_on_tab_changed` | 762 | Build tab content lazily on first visit. |
-| `_tab_placeholder` | 770 | The empty widget that holds a tab's place until it is first opened. |
-| `_tab_key_at` | 797 | Which of _tab_defs sits at tab-bar position `index`, or None. |
-| `_ensure_tab_built` | 816 | Build the tab at tab-bar position `index`, if it is a placeholder. |
+| `_set_busy` | 739 | - |
+| `_skip_conda_mirror` ⚠ | 750 | Abandon the current conda mirror and move to the next one. |
+| `_on_tab_changed` | 764 | Build tab content lazily on first visit. |
+| `_tab_placeholder` | 772 | The empty widget that holds a tab's place until it is first opened. |
+| `_tab_key_at` | 799 | Which of _tab_defs sits at tab-bar position `index`, or None. |
+| `_ensure_tab_built` | 818 | Build the tab at tab-bar position `index`, if it is a placeholder. |
 
 ### `src/gui/package_ops.py`
 
@@ -1664,19 +1669,19 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `refresh_packages` | 335 | Refresh installed packages list - invalidates cache and async reloads. |
 | `_refresh_packages_sync_legacy` ⚠ | 341 | Legacy sync refresh - kept for internal use only. |
 | `_populate_catalog` | 386 | - |
-| `_on_catalog_checkbox_changed` | 536 | - |
-| `_update_apply_button` | 539 | Enable Apply button only if there are actual changes. |
-| `_get_catalog_changes` | 555 | - |
-| `_apply_catalog_changes` | 581 | - |
-| `_chain_install` | 655 | - |
-| `_install_packages` | 663 | Install packages, after the pre-flight checks below. |
-| `_do_install` | 1059 | Actually start install worker (no confirm dialog). |
-| `_copy_install_command` | 1314 | Copy the install command for entered packages (env-type aware). |
-| `_install_manual` | 1360 | - |
-| `_ask_about_package` | 1468 | A name PyPI does not know. Returns what to use, or None to abort. |
-| `_poetry_project_dir` | 1495 | Return the poetry project directory (where pyproject.toml lives). |
-| `_make_uninstall_worker` | 1544 | Build the uninstall worker that matches the environment type. |
-| `_uninstall_selected` | 1655 | - |
+| `_on_catalog_checkbox_changed` | 538 | - |
+| `_update_apply_button` | 541 | Enable Apply button only if there are actual changes. |
+| `_get_catalog_changes` | 557 | - |
+| `_apply_catalog_changes` | 583 | - |
+| `_chain_install` | 657 | - |
+| `_install_packages` | 665 | Install packages, after the pre-flight checks below. |
+| `_do_install` | 1061 | Actually start install worker (no confirm dialog). |
+| `_copy_install_command` | 1316 | Copy the install command for entered packages (env-type aware). |
+| `_install_manual` | 1362 | - |
+| `_ask_about_package` | 1470 | A name PyPI does not know. Returns what to use, or None to abort. |
+| `_poetry_project_dir` | 1497 | Return the poetry project directory (where pyproject.toml lives). |
+| `_make_uninstall_worker` | 1546 | Build the uninstall worker that matches the environment type. |
+| `_uninstall_selected` | 1657 | - |
 
 **module-level functions**
 
@@ -1747,7 +1752,7 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_sections` | 179 | {section title: [(package, description), ...]}, catalog order kept. |
 | `_topic_title` | 199 | The section name without its emoji -- the emoji is the category's. |
 | `section_for_package` | 206 | The reference topic title that covers `name`, or "". |
-| `build_category` | 221 | The Learn category, built fresh from the catalog. |
+| `build_category` | 221 | The Learn category, built fresh from the catalog, in `lang`. |
 
 ### `src/gui/platform_utils.py`
 
@@ -2417,20 +2422,22 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/utils/data_files.py`
 
-**class DataFileError** (line 83)
+**class DataFileError** (line 85)
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `path_for` | 93 | The absolute path of a data file. |
-| `_read` | 98 | Parse one data file, once per process. |
-| `_strip` | 119 | One record with its editor-only keys removed. |
-| `load_conflict_rules` | 124 | (rules, aliases) in the shape CONFLICT_RULES has always had. |
-| `load_package_catalog` | 138 | {category: {"icon": str, "packages": [{"name", "desc"}]}}. |
-| `load_applications` | 148 | The launcher's application table, as a list of plain dicts. |
-| `raw` | 163 | A data file exactly as written, underscore keys included. |
-| `forget` | 172 | Drop the parsed copies. For tests that write a data file. |
+| `path_for` | 95 | The absolute path of a data file. |
+| `_read` | 100 | Parse one data file, once per process. |
+| `_strip` | 121 | One record with its editor-only keys removed. |
+| `load_conflict_rules` | 126 | (rules, aliases) in the shape CONFLICT_RULES has always had. |
+| `load_catalog_translations` | 140 | {language: {English description: description}}. |
+| `load_learn_table_translations` | 145 | {language: {English table cell: cell}}. |
+| `load_package_catalog` | 150 | {category: {"icon": str, "packages": [{"name", "desc"}]}}. |
+| `load_applications` | 160 | The launcher's application table, as a list of plain dicts. |
+| `raw` | 175 | A data file exactly as written, underscore keys included. |
+| `forget` | 184 | Drop the parsed copies. For tests that write a data file. |
 
 ### `src/utils/i18n.py`
 
@@ -2443,7 +2450,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `is_rtl` | 42 | True when the interface should be laid out right to left. |
 | `tr` | 68 | Translate a key to the current language. Falls back to English. |
 | `apply_saved_language` | 74 | Set the runtime language from the saved setting. Returns the code used. |
-| `trd` | 120 | Translate a value that lives in a data table in constants.py. |
+| `catalog_text` | 120 | A package description from the catalogue, in the interface's language. |
+| `trd` | 138 | Translate a value that lives in a data table in constants.py. |
 
 ### `src/utils/links.py`
 
@@ -2616,8 +2624,8 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/gui/env_operations.py` | `EnvOperationsMixin._rename_env` | 158 |
 | `src/gui/flow_layout.py` | `FlowLayout.expandingDirections` | 38 |
 | `src/gui/flow_layout.py` | `FlowLayout.hasHeightForWidth` | 41 |
-| `src/gui/learn_page.py` | `LearnPage.refresh_theme` | 1027 |
-| `src/gui/package_misc.py` | `PackageMiscMixin._skip_conda_mirror` | 748 |
+| `src/gui/learn_page.py` | `LearnPage.refresh_theme` | 1050 |
+| `src/gui/package_misc.py` | `PackageMiscMixin._skip_conda_mirror` | 750 |
 | `src/gui/package_ops.py` | `PackageOpsMixin._get_catalog_lookup` | 168 |
 | `src/gui/package_ops.py` | `PackageOpsMixin._refresh_packages_sync_legacy` | 341 |
 | `src/gui/package_panel.py` | `PackagePanel._restore_install_log` | 634 |
@@ -2633,4 +2641,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-130 files, 110 classes, 1387 functions/methods, 37 flagged.
+130 files, 110 classes, 1393 functions/methods, 37 flagged.

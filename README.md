@@ -807,7 +807,7 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-130 Python files under `src/`, 108,673 lines in all.
+130 Python files under `src/`, 108,845 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|
@@ -820,7 +820,7 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 The ten longest modules, which is also the queue for splitting them up:
 
-- `src/gui/learn_content.py` — 4,208 lines
+- `src/gui/learn_content.py` — 4,244 lines
 - `src/gui/settings_toolchain.py` — 2,883 lines
 - `src/utils/i18n_data/learn_tr.py` — 2,879 lines
 - `src/utils/i18n_data/learn_fr.py` — 2,704 lines

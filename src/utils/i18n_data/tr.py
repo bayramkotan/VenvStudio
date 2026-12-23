@@ -1572,4 +1572,12 @@ TRANSLATIONS = {
     'cnd.channel_last': 'Son kanal kalmalı — conda\'nın bakacak bir yeri olması gerekir.',
     'cnd.add_mirror_title': 'Conda aynası ekle',
     'cnd.add_mirror_prompt': 'Ayna adresi (bir conda-forge kanalını göstermeli):',
+    'ref.body': "VenvStudio'nun *{section}* altında sunduğu **{count} paket** ve her birinin ne işe yaradığı.\n\nHer PyPI bağlantısı projenin kendi sayfasını açar; ana sayfası, belgeleri ve kaynak kodu oradadır. Projenin kalıcı bir belge sitesi varsa ona da doğrudan bağlantı verilir.",
+    'ref.tip': "Okumak için hiçbirini kurmanız gerekmez. Denemek isterseniz adını Paketler → Manuel Yükleme bölümüne kopyalayın ya da aynı listeyi Paketler → Katalog'dan kurun.",
+    'ref.package': 'Paket',
+    'ref.purpose': 'Ne işe yarar',
+    'ref.links': 'Bağlantılar',
+    'callout.tip': 'İpucu',
+    'callout.note': 'Not',
+    'callout.warning': 'Uyarı',
 }

@@ -1572,4 +1572,12 @@ TRANSLATIONS = {
     'cnd.channel_last': '必须保留最后一个频道——conda 需要有地方可查。',
     'cnd.add_mirror_title': '添加 conda 镜像',
     'cnd.add_mirror_prompt': '镜像网址（必须指向 conda-forge 频道）：',
+    'ref.body': 'VenvStudio 在 *{section}* 下提供的 **{count} 个包**，以及每个包的用途。\n\n每个 PyPI 链接都会打开项目页面，其中有主页、文档和源代码。如果项目有稳定的独立文档站点，也会直接给出链接。',
+    'ref.tip': '阅读这些内容无需安装任何东西。想试用时，把名称复制到“包 → 手动安装”，或在“包 → 目录”中找到它，同一份列表可以直接安装。',
+    'ref.package': '包',
+    'ref.purpose': '用途',
+    'ref.links': '链接',
+    'callout.tip': '提示',
+    'callout.note': '说明',
+    'callout.warning': '警告',
 }

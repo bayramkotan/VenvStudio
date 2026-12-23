@@ -1572,4 +1572,12 @@ TRANSLATIONS = {
     'cnd.channel_last': '最後のチャンネルは残す必要があります。conda に探す場所がなくなってしまいます。',
     'cnd.add_mirror_title': 'conda ミラーを追加',
     'cnd.add_mirror_prompt': 'ミラーの URL（conda-forge チャンネルを指す必要があります）:',
+    'ref.body': 'VenvStudioが*{section}*で提供する**{count}個のパッケージ**と、それぞれの用途です。\n\nPyPIのリンクはプロジェクトのページを開きます。ホームページ、ドキュメント、ソースコードはそこにあります。安定した独自のドキュメントサイトがある場合は、直接リンクも付けています。',
+    'ref.tip': '読むだけならインストールは不要です。試すには、名前を「パッケージ → 手動インストール」に貼り付けるか、同じ一覧からインストールできる「パッケージ → カタログ」で探してください。',
+    'ref.package': 'パッケージ',
+    'ref.purpose': '用途',
+    'ref.links': 'リンク',
+    'callout.tip': 'ヒント',
+    'callout.note': '補足',
+    'callout.warning': '注意',
 }

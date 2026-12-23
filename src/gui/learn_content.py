@@ -3163,6 +3163,12 @@ def get_learn_categories(lang: str = "en") -> list:
         return [dict(_c, topics=[dict(_t) for _t in _c.get("topics", [])])
                 for _c in _cats]
 
+    try:
+        from src.utils.data_files import load_learn_table_translations
+        _cells = load_learn_table_translations().get(lang, {})
+    except Exception:
+        _cells = {}
+
     _out = []
     for _cat in _cats:
         _cid = _cat.get("id", "")
@@ -3181,24 +3187,54 @@ def get_learn_categories(lang: str = "en") -> list:
                     _nt[_f] = _v
                 elif _v and _f == "title":
                     _nt[_f] = _v
-            # Tables are rows of cells; translate the cells that have a key
-            # and leave the rest, so a header can be translated without
-            # retyping every row of data under it.
+            # Tables. This looked for lists of rows, and every table in the
+            # curriculum is a {headers, rows} -- so none of the fourteen had
+            # ever been shown in any language but English.
             _tbl = _nt.get("table")
-            if isinstance(_tbl, (list, tuple)) and _tbl:
-                _rows = []
-                for _r, _row in enumerate(_tbl):
-                    if not isinstance(_row, (list, tuple)):
-                        _rows.append(_row)
-                        continue
-                    _rows.append([
-                        _tx.get(f"{_prefix}.table.{_r}.{_c}", _cell)
-                        for _c, _cell in enumerate(_row)])
-                _nt["table"] = _rows
+            if isinstance(_tbl, dict) and not _cat.get("generated"):
+                _nt["table"] = {
+                    "headers": [_cells.get(_x, _x)
+                                for _x in _tbl.get("headers", [])],
+                    "rows": [[_cells.get(str(_x), _x) for _x in _row]
+                             for _row in _tbl.get("rows", [])]}
             _topics.append(_nt)
         _new["topics"] = _topics
         _out.append(_new)
     return _out
+
+
+def _fold(text: str) -> str:
+    """No case, no accents, no dotless i: for comparing titles."""
+    import unicodedata
+    text = text.replace("\u0131", "i").replace("\u0130", "i")
+    return "".join(c for c in unicodedata.normalize("NFKD", text)
+                   if not unicodedata.combining(c)).casefold()
+
+
+def local_topic_title(title: str, lang: str = "en") -> str:
+    """The title this topic has in `lang`, whatever language `title` is in.
+
+    B304. Topics are named by title everywhere: the book icon beside a
+    package, Learn about on a launcher card, a bookmark. The first two carry
+    the ENGLISH title, and the page looked for it among the titles it was
+    showing -- so in every other language those links switched to the Learn
+    page and stopped there. A bookmark made in one language was lost in the
+    next, and so were the Turkish ones when their letters were restored.
+    """
+    def _places(code):
+        return [t.get("title", "") for c in get_learn_categories(code)
+                for t in c.get("topics", [])]
+
+    shown = _places(lang)
+    if title in shown:
+        return title
+    from src.utils.i18n import TRANSLATIONS
+    want = _fold(title)
+    for code in ["en", lang, *TRANSLATIONS]:
+        for place, other in enumerate(_places(code)):
+            if _fold(other) == want and place < len(shown):
+                return shown[place]
+    return title
 
 
 def _generated_categories(lang: str = "en") -> list:
@@ -3210,12 +3246,12 @@ def _generated_categories(lang: str = "en") -> list:
     appending 39 generated topics to it would make every test and every
     translation count treat generated rows as written content.
 
-    Only the category's own title and description are translatable; see
-    package_reference.build_category for why its table is not.
+    Its text is translated where it is kept: the descriptions in
+    catalog_i18n.json, the sentences around them in i18n_data.
     """
     try:
         from src.gui.package_reference import build_category
-        _cat = build_category()
+        _cat = build_category(lang)
     except Exception:
         return []
 

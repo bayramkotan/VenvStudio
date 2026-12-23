@@ -1572,4 +1572,12 @@ TRANSLATIONS = {
     'cnd.channel_last': 'Le dernier canal doit rester : conda a besoin d\'un endroit où chercher.',
     'cnd.add_mirror_title': 'Ajouter un miroir conda',
     'cnd.add_mirror_prompt': 'URL du miroir (doit pointer vers un canal conda-forge) :',
+    'ref.body': "Les **{count} paquets** que VenvStudio propose sous *{section}*, avec l'utilité de chacun.\n\nChaque lien PyPI ouvre la page du projet, avec son site, sa documentation et ses sources. Si un projet a son propre site de documentation stable, le lien direct est aussi donné.",
+    'ref.tip': "Rien n'a besoin d'être installé pour être lu. Pour essayer, copiez le nom dans Paquets → Installation manuelle, ou retrouvez-le dans Paquets → Catalogue, où la même liste est installable.",
+    'ref.package': 'Paquet',
+    'ref.purpose': 'À quoi il sert',
+    'ref.links': 'Liens',
+    'callout.tip': 'Astuce',
+    'callout.note': 'Remarque',
+    'callout.warning': 'Attention',
 }

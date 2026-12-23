@@ -1572,4 +1572,12 @@ TRANSLATIONS = {
     'cnd.channel_last': 'El último canal debe quedarse: conda necesita dónde buscar.',
     'cnd.add_mirror_title': 'Añadir espejo de conda',
     'cnd.add_mirror_prompt': 'URL del espejo (debe apuntar a un canal conda-forge):',
+    'ref.body': 'Los **{count} paquetes** que VenvStudio ofrece en *{section}*, con la utilidad de cada uno.\n\nCada enlace de PyPI abre la página del proyecto, con su sitio, su documentación y su código. Si un proyecto tiene un sitio de documentación propio y estable, también se enlaza directamente.',
+    'ref.tip': 'No hace falta instalar nada para leer. Para probar uno, copia su nombre en Paquetes → Instalación manual, o búscalo en Paquetes → Catálogo, donde se puede instalar la misma lista.',
+    'ref.package': 'Paquete',
+    'ref.purpose': 'Para qué sirve',
+    'ref.links': 'Enlaces',
+    'callout.tip': 'Consejo',
+    'callout.note': 'Nota',
+    'callout.warning': 'Advertencia',
 }

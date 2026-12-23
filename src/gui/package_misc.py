@@ -731,7 +731,9 @@ class PackageMiscMixin:
             if name_item:
                 match = text.lower() in name_item.text().lower()
                 if desc_item:
-                    match = match or text.lower() in desc_item.text().lower()
+                    english = str(desc_item.data(Qt.UserRole) or "")
+                    match = (match or text.lower() in desc_item.text().lower()
+                             or text.lower() in english.lower())
                 self.catalog_table.setRowHidden(row, not match)
 
     def _set_busy(self, busy: bool):

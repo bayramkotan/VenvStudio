@@ -252,6 +252,16 @@ pub struct Package {
 /// What is installed, from the metadata every installer leaves (PEP 376).
 pub fn packages(env: &Path) -> BTreeMap<String, Package> {
     let mut found = BTreeMap::new();
+    if env.join("venvs").is_dir() && !env.join("pyvenv.cfg").is_file() {
+        // pipx: one environment per application, named after it.
+        for app in dirs_in(&env.join("venvs")) {
+            let key = canon(&file_name(&app));
+            if let Some(package) = packages(&app).remove(&key) {
+                found.insert(key, package);
+            }
+        }
+        return found;
+    }
     for site in site_packages(env) {
         for info in dirs_in(&site) {
             if !file_name(&info).ends_with(".dist-info") {

@@ -133,7 +133,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/i18n_data/learn_ko.py` | 1997 | VenvStudio - Learn, Korean (한국어). |
 | `src/utils/i18n_data/learn_pt.py` | 2612 | VenvStudio - Learn, Portuguese (Portugues). |
 | `src/utils/i18n_data/learn_ru.py` | 2556 | VenvStudio - Learn, Russian (русский). |
-| `src/utils/i18n_data/learn_tr.py` | 2548 | VenvStudio — Learn, Turkish (Learn multi-language, phase 2). |
+| `src/utils/i18n_data/learn_tr.py` | 2880 | VenvStudio — Learn, Turkish (Learn multi-language, phase 2). |
 | `src/utils/i18n_data/learn_zh.py` | 1629 | VenvStudio - Learn, Chinese (Simplified) (简体中文). |
 | `src/utils/i18n_data/pt.py` | 1576 | VenvStudio i18n — pt translations (auto-split from i18n.py). |
 | `src/utils/i18n_data/ru.py` | 1576 | VenvStudio i18n — ru translations (auto-split from i18n.py). |

@@ -11,7 +11,7 @@ Conventions, so later languages match:
   * Package, library and tool names stay as they are (NumPy, pandas, uv).
   * Markdown (**bold**, *italic*, bullets, numbering) is preserved exactly.
   * Established Turkish computing terms are used where they exist
-    (sanal ortam, bagimlilik, sozluk, demet), and the English term is given
+    (sanal ortam, bağımlılık, sözlük, demet), and the English term is given
     in brackets the first time a reader is likely to meet it in the wild.
   * `snippet`, `links`, `packages` and `diagram` are not translated at all --
     see the note above _LEARN_TRANSLATIONS in learn_content.py.
@@ -22,130 +22,146 @@ LEARN_TEXT = {
 # ══════════════════════════════════════════════════════════════════════════
 # quickstart
 # ══════════════════════════════════════════════════════════════════════════
-"quickstart.title": "Hizli Baslangic",
-"quickstart.desc": "VenvStudio ile dakikalar icinde calisir hale gelin",
+"quickstart.title": "Hızlı Başlangıç",
+"quickstart.desc": "VenvStudio ile dakikalar içinde çalışır hale gelin",
 
 "quickstart.topic0.title": "Sanal Ortam Nedir?",
 "quickstart.topic0.body": (
-    "**Sanal ortam** (virtual environment), yalitilmis bir Python kurulumudur. "
-    "Her proje kendi paketlerine sahip olur — catisma yok, karisiklik yok.\n\n"
-    "Her proje icin *ayri bir oda* gibi dusunun:\n"
-    "• A odasinda eski bir proje icin `numpy 1.x` var\n"
-    "• B odasinda yeni bir proje icin `numpy 2.x` var\n"
-    "Ikisi de huzur icinde bir arada yasar."
+    "**Sanal ortam** (virtual environment), yalıtılmış bir Python "
+    "kurulumudur. Her proje kendi paketlerine sahip olur — çatışma yok, "
+    "karışıklık yok.\n"
+    "\n"
+    "Her proje için *ayrı bir oda* gibi düşünün:\n"
+    "• A odasında eski bir proje için `numpy 1.x` var\n"
+    "• B odasında yeni bir proje için `numpy 2.x` var\n"
+    "İkisi de huzur içinde bir arada yaşar."
 ),
 "quickstart.topic0.tip": (
-    "**Her proje icin bir sanal ortam** kullanin. Paketleri asla `sudo pip` ile "
-    "sistem geneline kurmayin — bu, sistem Python'unu bozabilir."
+    "**Her proje için bir sanal ortam** kullanın. Paketleri asla `sudo pip` "
+    "ile sistem geneline kurmayın — bu, sistem Python'unu bozabilir."
 ),
 
 "quickstart.topic1.title": "pip ve PyPI Temelleri",
 "quickstart.topic1.body": (
-    "**pip**, Python'un paket yoneticisidir. **PyPI** (Python Package Index) "
-    "aninda kurabileceginiz **500.000'den fazla** paketi barindirir.\n\n"
-    "Alisilmis akis:\n"
-    "1. PyPI'da bir paket bulun (ya da aratin)\n"
-    "2. `pip install packagename` calistirin\n"
-    "3. Python kodunuzda `import packagename` yazin"
+    "**pip**, Python'un paket yöneticisidir. **PyPI** (Python Package Index) "
+    "anında kurabileceğiniz **500.000'den fazla** paketi barındırır.\n"
+    "\n"
+    "Alışılmış akış:\n"
+    "1. PyPI'da bir paket bulun (ya da aratın)\n"
+    "2. `pip install packagename` çalıştırın\n"
+    "3. Python kodunuzda `import packagename` yazın"
 ),
 "quickstart.topic1.note": (
-    "pip, Python 3.4 ve sonrasiyla **hazir gelir**. Ayrica kurmaniz gerekmez."
+    "pip, Python 3.4 ve sonrasıyla **hazır gelir**. Ayrıca kurmanız gerekmez."
 ),
 
-"quickstart.topic2.title": "requirements.txt ve Surum Sabitleme",
+"quickstart.topic2.title": "requirements.txt ve Sürüm Sabitleme",
 "quickstart.topic2.body": (
-    "`requirements.txt` dosyasi projenizin ihtiyac duydugu tum paketleri listeler. "
-    "**Takim arkadaslarinizla paylasin** ki herkeste ayni kurulum olsun.\n\n"
-    "**Surum operatorleri** guncelleme esnekligini denetlemenizi saglar:"
+    "`requirements.txt` dosyası projenizin ihtiyaç duyduğu tüm paketleri "
+    "listeler. **Takım arkadaşlarınızla paylaşın** ki herkeste aynı kurulum "
+    "olsun.\n"
+    "\n"
+    "**Sürüm operatörleri** güncelleme esnekliğini denetlemenizi sağlar:"
 ),
 "quickstart.topic2.warning": (
-    "**Kirli bir ortamdan** (deneme amacli paketlerin kaldigi bir ortamdan) alinan "
-    "`requirements.txt` dosyasini asla depoya islemeyin. Dogru bagimlilik cozumlemesi "
-    "yapilmis temiz kilit dosyalari icin `pip-tools` ya da `uv pip compile` kullanin."
+    "**Kirli bir ortamdan** (deneme amaçlı paketlerin kaldığı bir ortamdan) "
+    "alınan `requirements.txt` dosyasını asla depoya işlemeyin. Doğru "
+    "bağımlılık çözümlemesi yapılmış temiz kilit dosyaları için `pip-tools` "
+    "ya da `uv pip compile` kullanın."
 ),
 
-"quickstart.topic3.title": "Python Proje Duzeni",
+"quickstart.topic3.title": "Python Proje Düzeni",
 "quickstart.topic3.body": (
-    "Temiz bir klasor yapisi ileride basinizi agritmaktan kurtarir. Asagidaki duzen, "
-    "modern Python paketleri icin fiili standarttir."
+    "Temiz bir klasör yapısı ileride başınızı ağrıtmaktan kurtarır. "
+    "Aşağıdaki düzen, modern Python paketleri için fiili standarttır."
 ),
 
 "quickstart.topic4.title": "Sanal Ortamlar — venv, uv ve conda",
 "quickstart.topic4.body": (
-    "Python'da sanal ortam olusturmanin uc ana yolu vardir. venv Python ile birlikte "
-    "gelir ve guvenilirdir. uv 10-100 kat daha hizlidir ve paketleri de yonetir. conda "
-    "ise Python disi bagimliliklari da (C kutuphaneleri, CUDA) yonetir. Cogu proje icin "
-    "dogru secim venv ya da uv'dir."
+    "Python'da sanal ortam oluşturmanın üç ana yolu vardır. venv Python ile "
+    "birlikte gelir ve güvenilirdir. uv 10-100 kat daha hızlıdır ve "
+    "paketleri de yönetir. conda ise Python dışı bağımlılıkları da (C "
+    "kütüphaneleri, CUDA) yönetir. Çoğu proje için doğru seçim venv ya da "
+    "uv'dir."
 ),
 "quickstart.topic4.tip": (
-    "Kisa karsilastirma:\n"
-    "  venv    yerlesik, kurulum gerektirmez\n"
-    "          python -m venv .venv\n\n"
-    "  uv      en hizlisi, modern, pip+venv yerine gecer\n"
-    "          uv venv && uv pip install X\n\n"
-    "  conda   C bagimliligi olan bilimsel/ML isleri icin\n"
+    "Kısa karşılaştırma:\n"
+    "  venv    yerleşik, kurulum gerektirmez\n"
+    "          python -m venv .venv\n"
+    "\n"
+    "  uv      en hızlısı, modern, pip+venv yerine geçer\n"
+    "          uv venv && uv pip install X\n"
+    "\n"
+    "  conda   C bağımlılığı olan bilimsel/ML işleri için\n"
     "          conda create -n myenv python=3.12"
 ),
 
-"quickstart.topic5.title": "VenvStudio CLI — Ortamlari Terminalden Yonetin",
+"quickstart.topic5.title": "VenvStudio CLI — Ortamları Terminalden Yönetin",
 "quickstart.topic5.body": (
-    "VenvStudio yalnizca bir arayuz degildir — temel islemler arayuzsuz da calisir; "
-    "SSH uzerinden, betiklerde ya da tek bir isi hizlica halletmek istediginizde isinize "
-    "yarar. pip ile kurdugunuzda ayni araca iki ad verilir: yazmasi kolay **`vs`** ve "
-    "okumasi kolay **`venvstudio`** — hangisini isterseniz. Her alt komut **her ortam "
-    "turunde** (venv, uv, poetry, conda, hatch, pdm, pixi) calisir — VenvStudio ortamin "
-    "gercek turunu kendiliginden algilar ve altta uygun arka ucu (`pip`, `uv pip` vb.) "
-    "calistirir; yani hangi ortamin hangi araci kullandigini hatirlamak zorunda kalmazsiniz."
+    "VenvStudio yalnızca bir arayüz değildir — temel işlemler arayüzsüz da "
+    "çalışır; SSH üzerinden, betiklerde ya da tek bir işi hızlıca halletmek "
+    "istediğinizde işinize yarar. pip ile kurduğunuzda aynı araca iki ad "
+    "verilir: yazması kolay **`vs`** ve okuması kolay **`venvstudio`** — "
+    "hangisini isterseniz. Her alt komut **her ortam türünde** (venv, uv, "
+    "poetry, conda, hatch, pdm, pixi) çalışır — VenvStudio ortamın gerçek "
+    "türünü kendiliğinden algılar ve altta uygun arka üçü (`pip`, `uv pip` "
+    "vb.) çalıştırır; yani hangi ortamın hangi aracı kullandığını hatırlamak "
+    "zorunda kalmazsınız."
 ),
 "quickstart.topic5.tip": (
-    "`vs preset install <ad> <ortam>` tek komutla hazirlanmis bir paket demetinin tamamini "
-    "kurar (uygulamadaki Presets bolumune bakin) — her paketi tek tek yazmaniza gerek kalmaz. "
-    "Preset adlari slug olarak (kucuk harf, tireli) ya da gercek adin bir parcasi olarak "
-    "yazilabilir; `vs preset list` ikisini de gosterir."
+    "`vs preset install <ad> <ortam>` tek komutla hazırlanmış bir paket "
+    "demetinin tamamını kurar (uygulamadaki Presets bölümüne bakın) — her "
+    "paketi tek tek yazmanıza gerek kalmaz. Preset adları slug olarak (küçük "
+    "harf, tireli) ya da gerçek adın bir parçası olarak yazılabilir; `vs "
+    "preset list` ikisini de gösterir."
 ),
 
-"quickstart.topic6.title": "pyproject.toml — Modern Proje Yapilandirmasi",
+"quickstart.topic6.title": "pyproject.toml — Modern Proje Yapılandırması",
 "quickstart.topic6.body": (
-    "pyproject.toml, modern Python projeleri icin tek yapilandirma dosyasidir. setup.py, "
-    "setup.cfg ve requirements.txt dosyalarinin yerini tek ve temiz bir dosyada alir. Proje "
-    "adini, surumu, bagimliliklari, derleme sistemini ve arac ayarlarini (ruff, mypy, pytest) "
-    "tanimlar."
+    "pyproject.toml, modern Python projeleri için tek yapılandırma "
+    "dosyasıdır. setup.py, setup.cfg ve requirements.txt dosyalarının yerini "
+    "tek ve temiz bir dosyada alır. Proje adını, sürümü, bağımlılıkları, "
+    "derleme sistemini ve araç ayarlarını (ruff, mypy, pytest) tanımlar."
 ),
 
-"quickstart.topic7.title": "Python'da Hata Ayiklama — pdb ve breakpoint()",
+"quickstart.topic7.title": "Python'da Hata Ayıklama — pdb ve breakpoint()",
 "quickstart.topic7.body": (
-    "Python'un yerlesik bir hata ayiklayicisi vardir. Kodunuzun herhangi bir yerine "
-    "`breakpoint()` ekleyin — calisma orada durur ve etkilesimli bir konsol acilir. "
-    "Degiskenleri inceleyin, kodda satir satir ilerleyin, hatalari hizla bulun. IDE gerekmez."
+    "Python'un yerleşik bir hata ayıklayıcısı vardır. Kodunuzun herhangi bir "
+    "yerine `breakpoint()` ekleyin — çalışma orada durur ve etkileşimli bir "
+    "konsol açılır. Değişkenleri inceleyin, kodda satır satır ilerleyin, "
+    "hataları hızla bulun. IDE gerekmez."
 ),
 "quickstart.topic7.tip": (
-    "pdb komutlari:\n"
-    "  n        sonraki satir\n"
-    "  s        fonksiyonun icine gir\n"
-    "  c        sonraki kesme noktasina devam et\n"
-    "  p x      x degiskenini yazdir\n"
-    "  pp x     x'i duzenli yazdir\n"
-    "  l        cevredeki kodu listele\n"
-    "  q        hata ayiklayicidan cik\n\n"
+    "pdb komutları:\n"
+    "  n        sonraki satır\n"
+    "  s        fonksiyonun içine gir\n"
+    "  c        sonraki kesme noktasına devam et\n"
+    "  p x      x değişkenini yazdır\n"
+    "  pp x     x'i düzenli yazdır\n"
+    "  l        çevredeki kodu listele\n"
+    "  q        hata ayıklayıcıdan çık\n"
+    "\n"
     "Python 3.7+ ile: herhangi bir yere breakpoint() eklemek yeter"
 ),
 
-"quickstart.topic8.title": "Python Projeleri icin Git Temelleri",
+"quickstart.topic8.title": "Python Projeleri için Git Temelleri",
 "quickstart.topic8.body": (
-    "Her Python projesi Git ile surum kontrolunde tutulmalidir. Iyi bir .gitignore "
-    "__pycache__, .venv ve .env dosyalarini deponuzun disinda tutar. Sik sik ve acik "
-    "mesajlarla islem yapin — git gecmisi sizin geri al dugmenizdir."
+    "Her Python projesi Git ile sürüm kontrolünde tutulmalıdır. İyi bir "
+    ".gitignore __pycache__, .venv ve .env dosyalarını deponuzun dışında "
+    "tutar. Sık sık ve açık mesajlarla işlem yapın — git geçmişi sizin geri "
+    "al düğmenizdir."
 ),
 "quickstart.topic8.tip": (
-    "Olmazsa olmaz .gitignore satirlari:\n"
+    "Olmazsa olmaz .gitignore satırları:\n"
     "  __pycache__/\n"
     "  *.pyc\n"
     "  .venv/\n"
     "  .env\n"
     "  *.egg-info/\n"
     "  dist/\n"
-    "  .pytest_cache/\n\n"
-    "Ise yarar git komutlari:\n"
+    "  .pytest_cache/\n"
+    "\n"
+    "İşe yarar git komutları:\n"
     "  git init && git add . && git commit -m 'init'\n"
     "  git log --oneline\n"
     "  git diff HEAD~1"
@@ -155,285 +171,323 @@ LEARN_TEXT = {
 # python_basics
 # ══════════════════════════════════════════════════════════════════════════
 "python_basics.title": "Python Temelleri",
-"python_basics.desc": "Degiskenler, turler, akis denetimi, fonksiyonlar, siniflar — temeller",
+"python_basics.desc": (
+    "Değişkenler, türler, akış denetimi, fonksiyonlar, sınıflar — temeller"
+),
 
-"python_basics.topic0.title": "Degiskenler ve Veri Turleri",
+"python_basics.topic0.title": "Değişkenler ve Veri Türleri",
 "python_basics.topic0.body": (
-    "Python'da **dinamik tur** vardir: bir degiskenin turu calisma aninda belirlenir. "
-    "Tur bildirmezsiniz — sadece atarsiniz.\n\n"
-    "Her yerlesik tur ya **degistirilebilir** (yerinde degisir) ya da **degistirilemez** "
-    "(degisince yeni nesne olusur) niteliktedir. Bu ayrim hem basarim hem dogruluk "
-    "acisindan onemlidir."
+    "Python'da **dinamik tür** vardır: bir değişkenin türü çalışma anında "
+    "belirlenir. Tür bildirmezsiniz — sadece atarsınız.\n"
+    "\n"
+    "Her yerleşik tür ya **değiştirilebilir** (yerinde değişir) ya da "
+    "**değiştirilemez** (değişince yeni nesne oluşur) niteliktedir. Bu ayrım "
+    "hem başarım hem doğruluk açısından önemlidir."
 ),
 "python_basics.topic0.tip": (
-    "Tum metin bicimlendirmesinde **f-string** kullanin — `%` ya da `.format()` "
-    "yontemlerinden hem daha hizli hem daha okunakli."
+    "Tüm metin biçimlendirmesinde **f-string** kullanın — `%` ya da "
+    "`.format()` yöntemlerinden hem daha hızlı hem daha okunaklı."
 ),
 "python_basics.topic0.warning": (
-    "Degistirilebilir bir nesneyi (liste, sozluk) bir fonksiyona verdiginizde, fonksiyon "
-    "**aslini degistirebilir**. Bunu istemiyorsaniz `list(x)` ya da `dict(x)` ile bir kopya "
-    "gonderin."
+    "Değiştirilebilir bir nesneyi (liste, sözlük) bir fonksiyona "
+    "verdiğinizde, fonksiyon **aslını değiştirebilir**. Bunu istemiyorsanız "
+    "`list(x)` ya da `dict(x)` ile bir kopya gönderin."
 ),
 
-"python_basics.topic1.title": "Akis Denetimi: if / for / while",
+"python_basics.topic1.title": "Akış Denetimi: if / for / while",
 "python_basics.topic1.body": (
-    "Python bloklari ayirmak icin suslu parantez yerine **girinti** kullanir (gelenek olarak "
-    "4 bosluk). Satir sonlarinda noktali virgul gerekmez."
+    "Python blokları ayırmak için süslü parantez yerine **girinti** kullanır "
+    "(gelenek olarak 4 boşluk). Satır sonlarında noktalı virgül gerekmez."
 ),
 "python_basics.topic1.tip": (
-    "Python donguleri, dongu `break` olmadan tamamlandiginda calisan **alisilmadik bir `else` "
-    "bolumune** sahiptir. Arama kaliplari icin bicilmis kaftan: "
-    "`for x in items: if match: break; else: print('not found')`."
+    "Python döngüleri, döngü `break` olmadan tamamlandığında çalışan "
+    "**alışılmadık bir `else` bölümüne** sahiptir. Arama kalıpları için "
+    "biçilmiş kaftan: `for x in items: if match: break; else: print('not "
+    "found')`."
 ),
 "python_basics.topic1.note": (
-    "C tarzi `for i in range(len(items))` yerine `for item in iterable:` kullanin. Hem deyimsel "
-    "hem de bir-eksik/bir-fazla hatalarini onler."
+    "C tarzı `for i in range(len(items))` yerine `for item in iterable:` "
+    "kullanın. Hem deyimsel hem de bir-eksik/bir-fazla hatalarını önler."
 ),
 
-"python_basics.topic2.title": "Fonksiyonlar ve Argumanlar",
+"python_basics.topic2.title": "Fonksiyonlar ve Argümanlar",
 "python_basics.topic2.body": (
-    "Fonksiyonlar **birinci sinif nesnelerdir** — onlari gezdirebilir, dondurebilir, "
-    "degiskenlerde tutabilirsiniz. Argumanlar **varsayilan deger**, `*args` ve `**kwargs` "
-    "destekler."
+    "Fonksiyonlar **birinci sınıf nesnelerdir** — onları gezdirebilir, "
+    "döndürebilir, değişkenlerde tutabilirsiniz. Argümanlar **varsayılan "
+    "değer**, `*args` ve `**kwargs` destekler."
 ),
 "python_basics.topic2.note": (
-    "Fonksiyonlar **ic ice** tanimlanabilir (kapanislar dis degiskenleri yakalar) ve deger "
-    "olarak dondurulebilir — dekoratorlerin, geri cagrilarin ve islevsel kaliplarin temeli budur."
+    "Fonksiyonlar **iç içe** tanımlanabilir (kapanışlar dış değişkenleri "
+    "yakalar) ve değer olarak döndürülebilir — dekoratörlerin, geri "
+    "çağrıların ve işlevsel kalıpların temeli budur."
 ),
 "python_basics.topic2.warning": (
-    "**Degistirilebilir varsayilan arguman kullanmayin**, ornegin `def foo(items=[])`. "
-    "Varsayilan deger bir KEZ olusturulur ve tum cagrilar arasinda paylasilir. Onun yerine "
-    "`None` verin ve iceride `items = []` yazin."
+    "**Değiştirilebilir varsayılan argüman kullanmayın**, örneğin `def "
+    "foo(items=[])`. Varsayılan değer bir KEZ oluşturulur ve tüm çağrılar "
+    "arasında paylaşılır. Onun yerine `None` verin ve içeride `items = []` "
+    "yazın."
 ),
 
-"python_basics.topic3.title": "Siniflar ve Nesneler (OOP)",
+"python_basics.topic3.title": "Sınıflar ve Nesneler (OOP)",
 "python_basics.topic3.body": (
-    "Python, siniflarla **nesne yonelimli programlamayi** destekler. `self` ornegi, `cls` ise "
-    "sinifin kendisini gosterir. Kurucu metot `__init__` adini tasir."
+    "Python, sınıflarla **nesne yönelimli programlamayı** destekler. `self` "
+    "örneği, `cls` ise sınıfın kendisini gösterir. Kurucu metot `__init__` "
+    "adını taşır."
 ),
 "python_basics.topic3.tip": (
-    "Veri agirlikli siniflar icin `@dataclass` kullanin — `__init__`, `__repr__` ve `__eq__` "
-    "sizin icin uretilir. Bir sonraki konuya bakin."
+    "Veri ağırlıklı sınıflar için `@dataclass` kullanın — `__init__`, "
+    "`__repr__` ve `__eq__` sizin için üretilir. Bir sonraki konuya bakın."
 ),
 
 "python_basics.topic4.title": "Dataclass'lar",
 "python_basics.topic4.body": (
-    "`@dataclass` dekoratoru, **veri tasiyici** siniflar icin tekrarlayan kodu kendiliginden "
-    "uretir. `__init__`, `__repr__` ve `__eq__` metotlarini elle yazmaktan cok daha temizdir.\n\n"
-    "Python 3.7'den beri mevcuttur (`dataclasses` modulu) — dis bagimlilik gerektirmez."
+    "`@dataclass` dekoratörü, **veri taşıyıcı** sınıflar için tekrarlayan "
+    "kodu kendiliğinden üretir. `__init__`, `__repr__` ve `__eq__` "
+    "metotlarını elle yazmaktan çok daha temizdir.\n"
+    "\n"
+    "Python 3.7'den beri mevcuttur (`dataclasses` modülü) — dış bağımlılık "
+    "gerektirmez."
 ),
 "python_basics.topic4.tip": (
-    "**Dogrulama** ve serilestirme icin bunun yerine **Pydantic** kullanin — daha siki tur "
-    "denetimi, JSON/sozluk donusumu ve FastAPI tumlesmesi sunar. Dataclass'lar basit durumlar "
-    "icin standart kutuphanede kalir."
+    "**Doğrulama** ve serileştirme için bunun yerine **Pydantic** kullanın — "
+    "daha sıkı tür denetimi, JSON/sözlük dönüşümü ve FastAPI tümleşmesi "
+    "sunar. Dataclass'lar basit durumlar için standart kütüphanede kalır."
 ),
 "python_basics.topic4.warning": (
-    "Degistirilebilir varsayilan degerler (`list`, `dict`, `set`) icin `= []` **degil**, "
-    "`field(default_factory=list)` kullanin. Dogrudan degistirilebilir varsayilanlar "
-    "dataclass'larda ValueError firlatir."
+    "Değiştirilebilir varsayılan değerler (`list`, `dict`, `set`) için `= "
+    "[]` **değil**, `field(default_factory=list)` kullanın. Doğrudan "
+    "değiştirilebilir varsayılanlar dataclass'larda ValueError fırlatır."
 ),
 
-"python_basics.topic5.title": "Hata Yonetimi",
+"python_basics.topic5.title": "Hata Yönetimi",
 "python_basics.topic5.body": (
-    "Hatalari duzgunce ele almak icin `try`/`except`/`else`/`finally` kullanin. Python'un "
-    "zengin bir hata hiyerarsisi vardir — genis degil, **ozel olarak yakalayin**."
+    "Hataları düzgünce ele almak için `try`/`except`/`else`/`finally` "
+    "kullanın. Python'un zengin bir hata hiyerarşisi vardır — geniş değil, "
+    "**özel olarak yakalayın**."
 ),
 "python_basics.topic5.tip": (
-    "Tam hata izlerini yakalamak icin `except ... as e:` ve `logging.exception(e)` kullanin — "
-    "uretim kodunda hatalari asla sessizce yutmayin."
+    "Tam hata izlerini yakalamak için `except ... as e:` ve "
+    "`logging.exception(e)` kullanın — üretim kodunda hataları asla sessizce "
+    "yutmayın."
 ),
 "python_basics.topic5.warning": (
-    "**Ciplak `except:` asla kullanmayin** — `KeyboardInterrupt` ve `SystemExit` hatalarini da "
-    "yakalar ve gercek hatalari gizler. Her zaman hata turunu belirtin ya da Ctrl+C'yi calisir "
-    "birakan bir genel yakalama icin `except Exception:` yazin."
+    "**Çıplak `except:` asla kullanmayın** — `KeyboardInterrupt` ve "
+    "`SystemExit` hatalarını da yakalar ve gerçek hataları gizler. Her zaman "
+    "hata türünü belirtin ya da Ctrl+C'yi çalışır bırakan bir genel yakalama "
+    "için `except Exception:` yazın."
 ),
 
-"python_basics.topic6.title": "Liste / Sozluk / Kume Uretecleri",
+"python_basics.topic6.title": "Liste / Sözlük / Küme Üreteçleri",
 "python_basics.topic6.body": (
-    "Uretecler (comprehension) koleksiyonlari donusturmenin **kisa ve okunakli** yoludur. "
-    "Esdeger `for` dongulerinden cok daha hizlidir (icerde C hizinda calisir)."
+    "Üreteçler (comprehension) koleksiyonları dönüştürmenin **kısa ve "
+    "okunaklı** yoludur. Eşdeğer `for` döngülerinden çok daha hızlıdır "
+    "(içerde C hızında çalışır)."
 ),
 "python_basics.topic6.tip": (
-    "Yalnizca bir kez dolasacaksaniz liste ureteci yerine **uretec ifadesi** "
-    "`(x for x in ...)` tercih edin — buyuk verilerde bellek kazandirir."
+    "Yalnızca bir kez dolaşacaksanız liste üreteci yerine **üretec ifadesi** "
+    "`(x for x in ...)` tercih edin — büyük verilerde bellek kazandırır."
 ),
 "python_basics.topic6.warning": (
-    "**Ikiden fazla ureteci ic ice koymayin** — okunabilirlik hizla duser. Onun yerine acik "
-    "adlandirilmis degiskenlerle sade bir `for` dongusu yazin."
+    "**İkiden fazla üreteci iç içe koymayın** — okunabilirlik hızla düşer. "
+    "Onun yerine açık adlandırılmış değişkenlerle sade bir `for` döngüsü "
+    "yazın."
 ),
 
-"python_basics.topic7.title": "Dekoratorler",
+"python_basics.topic7.title": "Dekoratörler",
 "python_basics.topic7.body": (
-    "Dekoratorler, bir fonksiyonun kodunu degistirmeden davranis eklemek icin onu **sarmalar**. "
-    "`func = decorator(func)` yaziminin sekerlenmis halidir.\n\n"
-    "Yaygin kullanimlar: **gunlukleme, sure olcme, onbellekleme, kimlik dogrulama, yeniden "
-    "deneme, hiz sinirlama.**"
+    "Dekoratörler, bir fonksiyonun kodunu değiştirmeden davranış eklemek "
+    "için onu **sarmalar**. `func = decorator(func)` yazımının şekerlenmiş "
+    "halidir.\n"
+    "\n"
+    "Yaygın kullanımlar: **günlükleme, süre ölçme, önbellekleme, kimlik "
+    "doğrulama, yeniden deneme, hız sınırlama.**"
 ),
 "python_basics.topic7.tip": (
-    "Sarmalayicinizin icinde her zaman `@functools.wraps(func)` kullanin — ozgun fonksiyonun "
-    "adini, aciklamasini ve imzasini korur (hata ayiklama ve IDE'ler icin kritik)."
+    "Sarmalayıcınızın içinde her zaman `@functools.wraps(func)` kullanın — "
+    "özgün fonksiyonun adını, açıklamasını ve imzasını korur (hata ayıklama "
+    "ve IDE'ler için kritik)."
 ),
 
-"python_basics.topic8.title": "Uretecler ve Yineleyiciler",
+"python_basics.topic8.title": "Üreteçler ve Yineleyiciler",
 "python_basics.topic8.body": (
-    "Uretecler `yield` ile degerleri **tembel** uretir. Bir uretec uzerinde dolasmak tum "
-    "degerleri bellege yuklemez — **devasa veri kumeleri, sonsuz diziler ve akis hatlari** icin "
-    "bicilmis kaftandir."
+    "Üreteçler `yield` ile değerleri **tembel** üretir. Bir üretec üzerinde "
+    "dolaşmak tüm değerleri belleğe yüklemez — **devasa veri kümeleri, "
+    "sonsuz diziler ve akış hatları** için biçilmiş kaftandır."
 ),
 "python_basics.topic8.tip": (
-    "**Veri hatlari** icin uretecleri zincirleyin: `squared = (x*x for x in read_log())` — her "
-    "adim akarak calisir, ara liste olusmaz."
+    "**Veri hatları** için üreteçleri zincirleyin: `squared = (x*x for x in "
+    "read_log())` — her adım akarak çalışır, ara liste oluşmaz."
 ),
 "python_basics.topic8.warning": (
-    "Uretecler **tek kullanimliktir** — tukendiklerinde bos kalirlar. Yeni bir yineleyici icin "
-    "uretec fonksiyonunu yeniden cagirin ya da `itertools.tee()` kullanin."
+    "Üreteçler **tek kullanımlıktır** — tükendiklerinde boş kalırlar. Yeni "
+    "bir yineleyici için üretec fonksiyonunu yeniden çağırın ya da "
+    "`itertools.tee()` kullanın."
 ),
 
-"python_basics.topic9.title": "Tur Ipuclari ve typing",
+"python_basics.topic9.title": "Tür İpuçları ve typing",
 "python_basics.topic9.body": (
-    "Tur ipuclari kodu **kendini belgeler** hale getirir ve **mypy** gibi statik "
-    "denetleyicilerin hatalari calisma aninden once yakalamasini saglar. Ipuclarinin "
-    "**calisma anina maliyeti yoktur** — yalnizca birer aciklamadir."
+    "Tür ipuçları kodu **kendini belgeler** hale getirir ve **mypy** gibi "
+    "statik denetleyicilerin hataları çalışma aninden önce yakalamasını "
+    "sağlar. İpuçlarının **çalışma anına maliyeti yoktur** — yalnızca birer "
+    "açıklamadır."
 ),
 "python_basics.topic9.tip": (
-    "Eski Python dosyalarinin basina `from __future__ import annotations` ekleyin — Python "
-    "surumunden bagimsiz olarak her yerde modern `list[int]` / `int | None` yazimini "
-    "kullanabilirsiniz."
+    "Eski Python dosyalarının başına `from __future__ import annotations` "
+    "ekleyin — Python sürümünden bağımsız olarak her yerde modern "
+    "`list[int]` / `int | None` yazımını kullanabilirsiniz."
 ),
 "python_basics.topic9.note": (
-    "`mypy`, `pyright` ve `ruff` tur ipuclarini denetler. Yeni kodda **siki kipi** kullanin ve "
-    "guven kazandikca sikilastirin. IDE'ler (VS Code, PyCharm) bunlari otomatik tamamlama icin "
-    "kullanir."
+    "`mypy`, `pyright` ve `ruff` tür ipuçlarını denetler. Yeni kodda **sıkı "
+    "kipi** kullanın ve güven kazandıkça sıkılaştırın. IDE'ler (VS Code, "
+    "PyCharm) bunları otomatik tamamlama için kullanır."
 ),
 
-"python_basics.topic10.title": "Moduller ve Paketler",
+"python_basics.topic10.title": "Modüller ve Paketler",
 "python_basics.topic10.body": (
-    "**Modul** bir `.py` dosyasidir. **Paket** ise `__init__.py` iceren bir dizindir (ya da "
-    "PEP 420 ad alani). Ice aktarmalar kodu dosyalar arasinda yeniden kullanmanizi saglar."
+    "**Modül** bir `.py` dosyasıdır. **Paket** ise `__init__.py` içeren bir "
+    "dizindir (ya da PEP 420 ad alanı). İçe aktarmalar kodu dosyalar "
+    "arasında yeniden kullanmanızı sağlar."
 ),
 "python_basics.topic10.note": (
-    "`if __name__ == \"__main__\":` kalibi bir dosyanin hem **bagimsiz betik** hem de **ice "
-    "aktarilabilir modul** olarak calismasini saglar. Kutuphane kodu icin sarttir."
+    "`if __name__ == \"__main__\":` kalıbı bir dosyanın hem **bağımsız betik** "
+    "hem de **içe aktarılabilir modül** olarak çalışmasını sağlar. Kütüphane "
+    "kodu için şarttır."
 ),
 "python_basics.topic10.warning": (
-    "Uretim kodunda **`from x import *` asla kullanmayin** — ad alaninizi kirletir, IDE otomatik "
-    "tamamlamasini bozar ve kullanimi `grep` ile bulmayi imkansizlastirir."
+    "Üretim kodunda **`from x import *` asla kullanmayın** — ad alanınızı "
+    "kirletir, IDE otomatik tamamlamasını bozar ve kullanımı `grep` ile "
+    "bulmayı imkansızlaştırır."
 ),
 
 "python_basics.topic11.title": "async / await (asyncio)",
 "python_basics.topic11.body": (
-    "`async`/`await`, is parcaciklari olmadan **eszamanli G/C** saglar. Ag istekleri, web "
-    "sunuculari, veritabani sorgulari — **cokca bekleyen her sey** icin bicilmis kaftandir.\n\n"
-    "Async, paralellik degil **eszamanlilik** demektir: tek bir olay dongusu bircok yordami "
-    "idare eder ve biri beklemeye gectiginde digerine gecer."
+    "`async`/`await`, iş parçacıkları olmadan **eşzamanlı G/C** sağlar. Ağ "
+    "istekleri, web sunucuları, veritabanı sorguları — **çokça bekleyen her "
+    "şey** için biçilmiş kaftandır.\n"
+    "\n"
+    "Async, paralellik değil **eşzamanlılık** demektir: tek bir olay döngüsü "
+    "birçok yordamı idare eder ve biri beklemeye geçtiğinde diğerine geçer."
 ),
 "python_basics.topic11.tip": (
-    "Yordamlari **eszamanli** calistirmak icin `asyncio.gather()` kullanin. Tek tek beklemek "
-    "siralı calistirir — amaci bosa cikarir."
+    "Yordamları **eşzamanlı** çalıştırmak için `asyncio.gather()` kullanın. "
+    "Tek tek beklemek sıralı çalıştırır — amacı boşa çıkarır."
 ),
 "python_basics.topic11.warning": (
-    "Async kodun icinde **engelleyici cagrilari** (`requests.get`, `time.sleep`) **asla "
-    "karistirmayin** — olay dongusunu dondururlar. `aiohttp`/`httpx`, `asyncio.sleep` vb. "
-    "kullanin."
+    "Async kodun içinde **engelleyici çağrıları** (`requests.get`, "
+    "`time.sleep`) **asla karıştırmayın** — olay döngüsünü döndürürler. "
+    "`aiohttp`/`httpx`, `asyncio.sleep` vb. kullanın."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # stats_math
 # ══════════════════════════════════════════════════════════════════════════
-"stats_math.title": "Istatistik ve Matematik",
-"stats_math.desc": "Olasilik, dagilimlar, dogrusal cebir, analiz — veri biliminin temelleri",
-
-"stats_math.topic0.title": "Betimsel Istatistik",
-"stats_math.topic0.body": (
-    "Veriyi **merkezi egilim** (ortalama, ortanca, mod) ve **yayilim** (varyans, standart "
-    "sapma, ceyrekler acikligi) ile ozetleyin. Bunlar her veri cozumlemesinin yapi taslaridir."
+"stats_math.title": "İstatistik ve Matematik",
+"stats_math.desc": (
+    "Olasılık, dağılımlar, doğrusal cebir, analiz — veri biliminin temelleri"
 ),
 
-"stats_math.topic1.title": "Olasilik Dagilimlari",
+"stats_math.topic0.title": "Betimsel İstatistik",
+"stats_math.topic0.body": (
+    "Veriyi **merkezi eğilim** (ortalama, ortanca, mod) ve **yayılım** "
+    "(varyans, standart sapma, çeyrekler açıklığı) ile özetleyin. Bunlar her "
+    "veri çözümlemesinin yapı taşlarıdır."
+),
+
+"stats_math.topic1.title": "Olasılık Dağılımları",
 "stats_math.topic1.body": (
-    "Dagilimlar verinin nasil yayildigini modeller. **Normal** (Gauss), **Poisson**, **Binom** "
-    "ve **Ustel** dagilimlar gercek dunyadaki durumlarin cogunu kapsar. `scipy.stats` kullanin."
+    "Dağılımlar verinin nasıl yayıldığını modeller. **Normal** (Gauss), "
+    "**Poisson**, **Binom** ve **Üstel** dağılımlar gerçek dünyadaki "
+    "durumların çoğunu kapsar. `scipy.stats` kullanın."
 ),
 
 "stats_math.topic2.title": "Hipotez Testi",
 "stats_math.topic2.body": (
-    "Hipotez testleri su soruyu yanitlar: **\"bu etki gercek mi, yoksa rastlanti mi?\"** "
-    "Standart akis:\n"
-    "1. Sifir hipotezi `H₀` (etki yok)\n"
+    "Hipotez testleri şu soruyu yanıtlar: **\"bu etki gerçek mi, yoksa "
+    "rastlantı mı?\"** Standart akış:\n"
+    "1. Sıfır hipotezi `H₀` (etki yok)\n"
     "2. Alternatif `H₁` (etki var)\n"
-    "3. Test istatistigini hesapla\n"
-    "4. p degerini al — `p < α` ise (genelde 0,05) `H₀` reddedilir"
+    "3. Test istatistiğini hesapla\n"
+    "4. p değerini al — `p < α` ise (genelde 0,05) `H₀` reddedilir"
 ),
 "stats_math.topic2.warning": (
-    "`p < 0,05` bir sonucun pratikte onemli oldugu anlamina **gelmez**. Cok buyuk orneklemlerde "
-    "onemsiz etkiler bile minik p degerleri verir. p degerinin yaninda her zaman **etki "
-    "buyuklugunu** (Cohen d, η²) bildirin."
+    "`p < 0,05` bir sonucun pratikte önemli olduğu anlamına **gelmez**. Çok "
+    "büyük örneklemlerde önemsiz etkiler bile minik p değerleri verir. p "
+    "değerinin yanında her zaman **etki büyüklüğünü** (Cohen d, η²) bildirin."
 ),
 
-"stats_math.topic3.title": "NumPy ile Dogrusal Cebir",
+"stats_math.topic3.title": "NumPy ile Doğrusal Cebir",
 "stats_math.topic3.body": (
-    "Makine ogrenmesi, grafikler, benzetimler — hepsi matris ve vektorler uzerine kuruludur. "
-    "`numpy.linalg` size gerekli olan her seyi verir."
+    "Makine öğrenmesi, grafikler, benzetimler — hepsi matris ve vektörler "
+    "üzerine kuruludur. `numpy.linalg` size gerekli olan her şeyi verir."
 ),
 "stats_math.topic3.tip": (
-    "NumPy skalerleri ve uyumlu bicimleri yayar (broadcast) — acik donguye gerek kalmaz. "
-    "**NumPy dizileri uzerinde Python for dongusunden kacinin** — 100 kat daha yavastir."
+    "NumPy skalerleri ve uyumlu biçimleri yayar (broadcast) — açık döngüye "
+    "gerek kalmaz. **NumPy dizileri üzerinde Python for döngüsünden "
+    "kaçının** — 100 kat daha yavaştır."
 ),
 
 "stats_math.topic4.title": "SymPy ile Analiz",
 "stats_math.topic4.body": (
-    "**SymPy** sembolik matematik yapar — tam turevler, integraller, limitler. NumPy'nin "
-    "aksine (sayisal), SymPy formul dondurur."
+    "**SymPy** sembolik matematik yapar — tam türevler, integraller, "
+    "limitler. NumPy'nin aksine (sayısal), SymPy formül döndürür."
 ),
 
-"stats_math.topic5.title": "Bayes Teoremi ve Bayesci Dusunme",
+"stats_math.topic5.title": "Bayes Teoremi ve Bayesçi Düşünme",
 "stats_math.topic5.body": (
-    "Bayes teoremi inanclari kanitla gunceller:\n\n"
-    "**P(A|B) = P(B|A) × P(A) / P(B)**\n\n"
-    "Soyle okunur: *sonsal ∝ olabilirlik × onsel*. Istenmeyen posta suzgecleri, tibbi tani, "
-    "A/B testleri ve Bayesci makine ogrenmesinin cekirdegidir."
+    "Bayes teoremi inançları kanıtla günceller:\n"
+    "\n"
+    "**P(A|B) = P(B|A) × P(A) / P(B)**\n"
+    "\n"
+    "Şöyle okunur: *sonsal ∝ olabilirlik × önsel*. İstenmeyen posta "
+    "süzgeçleri, tıbbi tanı, A/B testleri ve Bayesçi makine öğrenmesinin "
+    "çekirdeğidir."
 ),
 "stats_math.topic5.note": (
-    "'Hastalik testi paradoksu': %95 dogrulukta bir testte bile, ender bir hastalik icin pozitif "
-    "cikmak cogu zaman o hastaliga sahip OLMADIGINIZ anlamina gelir. Onsel olasiligi her zaman "
-    "hesaba katin."
+    "'Hastalık testi paradoksu': %95 doğrulukta bir testte bile, ender bir "
+    "hastalık için pozitif çıkmak çoğu zaman o hastalığa sahip OLMADIĞINIZ "
+    "anlamına gelir. Önsel olasılığı her zaman hesaba katın."
 ),
 
-"stats_math.topic6.title": "Dogrusal Regresyon (EKK)",
+"stats_math.topic6.title": "Doğrusal Regresyon (EKK)",
 "stats_math.topic6.body": (
-    "**Dogrusal regresyon** veriye `y = β₀ + β₁x + ε` modelini uydurur. Ongoru modellemesinin ve "
-    "ekonometrinin temelidir. Python'da uc yolu vardir:"
+    "**Doğrusal regresyon** veriye `y = β₀ + β₁x + ε` modelini uydurur. "
+    "Öngörü modellemesinin ve ekonometrinin temelidir. Python'da üç yolu "
+    "vardır:"
 ),
 "stats_math.topic6.tip": (
-    "p degerleri, guven araliklari ve tani olcutleri gerekiyorsa **statsmodels** kullanin. Bir "
-    "makine ogrenmesi hattinda ongoru gerekiyorsa **sklearn** kullanin."
+    "p değerleri, güven aralıkları ve tanı ölçütleri gerekiyorsa "
+    "**statsmodels** kullanın. Bir makine öğrenmesi hattında öngörü "
+    "gerekiyorsa **sklearn** kullanın."
 ),
 
-"stats_math.topic7.title": "PCA — Temel Bilesenler Analizi",
+"stats_math.topic7.title": "PCA — Temel Bileşenler Analizi",
 "stats_math.topic7.body": (
-    "PCA, yuksek boyutlu veriyi varyansin cogunu tasiyan birkac bilesene indirger. "
-    "**Gorsellestirme, sikistirma ve gurultu temizleme** icin kullanilir."
+    "PCA, yüksek boyutlu veriyi varyansın çoğunu taşıyan birkaç bileşene "
+    "indirger. **Görselleştirme, sıkıştırma ve gürültü temizleme** için "
+    "kullanılır."
 ),
 "stats_math.topic7.warning": (
-    "Ozniteliklerin birimleri farkliysa (yil cinsinden yas ile para cinsinden gelir gibi) PCA'dan "
-    "once **mutlaka standartlastirin**. Once `StandardScaler` uygulayin."
+    "Özniteliklerin birimleri farklıysa (yıl cinsinden yaş ile para "
+    "cinsinden gelir gibi) PCA'dan önce **mutlaka standartlaştırın**. Önce "
+    "`StandardScaler` uygulayın."
 ),
 
 "stats_math.topic8.title": "Monte Carlo Benzetimi",
 "stats_math.topic8.body": (
-    "**Monte Carlo**, sonuclari rastgele orneklemeyle kestirir. Integraller, risk cozumlemesi, "
-    "fizik benzetimleri, opsiyon fiyatlama ve oyun yapay zekasi icin gucludur."
+    "**Monte Carlo**, sonuçları rastgele örneklemeyle kestirir. İntegraller, "
+    "risk çözümlemesi, fizik benzetimleri, opsiyon fiyatlama ve oyun yapay "
+    "zekası için güçlüdür."
 ),
 "stats_math.topic8.tip": (
-    "Monte Carlo hatasi `1/√N` ile azalir. Hatayi yariya indirmek icin **4 kat** daha fazla "
-    "ornek gerekir. Daha hizli yakinsama icin **varyans azaltma** (karsit degiskenler, kontrol "
-    "degiskenleri) kullanin."
+    "Monte Carlo hatası `1/√N` ile azalır. Hatayı yarıya indirmek için **4 "
+    "kat** daha fazla örnek gerekir. Daha hızlı yakınsama için **varyans "
+    "azaltma** (karşıt değişkenler, kontrol değişkenleri) kullanın."
 ),
 
 "stats_math.topic9.title": "Eniyileme (scipy.optimize)",
 "stats_math.topic9.body": (
-    "Bir fonksiyonun en kucuk/en buyuk degerini bulun — makine ogrenmesi (yitim), muhendislik "
-    "(tasarim) ve isletme (maliyet) icin kritiktir."
+    "Bir fonksiyonun en küçük/en büyük değerini bulun — makine öğrenmesi "
+    "(yitim), mühendislik (tasarım) ve işletme (maliyet) için kritiktir."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -442,651 +496,722 @@ LEARN_TEXT = {
 "scientific.title": "Bilimsel Hesaplama",
 "scientific.desc": "NumPy, SciPy, SymPy — Python biliminin temeli",
 
-"scientific.topic0.title": "NumPy — Hizli N Boyutlu Diziler",
+"scientific.topic0.title": "NumPy — Hızlı N Boyutlu Diziler",
 "scientific.topic0.body": (
-    "NumPy, bilimsel Python'un temel tasidir. Vektorlestirilmis islemler C hizinda calisir — "
-    "Python dongusune gerek yoktur."
+    "NumPy, bilimsel Python'un temel taşıdır. Vektörleştirilmiş işlemler C "
+    "hızında çalışır — Python döngüsüne gerek yoktur."
 ),
 
 "scientific.topic1.title": "SciPy — Bilimsel Algoritmalar",
 "scientific.topic1.body": (
-    "SciPy, NumPy'nin uzerine eniyileme, integrasyon, aradeger bulma, sinyal isleme, seyrek "
-    "matrisler ve cok daha fazlasini ekler."
+    "SciPy, NumPy'nin üzerine eniyileme, integrasyon, aradeğer bulma, sinyal "
+    "işleme, seyrek matrisler ve çok daha fazlasını ekler."
 ),
 
 "scientific.topic2.title": "SymPy — Sembolik Matematik",
 "scientific.topic2.body": (
-    "Mathematica gibi cebir ve analizi sembolik yapin. Fizik turetmeleri, denklem cozumu ve kod "
-    "uretimi icin cok elverislidir."
+    "Mathematica gibi cebir ve analizi sembolik yapın. Fizik türetmeleri, "
+    "denklem çözümü ve kod üretimi için çok elverişlidir."
 ),
 
-"scientific.topic3.title": "JAX — Otomatik Turev + GPU/TPU",
+"scientific.topic3.title": "JAX — Otomatik Türev + GPU/TPU",
 "scientific.topic3.body": (
-    "NumPy uyumlu arayuze ek olarak otomatik turev ve GPU/TPU'ya JIT derleme sunar. Modern "
-    "makine ogrenmesi arastirmalarinin gozdesidir."
+    "NumPy uyumlu arayüze ek olarak otomatik türev ve GPU/TPU'ya JIT derleme "
+    "sunar. Modern makine öğrenmesi araştırmalarının gözdesidir."
 ),
 
-"scientific.topic4.title": "Numba — Python icin JIT Derleme",
+"scientific.topic4.title": "Numba — Python için JIT Derleme",
 "scientific.topic4.body": (
-    "Numba, Python fonksiyonlarini calisma aninda LLVM ile makine koduna derler. `@jit` "
-    "dekoratorunu ekleyin, yavas donguler C kadar hizlansin. C eklentisi yazmaniz gerekmez. "
-    "NumPy dizilerini dogrudan destekler."
+    "Numba, Python fonksiyonlarını çalışma anında LLVM ile makine koduna "
+    "derler. `@jit` dekoratörünü ekleyin, yavaş döngüler C kadar hızlansın. "
+    "C eklentisi yazmanız gerekmez. NumPy dizilerini doğrudan destekler."
 ),
 "scientific.topic4.tip": (
     "@nb.jit(nopython=True)   yerel koda derle\n"
-    "@nb.jit(parallel=True)   dongulari kendiliginden paralellestir\n"
-    "@nb.cuda.jit             GPU uzerinde calistir\n\n"
-    "Ideal: sayisal donguler, dizi matematigi\n"
-    "Uygun degil: metin isleme, G/C, pandas"
+    "@nb.jit(parallel=True)   döngüleri kendiliğinden paralelleştir\n"
+    "@nb.cuda.jit             GPU üzerinde çalıştır\n"
+    "\n"
+    "İdeal: sayısal döngüler, dizi matematiği\n"
+    "Uygun değil: metin işleme, G/C, pandas"
 ),
 
 "scientific.topic5.title": "Xarray — Etiketli N Boyutlu Diziler",
 "scientific.topic5.body": (
-    "Xarray, NumPy dizilerine etiket (koordinat ve boyut) ekler. arr[0, 3, :] yerine "
-    "arr.sel(time='2020-01', lat=45.0) yazarsiniz. Iklim verileri, uydu goruntuleri ve cok "
-    "boyutlu her bilimsel veri kumesi icin vazgecilmezdir."
+    "Xarray, NumPy dizilerine etiket (koordinat ve boyut) ekler. arr[0, 3, "
+    ":] yerine arr.sel(time='2020-01', lat=45.0) yazarsınız. İklim verileri, "
+    "uydu görüntüleri ve çok boyutlu her bilimsel veri kümesi için "
+    "vazgeçilmezdir."
 ),
 "scientific.topic5.tip": (
     "Xarray ile NumPy:\n"
-    "  NumPy:  temp[0, 3, :]          anlasilmaz indisler\n"
-    "  Xarray: ds.temp.sel(time='2020-01', lat=45)  acik!\n\n"
-    "Temel islemler:\n"
-    "  ds.sel(lat=slice(30, 60))   aralik secimi\n"
+    "  NumPy:  temp[0, 3, :]          anlaşılmaz indişler\n"
+    "  Xarray: ds.temp.sel(time='2020-01', lat=45)  açık!\n"
+    "\n"
+    "Temel işlemler:\n"
+    "  ds.sel(lat=slice(30, 60))   aralık seçimi\n"
     "  ds.mean(dim='time')         eksen boyunca indirgeme\n"
-    "  ds.resample(time='1Y')      zaman yeniden orneklemesi\n"
-    "  ds.to_dataframe()           pandas'a cevir"
+    "  ds.resample(time='1Y')      zaman yeniden örneklemesi\n"
+    "  ds.to_dataframe()           pandas'a çevir"
 ),
 
-"scientific.topic6.title": "NetworkX — Cizge ve Ag Cozumlemesi",
+"scientific.topic6.title": "NetworkX — Çizge ve Ağ Çözümlemesi",
 "scientific.topic6.body": (
-    "NetworkX cizgeler olusturur ve cozumler: sosyal aglar, bagimlilik agaclari, yol haritalari, "
-    "molekul yapilari. En kisa yollari, merkeziligi, kumelenmeyi ve topluluk tespitini hesaplar. "
-    "matplotlib ile gorsellestirin."
+    "NetworkX çizgeler oluşturur ve çözümler: sosyal ağlar, bağımlılık "
+    "ağaçları, yol haritaları, molekül yapıları. En kısa yolları, "
+    "merkeziliği, kümelenmeyi ve topluluk tespitini hesaplar. matplotlib ile "
+    "görselleştirin."
 ),
 
-"scientific.topic7.title": "Dask — Olcekte Paralel Hesaplama",
+"scientific.topic7.title": "Dask — Ölçekte Paralel Hesaplama",
 "scientific.topic7.body": (
-    "Dask, Python hesaplamalarini tek makinenin bellegi otesine olceklendirir. pandas ve NumPy "
-    "arayuzlerini yansitir, bu yuzden mevcut kodunuz cok az degisiklikle calisir. Dask buyuk veri "
-    "kumelerini parcalara boler ve paralel isler."
+    "Dask, Python hesaplamalarını tek makinenin belleği ötesine "
+    "ölçeklendirir. pandas ve NumPy arayüzlerini yansıtır, bu yüzden mevcut "
+    "kodunuz çok az değişiklikle çalışır. Dask büyük veri kümelerini "
+    "parçalara böler ve paralel işler."
 ),
 "scientific.topic7.tip": (
     "Dask ile pandas:\n"
     "  import pandas as pd        ->  import dask.dataframe as dd\n"
     "  df = pd.read_csv(file)     ->  df = dd.read_csv('data/*.csv')\n"
-    "  df.groupby('x').mean()     ->  ayni! (tembel)\n"
-    "  # sadece .compute() ekle       df.groupby('x').mean().compute()\n\n"
-    "Dask ne zaman kullanilir:\n"
-    "  - DataFrame bellege sigmiyorsa\n"
-    "  - Cok sayida dosya paralel islenecekse\n"
-    "  - NumPy kumelere olceklenecekse"
+    "  df.groupby('x').mean()     ->  aynı! (tembel)\n"
+    "  # sadece .compute() ekle       df.groupby('x').mean().compute()\n"
+    "\n"
+    "Dask ne zaman kullanılır:\n"
+    "  - DataFrame belleğe sığmıyorsa\n"
+    "  - Çok sayıda dosya paralel işlenecekse\n"
+    "  - NumPy kümelere ölçeklenecekse"
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # physics
 # ══════════════════════════════════════════════════════════════════════════
 "physics.title": "Fizik ve Benzetimler",
-"physics.desc": "N cisim, osilatorler, akiskanlar dinamigi ve dahasi",
+"physics.desc": "N cisim, osilatörler, akışkanlar dinamiği ve dahası",
 
-"physics.topic0.title": "Hava Surtunmeli Egik Atis",
+"physics.topic0.title": "Hava Sürtünmeli Eğik Atış",
 "physics.topic0.body": (
-    "Klasik mekanigin gercekci bir hali. Surtunme kuvveti yorungeyi parabolik olmaktan cikarir — "
-    "SciPy ile sayisal olarak cozun."
+    "Klasik mekaniğin gerçekçi bir hali. Sürtünme kuvveti yörüngeyi "
+    "parabolik olmaktan çıkarır — SciPy ile sayısal olarak çözün."
 ),
 
-"physics.topic1.title": "N Cisim Kutlecekim Benzetimi",
+"physics.topic1.title": "N Cisim Kütleçekim Benzetimi",
 "physics.topic1.body": (
-    "Newton'un kutlecekim yasasinin cok sayida cisme uygulanmasi. Dogrudan algoritma O(N²) "
-    "karmasikligindadir — buyuk N icin Barnes-Hut kullanin (DarkFlow tarzinda)."
+    "Newton'un kütleçekim yasasının çok sayıda cisme uygulanması. Doğrudan "
+    "algoritma O(N²) karmaşıklığındadır — büyük N için Barnes-Hut kullanın "
+    "(DarkFlow tarzında)."
 ),
 
-"physics.topic2.title": "Sonumlu Harmonik Osilator",
+"physics.topic2.title": "Sönümlü Harmonik Osilatör",
 "physics.topic2.body": (
-    "Yay-kutle-sonumleyici: d²x/dt² + 2ζω₀·dx/dt + ω₀²·x = 0\n\n"
-    "ζ < 1 → az sonumlu (salinir)\n"
-    "ζ = 1 → kritik sonumlu (dengeye en hizli donus)\n"
-    "ζ > 1 → asiri sonumlu (yavas yaklasir, salinim yok)"
+    "Yay-kütle-sönümleyici: d²x/dt² + 2ζω₀·dx/dt + ω₀²·x = 0\n"
+    "\n"
+    "ζ < 1 → az sönümlü (salınır)\n"
+    "ζ = 1 → kritik sönümlü (dengeye en hızlı dönüş)\n"
+    "ζ > 1 → aşırı sönümlü (yavaş yaklaşır, salınım yok)"
 ),
 
-"physics.topic3.title": "Kosegen Kafes Teoremi",
+"physics.topic3.title": "Köşegen Kafes Teoremi",
 "physics.topic3.body": (
-    "Tam sayi izgarasinda (0,0) noktasindan (m,n) noktasina cizilen bir dogrunun gectigi farkli "
-    "hucre sayisi f(m,n) = m + n − ebob(m,n) formuluyle verilir.\n\n"
-    "Geometri ile sayilar kurami arasinda zarif bir koprudur."
+    "Tam sayı ızgarasında (0,0) noktasından (m,n) noktasına çizilen bir "
+    "doğrunun geçtiği farklı hücre sayısı f(m,n) = m + n − ebob(m,n) "
+    "formülüyle verilir.\n"
+    "\n"
+    "Geometri ile sayılar kuramı arasında zarif bir köprüdür."
 ),
 
-"physics.topic4.title": "Monte Carlo Integrasyonu",
+"physics.topic4.title": "Monte Carlo İntegrasyonu",
 "physics.topic4.body": (
-    "Integralleri rastgele orneklemeyle kestirin. Boyuttan bagimsiz olarak O(1/√N) hiziyla "
-    "yakinsar — boyut laneti ortadan kalkar."
+    "İntegralleri rastgele örneklemeyle kestirin. Boyuttan bağımsız olarak "
+    "O(1/√N) hızıyla yakınsar — boyut laneti ortadan kalkar."
 ),
 
 "physics.topic5.title": "SciPy ile Adi Diferansiyel Denklemler",
 "physics.topic5.body": (
-    "Fiziksel sistemlerin cogu adi diferansiyel denklemlerle anlatilir: yaylar, sarkaclar, nufus "
-    "dinamikleri, kimyasal tepkimeler. scipy.integrate.solve_ivp bunlari sayisal olarak cozer."
+    "Fiziksel sistemlerin çoğu adi diferansiyel denklemlerle anlatılır: "
+    "yaylar, sarkaçlar, nüfus dinamikleri, kimyasal tepkimeler. "
+    "scipy.integrate.solve_ivp bunları sayısal olarak çözer."
 ),
 
-"physics.topic6.title": "Monte Carlo Yontemleri",
+"physics.topic6.title": "Monte Carlo Yöntemleri",
 "physics.topic6.body": (
-    "Monte Carlo, ilke olarak belirlenimci olan problemleri rastgele ornekleme ile cozer. Pi "
-    "sayisini kestirin, integral hesaplayin, finansal opsiyon fiyatlayin, fiziksel sistemleri "
-    "benzetin. Ornek sayisi arttikca kestirim iyilesir."
+    "Monte Carlo, ilke olarak belirlenimci olan problemleri rastgele "
+    "örnekleme ile çözer. Pi sayısını kestirin, integral hesaplayın, "
+    "finansal opsiyon fiyatlayın, fiziksel sistemleri benzetin. Örnek sayısı "
+    "arttıkça kestirim iyileşir."
 ),
 
-"physics.topic7.title": "Fourier Donusumu ve Sinyal Cozumlemesi",
+"physics.topic7.title": "Fourier Dönüşümü ve Sinyal Çözümlemesi",
 "physics.topic7.body": (
-    "Fourier donusumu herhangi bir sinyali frekans bilesenlerine ayirir. Ses isleme, goruntu "
-    "suzme, titresim cozumlemesi ve haberlesme icin vazgecilmezdir. NumPy'nin FFT'si hem hizli "
-    "hem kullanimi kolaydir."
+    "Fourier dönüşümü herhangi bir sinyali frekans bileşenlerine ayırır. Ses "
+    "işleme, görüntü süzme, titreşim çözümlemesi ve haberleşme için "
+    "vazgeçilmezdir. NumPy'nin FFT'si hem hızlı hem kullanımı kolaydır."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # ml
 # ══════════════════════════════════════════════════════════════════════════
-"ml.title": "Makine Ogrenmesi / Derin Ogrenme",
-"ml.desc": "Makine ogrenmesi, yapay sinir aglari ve yapay zeka araclari",
+"ml.title": "Makine Öğrenmesi / Derin Öğrenme",
+"ml.desc": "Makine öğrenmesi, yapay sinir ağları ve yapay zeka araçları",
 
-"ml.topic0.title": "scikit-learn — Klasik Makine Ogrenmesi",
+"ml.topic0.title": "scikit-learn — Klasik Makine Öğrenmesi",
 "ml.topic0.body": (
-    "Siniflandirma, regresyon, kumeleme ve dahasi — hepsi tutarli tek bir arayuzle. Tablo "
-    "verileri icin varsayilan secim."
+    "Sınıflandırma, regresyon, kümeleme ve dahası — hepsi tutarlı tek bir "
+    "arayüzle. Tablo verileri için varsayılan seçim."
 ),
 
-"ml.topic1.title": "PyTorch — Derin Ogrenme",
+"ml.topic1.title": "PyTorch — Derin Öğrenme",
 "ml.topic1.body": (
-    "En yaygin derin ogrenme cercevesi. Dinamik cizgeler, anlik calistirma ve kutudan cikar "
-    "cikmaz GPU hizlandirmasi."
+    "En yaygın derin öğrenme çerçevesi. Dinamik çizgeler, anlık çalıştırma "
+    "ve kutudan çıkar çıkmaz GPU hızlandırması."
 ),
 
 "ml.topic2.title": "Hugging Face Transformers",
 "ml.topic2.body": (
-    "Dogal dil islemede ve otesinde en ileri duzey. Duygu cozumlemesi, ceviri, ozetleme, goruntu "
-    "siniflandirma icin onceden egitilmis modelleri kullanin — hepsi 3 satir kodla."
+    "Doğal dil işlemede ve ötesinde en ileri düzey. Duygu çözümlemesi, "
+    "çeviri, özetleme, görüntü sınıflandırma için önceden eğitilmiş "
+    "modelleri kullanın — hepsi 3 satır kodla."
 ),
 
-"ml.topic3.title": "LangChain + LLM Uygulamalari",
+"ml.topic3.title": "LangChain + LLM Uygulamaları",
 "ml.topic3.body": (
-    "Buyuk dil modelleriyle calisan uygulamalar kurun. Istemleri zincirleyin, belge getirin, "
-    "veritabani sorgulayin — hepsi bildirimsel bicimde."
+    "Büyük dil modelleriyle çalışan uygulamalar kurun. İstemleri "
+    "zincirleyin, belge getirin, veritabanı sorgulayın — hepsi bildirimsel "
+    "biçimde."
 ),
 
-"ml.topic4.title": "Scikit-learn — Klasik Makine Ogrenmesi",
+"ml.topic4.title": "Scikit-learn — Klasik Makine Öğrenmesi",
 "ml.topic4.body": (
-    "scikit-learn, klasik makine ogrenmesi icin ilk basvurulan kutuphanedir. Tutarli arayuz: her "
-    "model icin fit/predict/score. Karar agaclari, SVM'ler, rastgele ormanlar, k-ortalamalar ve "
-    "dahasi."
+    "scikit-learn, klasik makine öğrenmesi için ilk başvurulan kütüphanedir. "
+    "Tutarlı arayüz: her model için fit/predict/score. Karar ağaçları, "
+    "SVM'ler, rastgele ormanlar, k-ortalamalar ve dahası."
 ),
 
-"ml.topic5.title": "Sifirdan Yapay Sinir Aglari",
+"ml.topic5.title": "Sıfırdan Yapay Sinir Ağları",
 "ml.topic5.body": (
-    "Yalnizca NumPy ile 2 katmanli bir sinir agi kurun. Ileri gecis, geri yayilim, gradyan "
-    "inisi — bu temelleri anlamak cerceve belgelerini birden anlasilir kilar."
+    "Yalnızca NumPy ile 2 katmanlı bir sinir ağı kurun. İleri geçiş, geri "
+    "yayılım, gradyan inişi — bu temelleri anlamak çerçeve belgelerini "
+    "birden anlaşılır kılar."
 ),
 
-"ml.topic6.title": "PyTorch — Tensorler ve Autograd",
+"ml.topic6.title": "PyTorch — Tensörler ve Autograd",
 "ml.topic6.body": (
-    "PyTorch, arastirmada en yaygin derin ogrenme cercevesidir. Dinamik hesaplama cizgeleri, "
-    "sezgisel hata ayiklama ve zengin bir ekosistem sunar. Autograd gradyanlari kendiliginden "
-    "hesaplar."
+    "PyTorch, araştırmada en yaygın derin öğrenme çerçevesidir. Dinamik "
+    "hesaplama çizgeleri, sezgisel hata ayıklama ve zengin bir ekosistem "
+    "sunar. Autograd gradyanları kendiliğinden hesaplar."
 ),
 
-"ml.topic7.title": "Veri On Isleme Hatti",
+"ml.topic7.title": "Veri Ön İşleme Hattı",
 "ml.topic7.body": (
-    "Ham veri daginiktir. sklearn'un Pipeline yapisi on isleme adimlarini ve modeli tek bir "
-    "nesnede zincirler — veri sizintisini onler ve capraz dogrulamayi kolaylastirir."
+    "Ham veri dağınıktır. sklearn'un Pipeline yapısı ön işleme adımlarını ve "
+    "modeli tek bir nesnede zincirler — veri sızıntısını önler ve çapraz "
+    "doğrulamayı kolaylaştırır."
 ),
 
-"ml.topic8.title": "Model Degerlendirme ve Hiperparametre Ayari",
+"ml.topic8.title": "Model Değerlendirme ve Hiperparametre Ayarı",
 "ml.topic8.body": (
-    "Tek bir egitim/test ayrimina asla guvenmeyin. k-kat capraz dogrulama ve GridSearchCV/"
-    "RandomizedSearchCV, test kumesine asiri uydurmadan en iyi hiperparametreleri bulur."
+    "Tek bir eğitim/test ayrımına asla güvenmeyin. k-kat çapraz doğrulama ve "
+    "GridSearchCV/RandomizedSearchCV, test kümesine aşırı uydurmadan en iyi "
+    "hiperparametreleri bulur."
 ),
 
-"ml.topic9.title": "Model Serilestirme ve Yayina Alma",
+"ml.topic9.title": "Model Serileştirme ve Yayına Alma",
 "ml.topic9.body": (
-    "Egitilmis modeller kaydedilmeli ve sunulmalidir. sklearn modelleri icin joblib, PyTorch icin "
-    "torch.save, cercevelerarasi disa aktarim icin ONNX. FastAPI ile basit bir cikarim sunucusu "
-    "kurulur."
+    "Eğitilmiş modeller kaydedilmeli ve sunulmalıdır. sklearn modelleri için "
+    "joblib, PyTorch için torch.save, çerçevelerarası dışa aktarım için "
+    "ONNX. FastAPI ile basit bir çıkarım sunucusu kurulur."
 ),
 
-"ml.topic10.title": "Dogrusal ve Lojistik Regresyon",
+"ml.topic10.title": "Doğrusal ve Lojistik Regresyon",
 "ml.topic10.body": (
-    "Dogrusal regresyon, surekli bir ciktiyi girdilerin agirlikli toplami olarak ongorur. "
-    "Lojistik regresyon bunu sigmoid fonksiyonuyla ikili siniflandirmaya genisletir. Ikisi de "
-    "gradyan inisiyle egitilir. Bunlar tum yapay sinir aglarinin matematiksel temelidir — derin "
-    "bir ag, aralarina dogrusal olmayan katmanlar konmus ust uste yiginlanmis lojistik regresyon "
-    "birimlerinden baska bir sey degildir."
+    "Doğrusal regresyon, sürekli bir çıktıyı girdilerin ağırlıklı toplamı "
+    "olarak öngörür. Lojistik regresyon bunu sigmoid fonksiyonuyla ikili "
+    "sınıflandırmaya genişletir. İkisi de gradyan inisiyle eğitilir. Bunlar "
+    "tüm yapay sinir ağlarının matematiksel temelidir — derin bir ağ, "
+    "aralarına doğrusal olmayan katmanlar konmuş üst üste yığınlanmış "
+    "lojistik regresyon birimlerinden başka bir şey değildir."
 ),
 "ml.topic10.tip": (
-    "Duzenlilestirme:\n"
-    "  L2 (Ridge):  loss += lambda * sum(w^2)   -> agirliklari kuculturur\n"
-    "  L1 (Lasso):  loss += lambda * sum(|w|)   -> seyrek agirliklar\n"
-    "  ElasticNet:  L1 + L2 birlikte\n\n"
+    "Düzenlileştirme:\n"
+    "  L2 (Ridge):  loss += lambda * sum(w^2)   -> ağırlıkları küçültürür\n"
+    "  L1 (Lasso):  loss += lambda * sum(|w|)   -> seyrek ağırlıklar\n"
+    "  ElasticNet:  L1 + L2 birlikte\n"
+    "\n"
     "sklearn parametreleri:\n"
-    "  penalty='l2'      C=1.0 (duzenlilestirme gucunun tersi)\n"
-    "  solver='lbfgs'    cok sinifli icin\n"
-    "  max_iter=1000     yakinsamazsa arttirin"
+    "  penalty='l2'      C=1.0 (düzenlileştirme gücünün tersi)\n"
+    "  solver='lbfgs'    çok sınıflı için\n"
+    "  max_iter=1000     yakınsamazsa arttırın"
 ),
 
-"ml.topic11.title": "SVM — Destek Vektor Makineleri",
+"ml.topic11.title": "SVM — Destek Vektör Makineleri",
 "ml.topic11.body": (
-    "SVM, siniflar arasindaki pay (margin) genisligini en buyuk yapan hiperduzlemi bulur. "
-    "Hiperduzlemi yalnizca sinira en yakin noktalar — destek vektorleri — belirler. Cekirdek "
-    "hilesi veriyi ortuk olarak daha yuksek (hatta sonsuz) boyuta tasir ve SVM'lerin yuksek "
-    "boyutta hic hesap yapmadan dogrusal olmayan sinirlar ogrenmesini saglar. SVM'ler kucuk veri "
-    "kumelerinde ve yuksek boyutlu seyrek verilerde (metin, genomik) ustundur."
+    "SVM, sınıflar arasındaki pay (margin) genişliğini en büyük yapan "
+    "hiperdüzlemi bulur. Hiperdüzlemi yalnızca sınıra en yakın noktalar — "
+    "destek vektörleri — belirler. Çekirdek hilesi veriyi örtük olarak daha "
+    "yüksek (hatta sonsuz) boyuta taşır ve SVM'lerin yüksek boyutta hiç "
+    "hesap yapmadan doğrusal olmayan sınırlar öğrenmesini sağlar. SVM'ler "
+    "küçük veri kümelerinde ve yüksek boyutlu seyrek verilerde (metin, "
+    "genomik) üstündür."
 ),
 "ml.topic11.tip": (
-    "SVM ayari:\n"
-    "  Once mutlaka StandardScaler — SVM olcege duyarlidir\n"
-    "  Izgara aramasi: C icin [0.01, 0.1, 1, 10, 100]\n"
-    "                 gamma icin ['scale', 'auto', 0.001, 0.01]\n\n"
-    "SVM ne zaman kullanilir:\n"
-    "  + Kucuk/orta veri kumesi (< 100k ornek)\n"
-    "  + Yuksek boyut: metin, gen ifadesi\n"
-    "  + Net bir ayrim payi bekleniyorsa\n"
-    "  - Buyuk veride yavastir (O(n^2) - O(n^3))\n"
-    "  - Olasilik kalibrasyonu gerekiyorsa (CalibratedClassifierCV kullanin)"
+    "SVM ayarı:\n"
+    "  Önce mutlaka StandardScaler — SVM ölçeğe duyarlıdır\n"
+    "  Izgara araması: C için [0.01, 0.1, 1, 10, 100]\n"
+    "                 gamma için ['scale', 'auto', 0.001, 0.01]\n"
+    "\n"
+    "SVM ne zaman kullanılır:\n"
+    "  + Küçük/orta veri kümesi (< 100k örnek)\n"
+    "  + Yüksek boyut: metin, gen ifadesi\n"
+    "  + Net bir ayrım payı bekleniyorsa\n"
+    "  - Büyük veride yavaştır (O(n^2) - O(n^3))\n"
+    "  - Olasılık kalibrasyonu gerekiyorsa (CalibratedClassifierCV kullanın)"
 ),
 
-"ml.topic12.title": "Karar Agaci ve Rastgele Orman",
+"ml.topic12.title": "Karar Ağacı ve Rastgele Orman",
 "ml.topic12.body": (
-    "Karar agaci, oznitelik uzayini eksene hizali bolmelerle ayirir ve her dugumde bilgi "
-    "kazancini en buyuk (ya da Gini safsizligini en kucuk) yapan bolmeyi secer. Rastgele orman, "
-    "onyukleme ornekleriyle egitilmis ve her biri rastgele bir oznitelik alt kumesine bakan cok "
-    "sayida iliskisizlestirilmis agacin topluludur — ongorulerinin ortalamasi varyansi carpici "
-    "bicimde dusurur."
+    "Karar ağacı, öznitelik uzayını eksene hizalı bölmelerle ayırır ve her "
+    "düğümde bilgi kazancını en büyük (ya da Gini safsızlığını en küçük) "
+    "yapan bölmeyi seçer. Rastgele orman, önyükleme örnekleriyle eğitilmiş "
+    "ve her biri rastgele bir öznitelik alt kümesine bakan çok sayıda "
+    "ilişkisizleştirilmiş ağacın topluluğudur — öngörülerinin ortalaması "
+    "varyansı çarpıcı biçimde düşürür."
 ),
 "ml.topic12.tip": (
     "Rastgele orman hiperparametreleri:\n"
-    "  n_estimators:   100-500 (fazlasi daha iyi, getirisi azalarak)\n"
-    "  max_depth:      None (tam buyume) ya da 10-30\n"
-    "  max_features:   siniflandirmada 'sqrt', regresyonda 'log2' ya da 1/3\n"
-    "  min_samples_leaf: 1-5 (yuksek deger = daha puruzsuz, daha az asiri uyum)\n\n"
-    "Oznitelik onemi:\n"
-    "  rf.feature_importances_  (safsizliktaki ortalama dusus)\n"
-    "  Daha guvenilir kestirim icin permutation_importance kullanin\n\n"
-    "Gradyan artirma (XGBoost/LightGBM) genelde RF'i geride birakir\n"
-    "ama RF'in ayari daha hizli ve daha dayaniklidir."
+    "  n_estimators:   100-500 (fazlası daha iyi, getirisi azalarak)\n"
+    "  max_depth:      None (tam büyüme) ya da 10-30\n"
+    "  max_features:   sınıflandırmada 'sqrt', regresyonda 'log2' ya da 1/3\n"
+    "  min_samples_leaf: 1-5 (yüksek değer = daha pürüzsüz, daha az aşırı "
+    "uyum)\n"
+    "\n"
+    "Öznitelik önemi:\n"
+    "  rf.feature_importances_  (safsızlıktaki ortalama düşüş)\n"
+    "  Daha güvenilir kestirim için permutation_importance kullanın\n"
+    "\n"
+    "Gradyan artırma (XGBoost/LightGBM) genelde RF'i geride bırakır\n"
+    "ama RF'in ayarı daha hızlı ve daha dayanıklıdır."
 ),
 
-"ml.topic13.title": "Geri Yayilim — Zincir Kuralina Yakindan Bakis",
+"ml.topic13.title": "Geri Yayılım — Zincir Kuralına Yakından Bakış",
 "ml.topic13.body": (
-    "Geri yayilim, zincir kuralini ciktidan girdiye dogru katman katman uygulayarak yitimin her "
-    "agirliga gore gradyanini hesaplar. Ileri gecis: etkinlestirmeleri hesapla ve sakla. Geri "
-    "gecis: 'hata sinyalini' (delta) geriye tasi ve her adimda yerel gradyanla carp. Eniyileyici "
-    "sonra bu gradyanlarla agirliklari gunceller."
+    "Geri yayılım, zincir kuralını çıktıdan girdiye doğru katman katman "
+    "uygulayarak yitimin her ağırlığa göre gradyanını hesaplar. İleri geçiş: "
+    "etkinleştirmeleri hesapla ve sakla. Geri geçiş: 'hata sinyalini' "
+    "(delta) geriye taşı ve her adımda yerel gradyanla çarp. Eniyileyici "
+    "sonra bu gradyanlarla ağırlıkları günceller."
 ),
 
-"ml.topic14.title": "CNN — Evrisimli Sinir Aglari",
+"ml.topic14.title": "CNN — Evrişimli Sinir Ağları",
 "ml.topic14.body": (
-    "CNN'ler parametre paylasimi ve yerel baglanti sayesinde uzamsal yapidan yararlanir. Bir "
-    "evrisim katmani ogrenilmis suzgecleri girdi boyunca gezdirir; kenarlari, dokulari ve derin "
-    "katmanlarda giderek karmasiklasan oruntuleri yakalar. BatchNorm egitimi kararli kilar, "
-    "MaxPool uzamsal boyutu kuculturur, atlama baglantilari (ResNet) 100'den fazla katmanli "
-    "aglarin egitilmesini mumkun kilar. CNN'ler goruntu siniflandirma, nesne tespiti ve "
-    "bolutlemede baskindir."
+    "CNN'ler parametre paylaşımı ve yerel bağlantı sayesinde uzamsal yapıdan "
+    "yararlanır. Bir evrişim katmanı öğrenilmiş süzgeçleri girdi boyunca "
+    "gezdirir; kenarları, dokuları ve derin katmanlarda giderek "
+    "karmaşıklaşan örüntüleri yakalar. BatchNorm eğitimi kararlı kılar, "
+    "MaxPool uzamsal boyutu küçültürür, atlama bağlantıları (ResNet) 100'den "
+    "fazla katmanlı ağların eğitilmesini mümkün kılar. CNN'ler görüntü "
+    "sınıflandırma, nesne tespiti ve bölütlemede baskındır."
 ),
 "ml.topic14.tip": (
-    "Mimari kopya kagidi:\n"
+    "Mimarı kopya kağıdı:\n"
     "  LeNet-5:    5 katman, MNIST (1998)\n"
     "  AlexNet:    8 katman, 2012 ImageNet birincisi\n"
-    "  VGG-16:     16 katman, yalnizca 3x3 evrisimler\n"
-    "  ResNet-50:  50 katman, atlama baglantilari\n"
-    "  EfficientNet: bilesik olcekleme, en iyi dogruluk/FLOP\n\n"
-    "Ogrenme aktarimi:\n"
-    "  Onceden egitilmis agirliklari (ImageNet) baslangic noktasi yapin\n"
-    "  Ilk katmanlari dondurun, son birkac katmani ince ayarlayin\n"
-    "  Alaniniz ImageNet'ten farkli olsa bile ise yarar"
+    "  VGG-16:     16 katman, yalnızca 3x3 evrişimler\n"
+    "  ResNet-50:  50 katman, atlama bağlantıları\n"
+    "  EfficientNet: bileşik ölçekleme, en iyi doğruluk/FLOP\n"
+    "\n"
+    "Öğrenme aktarımı:\n"
+    "  Önceden eğitilmiş ağırlıkları (ImageNet) başlangıç noktası yapın\n"
+    "  İlk katmanları dondurun, son birkaç katmanı ince ayarlayın\n"
+    "  Alanınız ImageNet'ten farklı olsa bile işe yarar"
 ),
 
-"ml.topic15.title": "RNN — Yinelemeli Sinir Aglari",
+"ml.topic15.title": "RNN — Yinelemeli Sinir Ağları",
 "ml.topic15.body": (
-    "RNN'ler, her zaman adiminda hem o anki girdiyi x_t hem de onceki gizli durumu h_{t-1} "
-    "kullanarak guncellenen bir gizli durum h_t tutarak sirali veriyi isler. Bu, aga bir tur "
-    "bellek kazandirir. Kritik zayifligi uzun dizilerde kaybolan gradyanlardir — gradyan sinyali "
-    "zamanda geriye yayilirken ustel olarak kuculur ve uzun erimli bagimliliklari ogrenmek "
-    "zorlasir. LSTM ve GRU bunu cozer."
+    "RNN'ler, her zaman adımında hem o anki girdiyi x_t hem de önceki gizli "
+    "durumu h_{t-1} kullanarak güncellenen bir gizli durum h_t tutarak "
+    "sıralı veriyi işler. Bu, ağa bir tür bellek kazandırır. Kritik "
+    "zayıflığı uzun dizilerde kaybolan gradyanlardır — gradyan sinyali "
+    "zamanda geriye yayılırken üstel olarak küçülür ve uzun erimli "
+    "bağımlılıkları öğrenmek zorlaşır. LSTM ve GRU bunu çözer."
 ),
 
-"ml.topic16.title": "LSTM — Uzun Kisa Sureli Bellek",
+"ml.topic16.title": "LSTM — Uzun Kısa Süreli Bellek",
 "ml.topic16.body": (
-    "LSTM (Hochreiter ve Schmidhuber, 1997), ayri bir Hucre Durumu C_t tanimlayarak kaybolan "
-    "gradyan sorununu cozer — bu, bilgiyi yalnizca kucuk carpimsal etkilesimlerle bircok adim "
-    "boyunca tasiyan bir 'tasiyici bant'tir. Ogrenilmis uc kapi hucre durumuna neyin girecegini, "
-    "neyin cikacagini ve neyin kalacagini denetler. Unutma kapisi neyin silinecegine, girdi "
-    "kapisi hangi yeni bilginin saklanacagina, cikti kapisi ise gizli durum olarak neyin "
-    "gosterilecegine karar verir."
+    "LSTM (Hochreiter ve Schmidhuber, 1997), ayrı bir Hücre Durumu C_t "
+    "tanımlayarak kaybolan gradyan sorununu çözer — bu, bilgiyi yalnızca "
+    "küçük çarpımsal etkileşimlerle birçok adım boyunca taşıyan bir "
+    "'taşıyıcı bant'tir. Öğrenilmiş üç kapı hücre durumuna neyin gireceğini, "
+    "neyin çıkacağını ve neyin kalacağını denetler. Unutma kapısı neyin "
+    "silineceğine, girdi kapısı hangi yeni bilginin saklanacağına, çıktı "
+    "kapısı ise gizli durum olarak neyin gösterileceğine karar verir."
 ),
 "ml.topic16.tip": (
     "LSTM ile GRU:\n"
-    "  LSTM: 4 kapi, 4*(h^2+ih) parametre — daha anlatimli\n"
-    "  GRU:  2 kapi, 3*(h^2+ih) parametre — %25 daha az, daha hizli\n"
-    "  Pratikte: GRU ile baslayin, kalite onemliyse LSTM'e gecin\n\n"
+    "  LSTM: 4 kapı, 4*(h^2+ih) parametre — daha anlatımlı\n"
+    "  GRU:  2 kapı, 3*(h^2+ih) parametre — %25 daha az, daha hızlı\n"
+    "  Pratikte: GRU ile başlayın, kalite önemliyse LSTM'e geçin\n"
+    "\n"
     "Temel hiperparametreler:\n"
     "  hidden_size:     tipik 64–512\n"
-    "  num_layers:      1–3 (ust uste LSTM)\n"
-    "  bidirectional:   True parametreyi ikiye katlar, iki yonu de okur\n"
-    "  dropout:         katmanlar arasinda 0.2–0.5 (sonuncuda degil)\n\n"
-    "Gradyan kirpma — patlayan gradyanlari onler:\n"
+    "  num_layers:      1–3 (üst üste LSTM)\n"
+    "  bidirectional:   True parametreyi ikiye katlar, iki yönü de okur\n"
+    "  dropout:         katmanlar arasında 0.2–0.5 (sonuncuda değil)\n"
+    "\n"
+    "Gradyan kırpma — patlayan gradyanları önler:\n"
     "  torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)"
 ),
 
-"ml.topic17.title": "GRU — Kapili Yinelemeli Birim",
+"ml.topic17.title": "GRU — Kapılı Yinelemeli Birim",
 "ml.topic17.body": (
-    "GRU (Cho ve ark., 2014), hucre durumu ile gizli durumu tek bir h_t icinde birlestirerek ve "
-    "kapi sayisini ikiye indirerek LSTM'i sadelestirir: Sifirlama Kapisi (aday hesaplanirken "
-    "gecmisin ne kadarinin unutulacagi) ve Guncelleme Kapisi (eski gizli durum ile yeni aday "
-    "arasindaki aradeger). GRU, LSTM'den yaklasik %25 daha az parametreye sahiptir ve cogu zaman "
-    "ayni basarimi gosterir."
+    "GRU (Cho ve ark., 2014), hücre durumu ile gizli durumu tek bir h_t "
+    "içinde birleştirerek ve kapı sayısını ikiye indirerek LSTM'i "
+    "sadeleştirir: Sıfırlama Kapısı (aday hesaplanırken geçmişin ne "
+    "kadarının unutulacağı) ve Güncelleme Kapısı (eski gizli durum ile yeni "
+    "aday arasındaki aradeğer). GRU, LSTM'den yaklaşık %25 daha az "
+    "parametreye sahiptir ve çoğu zaman aynı başarımı gösterir."
 ),
 
-"ml.topic18.title": "Transformer — Dikkat Her Seydir",
+"ml.topic18.title": "Transformer — Dikkat Her Şeydir",
 "ml.topic18.body": (
-    "Transformer (Vaswani ve ark., 2017) yinelemeyi butunuyle birakti. Oz-dikkat, her simgenin "
-    "diger tum simgelere paralel olarak bakmasini saglar ve hem yerel hem kuresel bagimliliklari "
-    "tek bir islemde yakalar. Cok basli dikkat, her biri farkli iliski turlerini ogrenen H adet "
-    "dikkat fonksiyonunu ayni anda calistirir. Sirali bir yapi kalmadigi icin konum kodlamasi "
-    "sira bilgisini enjekte eder. Transformer; BERT, GPT, T5, LLaMA ve tum modern buyuk dil "
-    "modellerinin temeli oldu."
+    "Transformer (Vaswani ve ark., 2017) yinelemeyi bütünüyle bıraktı. "
+    "Öz-dikkat, her simgenin diğer tüm simgelere paralel olarak bakmasını "
+    "sağlar ve hem yerel hem küresel bağımlılıkları tek bir işlemde yakalar. "
+    "Çok başlı dikkat, her biri farklı ilişki türlerini öğrenen H adet "
+    "dikkat fonksiyonunu aynı anda çalıştırır. Sıralı bir yapı kalmadığı "
+    "için konum kodlaması sıra bilgisini enjekte eder. Transformer; BERT, "
+    "GPT, T5, LLaMA ve tüm modern büyük dil modellerinin temeli oldu."
 ),
 
-"ml.topic19.title": "BERT — Cift Yonlu Kodlayici Temsilleri",
+"ml.topic19.title": "BERT — Çift Yönlü Kodlayıcı Temsilleri",
 "ml.topic19.body": (
-    "BERT (Devlin ve ark., 2018) yalnizca Transformer Kodlayici yigitini kullanir ve cift yonlu "
-    "on egitilir — her simge hem solundan HEM de sagindan baglam gorur. On egitim gorevleri: "
-    "Maskeli Dil Modellemesi (rastgele maskelenen simgelerin %15'ini tahmin etme) ve Sonraki "
-    "Cumle Tahmini. Ince ayarda [CLS] simgesinin gomulmesi uzerine goreve ozgu bir bas eklenir. "
-    "BERT, yayimlandiginda 11 dogal dil isleme olcutunde ayni anda en iyi sonucu verdi."
+    "BERT (Devlin ve ark., 2018) yalnızca Transformer Kodlayıcı yığıtını "
+    "kullanır ve çift yönlü ön eğitilir — her simge hem solundan HEM de "
+    "sağından bağlam görür. Ön eğitim görevleri: Maskeli Dil Modellemesi "
+    "(rastgele maskelenen simgelerin %15'ini tahmin etme) ve Sonraki Cümle "
+    "Tahmini. İnce ayarda [CLS] simgesinin gömülmesi üzerine göreve özgü bir "
+    "baş eklenir. BERT, yayımlandığında 11 doğal dil işleme ölçütünde aynı "
+    "anda en iyi sonucu verdi."
 ),
 
-"ml.topic20.title": "GPT — Uretici On Egitimli Transformer",
+"ml.topic20.title": "GPT — Üretici Ön Eğitimli Transformer",
 "ml.topic20.body": (
-    "GPT yalnizca Transformer Kod Cozucu yigitini kullanir (maskeli/nedensel oz-dikkat). On "
-    "egitim amaci: onceki tum simgeler verildiginde bir sonraki simgeyi tahmin etmek. Buna "
-    "nedensel ya da ozbaglanimli dil modellemesi denir. GPT-3'un gosterdigi temel bulgu: yeterli "
-    "parametre ve veriyle baglam ici ogrenme ortaya cikar — model, agirliklari hic guncellenmeden, "
-    "yalnizca istemdeki birkac ornekten yeni gorevleri yerine getirebilir (sifir atisli / az "
-    "atisli)."
+    "GPT yalnızca Transformer Kod Çözücü yığıtını kullanır (maskeli/nedensel "
+    "öz-dikkat). Ön eğitim amacı: önceki tüm simgeler verildiğinde bir "
+    "sonraki simgeyi tahmin etmek. Buna nedensel ya da özbağlanımlı dil "
+    "modellemesi denir. GPT-3'un gösterdiği temel bulgu: yeterli parametre "
+    "ve veriyle bağlam içi öğrenme ortaya çıkar — model, ağırlıkları hiç "
+    "güncellenmeden, yalnızca istemdeki birkaç örnekten yeni görevleri "
+    "yerine getirebilir (sıfır atışlı / az atışlı)."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # datascience
 # ══════════════════════════════════════════════════════════════════════════
 "datascience.title": "Veri Bilimi",
-"datascience.desc": "Pandas, grafikler, Jupyter — veriyi etkilesimli kesfedin",
+"datascience.desc": "Pandas, grafikler, Jupyter — veriyi etkileşimli keşfedin",
 
-"datascience.topic0.title": "Pandas — Python icin DataFrame",
+"datascience.topic0.title": "Pandas — Python için DataFrame",
 "datascience.topic0.body": (
-    "Python'un Excel'i. Tablo verilerini anlatimli ve zincirlenebilir bir arayuzle yukleyin, "
-    "temizleyin, donusturun ve cozumleyin."
+    "Python'un Excel'i. Tablo verilerini anlatımlı ve zincirlenebilir bir "
+    "arayüzle yükleyin, temizleyin, dönüştürün ve çözümleyin."
 ),
 
-"datascience.topic1.title": "Matplotlib + Seaborn — Gorsellestirme",
+"datascience.topic1.title": "Matplotlib + Seaborn — Görselleştirme",
 "datascience.topic1.body": (
-    "Tam denetim icin Matplotlib, guzel istatistiksel grafikler icin Seaborn. Ikisi birlikte "
-    "grafik ihtiyacinin %99'unu karsilar."
+    "Tam denetim için Matplotlib, güzel istatistiksel grafikler için "
+    "Seaborn. İkisi birlikte grafik ihtiyacının %99'unu karşılar."
 ),
 
-"datascience.topic2.title": "Plotly — Etkilesimli Grafikler",
+"datascience.topic2.title": "Plotly — Etkileşimli Grafikler",
 "datascience.topic2.body": (
-    "Jupyter'de, web uygulamalarinda ve duragan HTML'de calisan guzel etkilesimli grafikler. "
-    "Kaydirma, yakinlastirma, imlec balonlari — hepsi hazir gelir."
+    "Jupyter'de, web uygulamalarında ve durağan HTML'de çalışan güzel "
+    "etkileşimli grafikler. Kaydırma, yakınlaştırma, imleç balonları — hepsi "
+    "hazır gelir."
 ),
 
 "datascience.topic3.title": "Jupyter Not Defterleri",
 "datascience.topic3.body": (
-    "Veri kesfi ve ogretim icin fiili standart. Kodu, markdown'i, denklemleri (LaTeX) ve zengin "
-    "ciktilari tek bir belgede harmanlayin.\n\n"
-    "JupyterLab modern IDE'dir; klasik Notebook hala hos ve hafiftir."
+    "Veri keşfi ve öğretim için fiili standart. Kodu, markdown'ı, "
+    "denklemleri (LaTeX) ve zengin çıktıları tek bir belgede harmanlayın.\n"
+    "\n"
+    "JupyterLab modern IDE'dir; klasik Notebook hala hoş ve hafiftir."
 ),
 
-"datascience.topic4.title": "Polars — Cok Hizli DataFrame",
+"datascience.topic4.title": "Polars — Çok Hızlı DataFrame",
 "datascience.topic4.body": (
-    "Rust ile yazilmis DataFrame kutuphanesi. Cogu zaman Pandas'tan 5–30 kat hizlidir ve daha "
-    "temiz, ifade tabanli bir arayuzu vardir. Bellekten buyuk veriler icin cok elverislidir."
+    "Rust ile yazılmış DataFrame kütüphanesi. Çoğu zaman Pandas'tan 5–30 kat "
+    "hızlıdır ve daha temiz, ifade tabanlı bir arayüzü vardır. Bellekten "
+    "büyük veriler için çok elverişlidir."
 ),
 
-"datascience.topic5.title": "Kesifsel Veri Analizi (EDA)",
+"datascience.topic5.title": "Keşifsel Veri Analizi (EDA)",
 "datascience.topic5.body": (
-    "EDA her veri projesinin ilk adimidir: modellemeden once veriyi anlayin. Dagilimlara bakin, "
-    "eksik degerleri bulun, aykiri degerleri saptayin ve korelasyonlari kesfedin. pandas-profiling "
-    "ya da sweetviz tam EDA raporlarini kendiliginden uretir."
+    "EDA her veri projesinin ilk adımıdır: modellemeden önce veriyi anlayın. "
+    "Dağılımlara bakın, eksik değerleri bulun, aykırı değerleri saptayın ve "
+    "korelasyonları keşfedin. pandas-profiling ya da sweetviz tam EDA "
+    "raporlarını kendiliğinden üretir."
 ),
 
-"datascience.topic6.title": "Oznitelik Muhendisligi",
+"datascience.topic6.title": "Öznitelik Mühendisliği",
 "datascience.topic6.body": (
-    "Oznitelik muhendisligi, ham veriyi makine ogrenmesi modellerinin daha iyi anladigi girdilere "
-    "donusturur. Cogu zaman algoritma secmekten daha etkilidir. Kategorik degiskenleri kodlamayi, "
-    "sayisallari olceklemeyi, etkilesim oznitelikleri olusturmayi ve tarihleri islemeyi kapsar."
+    "Öznitelik mühendisliği, ham veriyi makine öğrenmesi modellerinin daha "
+    "iyi anladığı girdilere dönüştürür. Çoğu zaman algoritma seçmekten daha "
+    "etkilidir. Kategorik değişkenleri kodlamayı, sayısalları ölçeklemeyi, "
+    "etkileşim öznitelikleri oluşturmayı ve tarihleri işlemeyi kapsar."
 ),
 
-"datascience.topic7.title": "Pandas GroupBy ve Toplulastirma",
+"datascience.topic7.title": "Pandas GroupBy ve Toplulaştırma",
 "datascience.topic7.body": (
-    "GroupBy veriyi gruplara boler, bir fonksiyon uygular ve sonuclari birlestirir. SQL'deki "
-    "GROUP BY'in pandas karsiligidir. Bunu iyi ogrenirseniz is sorularinin cogunu bir iki satirda "
-    "yanitlarsiniz."
+    "GroupBy veriyi gruplara böler, bir fonksiyon uygular ve sonuçları "
+    "birleştirir. SQL'deki GROUP BY'in pandas karşılığıdır. Bunu iyi "
+    "öğrenirseniz iş sorularının çoğunu bir iki satırda yanıtlarsınız."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # astronomy
 # ══════════════════════════════════════════════════════════════════════════
 "astronomy.title": "Astronomi",
-"astronomy.desc": "astropy, skyfield, yildiz fizigi",
+"astronomy.desc": "astropy, skyfield, yıldız fiziği",
 
 "astronomy.topic0.title": "astropy — Birimler, Koordinatlar, Zaman",
 "astronomy.topic0.body": (
-    "Astronominin standart kutuphanesi. Birimleri (km, parsek, Jy) isleyin, koordinat cerceveleri "
-    "arasinda donusum yapin (ICRS, Galaktik) ve astronomik zaman olcekleriyle calisin."
+    "Astronominin standart kütüphanesi. Birimleri (km, parsek, Jy) işleyin, "
+    "koordinat çerçeveleri arasında dönüşüm yapın (ICRS, Galaktık) ve "
+    "astronomik zaman ölçekleriyle çalışın."
 ),
 
-"astronomy.topic1.title": "Skyfield — Gezegen Konumlari",
+"astronomy.topic1.title": "Skyfield — Gezegen Konumları",
 "astronomy.topic1.body": (
-    "Gezegenlerin, uydularin, yildizlarin ve yapay uydularin duyarli konumlari. Yay saniyesinin "
-    "altinda dogruluk icin JPL efemeridlerini kullanir."
+    "Gezegenlerin, uyduların, yıldızların ve yapay uyduların duyarlı "
+    "konumları. Yay saniyesinin altında doğruluk için JPL efemeridlerini "
+    "kullanır."
 ),
 
-"astronomy.topic2.title": "Yildiz Evrimi — Anakol",
+"astronomy.topic2.title": "Yıldız Evrimi — Anakol",
 "astronomy.topic2.body": (
-    "Basit kutle-isinim gucu ve kutle-yaricap bagintilari. Gercek yildiz evrimi icin MESA "
-    "(Modules for Experiments in Stellar Astrophysics) kullanilir."
+    "Basit kütle-ışınım gücü ve kütle-yarıçap bağıntıları. Gerçek yıldız "
+    "evrimi için MESA (Modules for Experiments in Stellar Astrophysics) "
+    "kullanılır."
 ),
 
-"astronomy.topic3.title": "FITS Dosyalari — Astronomik Veri Bicimi",
+"astronomy.topic3.title": "FITS Dosyaları — Astronomik Veri Biçimi",
 "astronomy.topic3.body": (
-    "FITS (Flexible Image Transport System), astronomik verilerin standart dosya bicimidir. "
-    "astropy.io.fits, dunyanin dort bir yanindaki teleskoplardan gelen goruntuleri, tayflari ve "
-    "tablolari okur."
+    "FITS (Flexible Image Transport System), astronomik verilerin standart "
+    "dosya biçimidir. astropy.io.fits, dünyanın dört bir yanındaki "
+    "teleskoplardan gelen görüntüleri, tayfları ve tabloları okur."
 ),
 
-"astronomy.topic4.title": "Tayf Olcum — Yildiz Tayflarini Cozumleme",
+"astronomy.topic4.title": "Tayf Ölçüm — Yıldız Tayflarını Çözümleme",
 "astronomy.topic4.body": (
-    "Tayfolcerler yildiz isigini dalga boylarina ayirir. Sogurma/salma cizgilerini cozumleyerek "
-    "sicakligi, kimyasal bilesimi ve dikine hizi belirleriz."
+    "Tayfölçerler yıldız ışığını dalga boylarına ayırır. Soğurma/salma "
+    "çizgilerini çözümleyerek sıcaklığı, kimyasal bileşimi ve dikine hızı "
+    "belirleriz."
 ),
 
-"astronomy.topic5.title": "N Cisim Kutlecekim Benzetimi",
+"astronomy.topic5.title": "N Cisim Kütleçekim Benzetimi",
 "astronomy.topic5.body": (
-    "N cisim arasindaki kutlecekim etkilesimlerini benzetin — gezegenler, yildizlar ya da karanlik "
-    "madde parcaciklari. Enerjinin korunmasi icin Leapfrog integrasyonu kullanilir."
+    "N cisim arasındaki kütleçekim etkileşimlerini benzetin — gezegenler, "
+    "yıldızlar ya da karanlık madde parçacıkları. Enerjinin korunması için "
+    "Leapfrog integrasyonu kullanılır."
 ),
 
-"astronomy.topic6.title": "Radyo Astronomi — Sinyal Isleme",
+"astronomy.topic6.title": "Radyo Astronomi — Sinyal İşleme",
 "astronomy.topic6.body": (
-    "Radyo teleskoplar cok zayif sinyalleri algilar ve yogun sayisal sinyal isleme gerektirir. "
-    "FFT tabanli tayf cozumlemesi, pulsar sinyallerinin katlanmasi ve radyo frekansi girisiminin "
-    "(RFI) temizlenmesi."
+    "Radyo teleskoplar çok zayıf sinyalleri algılar ve yoğun sayısal sinyal "
+    "işleme gerektirir. FFT tabanlı tayf çözümlemesi, pulsar sinyallerinin "
+    "katlanması ve radyo frekansı girişiminin (RFI) temizlenmesi."
 ),
 
-"astronomy.topic7.title": "Otegezegen Gecisi Tespiti",
+"astronomy.topic7.title": "Ötegezegen Geçişi Tespiti",
 "astronomy.topic7.body": (
-    "Bir gezegen yildizinin onunden gectiginde parlaklik hafifce duser. Bu gecis fotometrisi "
-    "yontemiyle binlerce otegezegen kesfedildi. lightkurve ile gecisleri benzetin ve saptayin."
+    "Bir gezegen yıldızının önünden geçtiğinde parlaklık hafifçe düşer. Bu "
+    "geçiş fotometrisi yöntemiyle binlerce ötegezegen keşfedildi. lightkurve "
+    "ile geçişleri benzetin ve saptayın."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # gamedev
 # ══════════════════════════════════════════════════════════════════════════
-"gamedev.title": "Oyun Gelistirme",
+"gamedev.title": "Oyun Geliştirme",
 "gamedev.desc": "Pygame, Pyglet ve 2B/3B oyun temelleri",
 
-"gamedev.topic0.title": "Pygame — Ilk Oyununuz",
+"gamedev.topic0.title": "Pygame — İlk Oyununuz",
 "gamedev.topic0.body": (
-    "30 satirda ziplayan bir top. Pygame, Python'da 2B oyun yapmaya baslamanin en kolay yoludur — "
-    "oyun donguleri, olaylar ve goruntuleme ogrenmek icin idealdir."
+    "30 satırda zıplayan bir top. Pygame, Python'da 2B oyun yapmaya "
+    "başlamanın en kolay yoludur — oyun döngüleri, olaylar ve görüntüleme "
+    "öğrenmek için idealdir."
 ),
 
-"gamedev.topic1.title": "Pyglet — Modern OpenGL Oyunlari",
+"gamedev.topic1.title": "Pyglet — Modern OpenGL Oyunları",
 "gamedev.topic1.body": (
-    "Pyglet, donanim hizlandirmasi icin yerel OpenGL kullanir. Pygame'den daha temiz bir arayuzu "
-    "vardir, buyuk oyunlar icin daha uygundur, 3B goruntuleme ve golgelendiricileri destekler."
+    "Pyglet, donanım hızlandırması için yerel OpenGL kullanır. Pygame'den "
+    "daha temiz bir arayüzü vardır, büyük oyunlar için daha uygundur, 3B "
+    "görüntüleme ve gölgelendiricileri destekler."
 ),
 
-"gamedev.topic2.title": "Arcade — Dost Canlisi Oyun Cercevesi",
+"gamedev.topic2.title": "Arcade — Dost Canlısı Oyun Çerçevesi",
 "gamedev.topic2.body": (
-    "Pyglet uzerine kurulu Arcade'in arayuzu Pygame'den daha yalin ve daha Python'cadir. Fizik, "
-    "grafik ogesi sistemleri ve dosemeli harita yukleyicileriyle birlikte gelir."
+    "Pyglet üzerine kurulu Arcade'in arayüzü Pygame'den daha yalın ve daha "
+    "Python'çadır. Fizik, grafik öğesi sistemleri ve döşemeli harita "
+    "yükleyicileriyle birlikte gelir."
 ),
 
-"gamedev.topic3.title": "Carpisma Algilama ve Fizik",
+"gamedev.topic3.title": "Çarpışma Algılama ve Fizik",
 "gamedev.topic3.body": (
-    "Carpisma algilama her oyunun bel kemigidir. Pygame dikdortgen tabanli AABB carpismasi sunar. "
-    "Daha gercekci fizik icin pymunk kullanin (2B Chipmunk baglayicisi)."
+    "Çarpışma algılama her oyunun bel kemiğidir. Pygame dikdörtgen tabanlı "
+    "AABB çarpışması sunar. Daha gerçekçi fizik için pymunk kullanın (2B "
+    "Chipmunk bağlayıcısı)."
 ),
 
-"gamedev.topic4.title": "Grafik Sayfalari ve Canlandirma",
+"gamedev.topic4.title": "Grafik Sayfaları ve Canlandırma",
 "gamedev.topic4.body": (
-    "Grafik sayfalari (sprite sheet) bircok canlandirma karesini tek bir goruntude toplar. Bir kez "
-    "yukleyin, her karede farkli bolgeyi cizdirin — ayri dosyalar yuklemekten hizlidir."
+    "Grafik sayfaları (sprite sheet) birçok canlandırma karesini tek bir "
+    "görüntüde toplar. Bir kez yükleyin, her karede farklı bölgeyi çizdirin "
+    "— ayrı dosyalar yüklemekten hızlıdır."
 ),
 
-"gamedev.topic5.title": "Dosemeli Harita ve Tiled Tumlestirmesi",
+"gamedev.topic5.title": "Döşemeli Harita ve Tiled Tümleştirmesi",
 "gamedev.topic5.body": (
-    "Dosemeli haritalar dunyalari yeniden kullanilabilir dosemelerden kurar. Bolumleri Tiled "
-    "duzenleyicisinde (ucretsiz) tasarlayin, TMX olarak disa aktarin ve pytiled-parser ya da "
-    "arcade'in yerlesik yukleyicisiyle yukleyin."
+    "Döşemeli haritalar dünyaları yeniden kullanılabilir döşemelerden kurar. "
+    "Bölümleri Tiled düzenleyicisinde (ücretsiz) tasarlayın, TMX olarak dışa "
+    "aktarın ve pytiled-parser ya da arcade'in yerleşik yükleyicisiyle "
+    "yükleyin."
 ),
 
-"gamedev.topic6.title": "Pygame ile Ses ve Muzik",
+"gamedev.topic6.title": "Pygame ile Ses ve Müzik",
 "gamedev.topic6.body": (
-    "pygame.mixer ses efektlerini ve arka plan muzigini yonetir. Ses efektleri icin OGG/WAV, muzik "
-    "icin MP3/OGG dosyalari yukleyin. Ses duzeyini, kanallari ve dongu sayisini denetleyin."
+    "pygame.mixer ses efektlerini ve arka plan müziğini yönetir. Ses "
+    "efektleri için OGG/WAV, müzik için MP3/OGG dosyaları yükleyin. Ses "
+    "düzeyini, kanalları ve döngü sayısını denetleyin."
 ),
 
 "gamedev.topic7.title": "Oyun Durum Makinesi",
 "gamedev.topic7.body": (
-    "Durum makinesi (FSM) Menu, Oynaniyor, Duraklatildi ve Oyun Bitti durumlarini temiz bicimde "
-    "ayirir. Her durum kendi olaylarini, guncellemelerini ve goruntulemesini yonetir — ic ice "
-    "gecmis if/else zincirleri olmaz."
+    "Durum makinesi (FSM) Menü, Oynanıyor, Duraklatıldı ve Oyun Bitti "
+    "durumlarını temiz biçimde ayırır. Her durum kendi olaylarını, "
+    "güncellemelerini ve görüntülemesini yönetir — iç içe geçmiş if/else "
+    "zincirleri olmaz."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # gui
 # ══════════════════════════════════════════════════════════════════════════
-"gui.title": "Arayuz / Masaustu Uygulamalari",
-"gui.desc": "PySide6, Tkinter, Textual — yerel uygulamalar gelistirin",
+"gui.title": "Arayüz / Masaüstü Uygulamaları",
+"gui.desc": "PySide6, Tkinter, Textual — yerel uygulamalar geliştirin",
 
-"gui.topic0.title": "PySide6 — Profesyonel Qt Arayuzleri",
+"gui.topic0.title": "PySide6 — Profesyonel Qt Arayüzleri",
 "gui.topic0.body": (
-    "VenvStudio'nun da kullandigi cerceve! Endustriyel saglamlikta bilesenler, Linux/macOS/"
-    "Windows uzerinde yerel gorunum ve kapsamli bir olay sistemi."
+    "VenvStudio'nun da kullandığı çerçeve! Endüstriyel sağlamlıkta "
+    "bileşenler, Linux/macOS/Windows üzerinde yerel görünüm ve kapsamlı bir "
+    "olay sistemi."
 ),
 
-"gui.topic1.title": "Tkinter — Yerlesik ve Basit",
+"gui.topic1.title": "Tkinter — Yerleşik ve Basit",
 "gui.topic1.body": (
-    "Her Python kurulumuyla gelir. Varsayilan gorunumu cirkindir ama hizli araclar ve tek dosyalik "
-    "betikler icin esi yoktur. Modern bir gorunum icin ttk ile birlikte kullanin."
+    "Her Python kurulumuyla gelir. Varsayılan görünümü çirkindir ama hızlı "
+    "araçlar ve tek dosyalık betikler için eşi yoktur. Modern bir görünüm "
+    "için ttk ile birlikte kullanın."
 ),
 
-"gui.topic2.title": "Textual — Uygulama Gibi Gorunen Terminal Arayuzleri",
+"gui.topic2.title": "Textual — Uygulama Gibi Görünen Terminal Arayüzleri",
 "gui.topic2.body": (
-    "CSS benzeri bicimlendirmeyle zengin terminal uygulamalari gelistirin. Tepkisel, eszamansiz "
-    "ve capraz platform. Terminaliniz sonunda guzel gorunuyor."
+    "CSS benzeri biçimlendirmeyle zengin terminal uygulamaları geliştirin. "
+    "Tepkisel, eşzamansız ve çapraz platform. Terminaliniz sonunda güzel "
+    "görünüyor."
 ),
 
-"gui.topic3.title": "Yerlesimler ve Uyarlanir Arayuz",
+"gui.topic3.title": "Yerleşimler ve Uyarlanır Arayüz",
 "gui.topic3.body": (
-    "PySide6 yerlesimleri pencere buyudukce bilesenleri kendiliginden yeniden boyutlandirir. "
-    "QHBoxLayout, QVBoxLayout, QGridLayout ve QFormLayout dort temel tastir. Karmasik arayuzleri "
-    "bunlari birlestirerek kurun."
+    "PySide6 yerleşimleri pencere büyüdükçe bileşenleri kendiliğinden "
+    "yeniden boyutlandırır. QHBoxLayout, QVBoxLayout, QGridLayout ve "
+    "QFormLayout dört temel taştır. Karmaşık arayüzleri bunları "
+    "birleştirerek kurun."
 ),
 
 "gui.topic4.title": "Sinyaller ve Yuvalar — Olay Sistemi",
 "gui.topic4.body": (
-    "Qt'nin sinyal/yuva duzenegi olaylari isleyicilere siki baglanti olmadan baglar. Yerlesik "
-    "sinyalleri (clicked, textChanged) kullanin ya da Signal() ile kendi sinyalinizi tanimlayin."
+    "Qt'nin sinyal/yuva düzeneği olayları işleyicilere sıkı bağlantı olmadan "
+    "bağlar. Yerleşik sinyalleri (clicked, textchanged) kullanın ya da "
+    "Signal() ile kendi sinyalinizi tanımlayın."
 ),
 
-"gui.topic5.title": "Is Parcaciklari — Arayuzu Tepkili Tutun",
+"gui.topic5.title": "İş Parçacıkları — Arayüzü Tepkili Tutun",
 "gui.topic5.body": (
-    "Uzun suren isleri asla ana is parcaciginda calistirmayin — arayuz donar. QThread ya da "
-    "concurrent.futures kullanin. Sonuclari sinyallerle geri iletin."
+    "Uzun süren işleri asla ana iş parçacığında çalıştırmayın — arayüz "
+    "donar. QThread ya da concurrent.futures kullanın. Sonuçları sinyallerle "
+    "geri iletin."
 ),
 
 "gui.topic6.title": "Sistem Tepsisi ve Bildirimler",
 "gui.topic6.body": (
-    "QSystemTrayIcon uygulamanizin sistem tepsisinde yasamasini saglar. Bildirim gosterin, baglam "
-    "menusu sunun ve tepsi simgesine tiklandiginda ana pencereyi gizleyip gosterin."
+    "QSystemTrayIcon uygulamanızın sistem tepsisinde yaşamasını sağlar. "
+    "Bildirim gösterin, bağlam menüsü şunun ve tepsi simgesine tıklandığında "
+    "ana pencereyi gizleyip gösterin."
 ),
 
-"gui.topic7.title": "Tkinter — Yerlesik Arayuz",
+"gui.topic7.title": "Tkinter — Yerleşik Arayüz",
 "gui.topic7.body": (
-    "Tkinter Python ile birlikte gelir — kurulum gerekmez. Basit araclar ve betikler icin cok "
-    "uygundur. Modern bir gorunum icin ttk temali bilesenleri destekler."
+    "Tkinter Python ile birlikte gelir — kurulum gerekmez. Basit araçlar ve "
+    "betikler için çok uygundur. Modern bir görünüm için ttk temalı "
+    "bileşenleri destekler."
 ),
 
-"gui.topic8.title": "Dosya Iletisim Kutulari ve Ayarlarin Saklanmasi",
+"gui.topic8.title": "Dosya İletişim Kutuları ve Ayarların Saklanması",
 "gui.topic8.body": (
-    "QFileDialog yerel dosya secicilerini acar. QSettings kullanici tercihlerini isletim sisteminin "
-    "kendi konumunda saklar (Windows'ta Kayit Defteri, Linux'ta ~/.config, macOS'ta plist)."
+    "QFileDialog yerel dosya seçicilerini açar. QSettings kullanıcı "
+    "tercihlerini işletim sisteminin kendi konumunda saklar (Windows'ta "
+    "Kayıt Defteri, Linux'ta ~/.config, macOS'ta plist)."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # web
 # ══════════════════════════════════════════════════════════════════════════
-"web.title": "Web Gelistirme",
-"web.desc": "FastAPI, Flask, Django — web API'leri ve uygulamalari gelistirin",
+"web.title": "Web Geliştirme",
+"web.desc": (
+    "FastAPI, Flask, Django — web API'leri ve uygulamaları geliştirin"
+),
 
-"web.topic0.title": "FastAPI — Modern Eszamansiz API'ler",
+"web.topic0.title": "FastAPI — Modern Eşzamansız API'ler",
 "web.topic0.body": (
-    "Kendiliginden OpenAPI belgeleri, tur ipucu dogrulamasi, kutudan cikar cikmaz async/await. "
-    "2026'da yeni Python web API'leri icin ilk secenek."
+    "Kendiliğinden OpenAPI belgeleri, tür ipucu doğrulaması, kutudan çıkar "
+    "çıkmaz async/await. 2026'da yeni Python web API'leri için ilk seçenek."
 ),
 
-"web.topic1.title": "Flask — Yalin ve Klasik",
+"web.topic1.title": "Flask — Yalın ve Klasik",
 "web.topic1.body": (
-    "Klasik mikro cerceve. Kucuk bir cekirdek, devasa bir ekosistem. Yiginiz uzerinde tam denetim "
-    "istediginizde bicilmis kaftandir."
+    "Klasik mikro çerçeve. Küçük bir çekirdek, devasa bir ekosistem. Yığınız "
+    "üzerinde tam denetim istediğinizde biçilmiş kaftandır."
 ),
 
-"web.topic2.title": "Streamlit — Dakikalar Icinde Veri Uygulamalari",
+"web.topic2.title": "Streamlit — Dakikalar İçinde Veri Uygulamaları",
 "web.topic2.body": (
-    "Bir Python betigini HTML ya da JS yazmadan web uygulamasina cevirin. Makine ogrenmesi "
-    "tanitimlari, gosterge panolari ve sirket ici araclar icin mukemmeldir."
+    "Bir Python betiğini HTML ya da JS yazmadan web uygulamasına çevirin. "
+    "Makine öğrenmesi tanıtımları, gösterge panoları ve şirket içi araçlar "
+    "için mükemmeldir."
 ),
 
-"web.topic3.title": "httpx — Modern HTTP Istemcisi",
+"web.topic3.title": "httpx — Modern HTTP İstemcisi",
 "web.topic3.body": (
-    "requests'in halefi. Ayni dost canlisi arayuz, ustune eszamansiz destek ve HTTP/2. Betikler, "
-    "kaziyicilar ve API istemcileri icin kullanin."
+    "requests'in halefi. Aynı dost canlısı arayüz, üstüne eşzamansız destek "
+    "ve HTTP/2. Betikler, kazıyıcılar ve API istemcileri için kullanın."
 ),
 
-"web.topic4.title": "Django — Tam Yigin Web Cercevesi",
+"web.topic4.title": "Django — Tam Yığın Web Çerçevesi",
 "web.topic4.body": (
-    "Django, Python'un her sey dahil web cercevesidir. ORM, yonetim paneli, kimlik dogrulama, "
-    "formlar ve sablon motoru hazir gelir. Icerik siteleri, gosterge panolari ve veritabani "
-    "destekli bir web uygulamasina hizlica ihtiyac duyan her proje icin mukemmeldir."
+    "Django, Python'un her şey dahil web çerçevesidir. ORM, yönetim paneli, "
+    "kimlik doğrulama, formlar ve şablon motoru hazır gelir. İçerik "
+    "siteleri, gösterge panoları ve veritabanı destekli bir web uygulamasına "
+    "hızlıca ihtiyaç duyan her proje için mükemmeldir."
 ),
 "web.topic4.tip": (
-    "Django proje yapisi:\n"
+    "Django proje yapısı:\n"
     "  myproject/\n"
     "    manage.py\n"
     "    myproject/settings.py\n"
-    "    myapp/models.py     <- veritabani tablolari\n"
-    "    myapp/views.py      <- istek isleyiciler\n"
-    "    myapp/urls.py       <- URL yonlendirme\n"
-    "    myapp/templates/    <- HTML sablonlari\n\n"
+    "    myapp/models.py     <- veritabanı tabloları\n"
+    "    myapp/views.py      <- istek işleyiciler\n"
+    "    myapp/urls.py       <- URL yönlendirme\n"
+    "    myapp/templates/    <- HTML şablonları\n"
+    "\n"
     "Temel komutlar:\n"
     "  django-admin startproject mysite\n"
     "  python manage.py startapp blog\n"
@@ -1095,50 +1220,54 @@ LEARN_TEXT = {
     "  python manage.py runserver"
 ),
 
-"web.topic5.title": "WebSocket ve Gercek Zamanli Uygulamalar",
+"web.topic5.title": "WebSocket ve Gerçek Zamanlı Uygulamalar",
 "web.topic5.body": (
-    "WebSocket, tarayici ile sunucu arasinda kalici ve cift yonlu bir baglanti saglar. Canli "
-    "gosterge panolari, sohbet uygulamalari, ortak calisma araclari ve akan makine ogrenmesi "
-    "sonuclari icin kullanin. FastAPI WebSocket'i dogrudan destekler. Olceklendirme icin "
-    "websockets ya da socket.io kullanin."
+    "WebSocket, tarayıcı ile sunucu arasında kalıcı ve çift yönlü bir "
+    "bağlantı sağlar. Canlı gösterge panoları, sohbet uygulamaları, ortak "
+    "çalışma araçları ve akan makine öğrenmesi sonuçları için kullanın. "
+    "FastAPI WebSocket'i doğrudan destekler. Ölçeklendirme için websockets "
+    "ya da socket.io kullanın."
 ),
 
-"web.topic6.title": "REST API Tasariminda Iyi Uygulamalar",
+"web.topic6.title": "REST API Tasarımında İyi Uygulamalar",
 "web.topic6.body": (
-    "Iyi tasarlanmis bir REST API, HTTP yontemlerini dogru kullanir, tutarli JSON dondurur ve "
-    "dogru durum kodlariyla hata mesajlari icerir. Bu kaliplar API'nizi ongorulebilir ve kullanimi "
-    "kolay kilar."
+    "İyi tasarlanmış bir REST API, HTTP yöntemlerini doğru kullanır, tutarlı "
+    "JSON döndürür ve doğru durum kodlarıyla hata mesajları içerir. Bu "
+    "kalıplar API'nizi öngörülebilir ve kullanımı kolay kılar."
 ),
 "web.topic6.tip": (
-    "HTTP yontemleri:\n"
-    "  GET    /items          tum ogeleri listele\n"
-    "  GET    /items/{id}     tek oge getir\n"
-    "  POST   /items          yeni oge olustur\n"
-    "  PUT    /items/{id}     ogeyi degistir\n"
-    "  PATCH  /items/{id}     alanlari guncelle\n"
-    "  DELETE /items/{id}     ogeyi sil\n\n"
-    "Durum kodlari:\n"
-    "  200 OK        201 Olusturuldu    204 Icerik Yok\n"
-    "  400 Hatali Istek  401 Yetkisiz  404 Bulunamadi\n"
-    "  422 Dogrulama Hatasi  500 Sunucu Hatasi"
+    "HTTP yöntemleri:\n"
+    "  GET    /items          tüm öğeleri listele\n"
+    "  GET    /items/{id}     tek öğe getir\n"
+    "  POST   /items          yeni öğe oluştur\n"
+    "  PUT    /items/{id}     öğeyi değiştir\n"
+    "  PATCH  /items/{id}     alanları güncelle\n"
+    "  DELETE /items/{id}     öğeyi sil\n"
+    "\n"
+    "Durum kodları:\n"
+    "  200 OK        201 Oluşturuldu    204 İçerik Yok\n"
+    "  400 Hatalı İstek  401 Yetkisiz  404 Bulunamadı\n"
+    "  422 Doğrulama Hatası  500 Sunucu Hatası"
 ),
 
-"web.topic7.title": "Celery — Arka Plan Gorevleri ve Is Kuyruklari",
+"web.topic7.title": "Celery — Arka Plan Görevleri ve İş Kuyrukları",
 "web.topic7.body": (
-    "Celery, Python gorevlerini arka planda eszamansiz calistirir. E-posta gondermek, goruntu "
-    "islemek, makine ogrenmesi cikarimi yapmak, yavas API'leri cagirmak — bunlari Celery "
-    "iscilerine devredin ki web sunucunuz tepkili kalsin. Mesaj araci olarak Redis ya da RabbitMQ "
-    "kullanir."
+    "Celery, Python görevlerini arka planda eşzamansız çalıştırır. E-posta "
+    "göndermek, görüntü işlemek, makine öğrenmesi çıkarımı yapmak, yavaş "
+    "API'leri çağırmak — bunları Celery işçilerine devredin ki web sunucunuz "
+    "tepkili kalsın. Mesaj aracı olarak Redis ya da RabbitMQ kullanır."
 ),
 "web.topic7.tip": (
-    "Celery is akisi:\n"
-    "  1. Gorevi @celery.task dekoratoruyle tanimlayin\n"
-    "  2. Web gorunumunuzden task.delay(args) cagirin\n"
-    "  3. Celery iscisi gorevi alir ve calistirir\n"
-    "  4. Sonuc arka ucta saklanir (Redis/VT)\n\n"
-    "Isciyi baslatin:\n"
-    "  celery -A myapp worker --loglevel=info\n\n"
-    "Gorevleri izleyin:\n"
+    "Celery iş akışı:\n"
+    "  1. Görevi @celery.task dekoratörüyle tanımlayın\n"
+    "  2. Web görünümünüzden task.delay(args) çağırın\n"
+    "  3. Celery işçisi görevi alır ve çalıştırır\n"
+    "  4. Sonuç arka uçta saklanır (Redis/VT)\n"
+    "\n"
+    "İşçiyi başlatın:\n"
+    "  celery -A myapp worker --loglevel=info\n"
+    "\n"
+    "Görevleri izleyin:\n"
     "  celery -A myapp flower  (web panosu)"
 ),
 
@@ -1146,1402 +1275,1605 @@ LEARN_TEXT = {
 # testing
 # ══════════════════════════════════════════════════════════════════════════
 "testing.title": "Test ve Kod Kalitesi",
-"testing.desc": "pytest, mypy, ruff, pre-commit — guvenle yayinlayin",
+"testing.desc": "pytest, mypy, ruff, pre-commit — güvenle yayınlayın",
 
-"testing.topic0.title": "pytest — Test Standardi",
+"testing.topic0.title": "pytest — Test Standardı",
 "testing.topic0.body": (
-    "unittest'ten daha yalin; guclu fixture'lari ve eklentileri vardir. Her Python projesinde "
-    "beklenen test aracidir."
+    "unittest'ten daha yalın; güçlü fixture'ları ve eklentileri vardır. Her "
+    "Python projesinde beklenen test aracıdır."
 ),
 
-"testing.topic1.title": "ruff — Yildirim Hizinda Linter",
+"testing.topic1.title": "ruff — Yıldırım Hızında Linter",
 "testing.topic1.body": (
-    "Rust ile yazilmistir, flake8/pylint'ten 10-100 kat hizlidir. Bicimlendirmeyi de yapar (Black "
-    "yerine dogrudan gecer) ve sorunlarin cogunu kendiliginden duzeltir."
+    "Rust ile yazılmıştır, flake8/pylint'ten 10-100 kat hızlıdır. "
+    "Biçimlendirmeyi de yapar (Black yerine doğrudan geçer) ve sorunların "
+    "çoğunu kendiliğinden düzeltir."
 ),
 
-"testing.topic2.title": "mypy — Statik Tur Denetimi",
+"testing.topic2.title": "mypy — Statik Tür Denetimi",
 "testing.topic2.body": (
-    "Tur hatalarini calistirmadan once yakalar. Python'un tur ipuclari dis kazanir — None "
-    "cozumlemelerini, yanlis arguman turlerini ve dahasini derleme aninda bulun."
+    "Tür hatalarını çalıştırmadan önce yakalar. Python'un tür ipuçları dış "
+    "kazanır — None çözümlemelerini, yanlış argüman türlerini ve dahasını "
+    "derleme anında bulun."
 ),
 
-"testing.topic3.title": "pre-commit — Otomatik Git Kancalari",
+"testing.topic3.title": "pre-commit — Otomatik Git Kancaları",
 "testing.topic3.body": (
-    "Her git commit oncesinde ruff, mypy ve diger denetimleri kendiliginden calistirin. Bir daha "
-    "yanlislikla bicimlenmemis kod gondermeyin."
+    "Her git commit öncesinde ruff, mypy ve diğer denetimleri kendiliğinden "
+    "çalıştırın. Bir daha yanlışlıkla biçimlenmemiş kod göndermeyin."
 ),
 
 "testing.topic4.title": "pytest — Fixture ve Parametrize",
 "testing.topic4.body": (
-    "pytest fixture'lari hazirlik kodunu testler arasinda paylasir. @pytest.mark.parametrize ayni "
-    "testi bircok girdiyle kendiliginden calistirir. Ikisi birlikte test tekrarini ortadan kaldirir "
-    "ve test takiminizi yalin tutar."
+    "pytest fixture'ları hazırlık kodunu testler arasında paylaşır. "
+    "@pytest.mark.parametrize aynı testi birçok girdiyle kendiliğinden "
+    "çalıştırır. İkisi birlikte test tekrarını ortadan kaldırır ve test "
+    "takımınızı yalın tutar."
 ),
 
-"testing.topic5.title": "Hypothesis — Ozellik Tabanli Test",
+"testing.topic5.title": "Hypothesis — Özellik Tabanlı Test",
 "testing.topic5.body": (
-    "Belirli test durumlari yazmak yerine Hypothesis yuzlerce rastgele girdi uretir ve aklinizdan "
-    "bile gecmeyen ucdurumlari bulur. Ozellikle bir-eksik hatalarini, tasma hatalarini ve kodlama "
-    "sorunlarini bulmakta cok gucludur."
+    "Belirli test durumları yazmak yerine Hypothesis yüzlerce rastgele girdi "
+    "üretir ve aklınızdan bile geçmeyen üçdurumları bulur. Özellikle "
+    "bir-eksik hatalarını, taşma hatalarını ve kodlama sorunlarını bulmakta "
+    "çok güçlüdür."
 ),
 
 "testing.topic6.title": "GitHub Actions ile CI/CD",
 "testing.topic6.body": (
-    "GitHub Actions testlerinizi her gonderimde ve her cekme isteginde kendiliginden calistirir. "
-    ".github/workflows/ icinde bir is akisi YAML dosyasi tanimlayin; GitHub bunu kendi "
-    "sunucularinda ucretsiz calistirir. Hatalari main'e ulasmadan yakalayin."
+    "GitHub Actions testlerinizi her gönderimde ve her çekme isteğinde "
+    "kendiliğinden çalıştırır. .github/workflows/ içinde bir iş akışı YAML "
+    "dosyası tanımlayın; GitHub bunu kendi sunucularında ücretsiz "
+    "çalıştırır. Hataları main'e ulaşmadan yakalayın."
 ),
 
-"testing.topic7.title": "Kod Kapsami — Neyi Olcmeli",
+"testing.topic7.title": "Kod Kapsamı — Neyi Ölçmeli",
 "testing.topic7.body": (
-    "Kapsam, testler sirasinda kodunuzun hangi satirlarinin calistigini olcer. Yuksek kapsam hatasiz "
-    "kod guvencesi vermez ama hangi bolumlerin test edilmedigini gosterir. Kritik is mantiginda "
-    "%80 ve ustunu hedefleyin; her seyde %100 kapsam genelde gereginden fazladir."
+    "Kapsam, testler sırasında kodunuzun hangi satırlarının çalıştığını "
+    "ölçer. Yüksek kapsam hatasız kod güvencesi vermez ama hangi bölümlerin "
+    "test edilmediğini gösterir. Kritik iş mantığında %80 ve üstünü "
+    "hedefleyin; her şeyde %100 kapsam genelde gereğinden fazladır."
 ),
 "testing.topic7.tip": (
-    "pytest-cov komutlari:\n"
+    "pytest-cov komutları:\n"
     "  pytest --cov=src                  temel rapor\n"
     "  pytest --cov=src --cov-report=html  HTML rapor\n"
-    "  pytest --cov=src --cov-fail-under=80  %80 altinda basarisiz say\n\n"
-    "Nereye odaklanmali:\n"
-    "  - Cekirdek is mantigi: %90+ hedefleyin\n"
-    "  - Hata yonetimi yollari: cogu zaman test edilmez\n"
-    "  - Yardimci fonksiyonlar: %100'e ulasmak kolaydir\n"
-    "  - Arayuz kodu: test etmesi zor, onceligi dusuk"
+    "  pytest --cov=src --cov-fail-under=80  %80 altında başarısız say\n"
+    "\n"
+    "Nereye odaklanmalı:\n"
+    "  - Çekirdek iş mantığı: %90+ hedefleyin\n"
+    "  - Hata yönetimi yolları: çoğu zaman test edilmez\n"
+    "  - Yardımcı fonksiyonlar: %100'e ulaşmak kolaydır\n"
+    "  - Arayüz kodu: test etmesi zor, önceliği düşük"
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # automation
 # ══════════════════════════════════════════════════════════════════════════
 "automation.title": "Otomasyon ve DevOps",
-"automation.desc": "Betikler, gorevler, zamanlama, yayina alma",
+"automation.desc": "Betikler, görevler, zamanlama, yayına alma",
 
-"automation.topic0.title": "pathlib — Modern Dosya Yollari",
+"automation.topic0.title": "pathlib — Modern Dosya Yolları",
 "automation.topic0.body": (
-    "os.path.join'i unutun! pathlib, dosya ve dizinlerle calismanin modern, nesne yonelimli "
-    "yoludur — varsayilan olarak capraz platformdur."
+    "os.path.join'i unutun! pathlib, dosya ve dizinlerle çalışmanın modern, "
+    "nesne yönelimli yoludur — varsayılan olarak çapraz platformdur."
 ),
 
-"automation.topic1.title": "Click — Guzel Komut Satiri Araclari",
+"automation.topic1.title": "Click — Güzel Komut Satırı Araçları",
 "automation.topic1.body": (
-    "Komut satiri araclarini dekoratorlerle gelistirin. Kendiliginden yardim ekranlari, arguman "
-    "cozumleme, ic ice komutlar — hepsi okunakli kalarak."
+    "Komut satırı araçlarını dekoratörlerle geliştirin. Kendiliğinden yardım "
+    "ekranları, argüman çözümleme, iç içe komutlar — hepsi okunaklı kalarak."
 ),
 
-"automation.topic2.title": "Rich — Guzel Terminal Ciktisi",
+"automation.topic2.title": "Rich — Güzel Terminal Çıktısı",
 "automation.topic2.body": (
-    "Ilerleme cubuklari, tablolar, soz dizimi renklendirilmis kod, markdown, hata izleri — hepsi "
-    "terminalinizde goz alici. Betikleriniz bu kadar guzel gorunmeyi hak ediyor."
+    "İlerleme çubukları, tablolar, söz dizimi renklendirilmiş kod, markdown, "
+    "hata izleri — hepsi terminalinizde göz alıcı. Betikleriniz bu kadar "
+    "güzel görünmeyi hak ediyor."
 ),
 
-"automation.topic3.title": "Selenium / Playwright — Tarayici Otomasyonu",
+"automation.topic3.title": "Selenium / Playwright — Tarayıcı Otomasyonu",
 "automation.topic3.body": (
-    "Kaziyma, test ya da botlar icin web tarayicilarini otomatiklestirin. Playwright modern "
-    "secimdir — Selenium'dan hem daha hizli hem daha guvenilir."
+    "Kazıyma, test ya da botlar için web tarayıcılarını otomatikleştirin. "
+    "Playwright modern seçimdir — Selenium'dan hem daha hızlı hem daha "
+    "güvenilir."
 ),
 
-"automation.topic4.title": "subprocess — Sistem Komutlarini Calistirma",
+"automation.topic4.title": "subprocess — Sistem Komutlarını Çalıştırma",
 "automation.topic4.body": (
-    "subprocess, Python'dan kabuk komutlari calistirir ve ciktilarini yakalar. Dis araclari "
-    "cagirmak, betik calistirmak, dosyalari komut satiri araclariyla islemek ya da sistem yonetimi "
-    "gorevlerini otomatiklestirmek icin kullanin."
+    "subprocess, Python'dan kabuk komutları çalıştırır ve çıktılarını "
+    "yakalar. Dış araçları çağırmak, betik çalıştırmak, dosyaları komut "
+    "satırı araçlarıyla işlemek ya da sistem yönetimi görevlerini "
+    "otomatikleştirmek için kullanın."
 ),
 
-"automation.topic5.title": "Docker + Python — Uygulamalari Kapsayicilastirma",
+"automation.topic5.title": "Docker + Python — Uygulamaları Kapsayıcılaştırma",
 "automation.topic5.body": (
-    "Docker, Python uygulamanizi ve tum bagimliliklarini her yerde ayni calisan bir kapsayiciya "
-    "paketler. Artik 'benim makinemde calisiyor' yok. Bir Dockerfile yazin, imge olusturun ve "
-    "istediginiz yere dagitin."
+    "Docker, Python uygulamanızı ve tüm bağımlılıklarını her yerde aynı "
+    "çalışan bir kapsayıcıya paketler. Artık 'benim makinemde çalışıyor' "
+    "yok. Bir Dockerfile yazın, imge oluşturun ve istediğiniz yere dağıtın."
 ),
 "automation.topic5.tip": (
-    "Docker ipuclari:\n"
-    "  python:3.12-slim    python:3.12'den daha kucuk imge\n"
-    "  .dockerignore       .venv, __pycache__, .git'i disla\n"
-    "  --no-cache-dir      daha kucuk imge (pip onbellegi yok)\n"
-    "  docker compose up   cok kapsayicili uygulamalari calistir"
+    "Docker ipuçları:\n"
+    "  python:3.12-slim    python:3.12'den daha küçük imge\n"
+    "  .dockerignore       .venv, __pycache__, .git'i dışla\n"
+    "  --no-cache-dir      daha küçük imge (pip önbelleği yok)\n"
+    "  docker compose up   çok kapsayıcılı uygulamaları çalıştır"
 ),
 
-"automation.topic6.title": "schedule ve APScheduler — Gorev Zamanlama",
+"automation.topic6.title": "schedule ve APScheduler — Görev Zamanlama",
 "automation.topic6.body": (
-    "Python fonksiyonlarini zamanlanmis calistirin: her dakika, her gun 09:00'da, her Pazartesi. "
-    "schedule basit ve essuremlidir. APScheduler ise cron ifadeleri ve kalici is deposuyla daha "
-    "gucludur."
+    "Python fonksiyonlarını zamanlanmış çalıştırın: her dakika, her gün "
+    "09:00'da, her Pazartesi. schedule basit ve eşsüremlidir. APScheduler "
+    "ise cron ifadeleri ve kalıcı iş deposuyla daha güçlüdür."
 ),
 
 "automation.topic7.title": "Fabric ve Paramiko — Uzaktan Otomasyon",
 "automation.topic7.body": (
-    "Fabric, Python kodunu ve kabuk komutlarini SSH uzerinden uzak sunucularda calistirir. Tek bir "
-    "Python betiginden yayina almalari otomatiklestirin, veritabani gocleri calistirin, servisleri "
-    "yeniden baslatin ve sunuculari yonetin — Ansible ya da Bash gerekmez."
+    "Fabric, Python kodunu ve kabuk komutlarını SSH üzerinden uzak "
+    "sunucularda çalıştırır. Tek bir Python betiğinden yayına almaları "
+    "otomatikleştirin, veritabanı göçleri çalıştırın, servisleri yeniden "
+    "başlatın ve sunucuları yönetin — Ansible ya da Bash gerekmez."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # rust
 # ══════════════════════════════════════════════════════════════════════════
 "rust.title": "Rust ↔ Python",
-"rust.desc": "PyO3, maturin — Python'u Rust ile hizlandirin",
+"rust.desc": "PyO3, maturin — Python'u Rust ile hızlandırın",
 
-"rust.topic0.title": "PyO3 — Python icin Rust Eklentileri",
+"rust.topic0.title": "PyO3 — Python için Rust Eklentileri",
 "rust.topic0.body": (
-    "Yerel Python eklentilerini Rust ile yazin. 10-100 kat hizlanma, GIL kisiti yok, tam Python "
-    "API erisimi. polars, pydantic v2 ve ruff tarafindan kullanilir."
+    "Yerel Python eklentilerini Rust ile yazın. 10-100 kat hızlanma, GIL "
+    "kısıtı yok, tam Python API erişimi. polars, pydantic v2 ve ruff "
+    "tarafından kullanılır."
 ),
 
-"rust.topic1.title": "maturin — Rust Wheel'leri Derleyin ve Yayinlayin",
+"rust.topic1.title": "maturin — Rust Wheel'leri Derleyin ve Yayınlayın",
 "rust.topic1.body": (
-    "PyO3 eklentilerini derlemek icin resmi arac. Tek komutla manylinux, macOS ve Windows "
-    "wheel'leri olusturur. PyPI'ya yayinlamayi da ustlenir."
+    "PyO3 eklentilerini derlemek için resmi araç. Tek komutla manylinux, "
+    "macOS ve Windows wheel'leri oluşturur. PyPI'ya yayınlamayı da üstlenir."
 ),
 
-"rust.topic2.title": "uv — Rust Destekli Paket Yoneticisi",
+"rust.topic2.title": "uv — Rust Destekli Paket Yöneticisi",
 "rust.topic2.body": (
-    "Astral'dan (ruff, PyOxidizer ekibi). pip'ten 10-100 kat hizli. Bagimliliklari dakikalar "
-    "yerine milisaniyeler icinde cozen, dogrudan yerine gecen bir arac."
+    "Astral'dan (ruff, PyOxidizer ekibi). pip'ten 10-100 kat hızlı. "
+    "Bağımlılıkları dakikalar yerine milisaniyeler içinde çözen, doğrudan "
+    "yerine geçen bir araç."
 ),
 
-"rust.topic3.title": "Maturin — Rust Eklentilerini Derleyin ve Yayinlayin",
+"rust.topic3.title": "Maturin — Rust Eklentilerini Derleyin ve Yayınlayın",
 "rust.topic3.body": (
-    "Maturin, PyO3 projelerini derler ve PyPI'ya yayinlar. Tek komut Linux, macOS ve Windows icin "
-    "wheel'ler olusturur. Rust kodundan `pip install`'a giden en kisa yol."
+    "Maturin, PyO3 projelerini derler ve PyPI'ya yayınlar. Tek komut Linux, "
+    "macOS ve Windows için wheel'ler oluşturur. Rust kodundan `pip "
+    "install`'a giden en kısa yol."
 ),
 
-"rust.topic4.title": "cffi ve ctypes — Python'dan C/C++ Cagirma",
+"rust.topic4.title": "cffi ve ctypes — Python'dan C/C++ Çağırma",
 "rust.topic4.body": (
-    "Her sey Rust gerektirmez. ctypes standart kutuphanededir, cffi daha kullanislidir. Ikisi de "
-    "derlenmis C kutuphanelerini sarmalayici yazmadan cagirmanizi saglar — eski kod tabanlari icin "
-    "cok elverislidir."
+    "Her şey Rust gerektirmez. ctypes standart kütüphanededir, cffi daha "
+    "kullanışlıdır. İkisi de derlenmiş C kütüphanelerini sarmalayıcı "
+    "yazmadan çağırmanızı sağlar — eski kod tabanları için çok elverişlidir."
 ),
 
 "rust.topic5.title": "Polars — Rust Destekli DataFrame",
 "rust.topic5.body": (
-    "Polars, Rust ile yazilmis bir DataFrame kutuphanesidir — buyuk veri kumelerinde genellikle "
-    "pandas'tan 5–50 kat hizlidir. Tembel degerlendirme bir sorgu plani kurar ve calistirmadan "
-    "once eniyiler."
+    "Polars, Rust ile yazılmış bir DataFrame kütüphanesidir — büyük veri "
+    "kümelerinde genellikle pandas'tan 5–50 kat hızlıdır. Tembel "
+    "değerlendirme bir sorgu planı kurar ve çalıştırmadan önce eniyiler."
 ),
 
 "rust.topic6.title": "Ruff — Rust Destekli Python Linter",
 "rust.topic6.body": (
-    "Ruff; flake8, isort, pyupgrade ve digerlerinin yerine gecer — Rust ile yazildigi icin 10–100 "
-    "kat hizlidir. pyproject.toml icinde yapilandirilir, CI dostudur ve duzenleyicilerle "
-    "tumlesiktir."
+    "Ruff; flake8, isort, pyupgrade ve diğerlerinin yerine geçer — Rust ile "
+    "yazıldığı için 10–100 kat hızlıdır. pyproject.toml içinde "
+    "yapılandırılır, CI dostudur ve düzenleyicilerle tümlesiktir."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # tools
 # ══════════════════════════════════════════════════════════════════════════
-"tools.title": "Gelistirme Araclari",
-"tools.desc": "Bicimlendiriciler, linterlar, hata ayiklayicilar, profilleyiciler",
+"tools.title": "Geliştirme Araçları",
+"tools.desc": (
+    "Biçimlendiriciler, linterlar, hata ayıklayıcılar, profilleyiciler"
+),
 
-"tools.topic0.title": "black — Odun Vermeyen Bicimlendirici",
+"tools.topic0.title": "black — Ödün Vermeyen Biçimlendirici",
 "tools.topic0.body": (
-    "Kodunuzu sifir yapilandirmayla bicimlendirin. Python toplulugunun standardi — ruff-format'in "
-    "uyumlu oldugu arac."
+    "Kodunuzu sıfır yapılandırmayla biçimlendirin. Python topluluğunun "
+    "standardı — ruff-format'in uyumlu olduğu araç."
 ),
 
-"tools.topic1.title": "icecream — print()'ten Iyisi",
+"tools.topic1.title": "icecream — print()'ten İyisi",
 "tools.topic1.body": (
-    "`print(f'x={x}')` yerine `ic(x)` yazin. Degisken adlarini kendiliginden algilar, renk ekler, "
-    "dosya ve satir bilgisini gosterir. Hata ayiklama akisiniz size tesekkur edecek."
+    "`print(f'x={x}')` yerine `ic(x)` yazın. Değişken adlarını kendiliğinden "
+    "algılar, renk ekler, dosya ve satır bilgisini gösterir. Hata ayıklama "
+    "akışınız size teşekkür edecek."
 ),
 
-"tools.topic2.title": "py-spy — Calisan Python'u Profilleyin",
+"tools.topic2.title": "py-spy — Çalışan Python'u Profilleyin",
 "tools.topic2.body": (
-    "Herhangi bir Python surecine baglanabilen orneklemeli profilleyici — kod degisikligi "
-    "gerektirmez. Uretimde calisir, darbogazlari saniyeler icinde bulur."
+    "Herhangi bir Python sürecine bağlanabilen örneklemeli profilleyici — "
+    "kod değişikliği gerektirmez. Üretimde çalışır, darboğazları saniyeler "
+    "içinde bulur."
 ),
 
-"tools.topic3.title": "Poetry ve uv — Modern Bagimlilik Yonetimi",
+"tools.topic3.title": "Poetry ve uv — Modern Bağımlılık Yönetimi",
 "tools.topic3.body": (
-    "pip'in otesinde: bu araclar kilit dosyalarini, sanal ortamlari ve yayinlamayi tek elden "
-    "yonetir. Poetry olgun, uv ise hizli yeni gelen."
+    "pip'in ötesinde: bu araçlar kilit dosyalarını, sanal ortamları ve "
+    "yayınlamayı tek elden yönetir. Poetry olgun, uv ise hızlı yeni gelen."
 ),
 
-"tools.topic4.title": "rich — Guzel Terminal Ciktisi",
+"tools.topic4.title": "rich — Güzel Terminal Çıktısı",
 "tools.topic4.body": (
-    "rich; renkler, tablolar, ilerleme cubuklari ve soz dizimi renklendirmesiyle terminal ciktisini "
-    "guzellestirir."
+    "rich; renkler, tablolar, ilerleme çubukları ve söz dizimi "
+    "renklendirmesiyle terminal çıktısını güzelleştirir."
 ),
 
-"tools.topic5.title": "Loguru — Daha Iyi Gunlukleme",
+"tools.topic5.title": "Loguru — Daha İyi Günlükleme",
 "tools.topic5.body": (
-    "Loguru, Python'un logging modulunun yerine daha yalin bir arayuz koyar. Renkli cikti, dosya "
-    "dondurme ve kendiliginden hata izleri."
+    "Loguru, Python'un logging modülünün yerine daha yalın bir arayüz koyar. "
+    "Renkli çıktı, dosya döndürme ve kendiliğinden hata izleri."
 ),
 
-"tools.topic6.title": "Typer — Tur Ipuclarindan Komut Satiri",
+"tools.topic6.title": "Typer — Tür İpuçlarından Komut Satırı",
 "tools.topic6.body": (
-    "Typer, Python tur ipuclarindan komut satiri araclari kurar. Turlendirilmis bir fonksiyon "
-    "yazin; Typer --help ekranini ve arguman cozumlemesini uretsin."
+    "Typer, Python tür ipuçlarından komut satırı araçları kurar. "
+    "Türlendirilmiş bir fonksiyon yazın; Typer --help ekranını ve argüman "
+    "çözümlemesini üretsin."
 ),
 
-"tools.topic7.title": "dotenv — Sirlari Guvenle Yonetin",
+"tools.topic7.title": "dotenv — Sırları Güvenle Yönetin",
 "tools.topic7.body": (
-    "API anahtarlarini asla koda gomuleyin. Onlari bir .env dosyasinda saklayin, python-dotenv ile "
-    "yukleyin ve .env'i .gitignore'a ekleyin."
+    "API anahtarlarını asla koda gömüleyin. Onları bir .env dosyasında "
+    "saklayın, python-dotenv ile yükleyin ve .env'i .gitignore'a ekleyin."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # core_libs
 # ══════════════════════════════════════════════════════════════════════════
-"core_libs.title": "Temel Kutuphaneler",
+"core_libs.title": "Temel Kütüphaneler",
 "core_libs.desc": "NumPy, Pandas, Matplotlib, Seaborn, Plotly, Requests, Pillow",
 
-"core_libs.topic0.title": "NumPy — Diziler ve Vektorlestirilmis Matematik",
+"core_libs.topic0.title": "NumPy — Diziler ve Vektörleştirilmiş Matematik",
 "core_libs.topic0.body": (
-    "NumPy, bilimsel Python'un temelidir. ndarray size saf Python soz diziminde C hizinda dizi "
-    "islemleri verir. Yayma (broadcasting), farkli bicimdeki diziler uzerinde donguye gerek "
-    "kalmadan islem yapmanizi saglar."
+    "NumPy, bilimsel Python'un temelidir. ndarray size saf Python söz "
+    "diziminde C hızında dizi işlemleri verir. Yayma (broadcasting), farklı "
+    "biçimdeki diziler üzerinde döngüye gerek kalmadan işlem yapmanızı "
+    "sağlar."
 ),
 
-"core_libs.topic1.title": "Pandas — DataFrame ve Veri Duzenleme",
+"core_libs.topic1.title": "Pandas — DataFrame ve Veri Düzenleme",
 "core_libs.topic1.body": (
-    "Pandas, Python'un Excel'idir — ama programlanabilir. DataFrame, etiketli satir ve sutunlari "
-    "olan bir tablodur. Tablo verilerini dakikalar icinde yukleyin, temizleyin, donusturun, "
-    "birlestirin ve cozumleyin."
+    "Pandas, Python'un Excel'idir — ama programlanabilir. DataFrame, "
+    "etiketli satır ve sütunları olan bir tablodur. Tablo verilerini "
+    "dakikalar içinde yükleyin, temizleyin, dönüştürün, birleştirin ve "
+    "çözümleyin."
 ),
 
 "core_libs.topic2.title": "Matplotlib — Grafik Temelleri",
 "core_libs.topic2.body": (
-    "Matplotlib, Python gorsellestirmesinin temel tasidir. Her piksel uzerinde tam denetim — "
-    "eksenler, isaretler, renkler, aciklamalar. pyplot, hizli grafikler icin MATLAB benzeri bir "
-    "arayuz sunar."
+    "Matplotlib, Python görselleştirmesinin temel taşıdır. Her piksel "
+    "üzerinde tam denetim — eksenler, işaretler, renkler, açıklamalar. "
+    "pyplot, hızlı grafikler için MATLAB benzeri bir arayüz sunar."
 ),
 
-"core_libs.topic3.title": "Seaborn — Istatistiksel Gorsellestirme",
+"core_libs.topic3.title": "Seaborn — İstatistiksel Görselleştirme",
 "core_libs.topic3.body": (
-    "Seaborn, Matplotlib uzerine guzel varsayilanlar ve istatistiksel grafikler icin ust duzey "
-    "fonksiyonlar ekler. Isi haritalari, keman grafikleri, cift grafikleri — her biri tek satir."
+    "Seaborn, Matplotlib üzerine güzel varsayılanlar ve istatistiksel "
+    "grafikler için üst düzey fonksiyonlar ekler. Isı haritaları, keman "
+    "grafikleri, çift grafikleri — her biri tek satır."
 ),
 
-"core_libs.topic4.title": "Plotly — Etkilesimli Grafikler",
+"core_libs.topic4.title": "Plotly — Etkileşimli Grafikler",
 "core_libs.topic4.body": (
-    "Plotly, yakinlastirilabilen, kaydirilabilen ve imlecle bilgi gosteren etkilesimli grafikler "
-    "olusturur. plotly.express ust duzey arayuzdur — cogu grafik turu icin tek satir yeter. "
-    "Jupyter'de, tarayicilarda ve Dash uygulamalarinda calisir."
+    "Plotly, yakınlaştırılabilen, kaydırılabilen ve imlecle bilgi gösteren "
+    "etkileşimli grafikler oluşturur. plotly.express üst düzey arayüzdür — "
+    "çoğu grafik türü için tek satır yeter. Jupyter'de, tarayıcılarda ve "
+    "Dash uygulamalarında çalışır."
 ),
 
-"core_libs.topic5.title": "Requests — Insanlar icin HTTP",
+"core_libs.topic5.title": "Requests — İnsanlar için HTTP",
 "core_libs.topic5.body": (
-    "En cok indirilen Python paketi. GET, POST, kimlik dogrulama, oturumlar, zaman asimlari — "
-    "hepsi temiz bir arayuzle. Eszamansiz HTTP icin httpx kullanin."
+    "En çok indirilen Python paketi. GET, POST, kimlik doğrulama, oturumlar, "
+    "zaman aşımları — hepsi temiz bir arayüzle. Eşzamansız HTTP için httpx "
+    "kullanın."
 ),
 
-"core_libs.topic6.title": "Pillow — Goruntu Isleme",
+"core_libs.topic6.title": "Pillow — Görüntü İşleme",
 "core_libs.topic6.body": (
-    "Pillow (PIL catallanmasi) goruntuleri acar, duzenler ve kaydeder. Yeniden boyutlandirma, "
-    "kirpma, dondurme, suzme, metin yazma — hepsi ImageMagick olmadan."
+    "Pillow (PIL çatallanması) görüntüleri açar, düzenler ve kaydeder. "
+    "Yeniden boyutlandırma, kırpma, döndürme, süzme, metin yazma — hepsi "
+    "ImageMagick olmadan."
 ),
 
-"core_libs.topic7.title": "rich — Guzel Terminal Ciktisi",
+"core_libs.topic7.title": "rich — Güzel Terminal Çıktısı",
 "core_libs.topic7.body": (
-    "rich; renkler, tablolar, ilerleme cubuklari, soz dizimi renklendirilmis kod ve markdown "
-    "gosterimiyle terminal ciktisini guzellestirir. Cirkin print() cagrilarini rich.print() ile "
-    "degistirin, aninda fark gorun."
+    "rich; renkler, tablolar, ilerleme çubukları, söz dizimi renklendirilmiş "
+    "kod ve markdown gösterimiyle terminal çıktısını güzelleştirir. Çirkin "
+    "print() çağrılarını rich.print() ile değiştirin, anında fark görün."
 ),
 
-"core_libs.topic8.title": "Loguru — Daha Iyi Gunlukleme",
+"core_libs.topic8.title": "Loguru — Daha İyi Günlükleme",
 "core_libs.topic8.body": (
-    "Loguru, Python'un standart logging modulunun yerine cok daha yalin bir arayuz koyar. Renkli "
-    "cikti, dosya dondurme, yapilandirilmis gunlukler ve hata izleri — hepsi tek satirlik "
-    "kurulumla."
+    "Loguru, Python'un standart logging modülünün yerine çok daha yalın bir "
+    "arayüz koyar. Renkli çıktı, dosya döndürme, yapılandırılmış günlükler "
+    "ve hata izleri — hepsi tek satırlık kurulumla."
 ),
 
-"core_libs.topic9.title": "Typer — Tur Ipuclariyla Komut Satiri Uygulamalari",
+"core_libs.topic9.title": "Typer — Tür İpuçlarıyla Komut Satırı Uygulamaları",
 "core_libs.topic9.body": (
-    "Typer, Python tur ipuclarindan komut satiri arayuzleri kurar. Turlendirilmis parametreleri "
-    "olan bir fonksiyon yazin — Typer --help ekranini, arguman cozumlemesini ve sekme tamamlamayi "
-    "kendiliginden uretir. Click uzerine kuruludur."
+    "Typer, Python tür ipuçlarından komut satırı arayüzleri kurar. "
+    "Türlendirilmiş parametreleri olan bir fonksiyon yazın — Typer --help "
+    "ekranını, argüman çözümlemesini ve sekme tamamlamayı kendiliğinden "
+    "üretir. Click üzerine kuruludur."
 ),
 
-"core_libs.topic10.title": "dotenv — Ortam Degiskenleri",
+"core_libs.topic10.title": "dotenv — Ortam Değişkenleri",
 "core_libs.topic10.body": (
-    "Sirlari (API anahtarlari, parolalar, veritabani adresleri) asla kodunuza gomuleyin. Onlari bir "
-    ".env dosyasinda saklayin, python-dotenv ile yukleyin ve .env'i .gitignore'a ekleyin. Bu kalip "
-    "hem gelistirmede hem uretimde calisir."
+    "Sırları (API anahtarları, parolalar, veritabanı adresleri) asla "
+    "kodunuza gömüleyin. Onları bir .env dosyasında saklayın, python-dotenv "
+    "ile yükleyin ve .env'i .gitignore'a ekleyin. Bu kalıp hem geliştirmede "
+    "hem üretimde çalışır."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # finance
 # ══════════════════════════════════════════════════════════════════════════
 "finance.title": "Veri ve Finans",
-"finance.desc": "yfinance, pandas-ta, Prophet, ARIMA, portfoy cozumlemesi",
+"finance.desc": "yfinance, pandas-ta, Prophet, ARIMA, portföy çözümlemesi",
 
-"finance.topic0.title": "yfinance — Hisse ve Piyasa Verisi",
+"finance.topic0.title": "yfinance — Hisse ve Piyasa Verişi",
 "finance.topic0.body": (
-    "yfinance; Yahoo Finance'ten gecmis OHLCV verilerini, temettuleri, bolunmeleri ve sirket "
-    "bilgilerini indirir. Ucretsizdir, API anahtari gerektirmez."
+    "yfinance; Yahoo Finance'ten geçmiş OHLCV verilerini, temettüleri, "
+    "bölünmeleri ve şirket bilgilerini indirir. Ücretsizdir, API anahtarı "
+    "gerektirmez."
 ),
 
-"finance.topic1.title": "Zaman Serisi — ARIMA ve Ongoru",
+"finance.topic1.title": "Zaman Serisi — ARIMA ve Öngörü",
 "finance.topic1.body": (
-    "ARIMA (Ozbaglanimli Butunlesik Hareketli Ortalama), zaman serisi ongorusune klasik "
-    "yaklasimdir. statsmodels; ARIMA, SARIMA ve SARIMAX sunar."
+    "ARIMA (Özbağlanımlı Bütünleşik Hareketli Ortalama), zaman serisi "
+    "öngörüsüne klasik yaklaşımdır. statsmodels; ARIMA, SARIMA ve SARIMAX "
+    "sunar."
 ),
 
-"finance.topic2.title": "Prophet — Facebook'un Ongoru Araci",
+"finance.topic2.title": "Prophet — Facebook'un Öngörü Aracı",
 "finance.topic2.body": (
-    "Prophet; tatilleri, mevsimselligi ve eksik verileri kendiliginden isler. Is dunyasi zaman "
-    "serilerinde (satis, trafik, talep) cok iyi calisir. ds (tarih) ve y (deger) sutunlari olan "
-    "bir DataFrame ister."
+    "Prophet; tatilleri, mevsimselliği ve eksik verileri kendiliğinden "
+    "işler. İş dünyası zaman serilerinde (satış, trafik, talep) çok iyi "
+    "çalışır. ds (tarih) ve y (değer) sütunları olan bir DataFrame ister."
 ),
 
-"finance.topic3.title": "Portfoy Cozumlemesi ve Risk Olcutleri",
+"finance.topic3.title": "Portföy Çözümlemesi ve Risk Ölçütleri",
 "finance.topic3.body": (
-    "Sharpe orani, maksimum dusus, riske maruz deger (VaR), korelasyon — bir portfoyu "
-    "degerlendirmek icin gerekli temel olcutler. Saf Python/pandas, ucretli veri gerekmez."
+    "Sharpe oranı, maksimum düşüş, riske maruz değer (VaR), korelasyon — bir "
+    "portföyü değerlendirmek için gerekli temel ölçütler. Saf Python/pandas, "
+    "ücretli veri gerekmez."
 ),
 
-"finance.topic4.title": "pandas-ta ile Teknik Cozumleme",
+"finance.topic4.title": "pandas-ta ile Teknik Çözümleme",
 "finance.topic4.body": (
-    "pandas-ta, 130'dan fazla teknik gostergeyi DataFrame metodu olarak ekler. RSI, MACD, "
-    "Bollinger Bantlari, EMA — her biri tek satir. Tam alim satim sinyali hatlari kurmak icin "
-    "yfinance ile birlikte kullanin."
+    "pandas-ta, 130'dan fazla teknik göstergeyi DataFrame metodu olarak "
+    "ekler. RSI, MACD, Bollinger Bantları, EMA — her biri tek satır. Tam "
+    "alım satım sinyali hatları kurmak için yfinance ile birlikte kullanın."
 ),
 
-"finance.topic5.title": "Bir Alim Satim Stratejisini Geriye Donuk Test Etme",
+"finance.topic5.title": "Bir Alım Satım Stratejisini Geriye Dönük Test Etme",
 "finance.topic5.body": (
-    "Geriye donuk test, bir stratejinin gecmis veride nasil sonuc verecegini denetler. Ileriye "
-    "bakis yanliligina (yanlislikla gelecek veriyi kullanmak) ve asiri uyuma her zaman dikkat "
-    "edin. Gecmis veride calisan bir strateji gelecekte de calisacak demek degildir."
+    "Geriye dönük test, bir stratejinin geçmiş veride nasıl sonuç vereceğini "
+    "denetler. İleriye bakış yanlılığına (yanlışlıkla gelecek veriyi "
+    "kullanmak) ve aşırı uyuma her zaman dikkat edin. Geçmiş veride çalışan "
+    "bir strateji gelecekte de çalışacak demek değildir."
 ),
 
-"finance.topic6.title": "darts — Zaman Serisini Kolaylastirin",
+"finance.topic6.title": "darts — Zaman Serisini Kolaylaştırın",
 "finance.topic6.body": (
-    "darts butunlesik bir zaman serisi kutuphanesidir: ARIMA, Prophet, N-BEATS, Transformer ve "
-    "30'dan fazla model ayni arayuzu paylasir. Herhangi bir modeli .fit(series) ile egitin, "
-    ".predict(n) ile ongoru alin."
+    "darts bütünleşik bir zaman serisi kütüphanesidir: ARIMA, Prophet, "
+    "N-BEATS, Transformer ve 30'dan fazla model aynı arayüzü paylaşır. "
+    "Herhangi bir modeli .fit(series) ile eğitin, .predict(n) ile öngörü "
+    "alın."
 ),
 
-"finance.topic7.title": "QuantStats — Portfoy Performans Raporu",
+"finance.topic7.title": "QuantStats — Portföy Performans Raporu",
 "finance.topic7.body": (
-    "QuantStats profesyonel portfoy performans raporlari uretir. Tek fonksiyon cagrisi tam bir "
-    "rapor olusturur: Sharpe, Sortino, maksimum dusus, aylik getiri isi haritasi, hareketli "
-    "olcutler — bir nicelikcinin ihtiyac duydugu her sey."
+    "QuantStats profesyonel portföy performans raporları üretir. Tek "
+    "fonksiyon çağrısı tam bir rapor oluşturur: Sharpe, Sortino, maksimum "
+    "düşüş, aylık getiri ısı haritası, hareketli ölçütler — bir nicelikçinin "
+    "ihtiyaç duyduğu her şey."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # llm
 # ══════════════════════════════════════════════════════════════════════════
 "llm.title": "Yapay Zeka / LLM",
-"llm.desc": "OpenAI, Ollama, LangChain, HuggingFace, gomuler, RAG",
+"llm.desc": "OpenAI, Ollama, LangChain, HuggingFace, gömüler, RAG",
 
-"llm.topic0.title": "OpenAI API — Sohbet Tamamlamalari",
+"llm.topic0.title": "OpenAI API — Sohbet Tamamlamaları",
 "llm.topic0.body": (
-    "OpenAI Python SDK'si GPT-4o, o1 ve digerlerini cagirmanizi saglar. Sohbet tamamlamalari, "
-    "akis, fonksiyon cagirma, gorme — hepsi temiz bir arayuzde. Ortaminizda OPENAI_API_KEY "
-    "tanimlayin."
+    "OpenAI Python SDK'si GPT-4o, o1 ve diğerlerini çağırmanızı sağlar. "
+    "Sohbet tamamlamaları, akış, fonksiyon çağırma, görme — hepsi temiz bir "
+    "arayüzde. Ortamınızda OPENAI_API_KEY tanımlayın."
 ),
 
-"llm.topic1.title": "Ollama — LLM'leri Yerelde Calistirin",
+"llm.topic1.title": "Ollama — LLM'leri Yerelde Çalıştırın",
 "llm.topic1.body": (
-    "Ollama, acik kaynak buyuk dil modellerini (Llama 3, Mistral, Phi-3, Gemma) kendi makinenizde "
-    "calistirir — API anahtari yok, bulut yok, maliyet yok. Python SDK'si gecisi kolaylastirmak "
-    "icin OpenAI API'sini yansitir."
+    "Ollama, açık kaynak büyük dil modellerini (Llama 3, Mistral, Phi-3, "
+    "Gemma) kendi makinenizde çalıştırır — API anahtarı yok, bulut yok, "
+    "maliyet yok. Python SDK'si geçişi kolaylaştırmak için OpenAI API'sini "
+    "yansıtır."
 ),
 
-"llm.topic2.title": "Gomuler ve Anlamsal Arama",
+"llm.topic2.title": "Gömüler ve Anlamsal Arama",
 "llm.topic2.body": (
-    "Gomuler (embedding) metni vektore cevirir. Benzer anlam = benzer vektor. Yerel gomuler icin "
-    "sentence-transformers kullanin, sonra ilgili belgeleri bulmak icin kosinus benzerligi ya da "
-    "bir vektor veritabani kullanin."
+    "Gömüler (embedding) metni vektöre çevirir. Benzer anlam = benzer "
+    "vektör. Yerel gömüler için sentence-transformers kullanın, sonra ilgili "
+    "belgeleri bulmak için kosinüs benzerliği ya da bir vektör veritabanı "
+    "kullanın."
 ),
 
-"llm.topic3.title": "RAG — Getirmeyle Zenginlestirilmis Uretim",
+"llm.topic3.title": "RAG — Getirmeyle Zenginleştirilmiş Üretim",
 "llm.topic3.body": (
-    "RAG, LLM yanitlarini kendi belgelerinize dayandirir. Belgeleri parcalayin, gomun, vektor "
-    "veritabaninda saklayin, ilgili parcalari getirin ve soruyla birlikte LLM'e gonderin. "
-    "Uydurmayi carpici bicimde azaltir."
+    "RAG, LLM yanıtlarını kendi belgelerinize dayandırır. Belgeleri "
+    "parçalayın, gömün, vektör veritabanında saklayın, ilgili parçaları "
+    "getirin ve soruyla birlikte LLM'e gönderin. Uydurmayı çarpıcı biçimde "
+    "azaltır."
 ),
 
 "llm.topic4.title": "HuggingFace Transformers — Yerel Modeller",
 "llm.topic4.body": (
-    "HuggingFace 500.000'den fazla modeli barindirir. transformers kutuphanesi bunlari yerelde "
-    "calistirmanizi saglar: metin uretimi, siniflandirma, varlik tanima, ozetleme, ceviri."
+    "HuggingFace 500.000'den fazla modeli barındırır. transformers "
+    "kütüphanesi bunları yerelde çalıştırmanızı sağlar: metin üretimi, "
+    "sınıflandırma, varlık tanıma, özetleme, çeviri."
 ),
 
-"llm.topic5.title": "LangChain — LLM Uygulama Cercevesi",
+"llm.topic5.title": "LangChain — LLM Uygulama Çerçevesi",
 "llm.topic5.body": (
-    "LangChain istemleri, modelleri, araclari ve bellegi zincirler. Sohbet botlari, belge soru "
-    "yanit sistemleri, etmenler ve hatlar kurun. OpenAI, Ollama, Anthropic ve 50'den fazla "
-    "saglayiciyla calisir."
+    "LangChain istemleri, modelleri, araçları ve belleği zincirler. Sohbet "
+    "botları, belge soru yanıt sistemleri, etmenler ve hatlar kurun. OpenAI, "
+    "Ollama, Anthropic ve 50'den fazla sağlayıcıyla çalışır."
 ),
 
-"llm.topic6.title": "Istem Muhendisliginde Iyi Uygulamalar",
+"llm.topic6.title": "İstem Mühendisliğinde İyi Uygulamalar",
 "llm.topic6.body": (
-    "Isteminizi nasil ifade ettiginiz, LLM ciktisinin kalitesini carpici bicimde etkiler. Iyi "
-    "istemler belirgindir, ornek verir, cikti bicimini tanimlar ve baglami belirler. Kotu istemler "
-    "genel gecer ve hedef disi yanitlar alir."
+    "İsteminizi nasıl ifade ettiğiniz, LLM çıktısının kalitesini çarpıcı "
+    "biçimde etkiler. İyi istemler belirgindir, örnek verir, çıktı biçimini "
+    "tanımlar ve bağlamı belirler. Kötü istemler genel geçer ve hedef dışı "
+    "yanıtlar alır."
 ),
 
-"llm.topic7.title": "Vektor Veritabanlari — ChromaDB ve Pinecone",
+"llm.topic7.title": "Vektör Veritabanları — ChromaDB ve Pinecone",
 "llm.topic7.body": (
-    "Vektor veritabanlari gomuleri verimli saklar ve arar. Tam deger eslestiren siradan "
-    "veritabanlarinin aksine, vektor veritabanlari anlamca benzer ogeleri bulur. ChromaDB yerelde "
-    "Python icinde calisir. Pinecone ve Weaviate bulut barindirmalidir."
+    "Vektör veritabanları gömüleri verimli saklar ve arar. Tam değer "
+    "eşleştiren sıradan veritabanlarının aksine, vektör veritabanları "
+    "anlamca benzer öğeleri bulur. ChromaDB yerelde Python içinde çalışır. "
+    "Pinecone ve Weaviate bulut barındırmalıdır."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # ai_concepts
 # ══════════════════════════════════════════════════════════════════════════
-"ai_concepts.title": "Yapay Zeka Kavramlari",
-"ai_concepts.desc": "Makine ogrenmesi, derin ogrenme, Transformer ve zaman serisi — gorsel hizlandirilmis dersler",
+"ai_concepts.title": "Yapay Zeka Kavramları",
+"ai_concepts.desc": (
+    "Makine öğrenmesi, derin öğrenme, Transformer ve zaman serisi — görsel "
+    "hızlandırılmış dersler"
+),
 
-"ai_concepts.topic0.title": "Makine Ogrenmesi 101",
+"ai_concepts.topic0.title": "Makine Öğrenmesi 101",
 "ai_concepts.topic0.body": (
-    "**Makine ogrenmesi** = elle yazilmis kurallari izlemek yerine veriden oruntu ogrenen "
-    "programlar.\n\n"
-    "Uc ana yaklasim:\n"
-    "• **Gozetimli** — etiketli orneklerden ogrenir (istenmeyen posta / degil)\n"
-    "• **Gozetimsiz** — etiketsiz veride yapi bulur (kumeleme)\n"
-    "• **Pekistirmeli** — deneme ve odulle ogrenir (oyun etmenleri, robotik)"
+    "**Makine öğrenmesi** = elle yazılmış kuralları izlemek yerine veriden "
+    "örüntü öğrenen programlar.\n"
+    "\n"
+    "Üç ana yaklaşım:\n"
+    "• **Gözetimli** — etiketli örneklerden öğrenir (istenmeyen posta / "
+    "değil)\n"
+    "• **Gözetimsiz** — etiketsiz veride yapı bulur (kümeleme)\n"
+    "• **Pekiştirmeli** — deneme ve ödülle öğrenir (oyun etmenleri, robotik)"
 ),
 "ai_concepts.topic0.tip": (
-    "Altin kural: **verinizi ayirin** — bir kisminda egitin, gorulmemis veride degerlendirin. "
-    "Yalnizca egitim kumesini ezberleyen bir model *asiri uyum* gosteriyordur."
+    "Altın kural: **verinizi ayırın** — bir kısmında eğitin, görülmemiş "
+    "veride değerlendirin. Yalnızca eğitim kümesini ezberleyen bir model "
+    "*aşırı uyum* gösteriyordur."
 ),
 
-"ai_concepts.topic1.title": "Yapay Sinir Aglari ve Derin Ogrenme",
+"ai_concepts.topic1.title": "Yapay Sinir Ağları ve Derin Öğrenme",
 "ai_concepts.topic1.body": (
-    "**Yapay sinir agi**, basit birimlerden (noron) olusan katmanlari ust uste yigar. Her katman "
-    "girdisini donusturur; derinlik, agin hiyerarsik ozellikler ogrenmesini saglar (kenarlar → "
-    "sekiller → nesneler).\n\n"
-    "Egitim = **geri yayilim**: yitimi hesapla, gradyanlari geriye akit, her agirligi birazcik "
-    "oynat (gradyan inisi)."
+    "**Yapay sinir ağı**, basit birimlerden (nöron) oluşan katmanları üst "
+    "üste yığar. Her katman girdisini dönüştürür; derinlik, ağın hiyerarşik "
+    "özellikler öğrenmesini sağlar (kenarlar → şekiller → nesneler).\n"
+    "\n"
+    "Eğitim = **geri yayılım**: yitimi hesapla, gradyanları geriye akıt, her "
+    "ağırlığı birazcık oynat (gradyan inişi)."
 ),
 "ai_concepts.topic1.tip": (
-    "Kucuk baslayin. Temiz veride 2 katmanli bir ag, daginik veride 50 katmanli agi geride birakir. "
-    "**GPU onemlidir**: egitim matris matematigidir — donanim rehberligi icin Yerel LLM konularina "
-    "bakin."
+    "Küçük başlayın. Temiz veride 2 katmanlı bir ağ, dağınık veride 50 "
+    "katmanlı ağı geride bırakır. **GPU önemlidir**: eğitim matris "
+    "matematiğidir — donanım rehberliği için Yerel LLM konularına bakın."
 ),
 
-"ai_concepts.topic2.title": "CNN ile RNN — Hangi Mimari Ne Zaman?",
+"ai_concepts.topic2.title": "CNN ile RNN — Hangi Mimarı Ne Zaman?",
 "ai_concepts.topic2.body": (
-    "• **CNN** (Evrisimli): girdi uzerinde kucuk suzgecler gezdirir — **goruntuler** ve izgara "
-    "benzeri her veri icin mukemmeldir.\n"
-    "• **RNN/LSTM** (Yinelemeli): dizileri bellekle adim adim isler — **metin ve zaman serisi** "
-    "icin klasik secim (bugun cogunlukla Transformer'lar aldi ama bilmeye deger)."
+    "• **CNN** (Evrişimli): girdi üzerinde küçük süzgeçler gezdirir — "
+    "**görüntüler** ve ızgara benzeri her veri için mükemmeldir.\n"
+    "• **RNN/LSTM** (Yinelemeli): dizileri bellekle adım adım işler — "
+    "**metin ve zaman serisi** için klasik seçim (bugün çoğunlukla "
+    "Transformer'lar aldı ama bilmeye değer)."
 ),
 "ai_concepts.topic2.tip": (
-    "Genel kural (2026): goruntuler → CNN ya da Vision Transformer; metin/diziler → Transformer; "
-    "kisitli kaynakla kucuk sirali veri → LSTM hala uygun."
+    "Genel kural (2026): görüntüler → CNN ya da Vision Transformer; "
+    "metin/diziler → Transformer; kısıtlı kaynakla küçük sıralı veri → LSTM "
+    "hala uygun."
 ),
 
 "ai_concepts.topic3.title": "Transformer'lar ve Dikkat",
 "ai_concepts.topic3.body": (
-    "**Transformer** (2017, *Attention Is All You Need*) yinelemenin yerine **oz-dikkati** koydu: "
-    "her simge ayni anda diger tum simgelere bakar ve *neyin onemli oldugune* karar verir.\n\n"
-    "Neden kazandi: paralel egitim (adim adim degil), uzun erimli baglam ve olceklenebilirlik — "
-    "GPT, Claude, LLaMA hepsi Transformer'dir."
+    "**Transformer** (2017, *Attention Is All You Need*) yinelemenin yerine "
+    "**öz-dikkati** koydu: her simge aynı anda diğer tüm simgelere bakar ve "
+    "*neyin önemli olduğuna* karar verir.\n"
+    "\n"
+    "Neden kazandı: paralel eğitim (adım adım değil), uzun erimli bağlam ve "
+    "ölçeklenebilirlik — GPT, Claude, LLaMA hepsi Transformer'dir."
 ),
 "ai_concepts.topic3.tip": (
-    "**Simgeler ≠ kelimeler** — metin alt kelime parcalarina bolunur. Baglam penceresi, modelin ayni "
-    "anda bakabildigi simge sayisidir. Kullandiginiz her LLM'in arkasindaki mimari budur."
+    "**Simgeler ≠ kelimeler** — metin alt kelime parçalarına bölünür. Bağlam "
+    "penceresi, modelin aynı anda bakabildiği simge sayısıdır. Kullandığınız "
+    "her LLM'in arkasındaki mimarı budur."
 ),
 
-"ai_concepts.topic4.title": "LLM'ler — On Egitim, Ince Ayar, RAG",
+"ai_concepts.topic4.title": "LLM'ler — Ön Eğitim, İnce Ayar, RAG",
 "ai_concepts.topic4.body": (
-    "**Buyuk dil modeli**, bir sonraki simgeyi tahmin etmek uzere internet olceginde metinle "
-    "egitilmis devasa bir Transformer'dir.\n\n"
-    "Birini *kendi* probleminize uyarlamanin uc yolu:\n"
-    "1. **Istemleme** — iyi sorun (en ucuzu)\n"
-    "2. **RAG** — belgelerinizi getirin, isteme yerlestirin\n"
-    "3. **Ince ayar** (LoRA/QLoRA) — agirliklari gercekten guncelleyin"
+    "**Büyük dil modeli**, bir sonraki simgeyi tahmin etmek üzere ınternet "
+    "ölçeğinde metinle eğitilmiş devasa bir Transformer'dir.\n"
+    "\n"
+    "Birini *kendi* probleminize uyarlamanın üç yolu:\n"
+    "1. **İstemleme** — iyi sorun (en ucuzu)\n"
+    "2. **RAG** — belgelerinizi getirin, isteme yerleştirin\n"
+    "3. **İnce ayar** (LoRA/QLoRA) — ağırlıkları gerçekten güncelleyin"
 ),
 "ai_concepts.topic4.tip": (
-    "Yerelde mi calistiriyorsunuz? **Her seyi VRAM belirler**: 7B nicemlenmis ≈ 6-8 GB, 70B icin "
-    "birden fazla GPU gerekir. Tek tikla baslamak icin Ollama baslatici kartina bakin."
+    "Yerelde mi çalıştırıyorsunuz? **Her şeyi VRAM belirler**: 7B "
+    "nicemlenmiş ≈ 6-8 GB, 70B için birden fazla GPU gerekir. Tek tıkla "
+    "başlamak için Ollama başlatıcı kartına bakın."
 ),
 
-"ai_concepts.topic5.title": "Zaman Serisi Ongorusu",
+"ai_concepts.topic5.title": "Zaman Serisi Öngörüsü",
 "ai_concepts.topic5.body": (
-    "**Zaman serisi** = zaman sirasi olan veri (satis, algilayici, fiyat). Sira onemlidir — bu "
-    "yuzden alisilmis rastgele egitim/test ayrimi **yanlistir**.\n\n"
-    "Klasik ayristirma: **Egilim + Mevsimsellik + Artik**. Modeller: ARIMA/Prophet (klasik), gecikme "
-    "oznitelikleri uzerinde gradyan artirma ya da cok serili buyuk veri icin Transformer'lar."
+    "**Zaman serisi** = zaman sırası olan veri (satış, algılayıcı, fiyat). "
+    "Sıra önemlidir — bu yüzden alışılmış rastgele eğitim/test ayrımı "
+    "**yanlıştır**.\n"
+    "\n"
+    "Klasik ayrıştırma: **Eğilim + Mevsimsellik + Artık**. Modeller: "
+    "ARIMA/Prophet (klasik), gecikme öznitelikleri üzerinde gradyan artırma "
+    "ya da çok serili büyük veri için Transformer'lar."
 ),
 "ai_concepts.topic5.tip": (
-    "Once her zaman **saf taban cizgisini** gecin (yarin = bugun). Gosterisli modellerin cogu bunu "
-    "basaramaz. Gecikme oznitelikleri + LightGBM acimasiz derecede guclu bir baslangictir."
+    "Önce her zaman **saf taban çizgisini** geçin (yarın = bugün). "
+    "Gösterişli modellerin çoğu bunu başaramaz. Gecikme öznitelikleri + "
+    "LightGBM acımasız derecede güçlü bir başlangıçtır."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # async_concurrency
 # ══════════════════════════════════════════════════════════════════════════
-"async_concurrency.title": "Eszamansizlik ve Eszamanlilik",
-"async_concurrency.desc": "asyncio, eszamansiz HTTP ve G/C agirlikli isler icin arka plan kuyruklari",
+"async_concurrency.title": "Eşzamansızlık ve Eşzamanlılık",
+"async_concurrency.desc": (
+    "asyncio, eşzamansız HTTP ve G/C ağırlıklı işler için arka plan "
+    "kuyrukları"
+),
 
 "async_concurrency.topic0.title": "async / await — Temeller",
 "async_concurrency.topic0.body": (
-    "Eszamansizlik, tek bir is parcaciginin binlerce G/C agirlikli isi (ag, disk) her bekleme "
-    "aninda gecis yaparak idare etmesini saglar. `async def` bir yordam tanimlar; `await` yavas bir "
-    "cagri calisirken denetimi birakir. Bu, is parcacigi olmadan eszamanliliktir — alisilmis "
+    "Eşzamansızlık, tek bir iş parçacığının binlerce G/C ağırlıklı işi (ağ, "
+    "disk) her bekleme anında geçiş yaparak idare etmesini sağlar. `async "
+    "def` bir yordam tanımlar; `await` yavaş bir çağrı çalışırken denetimi "
+    "bırakır. Bu, iş parçacığı olmadan eşzamanlılıktır — alışılmış "
     "durumlarda kilit gerekmez."
 ),
 "async_concurrency.topic0.tip": (
-    "Genel kural: eszamansizlik G/C agirlikli islerde (cok sayida ag cagrisi) parlar. Islemci "
-    "agirlikli isler icin multiprocessing kullanin — async ise yaramaz."
+    "Genel kural: eşzamansızlık G/C ağırlıklı işlerde (çok sayıda ağ "
+    "çağrısı) parlar. İşlemci ağırlıklı işler için multiprocessing kullanın "
+    "— async işe yaramaz."
 ),
 
-"async_concurrency.topic1.title": "HTTPX ve aiohttp — Eszamansiz HTTP",
+"async_concurrency.topic1.title": "HTTPX ve aiohttp — Eşzamansız HTTP",
 "async_concurrency.topic1.body": (
-    "100 API cagrisini tek tek yapmak yavastir, cunku her biri bir oncekini bekler. Eszamansiz HTTP "
-    "istemcileri bunlari eszamanli baslatir. HTTPX, requests benzeri bir arayuzu eszamansiz "
-    "destekle sunar; aiohttp ise savasta sinanmis, eszamansiz dogmus istemci/sunucudur."
+    "100 API çağrısını tek tek yapmak yavaştır, çünkü her biri bir öncekini "
+    "bekler. Eşzamansız HTTP istemcileri bunları eşzamanlı başlatır. HTTPX, "
+    "requests benzeri bir arayüzü eşzamansız destekle sunar; aiohttp ise "
+    "savaşta sınanmış, eşzamansız doğmuş istemci/sunucudur."
 ),
 "async_concurrency.topic1.tip": (
-    "Cok sayida istek icin TEK bir AsyncClient'i yeniden kullanin — baglanti havuzu tutar. Her "
-    "istek icin yeni istemci olusturmak bu kazanci bosa harcar."
+    "Çok sayıda istek için TEK bir AsyncClient'i yeniden kullanın — bağlantı "
+    "havuzu tutar. Her istek için yeni istemci oluşturmak bu kazancı boşa "
+    "harcar."
 ),
 
-"async_concurrency.topic2.title": "Celery — Arka Plan Gorev Kuyrugu",
+"async_concurrency.topic2.title": "Celery — Arka Plan Görev Kuyruğu",
 "async_concurrency.topic2.body": (
-    "Bir web istegi yavas bir isi tetikledigende (e-posta gonderme, video isleme) kullaniciyi "
-    "bekletmezsiniz. Celery o isi bir kuyruga koyar; isci surecler arka planda alir. Mesajlari bir "
-    "araci (Redis/RabbitMQ) tasir."
+    "Bir web isteği yavaş bir işi tetiklediğinde (e-posta gönderme, video "
+    "işleme) kullanıcıyı bekletmezsiniz. Celery o işi bir kuyruğa koyar; "
+    "işçi süreçler arka planda alır. Mesajları bir aracı (Redis/RabbitMQ) "
+    "taşır."
 ),
 "async_concurrency.topic2.tip": (
-    "Once araciyi baslatin (en kolayi Redis). Kuyruga koymak icin `.delay(args)` kullanin; sonuc "
-    "gerekiyorsa donen AsyncResult ile denetleyin."
+    "Önce aracıyı başlatın (en kolayı Redis). Kuyruğa koymak için "
+    "`.delay(args)` kullanın; sonuç gerekiyorsa dönen AsyncResult ile "
+    "denetleyin."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # web_scraping
 # ══════════════════════════════════════════════════════════════════════════
-"web_scraping.title": "Web Kaziyma",
-"web_scraping.desc": "HTML cozumleme, olcekli tarama ve JavaScript agirlikli sayfalar",
+"web_scraping.title": "Web Kazıyma",
+"web_scraping.desc": (
+    "HTML çözümleme, ölçekli tarama ve JavaScript ağırlıklı sayfalar"
+),
 
-"web_scraping.topic0.title": "BeautifulSoup — HTML Cozumleme",
+"web_scraping.topic0.title": "BeautifulSoup — HTML Çözümleme",
 "web_scraping.topic0.body": (
-    "BeautifulSoup daginik HTML'i gezilebilir bir agaca cevirir. Sayfayi requests ile getirin, sonra "
-    "ogeleri etikete, sinifa ya da CSS seciciye gore bulun. Tek seferlik kazimalar ve kucuk betikler "
-    "icin mukemmeldir."
+    "BeautifulSoup dağınık HTML'i gezilebilir bir ağaca çevirir. Sayfayı "
+    "requests ile getirin, sonra öğeleri etikete, sınıfa ya da CSS seçiciye "
+    "göre bulun. Tek seferlik kazımalar ve küçük betikler için mükemmeldir."
 ),
 "web_scraping.topic0.tip": (
-    "CSS secicileri icin `select()` kullanin (tarayicidaki gibi). Olcekli kazima yapmadan once her "
-    "zaman sitenin robots.txt dosyasini ve kullanim kosullarini denetleyin."
+    "CSS seçicileri için `select()` kullanın (tarayıcıdaki gibi). Ölçekli "
+    "kazıma yapmadan önce her zaman sitenin robots.txt dosyasını ve kullanım "
+    "koşullarını denetleyin."
 ),
 
-"web_scraping.topic1.title": "Scrapy — Uretim Duzeyinde Tarama",
+"web_scraping.topic1.title": "Scrapy — Üretim Düzeyinde Tarama",
 "web_scraping.topic1.body": (
-    "Scrapy buyuk taramalar icin eksiksiz bir cercevedir: eszamanlilik, yeniden deneme, hiz kisma, "
-    "isleme hatlari ve disa aktarim — requests ile elle yapmaniz gereken her seyi ustlenir. Oge "
-    "ureten ve baglantilari izleyen bir Spider yazarsiniz."
+    "Scrapy büyük taramalar için eksiksiz bir çerçevedir: eşzamanlılık, "
+    "yeniden deneme, hız kısma, işleme hatları ve dışa aktarım — requests "
+    "ile elle yapmanız gereken her şeyi üstlenir. Öğe üreten ve bağlantıları "
+    "izleyen bir Spider yazarsınız."
 ),
 "web_scraping.topic1.tip": (
-    "DOWNLOAD_DELAY ayarlayin ve robots.txt dosyasina uyun. Scrapy'nin AutoThrottle ozelligi sunucuya "
-    "uyum saglar, boylece engellenmezsiniz."
+    "DOWNLOAD_DELAY ayarlayın ve robots.txt dosyasına uyun. Scrapy'nin "
+    "AutoThrottle özelliği sunucuya uyum sağlar, böylece engellenmezsiniz."
 ),
 
-"web_scraping.topic2.title": "Playwright — JavaScript Agirlikli Sayfalar",
+"web_scraping.topic2.title": "Playwright — JavaScript Ağırlıklı Sayfalar",
 "web_scraping.topic2.body": (
-    "Bircok site icerigi JavaScript ile olusturur, bu yuzden requests bos bir kabuk gorur. "
-    "Playwright gercek bir tarayici (Chromium/Firefox/WebKit) surer, sayfanin olusmasini bekler ve "
-    "son DOM uzerinde tiklamaniza, yazmaniza ve kazimaniza izin verir."
+    "Birçok site içeriği JavaScript ile oluşturur, bu yüzden requests boş "
+    "bir kabuk görür. Playwright gerçek bir tarayıcı "
+    "(Chromium/Firefox/WebKit) sürer, sayfanın oluşmasını bekler ve son DOM "
+    "üzerinde tıklamanıza, yazmanıza ve kazımanıza izin verir."
 ),
 "web_scraping.topic2.tip": (
-    "Tarayicilari indirmek icin bir kez `playwright install` calistirin. Hata ayiklarken calismasini "
-    "izlemek icin headless=False kullanin."
+    "Tarayıcıları indirmek için bir kez `playwright install` çalıştırın. "
+    "Hata ayıklarken çalışmasını izlemek için headless=False kullanın."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # data_engineering
 # ══════════════════════════════════════════════════════════════════════════
-"data_engineering.title": "Veri Muhendisligi",
-"data_engineering.desc": "Hizli DataFrame'ler, surec ici SQL, sutunlu depolama ve hatlar",
+"data_engineering.title": "Veri Mühendisliği",
+"data_engineering.desc": (
+    "Hızlı DataFrame'ler, süreç içi SQL, sütunlu depolama ve hatlar"
+),
 
-"data_engineering.topic0.title": "Polars — Hizli DataFrame",
+"data_engineering.topic0.title": "Polars — Hızlı DataFrame",
 "data_engineering.topic0.body": (
-    "Polars, Rust ile yazilmis bir DataFrame kutuphanesidir — cogu zaman pandas'tan 5-30 kat hizlidir "
-    "ve tembel degerlendirme sayesinde bellekten buyuk veri kumeleriyle basa cikabilir. Arayuz ifade "
-    "tabanlidir; hem temiz okunur hem de kendiliginden paralellesir."
+    "Polars, Rust ile yazılmış bir DataFrame kütüphanesidir — çoğu zaman "
+    "pandas'tan 5-30 kat hızlıdır ve tembel değerlendirme sayesinde "
+    "bellekten büyük veri kümeleriyle başa çıkabilir. Arayüz ifade "
+    "tabanlıdır; hem temiz okunur hem de kendiliğinden paralelleşir."
 ),
 "data_engineering.topic0.tip": (
-    "Tembel calistirma icin scan_csv/scan_parquet + .collect() kullanin — Polars tum sorguyu eniyiler "
-    "ve bellege sigmayan veriyi akitarak isler."
+    "Tembel çalıştırma için scan_csv/scan_parquet + .collect() kullanın — "
+    "Polars tüm sorguyu eniyiler ve belleğe sığmayan veriyi akıtarak işler."
 ),
 
-"data_engineering.topic1.title": "DuckDB — Verinizin Uzerinde SQL",
+"data_engineering.topic1.title": "DuckDB — Verinizin Üzerinde SQL",
 "data_engineering.topic1.body": (
-    "DuckDB surec ici bir cozumleme veritabanidir — 'cozumleme icin SQLite' diye dusunun. CSV, "
-    "Parquet ya da pandas/Polars DataFrame'lerini dogrudan SQL ile sorgulayin, kurulacak sunucu yok. "
-    "Milyonlarca satir uzerinde toplulastirmada cok hizlidir."
+    "DuckDB süreç içi bir çözümleme veritabanıdır — 'çözümleme için SQLite' "
+    "diye düşünün. CSV, Parquet ya da pandas/Polars DataFrame'lerini "
+    "doğrudan SQL ile sorgulayın, kurulacak sunucu yok. Milyonlarca satır "
+    "üzerinde toplulaştırmada çok hızlıdır."
 ),
 "data_engineering.topic1.tip": (
-    "DuckDB, Parquet'i tembel ve paralel okur — bellekten buyuk dosyalari sorgulayabilirsiniz. Ayrica "
-    "pandas/Polars DataFrame'lerine dogrudan adlariyla erisir."
+    "DuckDB, Parquet'i tembel ve paralel okur — bellekten büyük dosyaları "
+    "sorgulayabilirsiniz. Ayrıca pandas/Polars DataFrame'lerine doğrudan "
+    "adlarıyla erişir."
 ),
 
-"data_engineering.topic2.title": "Parquet ve PyArrow — Sutunlu Depolama",
+"data_engineering.topic2.title": "Parquet ve PyArrow — Sütunlu Depolama",
 "data_engineering.topic2.body": (
-    "CSV yavas ve kocamandir; Parquet ise sikistirilmis, sutunlu bir bicimdir — belirli sutunlari "
-    "hizla okur ve turleri korur. Arkasindaki motor PyArrow'dur ve pandas, Polars ile DuckDB bunu "
-    "ortak kullanir."
+    "CSV yavaş ve kocamandır; Parquet ise sıkıştırılmış, sütunlu bir "
+    "biçimdir — belirli sütunları hızla okur ve türleri korur. Arkasındaki "
+    "motor PyArrow'dur ve pandas, Polars ile DuckDB bunu ortak kullanır."
 ),
 "data_engineering.topic2.tip": (
-    "Sik sik yeniden yukledigeniz her veri kumesi icin CSV yerine Parquet tercih edin: daha kucuk "
-    "dosyalar, turlu sutunlar ve sutun budama onu cok daha hizli kilar."
+    "Sık sık yeniden yüklediğiniz her veri kümesi için CSV yerine Parquet "
+    "tercih edin: daha küçük dosyalar, türlü sütunlar ve sütun budama onu "
+    "çok daha hızlı kılar."
 ),
 
-"data_engineering.topic3.title": "Prefect — Is Akisi Duzenlemesi",
+"data_engineering.topic3.title": "Prefect — İş Akışı Düzenlemesi",
 "data_engineering.topic3.body": (
-    "Veri hatlarinin cok adimi oldugunda (cikar -> temizle -> yukle -> raporla), Prefect sade Python "
-    "fonksiyonlarini yeniden deneme, zamanlama, onbellekleme ve gosterge panosu olan izlenen bir is "
-    "akisina cevirir — eski araclarin agir kurulumu olmadan."
+    "Veri hatlarının çok adımı olduğunda (çıkar -> temizle -> yükle -> "
+    "raporla), Prefect sade Python fonksiyonlarını yeniden deneme, "
+    "zamanlama, önbellekleme ve gösterge panosu olan izlenen bir iş akışına "
+    "çevirir — eski araçların ağır kurulumu olmadan."
 ),
 "data_engineering.topic3.tip": (
-    "Adimlari dayanikli kilmak ve tekrar eden isi atlamak icin @task(retries=3, cache_key_fn=...) "
-    "ekleyin. `prefect server start` yerel bir gosterge panosu verir."
+    "Adımları dayanıklı kılmak ve tekrar eden işi atlamak için "
+    "@task(retries=3, cache_key_fn=...) ekleyin. `prefect server start` "
+    "yerel bir gösterge panosu verir."
 ),
 
 # ══════════════════════════════════════════════════════════════════════════
 # data_ml_apps
 # ══════════════════════════════════════════════════════════════════════════
-"data_ml_apps.title": "Veri ve Makine Ogrenmesi Uygulamalari",
-"data_ml_apps.desc": "JupyterLab, Spyder, Streamlit, Gradio, MLflow, TensorBoard ve dahasi",
+"data_ml_apps.title": "Veri ve Makine Öğrenmesi Uygulamaları",
+"data_ml_apps.desc": (
+    "JupyterLab, Spyder, Streamlit, Gradio, MLflow, TensorBoard ve dahası"
+),
 
-"data_ml_apps.topic0.title": "JupyterLab — Nasil Kullanilir",
+"data_ml_apps.topic0.title": "JupyterLab — Nasıl Kullanılır",
 "data_ml_apps.topic0.body": (
-    "JupyterLab, not defterleri icin tarayici tabanli bir IDE'dir. `jupyter lab` ile baslatin, "
-    "http://localhost:8888 adresinde acilir. Arayuzde solda dosya gezgini, ortada ana calisma alani, "
-    "sagda baglam paneli bulunur. Not defterlerini, terminalleri ve CSV goruntuleyicileri yan yana "
-    "dizmek icin sekmeleri surukleyin."
+    "JupyterLab, not defterleri için tarayıcı tabanlı bir IDE'dir. `jupyter "
+    "lab` ile başlatın, http://localhost:8888 adresinde açılır. Arayüzde "
+    "solda dosya gezgini, ortada ana çalışma alanı, sağda bağlam paneli "
+    "bulunur. Not defterlerini, terminalleri ve CSV görüntüleyicileri yan "
+    "yana dizmek için sekmeleri sürükleyin."
 ),
 "data_ml_apps.topic0.tip": (
-    "Temel kisayollar (komut kipine gecmek icin Esc):\n"
-    "  Shift+Enter   Hucreyi calistir ve ilerle\n"
-    "  B             Alta hucre ekle\n"
-    "  D D           Hucreyi sil\n"
-    "  M / Y         Markdown / Kod'a gec\n"
+    "Temel kısayollar (komut kipine geçmek için Esc):\n"
+    "  Shift+Enter   Hücreyi çalıştır ve ilerle\n"
+    "  B             Alta hücre ekle\n"
+    "  D D           Hücreyi sil\n"
+    "  M / Y         Markdown / Kod'a geç\n"
     "  Ctrl+Shift+C  Komut paleti"
 ),
 
-"data_ml_apps.topic1.title": "Spyder IDE — Nasil Kullanilir",
+"data_ml_apps.topic1.title": "Spyder IDE — Nasıl Kullanılır",
 "data_ml_apps.topic1.body": (
-    "Spyder, MATLAB hissi vermek uzere tasarlanmis bilimsel bir Python IDE'sidir. Degisken Gezgini "
-    "tum canli degiskenleri tablo olarak gosterir. Betikleri `# %%` ile hucrelere ayirin ve "
-    "Ctrl+Enter ile bagimsiz calistirin. Herhangi bir kodu secip F9'a basarak yalnizca o secimi "
-    "calistirin."
+    "Spyder, MATLAB hissi vermek üzere tasarlanmış bilimsel bir Python "
+    "IDE'sidir. Değişken Gezgini tüm canlı değişkenleri tablo olarak "
+    "gösterir. Betikleri `# %%` ile hücrelere ayırın ve Ctrl+Enter ile "
+    "bağımsız çalıştırın. Herhangi bir kodu seçip F9'a basarak yalnızca o "
+    "seçimi çalıştırın."
 ),
 "data_ml_apps.topic1.tip": (
-    "Kisayollar:\n"
-    "  Ctrl+Enter   Gecerli # %% hucresini calistir\n"
-    "  F5           Tum dosyayi calistir\n"
-    "  F9           Secili kodu calistir\n"
-    "  Ctrl+I       Secili fonksiyon icin yardim goster\n"
-    "  Ctrl+1       Yorum satirina al / cikar"
+    "Kısayollar:\n"
+    "  Ctrl+Enter   Geçerli # %% hücresini çalıştır\n"
+    "  F5           Tüm dosyayı çalıştır\n"
+    "  F9           Seçili kodu çalıştır\n"
+    "  Ctrl+I       Seçili fonksiyon için yardım göster\n"
+    "  Ctrl+1       Yorum satırına al / çıkar"
 ),
 
-"data_ml_apps.topic2.title": "Streamlit — Nasil Kullanilir",
+"data_ml_apps.topic2.title": "Streamlit — Nasıl Kullanılır",
 "data_ml_apps.topic2.body": (
-    "Streamlit, sade bir Python betigini HTML yazmadan web uygulamasina cevirir. Betiginize "
-    "`st.slider()`, `st.selectbox()`, `st.line_chart()` ekleyin. `streamlit run app.py` calistirin. "
-    "Her bilesen etkilesimi betigi bastan sona kendiliginden yeniden calistirir."
+    "Streamlit, sade bir Python betiğini HTML yazmadan web uygulamasına "
+    "çevirir. Betiğinize `st.slider()`, `st.selectbox()`, `st.line_chart()` "
+    "ekleyin. `streamlit run app.py` çalıştırın. Her bileşen etkileşimi "
+    "betiği baştan sona kendiliğinden yeniden çalıştırır."
 ),
 "data_ml_apps.topic2.tip": (
-    "Streamlit ipuclari:\n"
-    "  @st.cache_data          yavas fonksiyonlari onbellekle\n"
+    "Streamlit ipuçları:\n"
+    "  @st.cache_data          yavaş fonksiyonları önbellekle\n"
     "  st.sidebar.slider()     yan panele ekle\n"
-    "  st.columns(3)           yan yana yerlesim\n"
-    "  st.session_state        yeniden calistirmalar arasi veri sakla\n"
-    "  Community Cloud = share.streamlit.io'da ucretsiz barindirma"
+    "  st.columns(3)           yan yana yerleşim\n"
+    "  st.session_state        yeniden çalıştırmalar arası veri sakla\n"
+    "  Community Cloud = share.streamlit.io'da ücretsiz barındırma"
 ),
 
-"data_ml_apps.topic3.title": "Gradio — Nasil Kullanilir",
+"data_ml_apps.topic3.title": "Gradio — Nasıl Kullanılır",
 "data_ml_apps.topic3.body": (
-    "Gradio, herhangi bir Python fonksiyonu icin dakikalar icinde bir web arayuzu olusturur. "
-    "Girdileri (goruntu, metin, kaydirac) ve ciktilari (etiket, grafik, ses) tanimlayin — Gradio "
-    "arayuzu kendiliginden kurar. Tanitiminizi Hugging Face Spaces uzerinden ucretsiz ve kalici "
-    "olarak paylasin."
+    "Gradio, herhangi bir Python fonksiyonu için dakikalar içinde bir web "
+    "arayüzü oluşturur. Girdileri (görüntü, metin, kaydıraç) ve çıktıları "
+    "(etiket, grafik, ses) tanımlayın — Gradio arayüzü kendiliğinden kurar. "
+    "Tanıtımınızı Hugging Face Spaces üzerinden ücretsiz ve kalıcı olarak "
+    "paylaşın."
 ),
 "data_ml_apps.topic3.tip": (
-    "Gradio ipuclari:\n"
-    "  demo.launch(share=True)   acik URL uret\n"
-    "  demo.queue()              cok sayida kullaniciyi karsila\n"
-    "  gr.Examples([...])        ornek girdiler ekle\n"
-    "  Hugging Face Spaces = ucretsiz kalici barindirma"
+    "Gradio ipuçları:\n"
+    "  demo.launch(share=True)   açık URL üret\n"
+    "  demo.queue()              çok sayıda kullanıcıyı karşıla\n"
+    "  gr.Examples([...])        örnek girdiler ekle\n"
+    "  Hugging Face Spaces = ücretsiz kalıcı barındırma"
 ),
 
-"data_ml_apps.topic4.title": "MLflow — Nasil Kullanilir",
+"data_ml_apps.topic4.title": "MLflow — Nasıl Kullanılır",
 "data_ml_apps.topic4.body": (
-    "MLflow her egitim kosusunu izler: parametreler, olcutler, eserler ve modeller. Kosulari tabloda "
-    "ya da grafikte karsilastirmak icin `mlflow ui` ile arayuzu acin. Artik hicbir sonucu "
-    "kaybetmezsiniz. MLflow ayrica model surumlemeyi ve REST API olarak yayina almayi da ustlenir."
+    "MLflow her eğitim koşusunu izler: parametreler, ölçütler, eserler ve "
+    "modeller. Koşuları tabloda ya da grafikte karşılaştırmak için `mlflow "
+    "ui` ile arayüzü açın. Artık hiçbir sonucu kaybetmezsiniz. MLflow ayrıca "
+    "model sürümlemeyi ve REST API olarak yayına almayı da üstlenir."
 ),
 "data_ml_apps.topic4.tip": (
-    "MLflow ipuclari:\n"
-    "  mlflow ui                   izleme arayuzunu ac\n"
-    "  mlflow.autolog()            sklearn/keras/xgboost'u kendiliginden gunlukle\n"
-    "  mlflow.set_experiment(ad)   projeye gore duzenle\n"
-    "  mlflow models serve -m ...  REST API olarak yayina al"
+    "MLflow ipuçları:\n"
+    "  mlflow ui                   izleme arayüzünü aç\n"
+    "  mlflow.autolog()            sklearn/keras/xgboost'u kendiliğinden "
+    "günlükle\n"
+    "  mlflow.set_experiment(ad)   projeye göre düzenle\n"
+    "  mlflow models serve -m ...  REST API olarak yayına al"
 ),
 
-"data_ml_apps.topic5.title": "TensorBoard — Nasil Kullanilir",
+"data_ml_apps.topic5.title": "TensorBoard — Nasıl Kullanılır",
 "data_ml_apps.topic5.body": (
-    "TensorBoard, egitim sirasinda olup biteni gorsellestirir. Kodunuz bir klasore gunluk yazar; "
-    "TensorBoard bunlari okur ve canli gosterir. Scalars sekmesi yitim ve dogruluk egrilerini, "
-    "Histograms agirlik dagilimlarini devir devir, Graphs ise tum model mimarisini gosterir."
+    "TensorBoard, eğitim sırasında olup biteni görselleştirir. Kodunuz bir "
+    "klasöre günlük yazar; TensorBoard bunları okur ve canlı gösterir. "
+    "Scalars sekmesi yitim ve doğruluk eğrilerini, Histograms ağırlık "
+    "dağılımlarını devir devir, Graphs ise tüm model mimarisini gösterir."
 ),
 "data_ml_apps.topic5.tip": (
-    "TensorBoard ipuclari:\n"
-    "  add_scalar(etiket, deger, adim)   bir olcut gunlukle\n"
-    "  add_image(etiket, tensor, adim)   bir goruntu gunlukle\n"
-    "  add_histogram(etiket, agirliklar) agirlik dagilimi\n"
-    "  add_graph(model, girdi)           model mimarisi\n\n"
-    "PyTorch (torch.utils.tensorboard) ve TensorFlow ile calisir."
+    "TensorBoard ipuçları:\n"
+    "  add_scalar(etiket, değer, adım)   bir ölçüt günlükle\n"
+    "  add_image(etiket, tensör, adım)   bir görüntü günlükle\n"
+    "  add_histogram(etiket, ağırlıklar) ağırlık dağılımı\n"
+    "  add_graph(model, girdi)           model mimarisi\n"
+    "\n"
+    "PyTorch (torch.utils.tensorboard) ve TensorFlow ile çalışır."
 ),
 
-"data_ml_apps.topic6.title": "Marimo — Nasil Kullanilir",
+"data_ml_apps.topic6.title": "Marimo — Nasıl Kullanılır",
 "data_ml_apps.topic6.body": (
-    "Marimo tepkisel bir not defteridir: bir hucrede degiskeni degistirin, ona bagli tum hucreler "
-    "kendiliginden guncellenir. Jupyter'in aksine gizli durum yoktur. Bir Marimo not defteri sade "
-    "bir .py dosyasidir — betik olarak calistirin ya da web uygulamasi olarak yayina alin. "
-    "Duzenleyici icin `marimo edit app.py`, temiz uygulama icin `marimo run app.py`."
+    "Marimo tepkisel bir not defteridir: bir hücrede değişkeni değiştirin, "
+    "ona bağlı tüm hücreler kendiliğinden güncellenir. Jupyter'in aksine "
+    "gizli durum yoktur. Bir Marimo not defteri sade bir .py dosyasıdır — "
+    "betik olarak çalıştırın ya da web uygulaması olarak yayına alın. "
+    "Düzenleyici için `marimo edit app.py`, temiz uygulama için `marimo run "
+    "app.py`."
 ),
 "data_ml_apps.topic6.tip": (
-    "Marimo ipuclari:\n"
-    "  mo.ui.slider(1, 100)   tepkisel kaydirac bileseni\n"
-    "  mo.ui.dropdown([])     tepkisel acilir liste\n"
-    "  mo.md(f'...')          degerlerle canli Markdown\n"
-    "  mo.pyplot(fig)         matplotlib sekli goster\n"
-    "  marimo run app.py      temiz uygulama, kod gorunmez"
+    "Marimo ipuçları:\n"
+    "  mo.ui.slider(1, 100)   tepkisel kaydıraç bileşeni\n"
+    "  mo.ui.dropdown([])     tepkisel açılır liste\n"
+    "  mo.md(f'...')          değerlerle canlı Markdown\n"
+    "  mo.pyplot(fig)         matplotlib şekli göster\n"
+    "  marimo run app.py      temiz uygulama, kod görünmez"
 ),
 
-"data_ml_apps.topic7.title": "Datasette — Nasil Kullanilir",
+"data_ml_apps.topic7.title": "Datasette — Nasıl Kullanılır",
 "data_ml_apps.topic7.body": (
-    "Datasette, herhangi bir SQLite veritabanini aninda bir web uygulamasina cevirir. "
-    "`datasette mydata.db` calistirin; gezilebilir bir tablo arayuzu, SQL sorgu duzenleyicisi ve "
-    "kendiliginden JSON/CSV uc noktalari elde edin. Arka uc kodu gerekmez. Veriyi teknik olmayan "
-    "meslektaslarla paylasmak icin mukemmeldir."
+    "Datasette, herhangi bir SQLite veritabanını anında bir web uygulamasına "
+    "çevirir. `datasette mydata.db` çalıştırın; gezilebilir bir tablo "
+    "arayüzü, SQL sorgu düzenleyicisi ve kendiliğinden JSON/CSV üç noktaları "
+    "elde edin. Arka üç kodu gerekmez. Veriyi teknik olmayan meslektaşlarla "
+    "paylaşmak için mükemmeldir."
 ),
 "data_ml_apps.topic7.tip": (
-    "Datasette ipuclari:\n"
-    "  datasette serve data.db --open   baslat + tarayiciyi ac\n"
-    "  datasette publish cloudrun data.db  buluta yayinla\n"
+    "Datasette ipuçları:\n"
+    "  datasette serve data.db --open   başlat + tarayıcıyı aç\n"
+    "  datasette publish cloudrun data.db  buluta yayınla\n"
     "  datasette install datasette-vega  grafik eklentisi ekle\n"
     "  datasette install datasette-maps  harita eklentisi ekle"
 ),
 
-"data_ml_apps.topic8.title": "Ollama — Nasil Kullanilir",
+"data_ml_apps.topic8.title": "Ollama — Nasıl Kullanılır",
 "data_ml_apps.topic8.body": (
-    "Ollama, buyuk dil modellerini kendi bilgisayarinizda API anahtari ya da bulut gerektirmeden "
-    "calistirir. Ollama'yi kurun, bir model cekin ve terminalde ya da REST API uzerinden sohbete "
-    "baslayin. ChatGPT ile ayni tarayici arayuzunu tamamen ozel ve cevrimdisi elde etmek icin Open "
+    "Ollama, büyük dil modellerini kendi bilgisayarınızda API anahtarı ya da "
+    "bulut gerektirmeden çalıştırır. Ollama'yı kurun, bir model çekin ve "
+    "terminalde ya da REST API üzerinden sohbete başlayın. ChatGPT ile aynı "
+    "tarayıcı arayüzünü tamamen özel ve çevrimdışı elde etmek için Open "
     "WebUI kurun."
 ),
 "data_ml_apps.topic8.tip": (
-    "Ollama komutlari:\n"
+    "Ollama komutları:\n"
     "  ollama pull llama3.2   bir model indir\n"
     "  ollama run  llama3.2   terminalde sohbet et\n"
-    "  ollama list            kurulu modelleri goster\n"
-    "  ollama rm   llama3.2   bir modeli kaldir\n"
-    "  ollama serve           API sunucusunu baslat"
+    "  ollama list            kurulu modelleri göster\n"
+    "  ollama rm   llama3.2   bir modeli kaldır\n"
+    "  ollama serve           API sunucusunu başlat"
 ),
 
-"data_ml_apps.topic9.title": "Quarto — Nasil Kullanilir",
+"data_ml_apps.topic9.title": "Quarto — Nasıl Kullanılır",
 "data_ml_apps.topic9.body": (
-    "Quarto, .qmd dosyalarini (Python kodu + Markdown) HTML raporlara, PDF'lere, Word belgelerine ya "
-    "da sunumlara cevirir. Cozumlemenizi bir kez yazin, istediginiz bicimde yayinlayin. Duzenlerken "
-    "tarayicida canli yenileme icin `quarto preview` calistirin. GitHub Pages'te ucretsiz barindirmak "
-    "icin `quarto publish gh-pages` kullanin."
+    "Quarto, .qmd dosyalarını (Python kodu + Markdown) HTML raporlara, "
+    "PDF'lere, Word belgelerine ya da sunumlara çevirir. Çözümlemenizi bir "
+    "kez yazın, istediğiniz biçimde yayınlayın. Düzenlerken tarayıcıda canlı "
+    "yenileme için `quarto preview` çalıştırın. GitHub Pages'te ücretsiz "
+    "barındırmak için `quarto publish gh-pages` kullanın."
 ),
 "data_ml_apps.topic9.tip": (
-    "Quarto ipuclari:\n"
-    "  quarto preview report.qmd    canli tarayici onizlemesi\n"
-    "  echo: false                  kodu gizle, ciktiyi goster\n"
-    "  execute: cache: true         yavas hucreleri onbellekle\n"
-    "  quarto create project website  tam bir site olustur"
+    "Quarto ipuçları:\n"
+    "  quarto preview report.qmd    canlı tarayıcı önizlemesi\n"
+    "  echo: false                  kodu gizle, çıktıyı göster\n"
+    "  execute: cache: true         yavaş hücreleri önbellekle\n"
+    "  quarto create project website  tam bir site oluştur"
 ),
 
-"data_ml_apps.topic10.title": "Orange Data Mining — Nasil Kullanilir",
+"data_ml_apps.topic10.title": "Orange Data Mining — Nasıl Kullanılır",
 "data_ml_apps.topic10.body": (
-    "**Orange**, veri bilimi icin gorsel programlamadir: bilesenleri bir tuvale surukleyerek makine "
-    "ogrenmesi hatlari kurun — kod gerekmez. Ogretim, hizli kesifsel cozumleme ve modelleri duzgun "
-    "yazmadan once prototiplemek icin cok iyidir."
+    "**Orange**, veri bilimi için görsel programlamadır: bileşenleri bir "
+    "tuvale sürükleyerek makine öğrenmesi hatları kurun — kod gerekmez. "
+    "Öğretim, hızlı keşifsel çözümleme ve modelleri düzgün yazmadan önce "
+    "prototiplemek için çok iyidir."
 ),
 "data_ml_apps.topic10.tip": (
-    "Agir bir Qt uygulamasi — ona kendi ortamini verin. VenvStudio baslatici karti kurulum ile "
-    "calistirmayi tek tikta halleder."
+    "Ağır bir Qt uygulaması — ona kendi ortamını verin. VenvStudio başlatıcı "
+    "kartı kurulum ile çalıştırmayı tek tıkta halleder."
 ),
 
-"data_ml_apps.topic11.title": "IPython — Nasil Kullanilir",
+"data_ml_apps.topic11.title": "IPython — Nasıl Kullanılır",
 "data_ml_apps.topic11.body": (
-    "**IPython**, Python'un guclendirilmis kabugudur: sekme tamamlama, soz dizimi renklendirme, "
-    "aninda yardim icin `?`, `%timeit` ile olcum ve sihirli komutlar. Ayrica Jupyter'i calistiran "
-    "cekirdektir."
+    "**IPython**, Python'un güçlendirilmiş kabuğudur: sekme tamamlama, söz "
+    "dizimi renklendirme, anında yardım için `?`, `%timeit` ile ölçüm ve "
+    "sihirli komutlar. Ayrıca Jupyter'i çalıştıran çekirdektir."
 ),
 "data_ml_apps.topic11.tip": (
-    "Ezberlenecek sihirler: %timeit, %run script.py, %debug (olum sonrasi inceleme), %history."
+    "Ezberlenecek sihirler: %timeit, %run script.py, %debug (ölüm sonrası "
+    "inceleme), %history."
 ),
 
-"data_ml_apps.topic12.title": "Dash — Nasil Kullanilir",
+"data_ml_apps.topic12.title": "Dash — Nasıl Kullanılır",
 "data_ml_apps.topic12.body": (
-    "**Dash** (Plotly tarafindan), saf Python'da etkilesimli cozumleme uygulamalari kurar. Bilesenler "
-    "bildirimseldir; geri cagrilar girdileri ciktilara baglar. Ince ayarli denetim isteyen uretim "
-    "gosterge panolari icin ilk secimdir."
+    "**Dash** (Plotly tarafından), saf Python'da etkileşimli çözümleme "
+    "uygulamaları kurar. Bileşenler bildirimseldir; geri çağrılar girdileri "
+    "çıktılara bağlar. İnce ayarlı denetim isteyen üretim gösterge panoları "
+    "için ilk seçimdir."
 ),
 "data_ml_apps.topic12.tip": (
-    "Dash ile Streamlit: Streamlit'i yazmak daha hizlidir, Dash karmasik uygulamalarda daha fazla "
-    "yerlesim/geri cagri denetimi verir."
+    "Dash ile Streamlit: Streamlit'i yazmak daha hızlıdır, Dash karmaşık "
+    "uygulamalarda daha fazla yerleşim/geri çağrı denetimi verir."
 ),
 
-"data_ml_apps.topic13.title": "Panel — Nasil Kullanilir",
+"data_ml_apps.topic13.title": "Panel — Nasıl Kullanılır",
 "data_ml_apps.topic13.body": (
-    "**Panel** (HoloViz), not defterlerini, grafikleri ve bilesenleri gosterge panolarina cevirir — "
-    "neredeyse her grafik kutuphanesiyle calisir (Matplotlib, Bokeh, Plotly, hvPlot). Bilimsel Python "
-    "dunyasinda gucludur."
+    "**Panel** (HoloViz), not defterlerini, grafikleri ve bileşenleri "
+    "gösterge panolarına çevirir — neredeyse her grafik kütüphanesiyle "
+    "çalışır (Matplotlib, Bokeh, Plotly, hvplot). Bilimsel Python dünyasında "
+    "güçlüdür."
 ),
 "data_ml_apps.topic13.tip": (
-    "Oldurucu ozellik: `panel serve notebook.ipynb` bir not defterini dogrudan uygulama olarak sunar."
+    "Öldürücü özellik: `panel serve notebook.ipynb` bir not defterini "
+    "doğrudan uygulama olarak sunar."
 ),
 
-"data_ml_apps.topic14.title": "Voilà — Nasil Kullanilir",
+"data_ml_apps.topic14.title": "Voilà — Nasıl Kullanılır",
 "data_ml_apps.topic14.body": (
-    "**Voilà**, bir Jupyter not defterini bagimsiz bir web uygulamasina cevirir: kod hucreleri "
-    "gizlenir, bilesenler etkilesimli kalir. Hicbir sey yeniden yazilmaz — not defteriniz "
-    "uygulamanin ta kendisidir."
+    "**Voilà**, bir Jupyter not defterini bağımsız bir web uygulamasına "
+    "çevirir: kod hücreleri gizlenir, bileşenler etkileşimli kalır. Hiçbir "
+    "şey yeniden yazılmaz — not defteriniz uygulamanın ta kendisidir."
 ),
 "data_ml_apps.topic14.tip": (
-    "Cozumlemeyi programci olmayanlarla paylasmak icin mukemmel: onlar bilesenleri ve sonuclari "
-    "gorur, kodu asla."
+    "Çözümlemeyi programcı olmayanlarla paylaşmak için mükemmel: onlar "
+    "bileşenleri ve sonuçları görür, kodu asla."
 ),
 
-"data_ml_apps.topic15.title": "R Konsolu ve RStudio — Nasil Kullanilir",
+"data_ml_apps.topic15.title": "R Konsolu ve RStudio — Nasıl Kullanılır",
 "data_ml_apps.topic15.body": (
-    "**R** istatistik oncelikli bir dildir; **RStudio** ise standart IDE'sidir. Sisteminizde "
-    "kuruluysa VenvStudio ikisini de baslatabilir. Python↔R koprulari: `rpy2` (Python'dan R cagirir) "
-    "ve reticulate (R'den Python cagirir)."
+    "**R** istatistik öncelikli bir dildir; **RStudio** ise standart "
+    "IDE'sidir. Sisteminizde kuruluysa VenvStudio ikisini de başlatabilir. "
+    "Python↔R köprüleri: `rpy2` (Python'dan R çağırır) ve reticulate (R'den "
+    "Python çağırır)."
 ),
 "data_ml_apps.topic15.tip": (
-    "Istatistik/biyoenformatik paketleri cogu zaman once R'de cikar (CRAN/Bioconductor). Asagidaki "
-    "jamovi/JASP, R gucunu bir arayuzle verir."
+    "İstatistik/biyoenformatik paketleri çoğu zaman önce R'de çıkar "
+    "(CRAN/Bioconductor). Aşağıdaki jamovi/JASP, R gücünü bir arayüzle verir."
 ),
 
-"data_ml_apps.topic16.title": "DBeaver — Nasil Kullanilir",
+"data_ml_apps.topic16.title": "DBeaver — Nasıl Kullanılır",
 "data_ml_apps.topic16.body": (
-    "**DBeaver** evrensel veritabani arayuzudur: PostgreSQL, MySQL, SQLite, DuckDB ve onlarca "
-    "digeri. Semalari gezin, otomatik tamamlamali SQL yazin, sonuclari disa aktarin — veritabanlarini "
-    "kurcalamanin standart araci."
+    "**DBeaver** evrensel veritabanı arayüzüdür: PostgreSQL, MySQL, SQLite, "
+    "DuckDB ve onlarca diğeri. Şemaları gezin, otomatik tamamlamalı SQL "
+    "yazın, sonuçları dışa aktarın — veritabanlarını kurcalamanın standart "
+    "aracı."
 ),
 "data_ml_apps.topic16.tip": (
-    "Datasette ile iyi gider: duzenlemek/sorgulamak icin DBeaver, salt okunur yayinlamak ve kesfetmek "
-    "icin Datasette."
+    "Datasette ile iyi gider: düzenlemek/sorgulamak için DBeaver, salt "
+    "okunur yayınlamak ve keşfetmek için Datasette."
 ),
 
-"data_ml_apps.topic17.title": "jamovi ve JASP — Kodsuz Istatistik",
+"data_ml_apps.topic17.title": "jamovi ve JASP — Kodsuz İstatistik",
 "data_ml_apps.topic17.body": (
-    "**jamovi** ve **JASP**, R uzerine kurulu ucretsiz ve acik kaynak istatistik arayuzleridir — "
-    "'acik SPSS' diye dusunun. Tikla ve sec seklinde t testi, ANOVA, regresyon, faktor cozumlemesi; "
-    "JASP ustune her seyin birinci sinif **Bayesci** surumunu ekler. Ogretim ve makaleler icin "
-    "idealdir."
+    "**jamovi** ve **JASP**, R üzerine kurulu ücretsiz ve açık kaynak "
+    "istatistik arayüzleridir — 'açık SPSS' diye düşünün. Tıkla ve seç "
+    "şeklinde t testi, ANOVA, regresyon, faktör çözümlemesi; JASP üstüne her "
+    "şeyin birinci sınıf **Bayesçi** sürümünü ekler. Öğretim ve makaleler "
+    "için idealdir."
 ),
 "data_ml_apps.topic17.tip": (
-    "Hakem Bayes faktoru mu istedi? JASP. Arayuzun yaninda R soz dizimi de gormek mi istiyorsunuz? "
-    "jamovi her cozumleme icin esdeger R kodunu gosterir."
+    "Hakem Bayes faktörü mü istedi? JASP. Arayüzün yanında R söz dizimi de "
+    "görmek mi istiyorsunuz? jamovi her çözümleme için eşdeğer R kodunu "
+    "gösterir."
 ),
 
-"data_ml_apps.topic18.title": "Shiny — Nasil Kullanilir",
+"data_ml_apps.topic18.title": "Shiny — Nasıl Kullanılır",
 "data_ml_apps.topic18.body": (
-    "Python icin Shiny (Posit tarafindan), saf Python'da tepkisel web uygulamalari kurar. Bir arayuz "
-    "yerlesimi ve bir sunucu fonksiyonu tanimlarsiniz; bir girdi degistiginde yalnizca ona bagli "
-    "ciktilar yeniden hesaplanir. Elle baglanacak geri cagri yoktur — bagimliliklari Shiny izler."
+    "Python için Shiny (Posit tarafından), saf Python'da tepkisel web "
+    "uygulamaları kurar. Bir arayüz yerleşimi ve bir sunucu fonksiyonu "
+    "tanımlarsınız; bir girdi değiştiğinde yalnızca ona bağlı çıktılar "
+    "yeniden hesaplanır. Elle bağlanacak geri çağrı yoktur — bağımlılıkları "
+    "Shiny izler."
 ),
 "data_ml_apps.topic18.tip": (
-    "Shiny ipuclari:\n"
-    "  @reactive.calc     turetilmis bir degeri onbellekle\n"
-    "  @render.table      bir DataFrame dondur\n"
+    "Shiny ipuçları:\n"
+    "  @reactive.calc     türetilmiş bir değeri önbellekle\n"
+    "  @render.table      bir DataFrame döndür\n"
     "  ui.sidebar(...)    katlanabilir yan panel\n"
-    "  shiny create       baslangic uygulamasi iskeleti\n"
-    "  shinyapps.io ya da Posit Connect uzerinde ucretsiz yayina alin"
+    "  shiny create       başlangıç uygulaması iskeleti\n"
+    "  shinyapps.io ya da Posit Connect üzerinde ücretsiz yayına alın"
 ),
 
-"data_ml_apps.topic19.title": "NiceGUI — Nasil Kullanilir",
+"data_ml_apps.topic19.title": "NiceGUI — Nasıl Kullanılır",
 "data_ml_apps.topic19.body": (
-    "NiceGUI, dost canlisi bir Python arayuzuyle web arayuzleri kurar — dugmeler, girdiler, "
-    "grafikler, tablolar, hatta 3B sahneler — altta FastAPI calisir. Gosterge panolari, denetim "
-    "panelleri ve donanim/IoT on yuzleri icin cok iyidir. Ayni kod hem tarayicida calisir hem de "
-    "masaustu uygulamasi olarak paketlenebilir."
+    "NiceGUI, dost canlısı bir Python arayüzüyle web arayüzleri kurar — "
+    "düğmeler, girdiler, grafikler, tablolar, hatta 3B sahneler — altta "
+    "FastAPI çalışır. Gösterge panoları, denetim panelleri ve donanım/IoT ön "
+    "yüzleri için çok iyidir. Aynı kod hem tarayıcıda çalışır hem de "
+    "masaüstü uygulaması olarak paketlenebilir."
 ),
 "data_ml_apps.topic19.tip": (
-    "NiceGUI ipuclari:\n"
-    "  ui.run(native=True)   masaustu penceresi olarak calistir\n"
-    "  @ui.refreshable       sayfanin bir bolumunu yeniden ciz\n"
-    "  ui.timer(1.0, fn)     duzenli guncellemeler\n"
-    "  dosyalar icin ui.upload / ui.download\n"
-    "  Python degiskenlerine dogrudan baglanir"
+    "NiceGUI ipuçları:\n"
+    "  ui.run(native=True)   masaüstü penceresi olarak çalıştır\n"
+    "  @ui.refreshable       sayfanın bir bölümünü yeniden çiz\n"
+    "  ui.timer(1.0, fn)     düzenli güncellemeler\n"
+    "  dosyalar için ui.upload / ui.download\n"
+    "  Python değişkenlerine doğrudan bağlanır"
 ),
 
-"data_ml_apps.topic20.title": "Dash — Nasil Kullanilir",
+"data_ml_apps.topic20.title": "Dash — Nasıl Kullanılır",
 "data_ml_apps.topic20.body": (
-    "Dash, Plotly sekillerini bir web uygulamasina cevirir. Sayfayi app.layout icinde bir bilesen "
-    "agaci olarak tanimlarsiniz, sonra hangi girdilerin hangi ciktilari besledigini soyleyen geri "
-    "cagrilar yazarsiniz — tarayici tarafini Dash sizin icin baglar. Kesin yerlesim denetimi ve "
-    "birbiriyle etkilesen birkac bilesen gereken gosterge panolari icin uygundur; Streamlit'in her "
-    "seyi yeniden calistiran modeli orada sizi zorlamaya baslar."
+    "Dash, Plotly şekillerini bir web uygulamasına çevirir. Sayfayı "
+    "app.layout içinde bir bileşen ağacı olarak tanımlarsınız, sonra hangi "
+    "girdilerin hangi çıktıları beslediğini söyleyen geri çağrılar "
+    "yazarsınız — tarayıcı tarafını Dash sizin için bağlar. Kesin yerleşim "
+    "denetimi ve birbiriyle etkileşen birkaç bileşen gereken gösterge "
+    "panoları için uygundur; Streamlit'in her şeyi yeniden çalıştıran modeli "
+    "orada sizi zorlamaya başlar."
 ),
 "data_ml_apps.topic20.tip": (
-    "Dash ipuclari:\n"
-    "  dcc.Graph            herhangi bir Plotly sekli\n"
-    "  Input / Output / State  geri cagri baglantisi\n"
+    "Dash ipuçları:\n"
+    "  dcc.Graph            herhangi bir Plotly şekli\n"
+    "  Input / Output / State  geri çağrı bağlantısı\n"
     "  prevent_initial_call=True  ilk tetiklemeyi atla\n"
-    "  dcc.Store            kuresel degisken olmadan durum\n"
-    "  dash-bootstrap-components  hazir yerlesimler\n"
-    "  Yalnizca geri cagri yeniden calisir — tum betik degil"
+    "  dcc.Store            küresel değişken olmadan durum\n"
+    "  dash-bootstrap-components  hazır yerleşimler\n"
+    "  Yalnızca geri çağrı yeniden çalışır — tüm betik değil"
 ),
 
-"data_ml_apps.topic21.title": "Panel — Nasil Kullanilir",
+"data_ml_apps.topic21.title": "Panel — Nasıl Kullanılır",
 "data_ml_apps.topic21.body": (
-    "Panel, elinizde zaten olan nesnelerden gosterge panolari kurar — bir Matplotlib sekli, bir Bokeh "
-    "grafigi, bir DataFrame — sizi tek bir grafik kutuphanesine baglamadan. Bir fonksiyonu "
-    "@pn.depends ile isaretleyin, bilesenleri canli denetimlere donussun. Ayni kod hem Jupyter not "
-    "defterinde satir ici hem de bagimsiz sunucu olarak calisir; kesif calismasini paylasilabilir bir "
-    "seye cevirmek icin bu yuzden uygundur."
+    "Panel, elinizde zaten olan nesnelerden gösterge panoları kurar — bir "
+    "Matplotlib şekli, bir Bokeh grafiği, bir DataFrame — sizi tek bir "
+    "grafik kütüphanesine bağlamadan. Bir fonksiyonu @pn.depends ile "
+    "işaretleyin, bileşenleri canlı denetimlere dönüşsün. Aynı kod hem "
+    "Jupyter not defterinde satır içi hem de bağımsız sunucu olarak çalışır; "
+    "keşif çalışmasını paylaşılabilir bir şeye çevirmek için bu yüzden "
+    "uygundur."
 ),
 "data_ml_apps.topic21.tip": (
-    "Panel ipuclari:\n"
-    "  .servable()          sunucunun neyi gosterecegini isaretler\n"
-    "  pn.Row / pn.Column   yerlesim\n"
+    "Panel ipuçları:\n"
+    "  .servable()          sunucunun neyi göstereceğini işaretler\n"
+    "  pn.Row / pn.Column   yerleşim\n"
     "  pn.bind(fn, widget)  @pn.depends'ten daha yeni\n"
-    "  pn.template.*        gosterisli sayfa sablonlari\n"
-    "  Bokeh uzerine kurulu — Bokeh modelleri dogrudan calisir"
+    "  pn.template.*        gösterişli sayfa şablonları\n"
+    "  Bokeh üzerine kurulu — Bokeh modelleri doğrudan çalışır"
 ),
 
-"data_ml_apps.topic22.title": "Voilà — Nasil Kullanilir",
+"data_ml_apps.topic22.title": "Voilà — Nasıl Kullanılır",
 "data_ml_apps.topic22.body": (
-    "Voilà, var olan bir not defterini kodu gizleyerek web sayfasi olarak sunar — okuyucular "
-    "bilesenleri ve ciktiyi gorur, hucreleri degil. Hicbir sey yeniden yazilmaz: not defteri zaten "
-    "ipywidgets kullaniyorsa Voilà onu calistirir ve sonucu gosterir. Bitmis bir cozumlemeden bir "
-    "meslektasinizin tarayicida acabilecegi bir seye giden en kisa yoldur."
+    "Voilà, var olan bir not defterini kodu gizleyerek web sayfası olarak "
+    "sunar — okuyucular bileşenleri ve çıktıyı görür, hücreleri değil. "
+    "Hiçbir şey yeniden yazılmaz: not defteri zaten ipywidgets kullanıyorsa "
+    "Voilà onu çalıştırır ve sonucu gösterir. Bitmiş bir çözümlemeden bir "
+    "meslektaşınızın tarayıcıda açabileceği bir şeye giden en kısa yoldur."
 ),
 "data_ml_apps.topic22.tip": (
-    "Voilà ipuclari:\n"
-    "  --template=lab       JupyterLab gorunumu\n"
-    "  --strip_sources=False  kodu yine de goster\n"
-    "  Ziyaretci basina bir cekirdek — bellege dikkat\n"
-    "  Etkilesimli kalmak icin bilesenler ipywidgets olmali\n"
-    "  Birkac not defterini listelemek icin bir dizin sunun"
+    "Voilà ipuçları:\n"
+    "  --template=lab       JupyterLab görünümü\n"
+    "  --strip_sources=False  kodu yine de göster\n"
+    "  Ziyaretçi başına bir çekirdek — belleğe dikkat\n"
+    "  Etkileşimli kalmak için bileşenler ipywidgets olmalı\n"
+    "  Birkaç not defterini listelemek için bir dizin şunun"
 ),
 
-"data_ml_apps.topic23.title": "Bokeh — Nasil Kullanilir",
+"data_ml_apps.topic23.title": "Bokeh — Nasıl Kullanılır",
 "data_ml_apps.topic23.body": (
-    "Bokeh, tarayicida goruntulenen etkilesimli grafikler olusturur — kaydirma, yakinlastirma, imlec "
-    "balonlari, bagli secimler — hic JavaScript yazmadan. Bagimsiz HTML grafikleri icin kullanin ya "
-    "da grafikleri Python geri cagrilarindan ve akan veriden guncellenen canli bir uygulama icin "
-    "`bokeh serve` calistirin."
+    "Bokeh, tarayıcıda görüntülenen etkileşimli grafikler oluşturur — "
+    "kaydırma, yakınlaştırma, imleç balonları, bağlı seçimler — hiç "
+    "JavaScript yazmadan. Bağımsız HTML grafikleri için kullanın ya da "
+    "grafikleri Python geri çağrılarından ve akan veriden güncellenen canlı "
+    "bir uygulama için `bokeh serve` çalıştırın."
 ),
 "data_ml_apps.topic23.tip": (
-    "Bokeh ipuclari:\n"
-    "  ColumnDataSource     ortak veri -> bagli grafikler\n"
-    "  HoverTool(tooltips)  zengin imlec bilgisi\n"
-    "  gridplot([[p1, p2]]) gosterge panolari\n"
+    "Bokeh ipuçları:\n"
+    "  ColumnDataSource     ortak veri -> bağlı grafikler\n"
+    "  HoverTool(tooltips)  zengin imleç bilgisi\n"
+    "  gridplot([[p1, p2]]) gösterge panoları\n"
     "  figure(x_axis_type='datetime') zaman serisi\n"
-    "  Altta Panel ve HoloViews'i calistirir"
+    "  Altta Panel ve HoloViews'i çalıştırır"
 ),
 
-"data_ml_apps.topic24.title": "Chainlit — Nasil Kullanilir",
+"data_ml_apps.topic24.title": "Chainlit — Nasıl Kullanılır",
 "data_ml_apps.topic24.body": (
-    "Chainlit, LLM uygulamalari icin dakikalar icinde sohbet arayuzleri kurar. Bir fonksiyonu "
-    "@cl.on_message ile isaretleyin; Chainlit size akan yanitlar, mesaj gecmisi ve zengin ogeler "
-    "(goruntu, dosya, dugme) iceren eksiksiz bir sohbet arayuzu versin. LangChain, LlamaIndex ya da "
-    "dogrudan bir OpenAI/Anthropic cagrisiyla calisir."
+    "Chainlit, LLM uygulamaları için dakikalar içinde sohbet arayüzleri "
+    "kurar. Bir fonksiyonu @cl.on_message ile işaretleyin; Chainlit size "
+    "akan yanıtlar, mesaj geçmişi ve zengin öğeler (görüntü, dosya, düğme) "
+    "içeren eksiksiz bir sohbet arayüzü versin. LangChain, LlamaIndex ya da "
+    "doğrudan bir OpenAI/Anthropic çağrısıyla çalışır."
 ),
 "data_ml_apps.topic24.tip": (
-    "Chainlit ipuclari:\n"
-    "  chainlit run app.py -w   kaydedince kendiliginden yenile\n"
-    "  cl.Message(elements=[...]) goruntu/dosya ekle\n"
-    "  @cl.on_chat_start        karsila / oturumu hazirla\n"
-    "  cl.user_session          kullanici basina durum\n"
-    "  Yerlesik kimlik dogrulama ve veri saklama kancalari"
+    "Chainlit ipuçları:\n"
+    "  chainlit run app.py -w   kaydedince kendiliğinden yenile\n"
+    "  cl.Message(elements=[...]) görüntü/dosya ekle\n"
+    "  @cl.on_chat_start        karşıla / oturumu hazırla\n"
+    "  cl.user_session          kullanıcı başına durum\n"
+    "  Yerleşik kimlik doğrulama ve veri saklama kancaları"
 ),
 
 # ── v1.6.122'de eklenen konular ───────────────────────────────────────────
-"ai_concepts.topic6.title": "Asiri Uyum — Model Ezberlediginde",
+"ai_concepts.topic6.title": "Aşırı Uyum — Model Ezberlediğinde",
 "ai_concepts.topic6.body": (
-    "Egitim verisinde %99, yeni veride %70 alan bir model oruntuyu ogrenmemistir — "
-    "**ornekleri ezberlemistir**. Bu fark asiri uyumdur ve umut vaat eden bir modelin "
-    "degersiz cikmasinin en yaygin yoludur.\n\n"
-    "Uc care, denenmeye deger sirayla:\n"
-    "1. **Daha fazla veri** — neredeyse her zaman en gucluu ve neredeyse her zaman en zoru\n"
-    "2. **Daha basit model** — az parametrenin ezberlemeye yeri azdir\n"
-    "3. **Duzenlilestirme** — karmasikligi cezalandirin (L1/L2), birimleri dusurun (dropout) "
-    "ya da erken durun"
+    "Eğitim verişinde %99, yeni veride %70 alan bir model örüntüyü "
+    "öğrenmemiştir — **örnekleri ezberlemiştir**. Bu fark aşırı uyumdur ve "
+    "umut vaat eden bir modelin değersiz çıkmasının en yaygın yoludur.\n"
+    "\n"
+    "Üç çare, denenmeye değer sırayla:\n"
+    "1. **Daha fazla veri** — neredeyse her zaman en güçlü ve neredeyse her "
+    "zaman en zoru\n"
+    "2. **Daha basit model** — az parametrenin ezberlemeye yeri azdır\n"
+    "3. **Düzenlileştirme** — karmaşıklığı cezalandırın (L1/L2), birimleri "
+    "düşürün (dropout) ya da erken durun"
 ),
 "ai_concepts.topic6.tip": (
-    "Son sayiya degil, iki egriye bakin. Egitim yitimi duserken dogrulama yitiminin yukselmesi, "
-    "gozunuzun onunde gerceklesen asiri uyumdur — erken durma tam o kesisme noktasina aittir."
+    "Son sayıya değil, iki eğriye bakın. Eğitim yitimi düşerken doğrulama "
+    "yitiminin yükselmesi, gözünüzün önünde gerçekleşen aşırı uyumdur — "
+    "erken durma tam o kesişme noktasına aittir."
 ),
 
-"ai_concepts.topic7.title": "Olcutler — Dogruluk Neden Yaniltir",
+"ai_concepts.topic7.title": "Ölçütler — Doğruluk Neden Yanıltır",
 "ai_concepts.topic7.body": (
-    "Islemlerin %1'inin dolandiricilik oldugu bir veri kumesi dusunun. Her seferinde "
-    "\"dolandiricilik degil\" diyen bir model **%99 dogruluk** alir ve hicbirini yakalamaz. "
-    "Siniflar dengesizken — ki ilginc olanlarin cogu oyledir — dogruluk yanlis sorudur.\n\n"
-    "• **Kesinlik** — isaretlediklerimin ne kadari dogruydu? (yanlis alarmin bedeli)\n"
-    "• **Duyarlilik** — var olanlarin ne kadarini buldum? (kacirmanin bedeli)\n"
-    "• **F1** — ikisi de onemliyse, harmonik ortalamalari\n"
-    "• **ROC-AUC** — her esik degerinde siralama kalitesi"
+    "İşlemlerin %1'inin dolandırıcılık olduğu bir veri kümesi düşünün. Her "
+    "seferinde \"dolandırıcılık değil\" diyen bir model **%99 doğruluk** alır "
+    "ve hiçbirini yakalamaz. Sınıflar dengesizken — ki ilginç olanların çoğu "
+    "öyledir — doğruluk yanlış sorudur.\n"
+    "\n"
+    "• **Kesinlik** — işaretlediklerimin ne kadarı doğruydu? (yanlış alarmın "
+    "bedeli)\n"
+    "• **Duyarlılık** — var olanların ne kadarını buldum? (kaçırmanın "
+    "bedeli)\n"
+    "• **F1** — ikisi de önemliyse, harmonik ortalamaları\n"
+    "• **ROC-AUC** — her eşik değerinde sıralama kalitesi"
 ),
 "ai_concepts.topic7.tip": (
-    "Olcutu secmeden ONCE hangi hatanin daha kotu oldugune karar verin. Bir tumoru kacirmak ile "
-    "saglikli bir hastayi isaretlemek ayni hata degildir ve tek bir sayi bunu bilmez."
+    "Ölçütü seçmeden ÖNCE hangi hatanın daha kötü olduğuna karar verin. Bir "
+    "tümörü kaçırmak ile sağlıklı bir hastayı işaretlemek aynı hata değildir "
+    "ve tek bir sayı bunu bilmez."
 ),
 
-"ai_concepts.topic8.title": "Gomuler — Koordinat Olarak Anlam",
+"ai_concepts.topic8.title": "Gömüler — Koordinat Olarak Anlam",
 "ai_concepts.topic8.body": (
-    "**Gomu** (embedding), bir metni, goruntuyu ya da kullaniciyi temsil eden bir sayi "
-    "listesidir. Ise yarayan ozelligi sudur: *o uzayda yakinlik, anlamda yakinliktir* — "
-    "\"kopek\" ile \"yavru kopek\" birbirine yakin duser, \"kopek\" ile \"vergi beyannamesi\" "
-    "dusmez.\n\n"
-    "Ustune kurulan her sey bu tek ozellikten dogar: anlamsal arama, oneri sistemleri, "
-    "kumeleme, yineleme temizligi ve RAG'in getirme yarisi."
+    "**Gömü** (embedding), bir metni, görüntüyü ya da kullanıcıyı temsil "
+    "eden bir sayı listesidir. İşe yarayan özelliği şudur: *o uzayda "
+    "yakınlık, anlamda yakınlıktır* — \"köpek\" ile \"yavru köpek\" birbirine "
+    "yakın düşer, \"köpek\" ile \"vergi beyannamesi\" düşmez.\n"
+    "\n"
+    "Üstüne kurulan her şey bu tek özellikten doğar: anlamsal arama, öneri "
+    "sistemleri, kümeleme, yineleme temizliği ve RAG'in getirme yarısı."
 ),
 "ai_concepts.topic8.tip": (
-    "Oklid uzakligiyla degil **kosinus benzerligiyle** karsilastirin. Gomu modelleri yonle "
-    "ilgilenir ve iki vektor cok farkli uzunluklarda ayni yone bakabilir."
+    "Oklid uzaklığıyla değil **kosinüs benzerliğiyle** karşılaştırın. Gömü "
+    "modelleri yönle ilgilenir ve iki vektör çok farklı uzunluklarda aynı "
+    "yöne bakabilir."
 ),
 
-"ai_concepts.topic9.title": "Istemleme, RAG ya da Ince Ayar — Hangisi",
+"ai_concepts.topic9.title": "İstemleme, RAG ya da İnce Ayar — Hangisi",
 "ai_concepts.topic9.body": (
-    "Genel bir modele isinizi yaptirmanin uc yolu ve genelde yanlis sirayla denenirler. "
-    "Bastan baslayin ve ise yarayinca durun:\n\n"
-    "1. **Istemleme** — dakikalar, bedava, altyapi yok. Cogu zaman yeter.\n"
-    "2. **RAG** — model belgelerinizi bilemez, o halde soru aninda ona verin. *Eksik bilgiyi* "
-    "duzeltir.\n"
-    "3. **Ince ayar** — agirliklari degistirir. *Bicimi, tonu ve davranisi* duzeltir; bir veri "
-    "kumesine, bir GPU'ya ve veri her degistiginde yeni bir egitime mal olur."
+    "Genel bir modele işinizi yaptırmanın üç yolu ve genelde yanlış sırayla "
+    "denenirler. Baştan başlayın ve işe yarayınca durun:\n"
+    "\n"
+    "1. **İstemleme** — dakikalar, bedava, altyapı yok. Çoğu zaman yeter.\n"
+    "2. **RAG** — model belgelerinizi bilemez, o halde soru anında ona "
+    "verin. *Eksik bilgiyi* düzeltir.\n"
+    "3. **İnce ayar** — ağırlıkları değiştirir. *Biçimi, tonu ve davranışı* "
+    "düzeltir; bir veri kümesine, bir GPU'ya ve veri her değiştiğinde yeni "
+    "bir eğitime mal olur."
 ),
 "ai_concepts.topic9.tip": (
-    "Yaygin hata, bilgi ogretmek icin ince ayar yapmaktir. Bilgiler degisir, agirliklar degismez. "
-    "Nasil yanitlanacagi icin ince ayar yapin, neyle yanitlanacagi icin getirin."
+    "Yaygın hata, bilgi öğretmek için ince ayar yapmaktır. Bilgiler değişir, "
+    "ağırlıklar değişmez. Nasıl yanıtlanacağı için ince ayar yapın, neyle "
+    "yanıtlanacağı için getirin."
 ),
 
-"ai_concepts.topic10.title": "Difuzyon Modelleri — Goruntu Uretimi Nasil Calisir",
+"ai_concepts.topic10.title": "Difüzyon Modelleri — Görüntü Üretimi Nasıl Çalışır",
 "ai_concepts.topic10.body": (
-    "Bir difuzyon modeli tek bir kucuk isi iyi yapmak uzere egitilir: **biraz gurultulu bir "
-    "goruntuyu alip biraz daha az gurultulu yapmak**. Egitim, gercek goruntulere adim adim "
-    "gurultu ekler ve aga bir adimi geri almayi ogretir.\n\n"
-    "Uretim ise saf gurultuden baslar ve ayni adimi yirmi ila elli kez calistirir. Icinde hicbir "
-    "yerde \"bir kedi ciz\" islemi yoktur — metin istemi yalnizca her gurultu giderme adiminin "
-    "hangi yone gidecegini yonlendirir. Stable Diffusion, Midjourney ve DALL-E hep bu fikirdir."
+    "Bir difüzyon modeli tek bir küçük işi iyi yapmak üzere eğitilir: "
+    "**biraz gürültülü bir görüntüyü alıp biraz daha az gürültülü yapmak**. "
+    "Eğitim, gerçek görüntülere adım adım gürültü ekler ve ağa bir adımı "
+    "geri almayı öğretir.\n"
+    "\n"
+    "Üretim ise saf gürültüden başlar ve aynı adımı yirmi ila elli kez "
+    "çalıştırır. İçinde hiçbir yerde \"bir kedi çiz\" işlemi yoktur — metin "
+    "istemi yalnızca her gürültü giderme adımının hangi yöne gideceğini "
+    "yönlendirir. Stable Diffusion, Midjourney ve DALL-E hep bu fikirdir."
 ),
 "ai_concepts.topic10.tip": (
-    "Az adim daha hizli ve daha bulaniktir; cogu ornekleyicide 30-50 civarinda getiri azalmaya "
-    "baslar. Tohum (seed) baslangic gurultusunu sabitler; ayni tohum ve ayni istemin ayni resmi "
-    "uretmesinin sebebi budur."
+    "Az adım daha hızlı ve daha bulanıktır; çoğu örnekleyicide 30-50 "
+    "civarında getiri azalmaya başlar. Tohum (seed) başlangıç gürültüsünü "
+    "sabitler; aynı tohum ve aynı istemin aynı resmi üretmesinin sebebi "
+    "budur."
 ),
 
-"ai_concepts.topic11.title": "Pekistirmeli Ogrenme ve RLHF",
+"ai_concepts.topic11.title": "Pekiştirmeli Öğrenme ve RLHF",
 "ai_concepts.topic11.body": (
-    "Pekistirmeli ogrenmede etiketli yanitlar yoktur. Bir **etmen** bir **ortamda** eylemde "
-    "bulunur, bir **odul** alir ve ileride daha cok odul kazanacak sekilde kendini ayarlar. Oyun "
-    "motorlari, robot denetleyiciler ve alim satim etmenleri boyle egitilir.\n\n"
-    "**RLHF**, kullandiginiz asistanlari bicimlendiren surumdur. Insanlar model yanitlarini "
-    "siralar, bir odul modeli bu siralamalari tahmin etmeyi ogrenir ve dil modeli sonra ona gore "
-    "iyi puan alacak bicimde ayarlanir — \"yardimsever\"in bir makinenin eniyileyebilecegi bir "
-    "sayiya donusmesi boyle olur."
+    "Pekiştirmeli öğrenmede etiketli yanıtlar yoktur. Bir **etmen** bir "
+    "**ortamda** eylemde bulunur, bir **ödül** alır ve ileride daha çok ödül "
+    "kazanacak şekilde kendini ayarlar. Oyun motorları, robot denetleyiciler "
+    "ve alım satım etmenleri böyle eğitilir.\n"
+    "\n"
+    "**RLHF**, kullandığınız asistanları biçimlendiren sürümdür. İnsanlar "
+    "model yanıtlarını sıralar, bir ödül modeli bu sıralamaları tahmin "
+    "etmeyi öğrenir ve dil modeli sonra ona göre iyi puan alacak biçimde "
+    "ayarlanır — \"yardımsever\"in bir makinenin eniyileyebileceği bir sayıya "
+    "dönüşmesi böyle olur."
 ),
 "ai_concepts.topic11.tip": (
-    "Odul, sartnamenin kendisidir. Bir etmen iyi puan alan en ucuz seyi bulur ve bu nadiren "
-    "kastettiginiz seydir — bir temizlik robotunu topladigi kir icin odullendirin, kovayi "
-    "devirip yeniden supursun."
+    "Ödül, şartnamenin kendisidir. Bir etmen iyi puan alan en ucuz şeyi "
+    "bulur ve bu nadiren kastettiğiniz şeydir — bir temizlik robotunu "
+    "topladığı kir için ödüllendirin, kovayı devirip yeniden süpürsün."
 ),
 
-"async_concurrency.topic3.title": "Yordamlari Birlikte Calistirma — gather ve TaskGroup",
+"async_concurrency.topic3.title": "Yordamları Birlikte Çalıştırma — gather ve TaskGroup",
 "async_concurrency.topic3.body": (
-    "Ust uste uc kez `await` yazmak uc isi **sirayla** calistirir. Bu en yaygin async hatasidir: "
-    "tum duzenek yerindedir ve hicbir faydasi yoktur, cunku hicbir sey ortusmez.\n\n"
-    "`asyncio.gather()` hepsini baslatir ve tumunu bekler. `asyncio.TaskGroup` (3.11+) ayni isi "
-    "onemli bir farkla yapar: biri hata firlatirsa digerleri iptal edilir ve hata size ulasir; "
-    "kardesleri devam ederken yutulmaz."
+    "Üst üste üç kez `await` yazmak üç işi **sırayla** çalıştırır. Bu en "
+    "yaygın async hatasıdır: tüm düzenek yerindedir ve hiçbir faydası "
+    "yoktur, çünkü hiçbir şey örtüşmez.\n"
+    "\n"
+    "`asyncio.gather()` hepsini başlatır ve tümünü bekler. "
+    "`asyncio.TaskGroup` (3.11+) aynı işi önemli bir farkla yapar: biri hata "
+    "fırlatırsa diğerleri iptal edilir ve hata size ulaşır; kardeşleri devam "
+    "ederken yutulmaz."
 ),
 "async_concurrency.topic3.tip": (
-    "3.11 ve sonrasinda TaskGroup tercih edin. gather(..., return_exceptions=True) hatalari SONUC "
-    "olarak verir; bu tam olarak bir kez ise yarar, diger her seferde sessiz bir hatadir."
+    "3.11 ve sonrasında TaskGroup tercih edin. gather(..., "
+    "return_exceptions=True) hataları SONUÇ olarak verir; bu tam olarak bir "
+    "kez işe yarar, diğer her seferde sessiz bir hatadır."
 ),
 
-"async_concurrency.topic4.title": "Is Parcaciklari, Surecler ya da Async — Secim",
+"async_concurrency.topic4.title": "İş Parçacıkları, Süreçler ya da Async — Seçim",
 "async_concurrency.topic4.body": (
-    "Uc arac, tek soru: **program neyi bekliyor?**\n\n"
-    "• **Ag ya da disk bekleniyorsa** → async. Binlerce bekleme, tek is parcacigi, kilit yok.\n"
-    "• **Islemci bekleniyorsa** → surecler. GIL ayni anda yalnizca bir is parcaciginin Python "
-    "bayt kodu calistirmasina izin verir, bu yuzden is parcaciklari burada bir sey kazandirmaz.\n"
-    "• **Eszamansiz surumu olmayan engelleyici bir kutuphane varsa** → is parcaciklari. Bir is "
-    "parcacigi, olay dongusunu donduracak bir C cagrisinin icinde oturabilir."
+    "Üç araç, tek soru: **program neyi bekliyor?**\n"
+    "\n"
+    "• **Ağ ya da disk bekleniyorsa** → async. Binlerce bekleme, tek iş "
+    "parçacığı, kilit yok.\n"
+    "• **İşlemci bekleniyorsa** → süreçler. GIL aynı anda yalnızca bir iş "
+    "parçacığının Python bayt kodu çalıştırmasına izin verir, bu yüzden iş "
+    "parçacıkları burada bir şey kazandırmaz.\n"
+    "• **Eşzamansız sürümü olmayan engelleyici bir kütüphane varsa** → iş "
+    "parçacıkları. Bir iş parçacığı, olay döngüsünü donduracak bir C "
+    "çağrısının içinde oturabilir."
 ),
 "async_concurrency.topic4.tip": (
-    "Secmeden once olcun. Profil sureyi `recv` icinde gosteriyorsa async istiyorsunuz; kendi "
-    "dongulerinizde gosteriyorsa multiprocessing istiyorsunuz ve hicbir async yardim etmez."
+    "Seçmeden önce ölçün. Profil süreyi `recv` içinde gösteriyorsa async "
+    "istiyorsunuz; kendi döngülerinizde gösteriyorsa multiprocessing "
+    "istiyorsunuz ve hiçbir async yardım etmez."
 ),
 
-"async_concurrency.topic5.title": "Engelleyici Cagrilar — asyncio.to_thread",
+"async_concurrency.topic5.title": "Engelleyici Çağrılar — asyncio.to_thread",
 "async_concurrency.topic5.body": (
-    "Bir yordamin icindeki tek bir `time.sleep(5)` ya da `requests.get()`, suresi boyunca **tum "
-    "olay dongusunu** durdurur. Yalnizca bir sokete bakan gorevler dahil her sey donar. "
-    "Insanlarin async'in \"calismadigi\" sonucuna varmasina yol acan hata budur.\n\n"
-    "`asyncio.to_thread()` engelleyici cagriyi bir isci is parcacigina devreder ve onu bekler; "
-    "boylece dongu donmeye devam eder."
+    "Bir yordamın içindeki tek bir `time.sleep(5)` ya da `requests.get()`, "
+    "süresi boyunca **tüm olay döngüsünü** durdurur. Yalnızca bir sokete "
+    "bakan görevler dahil her şey donar. İnsanların async'in \"çalışmadığı\" "
+    "sonucuna varmasına yol açan hata budur.\n"
+    "\n"
+    "`asyncio.to_thread()` engelleyici çağrıyı bir işçi iş parçacığına "
+    "devreder ve onu bekler; böylece döngü dönmeye devam eder."
 ),
 "async_concurrency.topic5.tip": (
-    "Gelistirme sirasinda `PYTHONASYNCIODEBUG=1` ile calistirin: asyncio o zaman donguyu fazla "
-    "tutan her geri cagriyi gunluge yazar ve soyledigi satir, varligindan haberdar olmadiginiz "
-    "engelleyici cagridir."
+    "Geliştirme sırasında `PYTHONASYNCIODEBUG=1` ile çalıştırın: asyncio o "
+    "zaman döngüyü fazla tutan her geri çağrıyı günlüğe yazar ve söylediği "
+    "satır, varlığından haberdar olmadığınız engelleyici çağrıdır."
 ),
 
-"async_concurrency.topic6.title": "Zaman Asimi ve Iptal",
+"async_concurrency.topic6.title": "Zaman Aşımı ve İptal",
 "async_concurrency.topic6.body": (
-    "Zaman asimi olmayan bir ag cagrisi, olmayi bekleyen bir kilitlenmedir — cogu istemcide "
-    "varsayilan sonsuza kadar beklemektir. `asyncio.timeout()` (3.11+) herhangi bir blogu sarar "
-    "ve sure dolunca icindekini iptal eder.\n\n"
-    "asyncio'da iptal bir oldurme degil **bir hatadir**: gorev bir sonraki await'inde "
-    "`CancelledError` alir ve temizlik yapabilir. Bu da demektir ki her seyi yutan bir "
-    "`try/except Exception`, iptali de yutar ve olmeyi reddeden bir gorev birakir."
+    "Zaman aşımı olmayan bir ağ çağrısı, olmayı bekleyen bir kilitlenmedir — "
+    "çoğu istemcide varsayılan sonsuza kadar beklemektir. "
+    "`asyncio.timeout()` (3.11+) herhangi bir bloğu sarar ve süre dolunca "
+    "içindekini iptal eder.\n"
+    "\n"
+    "asyncio'da iptal bir öldürme değil **bir hatadır**: görev bir sonraki "
+    "await'inde `CancelledError` alır ve temizlik yapabilir. Bu da demektir "
+    "ki her şeyi yutan bir `try/except Exception`, iptali de yutar ve ölmeyi "
+    "reddeden bir görev bırakır."
 ),
 "async_concurrency.topic6.tip": (
-    "CancelledError'i yok saymak icin asla yakalamayin. Bir dosyayi ya da baglantiyi kapatmak icin "
-    "yakalayin, sonra yeniden firlatin — CancelledError 3.8'den beri tam da bu yuzden "
-    "BaseException'dan tureyir ki genel bir `except Exception` onu kacirsin."
+    "CancelledError'ı yok saymak için asla yakalamayın. Bir dosyayı ya da "
+    "bağlantıyı kapatmak için yakalayın, sonra yeniden fırlatın — "
+    "CancelledError 3.8'den beri tam da bu yüzden BaseException'dan türeyir "
+    "ki genel bir `except Exception` onu kaçırsın."
 ),
 
-"async_concurrency.topic7.title": "Eszamansiz Baglam Yoneticileri ve Yineleyiciler",
+"async_concurrency.topic7.title": "Eşzamansız Bağlam Yöneticileri ve Yineleyiciler",
 "async_concurrency.topic7.body": (
-    "`with` ve `for` icin eszamansiz ikizler vardir ve var olma sebepleri sudur: hazirlik ve "
-    "temizlik de bekleyebilir. `async with`, `__aenter__`/`__aexit__` metotlarini yordam olarak "
-    "calistirir — bir HTTP istemcisinin baglanti havuzunu engellemeden boyle kapatir. "
-    "`async for`, once tum listeyi kurmak yerine ogeleri geldikce ceker; buyuk bir yaniti akitmayi "
-    "mumkun kilan sey budur."
+    "`with` ve `for` için eşzamansız ikizler vardır ve var olma sebepleri "
+    "şudur: hazırlık ve temizlik de bekleyebilir. `async with`, "
+    "`__aenter__`/`__aexit__` metotlarını yordam olarak çalıştırır — bir "
+    "HTTP istemcisinin bağlantı havuzunu engellemeden böyle kapatır. `async "
+    "for`, önce tüm listeyi kurmak yerine öğeleri geldikçe çeker; büyük bir "
+    "yanıtı akıtmayı mümkün kılan şey budur."
 ),
 "async_concurrency.topic7.tip": (
-    "Eszamansiz bir uretec, hem `async def` hem `yield` iceren bir fonksiyondan baska bir sey "
-    "degildir. Sonuclar damla damla geldiginde buna basvurun — sayfalanmis API'ler, sunucu "
-    "gonderimli olaylar, izlenen bir gunluk dosyasi."
+    "Eşzamansız bir üretec, hem `async def` hem `yield` içeren bir "
+    "fonksiyondan başka bir şey değildir. Sonuçlar damla damla geldiğinde "
+    "buna başvurun — sayfalanmış API'ler, sunucu gönderimli olaylar, izlenen "
+    "bir günlük dosyası."
 ),
 
-"async_concurrency.topic8.title": "Yapilandirilmis Eszamanlilik — anyio ve Trio",
+"async_concurrency.topic8.title": "Yapılandırılmış Eşzamanlılık — anyio ve Trio",
 "async_concurrency.topic8.body": (
-    "Yapilandirilmis eszamanlilik tek bir kuraldir: **bir gorev, onu baslatan bloktan daha uzun "
-    "yasayamaz.** Fonksiyon dondukten sonra calisan oksuz gorevler yok, kimsenin beklemedigi bir "
-    "gorevin icinde kaybolan hatalar yok.\n\n"
-    "Fikri Trio kurdu; asyncio bunu 3.11'de TaskGroup olarak odunc aldi. **anyio** ikisinin de "
-    "uzerinde durur, boylece anyio'ya gore yazilmis bir kutuphane her iki arka ucta da calisir — "
-    "FastAPI ve HTTPX'in taraf tutmak yerine onu kullanmasinin sebebi budur."
+    "Yapılandırılmış eşzamanlılık tek bir kuraldır: **bir görev, onu "
+    "başlatan bloktan daha uzun yaşayamaz.** Fonksiyon döndükten sonra "
+    "çalışan öksüz görevler yok, kimsenin beklemediği bir görevin içinde "
+    "kaybolan hatalar yok.\n"
+    "\n"
+    "Fikri Trio kurdu; asyncio bunu 3.11'de TaskGroup olarak ödünç aldı. "
+    "**anyio** ikisinin de üzerinde durur, böylece anyio'ya göre yazılmış "
+    "bir kütüphane her iki arka uçta da çalışır — FastAPI ve HTTPX'in taraf "
+    "tutmak yerine onu kullanmasının sebebi budur."
 ),
 "async_concurrency.topic8.tip": (
-    "Bir KUTUPHANE yaziyorsaniz anyio'yu hedefleyin: olay dongusunu siz degil kullanicilariniz "
-    "secer. Bir uygulama icinse asyncio'nun kendi TaskGroup'u bir bagimlilik eksigi demektir."
+    "Bir KÜTÜPHANE yazıyorsanız anyio'yu hedefleyin: olay döngüsünü siz "
+    "değil kullanıcılarınız seçer. Bir uygulama içinse asyncio'nun kendi "
+    "TaskGroup'u bir bağımlılık eksiği demektir."
 ),
 
-"web_scraping.topic3.title": "Nazik Kaziyin — robots.txt, Hiz Siniri, Kimlik",
+"web_scraping.topic3.title": "Nazik Kazıyın — robots.txt, Hız Sınırı, Kimlik",
 "web_scraping.topic3.body": (
-    "Ilk istekten once: `/robots.txt` dosyasini okuyun, kosullari okuyun ve bir API olup "
-    "olmadigina bakin. Kazimaya deger sitelerin cogunda vardir; hem daha hizli, hem kararli, hem "
-    "de izinlidir.\n\n"
-    "Sonra bir konuk gibi davranin. User-Agent icinde kendinizi ve size ulasmanin bir yolunu "
-    "belirtin, istekler arasinda bekleyin ve 429 ya da 503 gorunce geri cekilin. Kucuk bir siteyi "
-    "dovusturen bir kaziyici, ne amacla yazilmis olursa olsun bir hizmet engellemedir."
+    "İlk istekten önce: `/robots.txt` dosyasını okuyun, koşulları okuyun ve "
+    "bir API olup olmadığına bakın. Kazımaya değer sitelerin çoğunda vardır; "
+    "hem daha hızlı, hem kararlı, hem de izinlidir.\n"
+    "\n"
+    "Sonra bir konuk gibi davranın. User-Agent içinde kendinizi ve size "
+    "ulaşmanın bir yolunu belirtin, istekler arasında bekleyin ve 429 ya da "
+    "503 görünce geri çekilin. Küçük bir siteyi dövüştüren bir kazıyıcı, ne "
+    "amaçla yazılmış olursa olsun bir hizmet engellemedir."
 ),
 "web_scraping.topic3.tip": (
-    "Gelistirme sirasinda getirdiginiz her seyi onbellekleyin. Secicileri dogru yapana kadar "
-    "cozumleyiciyi elli kez calistiracaksiniz ve sitenin ayni sayfayi elli kez sunmasi icin bir "
-    "sebep yok."
+    "Geliştirme sırasında getirdiğiniz her şeyi önbellekleyin. Seçicileri "
+    "doğru yapana kadar çözümleyiciyi elli kez çalıştıracaksınız ve sitenin "
+    "aynı sayfayı elli kez sunması için bir sebep yok."
 ),
 
-"web_scraping.topic4.title": "Sayfanin Arkasindaki JSON'u Bulun",
+"web_scraping.topic4.title": "Sayfanın Arkasındaki JSON'u Bulun",
 "web_scraping.topic4.body": (
-    "Tek bir secici yazmadan once tarayicinin Network sekmesini acin ve **Fetch/XHR** olarak "
-    "suzun. Modern sayfalar verilerini JSON olarak ceker ve JavaScript ile cizer — ve o JSON uc "
-    "noktasi genellikle dogrudan cagrilabilir.\n\n"
-    "Cagrilabildiginde sorunun tamami degisir: HTML cozumleme yok, tarayici otomasyonu yok, temiz "
-    "turlu alanlar ve birisi bir CSS sinifini yeniden adlandirdiginda bozulmayan bir yanit. Her "
-    "zaman once buna bakin."
+    "Tek bir seçici yazmadan önce tarayıcının Network sekmesini açın ve "
+    "**Fetch/XHR** olarak süzün. Modern sayfalar verilerini JSON olarak "
+    "çeker ve JavaScript ile çizer — ve o JSON üç noktası genellikle "
+    "doğrudan çağrılabilir.\n"
+    "\n"
+    "Çağrılabildiğinde sorunun tamamı değişir: HTML çözümleme yok, tarayıcı "
+    "otomasyonu yok, temiz türlü alanlar ve birisi bir CSS sınıfını yeniden "
+    "adlandırdığında bozulmayan bir yanıt. Her zaman önce buna bakın."
 ),
 "web_scraping.topic4.tip": (
-    "Network sekmesinde istege sag tiklayip Copy as cURL secin, sonra Python'a cevirin. Bu, uc "
-    "noktanin gercekten istedigi basliklari ve cerezleri tasir; tahmin etmek yerine."
+    "Network sekmesinde isteğe sağ tıklayıp Copy as curl seçin, sonra "
+    "Python'a çevirin. Bu, üç noktanın gerçekten istediği başlıkları ve "
+    "çerezleri taşır; tahmin etmek yerine."
 ),
 
-"web_scraping.topic5.title": "selectolax ve lxml — BeautifulSoup Darbogaz Oldugunda",
+"web_scraping.topic5.title": "selectolax ve lxml — BeautifulSoup Darboğaz Olduğunda",
 "web_scraping.topic5.body": (
-    "BeautifulSoup en dost canlisi HTML cozumleyicisidir ve en yavasidir. Tek sayfada bunun onemi "
-    "yoktur; elli bin sayfada calisma suresinin tamamidir.\n\n"
-    "`lxml`, tam XPath destegi olan bir C kutuphanesidir. `selectolax` bir tarayicinin kendi "
-    "cozumleyicisini sarar ve duz CSS secimi icin daha da hizlidir. Ikisi de ayni daginik gercek "
-    "dunya HTML'ini okur — fark arayuzde, selectolax'ta ise arayuzun daha az olmasinda."
+    "BeautifulSoup en dost canlısı HTML çözümleyicisidir ve en yavaşıdır. "
+    "Tek sayfada bunun önemi yoktur; elli bin sayfada çalışma süresinin "
+    "tamamıdır.\n"
+    "\n"
+    "`lxml`, tam XPath desteği olan bir C kütüphanesidir. `selectolax` bir "
+    "tarayıcının kendi çözümleyicisini sarar ve düz CSS seçimi için daha da "
+    "hızlıdır. İkisi de aynı dağınık gerçek dünya HTML'ini okur — fark "
+    "arayüzde, selectolax'ta ise arayüzün daha az olmasında."
 ),
 "web_scraping.topic5.tip": (
-    "Degistirmeden once profilleyin. Sure aga gidiyorsa daha hizli bir cozumleyici hicbir sey "
-    "degistirmez ve rahat bir arayuzu sakar bir arayuzle takas etmis olursunuz."
+    "Değiştirmeden önce profilleyin. Süre ağa gidiyorsa daha hızlı bir "
+    "çözümleyici hiçbir şey değiştirmez ve rahat bir arayüzü sakar bir "
+    "arayüzle takas etmiş olursunuz."
 ),
 
-"web_scraping.topic6.title": "Oturumlar, Cerezler ve Sayfalama",
+"web_scraping.topic6.title": "Oturumlar, Çerezler ve Sayfalama",
 "web_scraping.topic6.body": (
-    "Her istek icin yeni bir baglanti yavastir ve cogu zaman oturumu kapatilmistir. `Session`, TCP "
-    "baglantisini canli tutar ve cerezleri tasir; boylece bir oturum acma bir sonraki cagriya "
-    "aktarilir — \"tarayicida calisiyor ama betigimde calismiyor\" cumlesinin cogu zaman anlami "
-    "budur.\n\n"
-    "Sayfalama uc bicimde gelir: sayfa numarasi, konum (offset) ya da yanittaki bir imlec. Veri "
-    "altinizda degisirken yalnizca imlec guvenlidir; digerleri tarama sirasinda bir ekleme "
-    "oldugunda satir atlayabilir ya da tekrarlayabilir."
+    "Her istek için yeni bir bağlantı yavaştır ve çoğu zaman oturumu "
+    "kapatılmıştır. `Session`, TCP bağlantısını canlı tutar ve çerezleri "
+    "taşır; böylece bir oturum açma bir sonraki çağrıya aktarılır — "
+    "\"tarayıcıda çalışıyor ama betiğimde çalışmıyor\" cümlesinin çoğu zaman "
+    "anlamı budur.\n"
+    "\n"
+    "Sayfalama üç biçimde gelir: sayfa numarası, konum (offset) ya da "
+    "yanıttaki bir imleç. Veri altınızda değişirken yalnızca imleç "
+    "güvenlidir; diğerleri tarama sırasında bir ekleme olduğunda satır "
+    "atlayabilir ya da tekrarlayabilir."
 ),
 "web_scraping.topic6.tip": (
-    "Tahmini bir sayfa sayisinda degil, veride durun: sayfa satir dondurmeyene kadar donun. Elle "
-    "yazilmis bir `range(1, 50)`, 51. sayfa ciktigi gun bozulur ve sessizce."
+    "Tahmini bir sayfa sayısında değil, veride durun: sayfa satır "
+    "döndürmeyene kadar dönün. Elle yazılmış bir `range(1, 50)`, 51. sayfa "
+    "çıktığı gün bozulur ve sessizce."
 ),
 
-"web_scraping.topic7.title": "Kazinan Veri Nereye Inmeli",
+"web_scraping.topic7.title": "Kazınan Veri Nereye İnmeli",
 "web_scraping.topic7.body": (
-    "Ilerledikce bir CSV'ye satir eklemek, calisma %90'da olurse her seyi kaybeder ve devam etme "
-    "imkani birakmaz. Iki daha iyi aliskanlik:\n\n"
-    "• Tarama sirasinda **SQLite** — her satiri geldigi anda, kaynak URL benzersiz anahtar olacak "
-    "bicimde yazin. Yeniden calistirma o zaman elinde olani yeniden getirmek yerine atlar.\n"
-    "• Bitmis veri kumesi icin **Parquet** — turlu sutunlar, boyutun kucuk bir kesri ve "
-    "dakikalarca degil saniyeler icinde yuklenme."
+    "İlerledikçe bir CSV'ye satır eklemek, çalışma %90'da ölürse her şeyi "
+    "kaybeder ve devam etme imkanı bırakmaz. İki daha iyi alışkanlık:\n"
+    "\n"
+    "• Tarama sırasında **SQLite** — her satırı geldiği anda, kaynak URL "
+    "benzersiz anahtar olacak biçimde yazın. Yeniden çalıştırma o zaman "
+    "elinde olanı yeniden getirmek yerine atlar.\n"
+    "• Bitmiş veri kümesi için **Parquet** — türlü sütunlar, boyutun küçük "
+    "bir kesri ve dakikalarca değil saniyeler içinde yüklenme."
 ),
 "web_scraping.topic7.tip": (
-    "Getirilmesi pahali olan her seyin ham HTML'ini saklayin. Seciciler ilk denemede yaklasik "
-    "yarim ihtimalle yanlistir ve yerel bir dosyayi yeniden cozumlemek hicbir seye mal olmazken "
-    "yeniden taramak bir ogleden sonraya mal olur."
+    "Getirilmesi pahalı olan her şeyin ham HTML'ini saklayın. Seçiciler ilk "
+    "denemede yaklaşık yarım ihtimalle yanlıştır ve yerel bir dosyayı "
+    "yeniden çözümlemek hiçbir şeye mal olmazken yeniden taramak bir öğleden "
+    "sonraya mal olur."
 ),
 
-"web_scraping.topic8.title": "Engellendiniz — Ne Ise Yarar, Ne Zaman Durmali",
+"web_scraping.topic8.title": "Engellendiniz — Ne İşe Yarar, Ne Zaman Durmalı",
 "web_scraping.topic8.body": (
-    "Engellerin cogu akilli savunmalar degildir; eksik bir baslik, hicbir insanin ureteemeyecegi "
-    "bir istek hizi ya da hicbir cerezi saklamayan bir oturumdur. Bu ucunu duzeltin, 403'lerin "
-    "cogu kaybolur.\n\n"
-    "Ama bir CAPTCHA, bir giris duvari ya da bir kullanim kosulu maddesi bir engel degil bir "
-    "yanittir. Bunlari asmak soruyu teknikten hukukiye tasir ve dogru sonraki adim bir API "
-    "anahtari ya da izin istemektir — ki bu cogu zaman verilir ve her zaman alternatifinden "
-    "ucuzdur."
+    "Engellerin çoğu akıllı savunmalar değildir; eksik bir başlık, hiçbir "
+    "insanın üretemeyeceği bir istek hızı ya da hiçbir çerezi saklamayan bir "
+    "oturumdur. Bu üçünü düzeltin, 403'lerin çoğu kaybolur.\n"
+    "\n"
+    "Ama bir CAPTCHA, bir giriş duvarı ya da bir kullanım koşulu maddesi bir "
+    "engel değil bir yanıttır. Bunları aşmak soruyu teknikten hukukiye taşır "
+    "ve doğru sonraki adım bir API anahtarı ya da izin istemektir — ki bu "
+    "çoğu zaman verilir ve her zaman alternatifinden ucuzdur."
 ),
 "web_scraping.topic8.tip": (
-    "403 aldiginizda bir sey degistirmeden once yanit govdesini okuyun. Cogu zaman sebebini "
-    "soyler — hiz siniri, eksik baslik, bolge — ve ihtiyaciniz olmayan vekil sunucular uzerine "
-    "bir gunluk tahmini bosa cikarir."
+    "403 aldığınızda bir şey değiştirmeden önce yanıt gövdesini okuyun. Çoğu "
+    "zaman sebebini söyler — hız sınırı, eksik başlık, bölge — ve "
+    "ihtiyacınız olmayan vekil sunucular üzerine bir günlük tahmini boşa "
+    "çıkarır."
 ),
 
-"data_engineering.topic4.title": "Degismez Yuklemeler — Iki Kez Calismak Guvenli Olmali",
+"data_engineering.topic4.title": "Değişmez Yüklemeler — İki Kez Çalışmak Güvenli Olmalı",
 "data_engineering.topic4.body": (
-    "Hatlar yarida kalir. Ag kopar, pod tahliye edilir, biri bir bosluk doldurmak icin dunku isi "
-    "yeniden calistirir. Korlemesine ekleme yapan bir yukleme, bunlarin her birini bir toplam "
-    "yanlis cikana kadar kimsenin fark etmedigi yinelenmis satirlara cevirir.\n\n"
-    "**Degismezlik (idempotency)**, iki kez calistirmanin bir kez calistirmakla ayni sonucu "
-    "birakmasi demektir. Alisilmis bicimler: yazdiginiz bolumu sil ve yeniden yukle, ya da dogal "
-    "bir anahtar uzerinden upsert. Ikisi de dusunmeden yeniden calistirmaniza izin verir."
+    "Hatlar yarıda kalır. Ağ kopar, pod tahliye edilir, biri bir boşluk "
+    "doldurmak için dünkü işi yeniden çalıştırır. Körlemesine ekleme yapan "
+    "bir yükleme, bunların her birini bir toplam yanlış çıkana kadar "
+    "kimsenin fark etmediği yinelenmiş satırlara çevirir.\n"
+    "\n"
+    "**Değişmezlik (idempotency)**, iki kez çalıştırmanın bir kez "
+    "çalıştırmakla aynı sonucu bırakması demektir. Alışılmış biçimler: "
+    "yazdığınız bölümü sil ve yeniden yükle, ya da doğal bir anahtar "
+    "üzerinden upsert. İkisi de düşünmeden yeniden çalıştırmanıza izin verir."
 ),
 "data_engineering.topic4.tip": (
-    "Her satira yuklendigi zamani ve onu yukleyen calistirmayi verin. Alti ay sonra bir sayi "
-    "yanlis gorundugunde, o sutun dakikalar icinde bir yanit ile bir kazi projesi arasindaki "
-    "farktir."
+    "Her satıra yüklendiği zamanı ve onu yükleyen çalıştırmayı verin. Altı "
+    "ay sonra bir sayı yanlış göründüğünde, o sütun dakikalar içinde bir "
+    "yanıt ile bir kazı projesi arasındaki farktır."
 ),
 
-"data_engineering.topic5.title": "Kapida Dogrulayin — Pandera ve Great Expectations",
+"data_engineering.topic5.title": "Kapıda Doğrulayın — Pandera ve Great Expectations",
 "data_engineering.topic5.body": (
-    "Bozuk veri kendini duyurmaz. Bir sutun sessizce metne doner, bir fiyat eksi gelir, bir "
-    "birlestirme satirlarin ucte birini usulca dusurur — ve hat basarili raporlar, cunku hicbir "
-    "sey hata firlatmaz.\n\n"
-    "Girsite bir sema denetimi bunu dogru anda gurultulu bir basarisizliga cevirir. **Pandera** "
-    "sozlesmeyi kodun yaninda Python'da yazar; **Great Expectations** ise profil cikarma ve Python "
-    "okumayanlar icin rapor sunan daha agir bir takimdir."
+    "Bozuk veri kendini duyurmaz. Bir sütun sessizce metne döner, bir fiyat "
+    "eksi gelir, bir birleştirme satırların üçte birini usulca düşürür — ve "
+    "hat başarılı raporlar, çünkü hiçbir şey hata fırlatmaz.\n"
+    "\n"
+    "Girsite bir şema denetimi bunu doğru anda gürültülü bir başarısızlığa "
+    "çevirir. **Pandera** sözleşmeyi kodun yanında Python'da yazar; **Great "
+    "Expectations** ise profil çıkarma ve Python okumayanlar için rapor "
+    "sunan daha ağır bir takımdır."
 ),
 "data_engineering.topic5.tip": (
-    "Yalnizca turleri degil, **isiniz** hakkinda dogru olan seyleri denetleyin: gelecekte bir "
-    "tarih, eksi bir miktar, dune gore satir sayisinda %40 dusus. Bir tur denetiminin asla "
-    "yakalayamayacagi hatalari bunlar yakalar."
+    "Yalnızca türleri değil, **işiniz** hakkında doğru olan şeyleri "
+    "denetleyin: gelecekte bir tarih, eksi bir miktar, düne göre satır "
+    "sayısında %40 düşüş. Bir tür denetiminin asla yakalayamayacağı hataları "
+    "bunlar yakalar."
 ),
 
-"data_engineering.topic6.title": "Bolumleme — Dosyalar Nasil Dizilir",
+"data_engineering.topic6.title": "Bölümleme — Dosyalar Nasıl Dizilir",
 "data_engineering.topic6.body": (
-    "Tek bir devasa Parquet dosyasi, her sorgunun tamamini okumasi demektir. Insanlarin suzdugu "
-    "sutuna gore — neredeyse her zaman bir tarih — bolun, motor dizinlerin tamamini acmadan "
-    "atlasin.\n\n"
-    "Diger uctaki tuzak cok sayida minik dosyadir: binlerce 2 KB'lik parca, listeleme ve acmada "
-    "atlamadan kazandirdigindan fazlasina mal olur. Parcalari birkac yuz megabayt civarinda "
-    "tutmayi hedefleyin."
+    "Tek bir devasa Parquet dosyası, her sorgunun tamamını okuması demektir. "
+    "İnsanların süzdüğü sütuna göre — neredeyse her zaman bir tarih — bölün, "
+    "motor dizinlerin tamamını açmadan atlasın.\n"
+    "\n"
+    "Diğer uçtaki tuzak çok sayıda minik dosyadır: binlerce 2 KB'lik parça, "
+    "listeleme ve açmada atlamadan kazandırdığından fazlasına mal olur. "
+    "Parçaları birkaç yüz megabayt civarında tutmayı hedefleyin."
 ),
 "data_engineering.topic6.tip": (
-    "Yazmasi kolay olana gore degil, WHERE tumcesinin soyledigine gore bolumleyin. Her sorgu "
-    "tarihe gore suzerken musteri kimligine gore bolumlemek, kucuk dosya maliyetinin tamamini "
-    "verir ve atlamanin hicbirini vermez."
+    "Yazması kolay olana göre değil, WHERE tümcesinin söylediğine göre "
+    "bölümleyin. Her sorgu tarihe göre süzerken müşteri kimliğine göre "
+    "bölümlemek, küçük dosya maliyetinin tamamını verir ve atlamanın "
+    "hiçbirini vermez."
 ),
 
-"data_engineering.topic7.title": "SQLAlchemy — Veritabaniyla Konusmak",
+"data_engineering.topic7.title": "SQLAlchemy — Veritabanıyla Konuşmak",
 "data_engineering.topic7.body": (
-    "`pandas.read_sql`, bir baglanti havuzuna, bir islem bloguna ya da ayni kodu hem SQLite hem "
-    "PostgreSQL uzerinde calistirmaya ihtiyac duyana kadar yeterlidir. SQLAlchemy, veritabanina "
-    "dokunan neredeyse her Python aracinin altindaki katmandir.\n\n"
-    "Iki yarisi vardir: SQL kuran ve baglantilari yoneten **Core** ile satirlari nesnelere "
-    "esleyen **ORM**. Veri isleri genellikle Core ister — tek tek musteri duzenlemiyor, satir "
-    "kumeleri tasiyorsunuzdur."
+    "`pandas.read_sql`, bir bağlantı havuzuna, bir işlem bloğuna ya da aynı "
+    "kodu hem SQLite hem PostgreSQL üzerinde çalıştırmaya ihtiyaç duyana "
+    "kadar yeterlidir. SQLAlchemy, veritabanına dokunan neredeyse her Python "
+    "aracının altındaki katmandır.\n"
+    "\n"
+    "İki yarısı vardır: SQL kuran ve bağlantıları yöneten **Core** ile "
+    "satırları nesnelere eşleyen **ORM**. Veri işleri genellikle Core ister "
+    "— tek tek müşteri düzenlemiyor, satır kümeleri taşıyorsunuzdur."
 ),
 "data_engineering.topic7.tip": (
-    "SQL'i asla f-string ile kurmayin. Bagli parametreler yalnizca enjeksiyonun onlenme bicimi "
-    "degildir; veritabaninin her cagride yeni bir ifade cozumlemek yerine sorgu planini yeniden "
-    "kullanmasini da saglar."
+    "SQL'i asla f-string ile kurmayın. Bağlı parametreler yalnızca "
+    "enjeksiyonun önlenme biçimi değildir; veritabanının her çağride yeni "
+    "bir ifade çözümlemek yerine sorgu planını yeniden kullanmasını da "
+    "sağlar."
 ),
 
-"data_engineering.topic8.title": "Duzenleyiciler — Airflow, Prefect, Dagster",
+"data_engineering.topic8.title": "Düzenleyiciler — Airflow, Prefect, Dagster",
 "data_engineering.topic8.body": (
-    "cron bir betigi bir saatte calistirir. Bir duzenleyici ise B adiminin A adimina ihtiyaci "
-    "oldugunu bilir, basarisiz olani yeniden dener, hangi calistirmanin neden bozuldugunu gosterir "
-    "ve hala suren bir isin uzerine yarinin yuklemesini baslatmaz.\n\n"
-    "• **Airflow** — yerlesik olan; her yerde, isletmesi en agir\n"
-    "• **Prefect** — dekoratorlu sade Python fonksiyonlari; baslamasi en hafif\n"
-    "• **Dagster** — calistirilan gorevler yerine uretilen veri VARLIKLARI etrafinda kurulu; "
-    "cozumleme islerine iyi oturur"
+    "cron bir betiği bir saatte çalıştırır. Bir düzenleyici ise B adımının A "
+    "adımına ihtiyacı olduğunu bilir, başarısız olanı yeniden dener, hangi "
+    "çalıştırmanın neden bozulduğunu gösterir ve hala süren bir işin üzerine "
+    "yarının yüklemesini başlatmaz.\n"
+    "\n"
+    "• **Airflow** — yerleşik olan; her yerde, işletmesi en ağır\n"
+    "• **Prefect** — dekoratörlü sade Python fonksiyonları; başlaması en "
+    "hafif\n"
+    "• **Dagster** — çalıştırılan görevler yerine üretilen veri VARLIKLARI "
+    "etrafında kurulu; çözümleme işlerine iyi oturur"
 ),
 "data_engineering.topic8.tip": (
-    "Sade bir betik gercekten canınızı yakana kadar birine basvurmayin. Iki adim ve bir cron "
-    "satirinin, bakilacak bir zamanlayiciya, bir veritabanina ve bir web sunucusuna ihtiyaci yok."
+    "Sade bir betik gerçekten canınızı yakana kadar birine başvurmayın. İki "
+    "adım ve bir cron satırının, bakılacak bir zamanlayıcıya, bir "
+    "veritabanına ve bir web sunucusuna ihtiyacı yok."
 ),
 
-"data_engineering.topic9.title": "Toplu mu Akis mi — ve Ne Degisir",
+"data_engineering.topic9.title": "Toplu mu Akış mı — ve Ne Değişir",
 "data_engineering.topic9.body": (
-    "Toplu isleme, sinirli bir kumeyi zamanlanmis isler: dunku siparisler, 02:00'de. Akis isleme "
-    "ise olaylari geldikce isler ve hic bitmez.\n\n"
-    "Akis, hizlandirilmis toplu isleme degildir — toplu islemede olmayan sorunlar getirir. Olaylar "
-    "sirasiz ve gec gelir, bu yuzden \"10:00 penceresi\" asla gercekten kapanmaz; durum olaylar "
-    "arasinda bir yerde yasamak zorundadir; ve tam olarak bir kez teslim, varsayilan degil bir "
-    "tasarim kararidir. Cogu takim daha kisa bir toplu islem araligi ister ama Kafka istedigini "
-    "sanir."
+    "Toplu işleme, sınırlı bir kümeyi zamanlanmış işler: dünkü siparişler, "
+    "02:00'de. Akış işleme ise olayları geldikçe işler ve hiç bitmez.\n"
+    "\n"
+    "Akış, hızlandırılmış toplu işleme değildir — toplu işlemede olmayan "
+    "sorunlar getirir. Olaylar sırasız ve geç gelir, bu yüzden \"10:00 "
+    "penceresi\" asla gerçekten kapanmaz; durum olaylar arasında bir yerde "
+    "yaşamak zorundadır; ve tam olarak bir kez teslim, varsayılan değil bir "
+    "tasarım kararıdır. Çoğu takım daha kısa bir toplu işlem aralığı ister "
+    "ama Kafka istediğini sanır."
 ),
 "data_engineering.topic9.tip": (
-    "Verinin her yasta ne degerde oldugunu sorun. Bes dakikalik bir yanit, bir saniyelik kadar "
-    "iyiyse, bes dakikada bir toplu calistirin ve aksamlarinizi koruyun."
+    "Verinin her yaşta ne değerde olduğunu sorun. Beş dakikalık bir yanıt, "
+    "bir saniyelik kadar iyiyse, beş dakikada bir toplu çalıştırın ve "
+    "akşamlarınızı koruyun."
 ),
 
-"rust.topic7.title": "GIL'i Birakmak — Rust'tan Gercek Paralellik",
+"rust.topic7.title": "GIL'i Bırakmak — Rust'tan Gerçek Paralellik",
 "rust.topic7.body": (
-    "Bir Rust eklentisi hizlidir ama varsayilan olarak calisirken GIL'i elinde tutar; yani onu "
-    "cagiran dort Python is parcacigi yine sirayla calisir. `Python::allow_threads`, hicbir Python "
-    "nesnesine dokunmayan bir hesaplama suresince GIL'i geri verir — ve ancak o zaman bu dort is "
-    "parcacigi gercekten ayni anda calisir.\n\n"
-    "Polars gibi kutuphanelerin siradan Python kodundan cekirdeklere yayilmasinin gercek sebebi "
-    "budur: agir dongu Rust'tadir ve o calisirken yorumlayici serbesttir."
+    "Bir Rust eklentisi hızlıdır ama varsayılan olarak çalışırken GIL'i "
+    "elinde tutar; yani onu çağıran dört Python iş parçacığı yine sırayla "
+    "çalışır. `Python::allow_threads`, hiçbir Python nesnesine dokunmayan "
+    "bir hesaplama süresince GIL'i geri verir — ve ancak o zaman bu dört iş "
+    "parçacığı gerçekten aynı anda çalışır.\n"
+    "\n"
+    "Polars gibi kütüphanelerin sıradan Python kodundan çekirdeklere "
+    "yayılmasının gerçek sebebi budur: ağır döngü Rust'tadır ve o çalışırken "
+    "yorumlayıcı serbesttir."
 ),
 "rust.topic7.tip": (
-    "Kural kesindir: birakilan blogun icinde hicbir Python nesnesine dokunulamaz. Ihtiyaciniz olani "
-    "once duz Rust turlerine kopyalayin — PyO3'un odunc denetleyicisi bunu zorunlu kilar; bu yuzden "
-    "yalnizca hizli degil, guvenlidir."
+    "Kural kesindir: bırakılan bloğun içinde hiçbir Python nesnesine "
+    "dokunulamaz. İhtiyacınız olanı önce düz Rust türlerine kopyalayın — "
+    "PyO3'un ödünç denetleyicisi bunu zorunlu kılar; bu yüzden yalnızca "
+    "hızlı değil, güvenlidir."
 ),
 
-"rust.topic8.title": "Rust Ne Zaman Cevap Degildir",
+"rust.topic8.title": "Rust Ne Zaman Cevap Değildir",
 "rust.topic8.body": (
-    "Rust'a yeniden yazmak elinizdeki en pahali eniyilemedir ve cogu zaman ucuncu en iyisidir. Ona "
-    "uzanmadan once:\n\n"
-    "• **Profilleyin.** Yavas kisim nadiren hissettiginiz yerdedir. `py-spy top -- python x.py` "
-    "saniyeler icinde yanit verir ve kod degisikligi istemez.\n"
-    "• **Vektorlestirin.** Bir NumPy ya da Polars ifadesi zaten C ya da Rust'tir. Bir Python "
-    "dongusunu dizi islemine cevirmek cogu zaman ayni 50 kati bir saatlik isle kazandirir.\n"
-    "• **Onbellekleyin.** Dogru fonksiyon uzerindeki `functools.lru_cache`, herhangi bir yeniden "
-    "yazimdan daha cok basarim projesini bitirmistir.\n\n"
-    "Rust, sicak dongu gercekten skalerse, gercekten sizinse ve gercekten darbogazsa hakkini verir."
+    "Rust'a yeniden yazmak elinizdeki en pahalı eniyilemedir ve çoğu zaman "
+    "üçüncü en iyisidir. Ona uzanmadan önce:\n"
+    "\n"
+    "• **Profilleyin.** Yavaş kısım nadiren hissettiğiniz yerdedir. `py-spy "
+    "top -- python x.py` saniyeler içinde yanıt verir ve kod değişikliği "
+    "istemez.\n"
+    "• **Vektörleştirin.** Bir NumPy ya da Polars ifadesi zaten C ya da "
+    "Rust'tir. Bir Python döngüsünü dizi işlemine çevirmek çoğu zaman aynı "
+    "50 katı bir saatlik işle kazandırır.\n"
+    "• **Önbellekleyin.** Doğru fonksiyon üzerindeki `functools.lru_cache`, "
+    "herhangi bir yeniden yazımdan daha çok başarım projesini bitirmiştir.\n"
+    "\n"
+    "Rust, sıcak döngü gerçekten skalerse, gerçekten sizinse ve gerçekten "
+    "darboğazsa hakkını verir."
 ),
 "rust.topic8.tip": (
-    "Bir Rust eklentisi ayrica size bir derleme araç zinciri, uc platform icin wheel ve bir CI "
-    "matrisi getirir. Bunu olcumden sonra degil, once hesaba katin."
+    "Bir Rust eklentisi ayrıca size bir derleme araç zinciri, üç platform "
+    "için wheel ve bir CI matrisi getirir. Bunu ölçümden sonra değil, önce "
+    "hesaba katın."
 ),
 
 "package_reference.title": "Paket Rehberi",
-"package_reference.desc": "VenvStudio'nun sundugu her paket, ne ise yaradigi ve belgelerinin nerede oldugu",
+"package_reference.desc": (
+    "VenvStudio'nun sunduğu her paket, ne işe yaradığı ve belgelerinin "
+    "nerede olduğu"
+),
 
 
 }

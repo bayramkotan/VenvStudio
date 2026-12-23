@@ -3,6 +3,8 @@ Launcher tab construction and card rendering (moved from package_panel.py):
 _create_launcher_tab, _create_app_card, _update_launcher_status, _update_quick_sidebar.
 """
 import os
+from src.gui.flow_layout import CardGrid
+from src.gui.styles import themed
 import sys
 import subprocess
 from pathlib import Path
@@ -80,16 +82,7 @@ class LauncherUIMixin:
         info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         layout.addWidget(info)
 
-        # App cards grid
-        self.launcher_grid = QGridLayout()
-        self.launcher_grid.setSpacing(16)
-        self.launcher_grid.setAlignment(Qt.AlignTop)
-        # Equal column widths. Without this every column sizes to its own
-        # content, so the leftmost one came out visibly narrower than the
-        # other two on both Windows and Linux (Bayram, 2026-08-18).
-        for _col in range(3):
-            self.launcher_grid.setColumnStretch(_col, 1)
-
+        # B262: as many equal columns as the window has room for.
         # B275: this was an 830-line literal, and having it inside a
         # method that builds Qt widgets is why `vs launch` could not
         # exist -- the CLI cannot import a GUI method body. It is
@@ -99,19 +92,17 @@ class LauncherUIMixin:
         self.app_definitions = load_applications()
 
         self.launcher_cards = {}
-        self.launcher_grid_widget = QWidget()
-        self.launcher_grid_widget.setLayout(self.launcher_grid)
         # B107: cards whose button only opens a download page moved to
         # Tools -> External Apps. The definitions stay in this ONE list and
         # the dialog reads them from here.
         self.launcher_grid_apps = [a for a in self.app_definitions
                                    if not a.get("download_url")]
-        for i, app in enumerate(self.launcher_grid_apps):
-            card = self._create_app_card(app)
-            self.launcher_grid.addWidget(card, i // 3, i % 3)
-            self.launcher_cards[app["name"]] = card
+        for app in self.launcher_grid_apps:
+            self.launcher_cards[app["name"]] = self._create_app_card(app)
+        self.launcher_grid = CardGrid()
+        self.launcher_grid.set_cards(list(self.launcher_cards.values()))
         self._launcher_container_layout = layout  # keep ref for rebuild
-        layout.addWidget(self.launcher_grid_widget)
+        layout.addWidget(self.launcher_grid)
         layout.addStretch()
 
         scroll.setWidget(container)
@@ -139,7 +130,7 @@ class LauncherUIMixin:
         card.setMinimumHeight(200)
         card.setMaximumHeight(280)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        card.setStyleSheet("""
+        card.setStyleSheet(themed("""
             QFrame#card {
                 background-color: rgba(137, 180, 250, 0.05);
                 border: 1px solid #313244;
@@ -150,7 +141,7 @@ class LauncherUIMixin:
                 border: 1px solid #89b4fa;
                 background-color: rgba(137, 180, 250, 0.1);
             }
-        """)
+        """))
 
         layout = QVBoxLayout(card)
         layout.setSpacing(8)
@@ -306,9 +297,9 @@ class LauncherUIMixin:
                         _lb = QPushButton(_label)
                         _lb.setFixedHeight(19)
                         _lb.setStyleSheet(
-                            f"QPushButton {{ background: transparent; color: {_color}; "
+                            f"QPushButton {{ background: transparent; color: {themed(_color)}; "
                             f"border: none; font-size: 11px; padding: 0 3px; }}"
-                            f"QPushButton:hover {{ text-decoration: underline; color: white; }}"
+                            f"QPushButton:hover {{ text-decoration: underline; }}"
                         )
                         _lb.setCursor(Qt.PointingHandCursor)
                         _lb.clicked.connect(lambda _, u=_url: __import__('src.utils.platform_utils', fromlist=['open_url']).open_url(u))
@@ -337,7 +328,7 @@ class LauncherUIMixin:
                 f"QPushButton {{ background: transparent; "
                 f"color: {self._c()['accent']}; border: none; font-size: 11px; "
                 f"padding: 0 6px; }}"
-                f"QPushButton:hover {{ text-decoration: underline; color: white; }}")
+                f"QPushButton:hover {{ text-decoration: underline; }}")
             _learn_btn.setCursor(Qt.PointingHandCursor)
             _learn_btn.setToolTip(
                 tr("open_the_learn_topic_covering").format(p0=app_def['name']))
@@ -388,9 +379,9 @@ class LauncherUIMixin:
         copy_cmd_btn.setFixedWidth(38)
         copy_cmd_btn.setFixedHeight(32)
         copy_cmd_btn.setStyleSheet(
-            "QPushButton { background-color: #313244; border: 1px solid #45475a; "
+            themed("QPushButton { background-color: #313244; border: 1px solid #45475a; "
             "border-radius: 6px; font-size: 16px; padding: 0px; }"
-            "QPushButton:hover { background-color: #45475a; border-color: #89b4fa; }"
+            "QPushButton:hover { background-color: #45475a; border-color: #89b4fa; }")
         )
 
         # Build install + run commands (env-type aware)
@@ -653,7 +644,7 @@ class LauncherUIMixin:
                     status.setStyleSheet(f"color: {self._c()['success']}; font-size: {self._c()['fs_tiny']}px;")
                 else:
                     status.setText("⚠️ " + tr("not_found_on_system_install_separately"))
-                    status.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;")
+                    status.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;"))
                 continue
 
             pkg_alt = pkg.replace("-", "_") if "-" in pkg else pkg.replace("_", "-")
@@ -692,7 +683,7 @@ class LauncherUIMixin:
                 # succeeded (Bayram, 2026-08-13). Warn, don't block --
                 # same philosophy as N9's "Install Anyway" dialog.
                 status.setText(tr("latest_version_needs_pip_will_use").format(py_range=py_range))
-                status.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;")
+                status.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px;"))
                 card._launch_btn.setEnabled(True)
                 card._launch_btn.setStyleSheet("")
                 card._uninstall_btn.setVisible(False)

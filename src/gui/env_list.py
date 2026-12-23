@@ -3,6 +3,7 @@ Environment table refresh, selection, and detail loading (moved from main_window
 """
 from src.utils.platform_utils import (  # B149
     env_context as _ectx, panel_env_label as _plbl)
+from src.gui.styles import themed
 from pathlib import Path
 from datetime import datetime
 
@@ -349,7 +350,11 @@ class EnvListMixin:
             envs = sorted(envs, key=_col_key, reverse=not _sort_asc)
 
         # ── Update header labels with sort indicator ───────────────────────
-        _base_labels = ["Name", "Type", "Path", "Runtime", "Packages", "Size", "Created", "Default"]
+        # The table is BUILT with translated headings; this put the English
+        # ones back on the first refresh, which is before anyone sees it.
+        _base_labels = [tr("name").rstrip(" :："), tr("type"), tr("path"),
+                        tr("runtime"), tr("packages"), tr("size"),
+                        tr("created"), tr("default")]
         _hdr = self.env_table.horizontalHeader()
         for _ci, _lbl in enumerate(_base_labels):
             if _ci == _sort_col:
@@ -843,10 +848,10 @@ class EnvListMixin:
         _muted = _c.get("fg_muted", "#9399b2")
         _accent = _c.get("accent", "#89b4fa")
         _lbl.setStyleSheet(
-            f"padding: 28px 20px; "
+            themed(f"padding: 28px 20px; "
             f"border: 1px solid {_c.get('border', '#45475a')}; "
             f"border-radius: 12px; "
-            f"background-color: {_c.get('card', 'transparent')};")
+            f"background-color: {_c.get('card', 'transparent')};"))
         _lbl.setText(
             tr("div_style_font_size_px_color").format(p0=_c.get('fs_subheader', 15), fg=_fg, p2=_c.get('fs_base', 13), muted=_muted, accent=_accent, p5=_base or 'the base directory', p6=_c.get('fs_base', 13), p7=_muted))
         _lbl.setVisible(True)

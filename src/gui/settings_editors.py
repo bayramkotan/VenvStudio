@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QHeaderView, QInputDialog, QDialog, QDialogButtonBox,
     QProgressBar, QListWidget, QListWidgetItem, QTextEdit,
 )
+from src.gui.styles import themed
 from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
@@ -208,10 +209,10 @@ class EditorsMixin:
             # Col 2: installed / not-found badge
             if ed.installed:
                 status_item = QTableWidgetItem("● " + tr("st.installed"))
-                status_item.setForeground(QColor("#a6e3a1"))  # green
+                status_item.setForeground(QColor(themed("#a6e3a1")))  # green
             else:
                 status_item = QTableWidgetItem("○ " + tr("st.not_found"))
-                status_item.setForeground(QColor("#6c7086"))  # dim
+                status_item.setForeground(QColor(themed("#6c7086")))  # dim
             status_item.setTextAlignment(Qt.AlignCenter)
             self._ed_table.setItem(row, 2, status_item)
 

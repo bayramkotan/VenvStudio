@@ -4,6 +4,7 @@ Sidebar Learn section: categories, snippets, links, Install & Try
 """
 from __future__ import annotations
 import re
+from src.gui.styles import alpha, plain, themed
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QScrollArea, QFrame, QTextEdit, QApplication, QSizePolicy,
@@ -135,7 +136,7 @@ class TopicCard(QFrame):
                 border-radius: 10px;
             }}
             QFrame#topicCard:hover {{
-                border: 1px solid {c['accent']}77;
+                border: 1px solid {alpha(c['accent'], 119)};
             }}
         """)
         self.setCursor(Qt.PointingHandCursor)
@@ -188,8 +189,8 @@ class TopicCard(QFrame):
             body_lbl.setTextFormat(Qt.RichText)
             body_lbl.setOpenExternalLinks(True)
             body_lbl.setStyleSheet(
-                f"color: {c.get('fg', '#cdd6f4')}; font-size: 15px; "
-                "border: none; line-height: 1.6; padding: 2px 0; background: transparent;"
+                themed(f"color: {c.get('fg', '#cdd6f4')}; font-size: 15px; "
+                "border: none; line-height: 1.6; padding: 2px 0; background: transparent;")
             )
             bl.addWidget(body_lbl)
 
@@ -210,7 +211,7 @@ class TopicCard(QFrame):
             # 22 alpha hex ≈ ~13% opacity — a soft tinted background
             # that reads as "tip green / note blue / warning orange"
             # on top of any theme.
-            bg_color = f"{border_color}22"
+            bg_color = f"{alpha(border_color, 34)}"
             info_frame = QFrame()
             info_frame.setStyleSheet(
                 f"QFrame {{ background: {bg_color}; "
@@ -243,8 +244,8 @@ class TopicCard(QFrame):
             if headers and rows:
                 table_frame = QFrame()
                 table_frame.setStyleSheet(
-                    f"QFrame {{ background: {c.get('input_bg', '#1e1e2e')}; "
-                    f"border: 1px solid {c['border']}; border-radius: 6px; }}"
+                    themed(f"QFrame {{ background: {c.get('input_bg', '#1e1e2e')}; "
+                    f"border: 1px solid {c['border']}; border-radius: 6px; }}")
                 )
                 tl = QVBoxLayout(table_frame)
                 tl.setContentsMargins(0, 0, 0, 0)
@@ -253,7 +254,7 @@ class TopicCard(QFrame):
                 # Header row
                 hdr = QFrame()
                 hdr.setStyleSheet(
-                    f"background: {c['border']}55; border: none; "
+                    f"background: {alpha(c['border'], 85)}; border: none; "
                     f"border-bottom: 1px solid {c['border']};"
                 )
                 hdrl = QHBoxLayout(hdr)
@@ -270,7 +271,7 @@ class TopicCard(QFrame):
                 # Data rows (zebra striping)
                 for i, row in enumerate(rows):
                     row_frame = QFrame()
-                    row_bg = "transparent" if i % 2 == 0 else f"{c['border']}22"
+                    row_bg = "transparent" if i % 2 == 0 else f"{alpha(c['border'], 34)}"
                     row_frame.setStyleSheet(f"background: {row_bg}; border: none;")
                     rl = QHBoxLayout(row_frame)
                     rl.setContentsMargins(12, 6, 12, 6)
@@ -298,11 +299,11 @@ class TopicCard(QFrame):
             diag_lbl.setFont(QFont("Consolas", 12))
             diag_lbl.setTextFormat(Qt.PlainText)
             diag_lbl.setStyleSheet(
-                f"color: {c['fg_muted']}; "
+                themed(f"color: {c['fg_muted']}; "
                 f"background: {c.get('input_bg', '#1e1e2e')}; "
                 f"border: 1px solid {c['border']}; border-radius: 6px; "
                 f"padding: 12px; font-family: Consolas, 'Courier New', monospace; "
-                f"font-size: 12px;"
+                f"font-size: 12px;")
             )
             bl.addWidget(diag_lbl)
 
@@ -359,7 +360,7 @@ class TopicCard(QFrame):
                 QPushButton:hover {{
                     color: {c['fg']};
                     border-color: {c['accent']};
-                    background: {c['accent']}22;
+                    background: {alpha(c['accent'], 34)};
                 }}
             """)
             copy_btn.setCursor(Qt.PointingHandCursor)
@@ -457,7 +458,7 @@ class TopicCard(QFrame):
                     padding: 0 14px;
                 }}
                 QPushButton:hover {{
-                    background: {c['accent']}33;
+                    background: {alpha(c['accent'], 51)};
                 }}
             """)
             link_btn.setCursor(Qt.PointingHandCursor)
@@ -488,7 +489,7 @@ class TopicCard(QFrame):
             pkg_preview = ', '.join(pkgs[:2]) + ('...' if len(pkgs) > 2 else '')
             install_btn = QPushButton(f"⬇ {tr('install')} {pkg_preview}")
             install_btn.setFixedHeight(32)
-            install_btn.setStyleSheet(f"""
+            install_btn.setStyleSheet(themed(f"""
                 QPushButton {{
                     background: {c['accent']};
                     color: {c.get('accent_fg', '#11111b')};
@@ -499,9 +500,9 @@ class TopicCard(QFrame):
                     font-weight: bold;
                 }}
                 QPushButton:hover {{
-                    background: {c['accent']}dd;
+                    background: {alpha(c['accent'], 221)};
                 }}
-            """)
+            """))
             install_btn.setCursor(Qt.PointingHandCursor)
             install_btn.clicked.connect(lambda _, p=pkgs: self.install_requested.emit(p))
             bottom.addWidget(install_btn)
@@ -627,7 +628,7 @@ class CategoryPanel(QWidget):
                 background: {c['card']};
                 border-radius: 12px;
                 border: 1px solid {c['border']};
-                border-left: 4px solid {self._cat['color']};
+                border-left: 4px solid {themed(self._cat['color'])};
             }}
         """)
         hl = QVBoxLayout(header)
@@ -641,7 +642,7 @@ class CategoryPanel(QWidget):
 
         title_lbl = QLabel(self._cat["title"])
         title_lbl.setStyleSheet(
-            f"color: {self._cat['color']}; font-size: 28px; font-weight: bold; "
+            f"color: {themed(self._cat['color'])}; font-size: 28px; font-weight: bold; "
             "border: none; letter-spacing: 0.5px; padding-left: 6px;"
         )
         title_row.addWidget(title_lbl)
@@ -826,9 +827,10 @@ class LearnPage(QWidget):
 
         # ── Left nav — wider and more prominent ───────────────────────────
         nav_frame = QFrame()
-        nav_frame.setFixedWidth(230)
+        nav_frame.setObjectName("learnNav")
+        nav_frame.setFixedWidth(256)
         nav_frame.setStyleSheet(f"""
-            QFrame {{
+            #learnNav {{
                 background: {c['card']};
                 border-right: 1px solid {c['border']};
             }}
@@ -850,15 +852,32 @@ class LearnPage(QWidget):
         )
         nav_layout.addWidget(nav_subtitle)
 
+        # B262: twenty-four rows of 42px do not fit a laptop window, and a
+        # layout that runs out of room overlaps its children: the first row
+        # sat on top of the second. The list scrolls instead.
+        nav_list = QWidget()
+        nav_list.setObjectName("learnNavList")
+        nav_list.setStyleSheet("#learnNavList { background: transparent; }")
+        nav_rows = QVBoxLayout(nav_list)
+        nav_rows.setContentsMargins(0, 0, 4, 0)
+        nav_rows.setSpacing(2)
+        nav_scroll = QScrollArea()
+        nav_scroll.setWidgetResizable(True)
+        nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        nav_scroll.setStyleSheet(
+            "QScrollArea { border: none; background: transparent; }")
+        nav_scroll.setWidget(nav_list)
+        self._nav_scroll = nav_scroll
+
         self._nav_btns = []
         self._stack = QStackedWidget()
         # N85: which category panels have been filled in yet.
         self._cat_built = []
 
         for i, cat in enumerate(self._cats):
-            btn = QPushButton(f"  {cat['icon']}   {cat['title']}")
+            btn = QPushButton(plain(f"  {cat['icon']}   {cat['title']}"))
             btn.setCheckable(True)
-            btn.setFixedHeight(42)
+            btn.setFixedHeight(36)
             btn.setStyleSheet(f"""
                 QPushButton {{
                     background: transparent;
@@ -866,24 +885,24 @@ class LearnPage(QWidget):
                     border: none;
                     border-radius: 8px;
                     text-align: left;
-                    font-size: 15px;
-                    font-weight: bold;
-                    padding: 0 10px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 0 8px;
                 }}
                 QPushButton:hover {{
-                    background: {c['accent']}22;
+                    background: {alpha(c['accent'], 34)};
                     color: {c['fg']};
                 }}
                 QPushButton:checked {{
-                    background: {c['accent']}33;
-                    color: {cat['color']};
-                    border-left: 3px solid {cat['color']};
+                    background: {alpha(c['accent'], 51)};
+                    color: {themed(cat['color'])};
+                    border-left: 3px solid {themed(cat['color'])};
                     padding-left: 7px;
                 }}
             """)
             btn.setCursor(Qt.PointingHandCursor)
             btn.clicked.connect(lambda _, idx=i: self._switch_cat(idx))
-            nav_layout.addWidget(btn)
+            nav_rows.addWidget(btn)
             self._nav_btns.append(btn)
 
             # N85 (Bayram, 2026-08-31): a placeholder per category, filled on
@@ -904,7 +923,17 @@ class LearnPage(QWidget):
             self._stack.addWidget(panel)
             self._cat_built.append(False)
 
-        nav_layout.addStretch()
+        nav_rows.addStretch()
+        # Category names run from "ML" to thirty letters of German. Wide
+        # enough for this language, up to a limit; beyond it the tooltip has
+        # the whole name.
+        _need = max((b.sizeHint().width() for b in self._nav_btns), default=0)
+        nav_frame.setFixedWidth(max(232, min(330, _need + 38)))
+        for b in self._nav_btns:
+            b.setMinimumWidth(0)
+            b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+            b.setToolTip(b.text().replace("&&", "&").strip())
+        nav_layout.addWidget(nav_scroll, 1)
         main.addWidget(nav_frame)
         main.addWidget(self._stack, 1)
 
@@ -980,7 +1009,8 @@ class LearnPage(QWidget):
 
         for _i, _cat in enumerate(self._cats):
             if _i < len(self._nav_btns):
-                self._nav_btns[_i].setText(f"  {_cat['icon']}   {_cat['title']}")
+                self._nav_btns[_i].setText(
+                    plain(f"  {_cat['icon']}   {_cat['title']}"))
 
         from PySide6.QtWidgets import QScrollArea
         for _i in range(self._stack.count()):

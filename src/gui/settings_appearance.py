@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QHeaderView, QInputDialog, QDialog, QDialogButtonBox,
     QProgressBar, QListWidget, QListWidgetItem, QTextEdit,
 )
+from src.gui.styles import themed
 from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
@@ -372,7 +373,7 @@ class AppearanceMixin:
         dlg.setWindowTitle("📝 " + tr("starship_config_editor_starship_toml"))
         dlg.resize(700, 500)
         dlg.setStyleSheet(
-            f"QDialog {{ background: {self._c()['bg']}; }}"
+            themed(f"QDialog {{ background: {self._c()['bg']}; }}"
             f"QPlainTextEdit {{ background: {self._c()['sidebar']}; color: {self._c()['fg']}; border: 1px solid {self._c()['border']}; "
             f"border-radius: 4px; font-family: 'Consolas', 'JetBrains Mono', monospace; font-size: {self._c()['fs_small']}px; }}"
             f"QPushButton {{ padding: 6px 16px; border-radius: 4px; font-size: {self._c()['fs_small']}px; }}"
@@ -380,7 +381,7 @@ class AppearanceMixin:
             "QPushButton#save:hover { background: #94d89d; }"
             f"QPushButton#secondary {{ background: {self._c()['secondary']}; color: {self._c()['fg']}; }}"
             "QPushButton#secondary:hover { background: #45475a; }"
-            f"QLabel {{ color: #6c7086; font-size: {self._c()['fs_tiny']}px; }}"
+            f"QLabel {{ color: #6c7086; font-size: {self._c()['fs_tiny']}px; }}")
         )
 
         layout = QVBoxLayout(dlg)

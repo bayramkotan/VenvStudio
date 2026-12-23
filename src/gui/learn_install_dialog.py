@@ -12,6 +12,7 @@ Returns a decision describing the target env (existing path OR new env spec).
 """
 from __future__ import annotations
 from src.utils.i18n import tr
+from src.gui.styles import alpha, themed
 from pathlib import Path
 from typing import List, Optional
 
@@ -264,7 +265,7 @@ class LearnInstallDialog(QDialog):
             f"QPushButton {{ background: {c['accent']}; color: {c['accent_fg']}; "
             f"border: none; border-radius: 6px; padding: 0 20px; "
             f"font-size: 13px; font-weight: bold; }} "
-            f"QPushButton:hover {{ background: {c['accent']}dd; }}"
+            f"QPushButton:hover {{ background: {alpha(c['accent'], 221)}; }}"
         )
         self.install_btn.clicked.connect(self._on_install_clicked)
         btn_row.addWidget(self.install_btn)
@@ -415,8 +416,8 @@ class LearnInstallDialog(QDialog):
             if not name:
                 self.new_name_input.setFocus()
                 self.new_name_input.setStyleSheet(
-                    self.new_name_input.styleSheet() +
-                    " QLineEdit { border: 1px solid #f38ba8; }"
+                    themed(self.new_name_input.styleSheet() +
+                    " QLineEdit { border: 1px solid #f38ba8; }")
                 )
                 return None
             # Basic sanity: no spaces, no path separators

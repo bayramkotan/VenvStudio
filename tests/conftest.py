@@ -38,6 +38,11 @@ class _Any:
     def __call__(self, *a, **k):
         return _Any()
 
+    def __mro_entries__(self, bases):
+        # `class FlowLayout(QLayout)` has to be definable for the module
+        # that holds it to import. A plain object stands in for the base.
+        return (_Base,)
+
     def __getattr__(self, name):
         return _Any()
 
@@ -49,6 +54,18 @@ class _Any:
 
     def __hash__(self):
         return id(self)
+
+
+class _Base:
+    """What a stubbed Qt class is when something inherits from it."""
+
+    def __init__(self, *a, **k):
+        pass
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return lambda *a, **k: False
 
 
 def _stub_pyside():

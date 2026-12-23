@@ -98,6 +98,12 @@ def _build_theme(c: dict, font_family: str = "", font_size: int = 13,
     fs_small = max(tertiary_size, 8)                      # 11px default
     fs_tiny = max(tertiary_size, 8)                        # 11px default
 
+    # B262: real arrows and ticks, drawn once per colour.
+    from src.gui.style_icons import icon_url
+    _down = icon_url("down", c['fg_muted'])
+    _up = icon_url("up", c['fg_muted'])
+    _check = icon_url("check", c['accent_fg'])
+
     _stylesheet = f"""
 /* ── Base ── */
 QMainWindow, QDialog {{
@@ -110,6 +116,26 @@ QWidget {{
     color: {c['fg']};
     font-family: {font_family};
     font-size: {font_size}px;
+}}
+
+/* B262: text sits on whatever is behind it. The rule above gives every
+   QWidget the page colour, and a label IS a widget, so each label painted a
+   page-coloured rectangle over the card, sidebar or toolbar it stood on.
+   A label that wants a background still sets its own. */
+QLabel, QCheckBox, QRadioButton {{
+    background-color: transparent;
+}}
+
+#sidebar QWidget {{
+    background-color: transparent;
+}}
+
+#sidebar QComboBox, #sidebar QComboBox QAbstractItemView {{
+    background-color: {c['input_bg']};
+}}
+
+QWidget#cell {{
+    background-color: transparent;
 }}
 
 /* ── Sidebar ── */
@@ -133,7 +159,7 @@ QWidget {{
 }}
 
 #sidebar QPushButton:checked, #sidebar QPushButton[active="true"] {{
-    background-color: {c['active']};
+    background-color: {alpha(c['accent'], 38)};
     color: {c['accent']};
     font-weight: bold;
 }}
@@ -223,15 +249,13 @@ QLineEdit:focus, QComboBox:focus {{
 
 QComboBox::drop-down {{
     border: none;
-    padding-right: 10px;
+    width: 28px;
 }}
 
 QComboBox::down-arrow {{
-    image: none;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid {c['fg_muted']};
-    margin-right: 10px;
+    image: url("{_down}");
+    width: 12px;
+    height: 12px;
 }}
 
 QComboBox QAbstractItemView {{
@@ -379,14 +403,24 @@ QCheckBox {{
 QCheckBox::indicator {{
     width: 18px;
     height: 18px;
-    border: 2px solid {c['border']};
-    border-radius: 4px;
+    border: 2px solid {c['scrollbar_hover']};
+    border-radius: 5px;
     background-color: {c['input_bg']};
+}}
+
+QCheckBox::indicator:hover {{
+    border-color: {c['accent']};
 }}
 
 QCheckBox::indicator:checked {{
     background-color: {c['accent']};
     border-color: {c['accent']};
+    image: url("{_check}");
+}}
+
+QCheckBox::indicator:disabled {{
+    background-color: {c['disabled_bg']};
+    border-color: {c['disabled_bg']};
 }}
 
 /* ── Spin Box ── */
@@ -402,6 +436,40 @@ QSpinBox {{
 
 QSpinBox:focus {{
     border-color: {c['accent']};
+}}
+
+QSpinBox::up-button, QSpinBox::down-button {{
+    subcontrol-origin: border;
+    width: 22px;
+    border: none;
+    background: transparent;
+}}
+
+QSpinBox::up-button {{
+    subcontrol-position: top right;
+    margin-top: 3px;
+}}
+
+QSpinBox::down-button {{
+    subcontrol-position: bottom right;
+    margin-bottom: 3px;
+}}
+
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
+    background-color: {c['hover']};
+    border-radius: 4px;
+}}
+
+QSpinBox::up-arrow {{
+    image: url("{_up}");
+    width: 10px;
+    height: 10px;
+}}
+
+QSpinBox::down-arrow {{
+    image: url("{_down}");
+    width: 10px;
+    height: 10px;
 }}
 
 /* ── Tooltip ── */
@@ -466,6 +534,22 @@ QMenu::separator {{
     margin: 4px 8px;
 }}
 
+QPushButton::menu-indicator {{
+    image: none;
+    width: 0;
+}}
+
+/* Separator lines. Without this a QFrame line is drawn in the TEXT colour. */
+QFrame[frameShape="4"] {{
+    border: none;
+    max-height: 1px;
+    background-color: {c['border']};
+}}
+
+QSizeGrip {{
+    background: transparent;
+}}
+
 /* ── Splitter ── */
 QSplitter::handle {{
     background-color: {c['border']};
@@ -497,7 +581,11 @@ QInputDialog {{
     # than on Windows. Enforce a comfortable minimum height platform-wide.
     import sys as _sys
     if _sys.platform == "linux":
-        _linux_input_height = max(font_size + 18, 32)   # scales with font size
+        # B262: this is the height of the TEXT area. Padding (8) and border
+        # (4) come on top, so the old font + 18 made a 44px box -- and every
+        # page that fixes its rows at 34 to 38 cut the bottom border off.
+        # font + 9 gives 34px at the default size and still scales.
+        _linux_input_height = max(font_size + 9, 20)
         _linux_text_height  = max(font_size + 16, 28)
         _stylesheet = _stylesheet + f"""
 /* ── Linux input height fix (B63) ── */
@@ -916,9 +1004,9 @@ def custom_palette(base: str = "dark") -> dict:
 
 
 def _palette_for(name: str) -> dict:
-    if name == CUSTOM_THEME_ID:
-        return custom_palette()
-    return _PALETTES.get(name, _PALETTES['dark'])
+    # Copied: _legible writes into it, and the tables are shared.
+    return _legible(custom_palette() if name == CUSTOM_THEME_ID
+                    else dict(_PALETTES.get(name, _PALETTES['dark'])))
 
 
 def resolve_theme(name: str) -> str:
@@ -947,7 +1035,9 @@ def get_theme(name: str = "dark", font_family: str = "", font_size: int = 13,
     """
     # B196: resolved BEFORE the cache, so a cached entry is always keyed on
     # a concrete palette and never on the word "system".
-    return _get_theme_cached(resolve_theme(name), font_family, font_size,
+    global _ACTIVE_THEME
+    _ACTIVE_THEME = resolve_theme(name)
+    return _get_theme_cached(_ACTIVE_THEME, font_family, font_size,
                              primary_family, primary_size,
                              tertiary_family, tertiary_size,
                              str(density or "normal"))
@@ -968,6 +1058,166 @@ def _get_theme_cached(name: str, font_family: str, font_size: int,
                         primary_family=primary_family, primary_size=primary_size,
                         tertiary_family=tertiary_family, tertiary_size=tertiary_size,
                         density=density)
+
+
+# B262. Roughly 230 colours across the GUI were written out as the hex values
+# of ONE theme, Catppuccin Mocha: status texts, chips, buttons and borders that
+# were right in the dark and wrong everywhere else -- a pale yellow heading on
+# white, a black button on a light card. Each of those values has a role in
+# Mocha's own palette, so the literal can be read back as the role it stood for.
+_MOCHA_ROLES = {
+    '#1e1e2e': 'bg', '#181825': 'sidebar', '#11111b': 'strip',
+    '#313244': 'border', '#45475a': 'active', '#585b70': 'fg_muted',
+    '#6c7086': 'fg_muted', '#a6adc8': 'fg_muted', '#bac2de': 'fg',
+    '#cdd6f4': 'fg', '#89b4fa': 'accent', '#a6e3a1': 'success',
+    '#f38ba8': 'danger', '#f9e2af': 'warning',
+}
+# Mocha has colours no palette here names. They tell things apart rather than
+# mean something, so a dark theme keeps them and a light one gets a shade that
+# can be read on white.
+_MOCHA_EXTRAS_ON_LIGHT = {
+    '#cba6f7': '#8839ef', '#74c7ec': '#0f7c93', '#89dceb': '#0277a8',
+    '#b4befe': '#5468d4', '#fab387': '#c2410c', '#94e2d5': '#147a80',
+    '#f5c2e7': '#b83280', '#eba0ac': '#c0364c',
+}
+_ACTIVE_THEME = None
+
+
+def is_light(c: dict) -> bool:
+    """Whether a palette has a light page, by luminance rather than by name."""
+    h = c['bg'].lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 128
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio of two #rrggbb colours, 1 to 21."""
+    def _lum(h):
+        parts = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b_ = (p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4
+                    for p in parts)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+    hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def readable(colour: str, on: tuple, towards: str, ratio: float = 4.5) -> str:
+    """`colour`, moved towards `towards` only as far as reading it needs.
+
+    Several published palettes use their comment colour for muted text:
+    Tokyo Night's is 2.9:1 against its own background and Dracula's 3.0:1,
+    and VenvStudio writes descriptions, hints and tab names in it. A colour
+    that is readable already comes back untouched.
+    """
+    def _rgb(h):
+        return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    try:
+        start, end = _rgb(colour), _rgb(towards)
+        for step in range(21):
+            t = step / 20
+            now = "#" + "".join(f"{round(s + (e - s) * t):02x}"
+                                for s, e in zip(start, end))
+            if min(contrast(now, b) for b in on) >= ratio:
+                return colour if step == 0 else now
+        return towards
+    except (ValueError, IndexError):
+        return colour
+
+
+def _legible(c: dict) -> dict:
+    """A palette whose muted text can be read on every surface it is put on."""
+    surfaces = (c['bg'], c['card'], c['sidebar'])
+    c['fg_muted'] = readable(c['fg_muted'], surfaces, c['fg'])
+    for role in ('accent', 'success', 'danger'):
+        # Only where the published pair cannot be read (Dracula's Delete
+        # button, 2.9:1); everything else keeps its author's choice.
+        if contrast(c[role], c[role + '_fg']) < 3.0:
+            c[role + '_fg'] = max(('#ffffff', '#11111b'),
+                                  key=lambda x: contrast(c[role], x))
+    return c
+
+
+def active_theme() -> str:
+    """The palette the window is wearing now."""
+    if _ACTIVE_THEME:
+        return _ACTIVE_THEME
+    try:
+        from src.core.config_manager import ConfigManager
+        return resolve_theme(ConfigManager().get("theme", ""))
+    except Exception:
+        return SYSTEM_DARK_THEME
+
+
+@lru_cache(maxsize=32)
+def _themed_map(name: str) -> tuple:
+    c = _palette_for(name)
+    light = is_light(c)
+    pairs = []
+    for old, role in _MOCHA_ROLES.items():
+        value = _strip_bg(c['input_bg']) if role == 'strip' else c[role]
+        # These four are written as TEXT nearly everywhere themed() is used.
+        # Nord Light's green, say, is made to sit behind dark letters and is
+        # 2:1 as a letter itself.
+        if role in ('accent', 'success', 'danger', 'warning'):
+            value = readable(value, (c['bg'], c['card']), c['fg'], 4.0)
+        pairs.append((old, value))
+    if light:
+        pairs += list(_MOCHA_EXTRAS_ON_LIGHT.items())
+    return tuple(pairs)
+
+
+def alpha(colour: str, opacity: int) -> str:
+    """`colour` at an opacity of 0-255, written the way Qt reads it.
+
+    The web writes transparency as #RRGGBBAA. Qt reads eight digits as
+    #AARRGGBB, so "#1e66f5" + "22" was not a faint blue but a green at 12%
+    opacity -- which is what the selected row in Learn was painted with.
+    """
+    h = colour.lstrip('#')
+    if len(h) != 6:
+        return colour
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r}, {g}, {b}, {opacity})"
+
+
+def plain(text: str) -> str:
+    """Text for a button, tab or check box, shown exactly as written.
+
+    Qt takes the character after an ampersand as the keyboard shortcut and
+    hides the ampersand: "Statistics & Math" was on screen as
+    "Statistics _Math". Doubling it is how Qt is told it is only a letter.
+    """
+    return text.replace("&&", "&").replace("&", "&&")
+
+
+def themed(css: str) -> str:
+    """Read Mocha's hex values in `css` as roles, in the active theme.
+
+        label.setStyleSheet(themed("color: #a6e3a1;"))   # success, any theme
+
+    rgba(137, 180, 250, .1) forms of the same colours are followed too.
+    Everything happens in one pass, so a value one theme writes is never
+    picked up and rewritten as another role.
+    """
+    table = dict(_themed_map(active_theme()))
+
+    def _rgb(h):
+        return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+    triples = {_rgb(k): _rgb(v) for k, v in table.items()
+               if len(v) == 7 and v.startswith('#')}
+
+    def _swap(m):
+        if m.group(1) is not None:
+            return table.get(m.group(1).lower(), m.group(1))
+        got = tuple(int(m.group(i)) for i in (2, 3, 4))
+        return "rgba(" + ", ".join(map(str, triples.get(got, got))) + ","
+
+    return _THEMED_RE.sub(_swap, css)
+
+
+_THEMED_RE = __import__("re").compile(
+    r"(#[0-9a-fA-F]{6})\b|rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,")
 
 
 def _strip_bg(base: str) -> str:
@@ -1129,24 +1379,7 @@ def get_colors(name: str = "dark", font_size: int = 13,
 def _get_colors_cached(name: str, font_size: int,
                        primary_size: int, tertiary_size: int) -> tuple:
     """Internal cache returning a tuple of (key, value) pairs (immutable, hashable)."""
-    palettes = {
-        'dark':             _DARK_CATPPUCCIN,
-        'dark-dracula':     _DARK_DRACULA,
-        'dark-tokyo-night': _DARK_TOKYO_NIGHT,
-        'dark-one-dark':    _DARK_ONE_DARK,
-        'dark-gruvbox':     _DARK_GRUVBOX,
-        'dark-solarized':   _DARK_SOLARIZED,
-        'dark-material':    _DARK_MATERIAL,
-        'dark-rose-pine':   _DARK_ROSE_PINE,
-        'light-latte':      _LIGHT_LATTE,
-        'light-github':     _LIGHT_GITHUB,
-        'light-vscode':     _LIGHT_VSCODE,
-        'light-nord':       _LIGHT_NORD,
-        'light-solarized':  _LIGHT_SOLARIZED,
-        'light':            _LIGHT_LATTE,
-    }
-    result = (custom_palette() if name == CUSTOM_THEME_ID
-              else palettes.get(name, _DARK_CATPPUCCIN)).copy()
+    result = _palette_for(name)
     result['fs_header'] = primary_size
     result['fs_subheader'] = max(primary_size - 8, font_size + 1)
     result['fs_base'] = font_size
@@ -1166,5 +1399,6 @@ def invalidate_style_cache() -> None:
     """
     global _SCHEME_CACHE
     _SCHEME_CACHE = None
+    _themed_map.cache_clear()
     _get_theme_cached.cache_clear()
     _get_colors_cached.cache_clear()

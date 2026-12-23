@@ -2,6 +2,7 @@
 Installed/Catalog/Presets/Manual tab construction (moved from package_panel.py).
 """
 import os
+from src.gui.styles import themed
 import sys
 import subprocess
 from pathlib import Path
@@ -108,7 +109,7 @@ class TabBuildersMixin:
 
         bottom = QHBoxLayout()
         self.pkg_count_label = QLabel(tr("n_packages_zero"))
-        self.pkg_count_label.setStyleSheet("color: #a6adc8;")
+        self.pkg_count_label.setStyleSheet(themed("color: #a6adc8;"))
         bottom.addWidget(self.pkg_count_label)
         bottom.addStretch()
 
@@ -167,17 +168,23 @@ class TabBuildersMixin:
 
         self.catalog_table = QTableWidget()
         self.catalog_table.setColumnCount(5)
-        self.catalog_table.setHorizontalHeaderLabels([tr("install"), tr("package"), tr("description"), tr("category_2"), tr("links_2")])
+        self.catalog_table.setHorizontalHeaderLabels(["☑", tr("package"), tr("description"), tr("category_2"), tr("links_2")])
+        self.catalog_table.horizontalHeaderItem(0).setToolTip(tr("catalog_legend"))
         # B180: see Installed tab — same PySide6 6.10.2/Python 3.13 enum bug
         try:
             _hdr = self.catalog_table.horizontalHeader()
             _hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
-            self.catalog_table.setColumnWidth(0, 28)
+            self.catalog_table.setColumnWidth(0, 44)
             _hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
             _hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
             _hdr.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
             _hdr.setSectionResizeMode(4, QHeaderView.ResizeMode.Fixed)
-            self.catalog_table.setColumnWidth(4, 80)
+            # PyPI + the word for "docs", which is 34 px in English and three
+            # times that in Turkish, plus room for the heading.
+            _fm = self.catalog_table.fontMetrics()
+            self.catalog_table.setColumnWidth(4, max(
+                _fm.horizontalAdvance("PyPI") + _fm.horizontalAdvance(tr("docs"))
+                + 50, _fm.horizontalAdvance(tr("links_2")) + 40))
             _hdr.setStretchLastSection(False)
             self.catalog_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         except (SystemError, TypeError, AttributeError) as _e:
@@ -202,7 +209,7 @@ class TabBuildersMixin:
         bottom_layout.addStretch()
 
         self.changes_label = QLabel("")
-        self.changes_label.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px;")
+        self.changes_label.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px;"))
         bottom_layout.addWidget(self.changes_label)
 
         self.apply_btn = QPushButton(f"    ✅ {tr('apply_changes')}  ")
@@ -517,7 +524,7 @@ class TabBuildersMixin:
                     uninstall_btn.setVisible(True)
             elif installed_count > 0:
                 badge.setText(f"⚡ {installed_count}/{len(packages)}")
-                badge.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px; font-weight: bold;")
+                badge.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px; font-weight: bold;"))
                 remaining = len(packages) - installed_count
                 install_btn.setText(
                     f"{tr('install')} "

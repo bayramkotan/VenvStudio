@@ -14,7 +14,14 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 3132 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 1898 | VenvStudio - Command Line Interface |
+| `src/commands/__init__.py` | 2 | The `vs` commands, one file per subject (B17). |
+| `src/commands/catalog.py` | 173 | `vs search`, `vs catalog` and `vs show`: the package catalogue. |
+| `src/commands/common.py` | 131 | What every `vs` command needs: the managers, one environment, JSON. |
+| `src/commands/completion.py` | 141 | `vs completion`: shell completion scripts (F54). |
+| `src/commands/launch.py` | 207 | `vs launch`: the launcher's applications from a terminal (B279). |
+| `src/commands/machine.py` | 281 | `vs pythons`, `tools`, `cache`, `doctor` and `config`: this computer. |
+| `src/commands/parser.py` | 428 | The `vs` command line: every command, argument and help text. |
 | `src/core/__init__.py` | 2 | - |
 | `src/core/cli_tools_manager.py` | 1058 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |
@@ -43,31 +50,32 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/about_dialog.py` | 226 | The About dialog. |
 | `src/gui/code_map_dialog.py` | 413 | VenvStudio - Code Map dialog: what is in a codebase and what talks to what. |
 | `src/gui/command_history.py` | 232 | VenvStudio - Command History Dialog |
-| `src/gui/conflict_manager.py` | 716 | VenvStudio — Conflict Manager Dialog |
+| `src/gui/conflict_manager.py` | 717 | VenvStudio — Conflict Manager Dialog |
 | `src/gui/env_dialog.py` | 2532 | VenvStudio - Environment Creation Dialog |
-| `src/gui/env_dialog_create.py` | 996 | VenvStudio - Env Create Dialog: Create Mixin |
-| `src/gui/env_dialog_tools.py` | 361 | VenvStudio - Env Create Dialog: Tools Mixin |
-| `src/gui/env_dialog_ui.py` | 591 | VenvStudio - Env Create Dialog: UI Mixin |
+| `src/gui/env_dialog_create.py` | 997 | VenvStudio - Env Create Dialog: Create Mixin |
+| `src/gui/env_dialog_tools.py` | 362 | VenvStudio - Env Create Dialog: Tools Mixin |
+| `src/gui/env_dialog_ui.py` | 592 | VenvStudio - Env Create Dialog: UI Mixin |
 | `src/gui/env_export.py` | 366 | VenvStudio - MainWindow: Environment Export Mixin |
-| `src/gui/env_list.py` | 1591 | VenvStudio - MainWindow: Environment List Mixin |
+| `src/gui/env_list.py` | 1596 | VenvStudio - MainWindow: Environment List Mixin |
 | `src/gui/env_operations.py` | 1020 | VenvStudio - MainWindow: Environment Operations Mixin |
-| `src/gui/env_state.py` | 1192 | VenvStudio - Package Panel: Environment State Mixin |
+| `src/gui/env_state.py` | 1169 | VenvStudio - Package Panel: Environment State Mixin |
 | `src/gui/external_apps_dialog.py` | 129 | VenvStudio - Tools -> External Apps. |
+| `src/gui/flow_layout.py` | 150 | Layouts that follow the width they are given (B262). |
 | `src/gui/install_history.py` | 134 | VenvStudio - Manual Install output history (B31). |
 | `src/gui/jupyter_servers_dialog.py` | 396 | VenvStudio - Tools -> Running Jupyter Servers. |
 | `src/gui/launcher_run.py` | 1872 | VenvStudio - Package Panel: Launcher Run Mixin |
 | `src/gui/launcher_shortcuts.py` | 360 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
-| `src/gui/launcher_ui.py` | 821 | VenvStudio - Package Panel: Launcher UI Mixin |
+| `src/gui/launcher_ui.py` | 812 | VenvStudio - Package Panel: Launcher UI Mixin |
 | `src/gui/learn_content.py` | 4209 | learn_page content data — VenvStudio Learn categories/topics. |
-| `src/gui/learn_install_dialog.py` | 446 | learn_install_dialog.py — LearnInstallDialog |
-| `src/gui/learn_page.py` | 1000 | learn_page.py — VenvStudio Learn Panel |
+| `src/gui/learn_install_dialog.py` | 447 | learn_install_dialog.py — LearnInstallDialog |
+| `src/gui/learn_page.py` | 1030 | learn_page.py — VenvStudio Learn Panel |
 | `src/gui/linux_fixes.py` | 201 | VenvStudio - MainWindow: Linux-specific Fixes Mixin |
 | `src/gui/log_viewer.py` | 423 | VenvStudio - Log Viewer Dialog |
-| `src/gui/main_window.py` | 1979 | VenvStudio - Main Application Window |
+| `src/gui/main_window.py` | 1984 | VenvStudio - Main Application Window |
 | `src/gui/package_export.py` | 314 | VenvStudio - Package Panel: Export Mixin |
-| `src/gui/package_misc.py` | 997 | VenvStudio - Package Panel: Misc Mixin |
-| `src/gui/package_ops.py` | 1712 | VenvStudio - Package Panel: Package Operations Mixin |
-| `src/gui/package_panel.py` | 945 | VenvStudio - Package Management Panel |
+| `src/gui/package_misc.py` | 998 | VenvStudio - Package Panel: Misc Mixin |
+| `src/gui/package_ops.py` | 1726 | VenvStudio - Package Panel: Package Operations Mixin |
+| `src/gui/package_panel.py` | 927 | VenvStudio - Package Management Panel |
 | `src/gui/package_panel_common.py` | 203 | VenvStudio - Package Panel: Common/Shared Classes |
 | `src/gui/package_reference.py` | 274 | VenvStudio - Package reference (F226). |
 | `src/gui/platform_utils.py` | 146 | VenvStudio - launching a command in a new terminal window. |
@@ -75,21 +83,22 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/projects_page.py` | 2941 | VenvStudio - Projects page (B43, stage 1). |
 | `src/gui/qt_locale.py` | 115 | Qt's own locale: the standard buttons and the layout direction. |
 | `src/gui/quicklaunch.py` | 328 | VenvStudio - MainWindow: Quick Launch Mixin |
-| `src/gui/settings_advanced.py` | 788 | VenvStudio - Settings: AdvancedMixin |
-| `src/gui/settings_appearance.py` | 1136 | VenvStudio - Settings: AppearanceMixin |
+| `src/gui/settings_advanced.py` | 789 | VenvStudio - Settings: AdvancedMixin |
+| `src/gui/settings_appearance.py` | 1137 | VenvStudio - Settings: AppearanceMixin |
 | `src/gui/settings_catalog.py` | 637 | VenvStudio - Settings: CatalogMixin |
 | `src/gui/settings_common.py` | 48 | VenvStudio - Settings Common |
-| `src/gui/settings_editors.py` | 389 | VenvStudio - Settings: EditorsMixin |
+| `src/gui/settings_editors.py` | 390 | VenvStudio - Settings: EditorsMixin |
 | `src/gui/settings_maintenance.py` | 251 | VenvStudio — Settings → Maintenance: the toolchain's disk usage. |
-| `src/gui/settings_page.py` | 1857 | VenvStudio - Settings Page |
+| `src/gui/settings_page.py` | 1862 | VenvStudio - Settings Page |
 | `src/gui/settings_python.py` | 881 | VenvStudio - Settings: PythonMixin |
 | `src/gui/settings_python_download.py` | 685 | VenvStudio - Settings: Python Download Dialog & Workers |
-| `src/gui/settings_toolchain.py` | 3254 | VenvStudio - Settings: ToolchainMixin |
+| `src/gui/settings_toolchain.py` | 3256 | VenvStudio - Settings: ToolchainMixin |
 | `src/gui/shortcuts.py` | 140 | VenvStudio — keyboard shortcuts, defined once and editable. |
 | `src/gui/shortcuts_dialog.py` | 122 | VenvStudio — Tools → Shortcuts: see them, change them, put them back. |
-| `src/gui/styles.py` | 1171 | VenvStudio - Qt Stylesheets |
+| `src/gui/style_icons.py` | 101 | Small arrows and ticks for the stylesheet, in the theme's own colours (B262). |
+| `src/gui/styles.py` | 1405 | VenvStudio - Qt Stylesheets |
 | `src/gui/syntax_highlighter.py` | 153 | syntax_highlighter.py — Python code syntax highlighter for QTextEdit. |
-| `src/gui/tab_builders.py` | 616 | VenvStudio - Package Panel: Tab Builders Mixin |
+| `src/gui/tab_builders.py` | 623 | VenvStudio - Package Panel: Tab Builders Mixin |
 | `src/gui/table_sort.py` | 81 | VenvStudio — table cells that sort by what they MEAN, not by their text. |
 | `src/gui/theme_editor.py` | 334 | VenvStudio - Theme editor (F55). |
 | `src/gui/widgets.py` | 49 | VenvStudio - Shared GUI Widgets |
@@ -159,83 +168,126 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `_normalize_argv` | 69 | Accept `--create NAME` as an alias for `create NAME` (and the |
-| `is_cli_invocation` | 98 | True if argv asks for CLI mode: a known subcommand, or ANY |
-| `_managers` | 128 | Build core managers exactly like the GUI does (shared config). |
-| `_find_env` | 136 | Resolve an environment by name; returns VenvInfo or None. |
-| `_cmd_list` | 144 | - |
-| `_find_tool` | 160 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
-| `_create_uv_env` | 169 | Create a uv-managed venv. Returns (ok, message). |
-| `_create_poetry_env` | 197 | Create a Poetry-managed venv. Covers the common path (poetry new |
-| `_create_conda_env` | 282 | Create a conda-managed venv via micromamba. Returns (ok, message). |
-| `_create_modern_env` | 324 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
-| `_cmd_create` | 403 | - |
-| `_cmd_delete` | 433 | - |
-| `_pip_manager_for` | 453 | - |
-| `_cmd_packages` | 461 | - |
-| `_cmd_install` | 479 | - |
-| `_cmd_uninstall` | 483 | - |
-| `_pkg_op` | 487 | - |
-| `_slugify` | 518 | Turn a preset name like "📊 Data Science Starter" into a |
-| `_preset_lookup` | 527 | Resolve a user-typed preset query (slug, or a plain-text |
-| `_cmd_preset` | 556 | - |
-| `_cmd_preset_list` | 562 | - |
-| `_cmd_preset_op` | 576 | - |
-| `_version_key` | 626 | A comparable key for "1.6.107". |
-| `_install_method` | 644 | How THIS copy was installed: (method, where, how to upgrade it). |
-| `_versions_from_simple` | 775 | Every version named by a filename on the simple index. |
-| `_pypi_latest_json` | 801 | (version, age_in_seconds) from the JSON API. |
-| `_pypi_latest_simple` | 814 | (version, age_in_seconds) from the simple index. |
-| `_latest_version` | 831 | The newest version PyPI will admit to, and how fresh that answer is. |
-| `_elevation_cmd` | 882 | How to run a command as root here, or None if we should not try. |
-| `_run_upgrade` | 909 | Run the upgrade and say what happened. |
-| `_python_for` | 924 | The interpreter an upgrade command will run, or "" if it is not one. |
-| `_installed_version` | 939 | What `python_exe` says venvstudio's version is, or None. |
-| `_install_facts` | 969 | Everything `vs update` should be able to say about this copy. |
-| `_report_upgrade` | 1027 | Check what is installed now and say so. Returns the exit code. |
-| `_cmd_update` | 1084 | - |
-| `_cmd_version` | 1232 | - |
-| `_env_or_exit` | 1265 | (venv_manager, info) for `name`, or print and return (vm, None). |
-| `_env_python_version` | 1274 | "3.12" for an environment, or "" when it cannot be asked. |
-| `_preflight_install` | 1294 | The conflict check in front of every install. 0 to proceed. |
-| `_preflight_removal` | 1332 | The check in front of every uninstall. 0 to proceed. |
-| `_interpreter_path` | 1372 | - |
-| `_print_json` | 1380 | - |
-| `_cmd_info` | 1388 | One environment in detail. --json for scripts. |
-| `_cmd_clone` | 1443 | - |
-| `_cmd_rename` | 1461 | Folder rename by default, full rename with --full. |
-| `_cmd_path` | 1492 | The environment's directory, and nothing else, for use in scripts. |
-| `_cmd_python` | 1501 | The interpreter path, for an editor or a shebang. |
-| `_cmd_activate` | 1532 | PRINT the activation command; a child process cannot activate for |
-| `_guess_shell` | 1563 | The shell this was most likely typed into. |
-| `_env_with_venv` | 1572 | A copy of os.environ with this environment in front of PATH. |
-| `_cmd_run` | 1589 | Run a command inside an environment, exit code and all. |
-| `_applications` | 1625 | The launcher's application table, as the window reads it. |
-| `_find_application` | 1631 | One application by name or by the package it installs. |
-| `_has_package` | 1658 | Is this distribution installed in the environment? |
-| `_cmd_launch` | 1681 | Start a launcher application from the terminal. |
-| `_cmd_outdated` | 1823 | - |
-| `_cmd_upgrade` | 1852 | Upgrade named packages, or every outdated one with --all. |
-| `_cmd_freeze` | 1882 | - |
-| `_cmd_export` | 1900 | Every format the window exports, from the same text generators. |
-| `_cmd_import` | 1949 | Install from a requirements file. B35's first half, from the CLI. |
-| `_cmd_check` | 1982 | Run the Conflict Manager without installing anything. |
-| `_catalog_rows` | 2026 | [(category, package, description)] over the whole catalogue. |
-| `_catalog_counts` | 2044 | {category: package count}, in the catalogue's own order. |
-| `_cmd_search` | 2051 | Search the catalogue by name, description or category. |
-| `_cmd_catalog` | 2080 | Browse the catalogue: categories, or one category's packages. |
-| `_cmd_show` | 2121 | What is known about one package: the catalogue, the rules, and |
-| `_cmd_pythons` | 2192 | Every interpreter VenvStudio can find, newest first. |
-| `_version_number` | 2218 | "uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32". |
-| `_cmd_tools` | 2233 | Which environment tools are installed, where, and what version. |
-| `_cmd_cache` | 2268 | B48 from the terminal: what the toolchain left on this disk. |
-| `_cmd_doctor` | 2333 | Check an environment, or all of them, and say what is wrong. |
-| `_cmd_config` | 2411 | Read and write the same settings file the window uses. |
-| `_json_text` | 2461 | - |
-| `_cmd_gui` | 2466 | Start the window from the CLI. |
-| `completion_script` | 2503 | The completion script for `shell`, as text. |
-| `_cmd_completion` | 2617 | - |
-| `run_cli` | 2626 | Parse arguments and run the requested subcommand. Returns exit code. |
+| `_normalize_argv` | 78 | Accept `--create NAME` as an alias for `create NAME` (and the |
+| `is_cli_invocation` | 107 | True if argv asks for CLI mode: a known subcommand, or ANY |
+| `_cmd_list` | 137 | - |
+| `_find_tool` | 153 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
+| `_create_uv_env` | 162 | Create a uv-managed venv. Returns (ok, message). |
+| `_create_poetry_env` | 190 | Create a Poetry-managed venv. Covers the common path (poetry new |
+| `_create_conda_env` | 275 | Create a conda-managed venv via micromamba. Returns (ok, message). |
+| `_create_modern_env` | 317 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
+| `_cmd_create` | 396 | - |
+| `_cmd_delete` | 426 | - |
+| `_cmd_packages` | 446 | - |
+| `_cmd_install` | 464 | - |
+| `_cmd_uninstall` | 468 | - |
+| `_pkg_op` | 472 | - |
+| `_slugify` | 503 | Turn a preset name like "📊 Data Science Starter" into a |
+| `_preset_lookup` | 512 | Resolve a user-typed preset query (slug, or a plain-text |
+| `_cmd_preset` | 541 | - |
+| `_cmd_preset_list` | 547 | - |
+| `_cmd_preset_op` | 561 | - |
+| `_version_key` | 611 | A comparable key for "1.6.107". |
+| `_install_method` | 629 | How THIS copy was installed: (method, where, how to upgrade it). |
+| `_versions_from_simple` | 760 | Every version named by a filename on the simple index. |
+| `_pypi_latest_json` | 786 | (version, age_in_seconds) from the JSON API. |
+| `_pypi_latest_simple` | 799 | (version, age_in_seconds) from the simple index. |
+| `_latest_version` | 816 | The newest version PyPI will admit to, and how fresh that answer is. |
+| `_elevation_cmd` | 867 | How to run a command as root here, or None if we should not try. |
+| `_run_upgrade` | 894 | Run the upgrade and say what happened. |
+| `_python_for` | 909 | The interpreter an upgrade command will run, or "" if it is not one. |
+| `_installed_version` | 924 | What `python_exe` says venvstudio's version is, or None. |
+| `_install_facts` | 954 | Everything `vs update` should be able to say about this copy. |
+| `_report_upgrade` | 1012 | Check what is installed now and say so. Returns the exit code. |
+| `_cmd_update` | 1069 | - |
+| `_cmd_version` | 1217 | - |
+| `_preflight_install` | 1248 | The conflict check in front of every install. 0 to proceed. |
+| `_preflight_removal` | 1286 | The check in front of every uninstall. 0 to proceed. |
+| `_cmd_info` | 1328 | One environment in detail. --json for scripts. |
+| `_cmd_clone` | 1383 | - |
+| `_cmd_rename` | 1401 | Folder rename by default, full rename with --full. |
+| `_cmd_path` | 1432 | The environment's directory, and nothing else, for use in scripts. |
+| `_cmd_python` | 1441 | The interpreter path, for an editor or a shebang. |
+| `_cmd_activate` | 1454 | PRINT the activation command; a child process cannot activate for |
+| `_guess_shell` | 1485 | The shell this was most likely typed into. |
+| `_cmd_run` | 1494 | Run a command inside an environment, exit code and all. |
+| `_cmd_outdated` | 1531 | - |
+| `_cmd_upgrade` | 1560 | Upgrade named packages, or every outdated one with --all. |
+| `_cmd_freeze` | 1590 | - |
+| `_cmd_export` | 1608 | Every format the window exports, from the same text generators. |
+| `_cmd_import` | 1657 | Install from a requirements file. B35's first half, from the CLI. |
+| `_cmd_check` | 1690 | Run the Conflict Manager without installing anything. |
+| `_cmd_gui` | 1737 | Start the window from the CLI. |
+| `run_cli` | 1765 | Parse arguments and run the requested subcommand. Returns exit code. |
+
+### `src/commands/catalog.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_catalog_rows` | 11 | [(category, package, description)] over the whole catalogue. |
+| `_catalog_counts` | 29 | {category: package count}, in the catalogue's own order. |
+| `_cmd_search` | 36 | Search the catalogue by name, description or category. |
+| `_cmd_catalog` | 65 | Browse the catalogue: categories, or one category's packages. |
+| `_cmd_show` | 106 | What is known about one package: the catalogue, the rules, and |
+
+### `src/commands/common.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_pip_manager_for` | 44 | - |
+| `_env_python_version` | 52 | "3.12" for an environment, or "" when it cannot be asked. |
+| `_managers` | 72 | Build core managers exactly like the GUI does (shared config). |
+| `_find_env` | 80 | Resolve an environment by name; returns VenvInfo or None. |
+| `_env_or_exit` | 88 | (venv_manager, info) for `name`, or print and return (vm, None). |
+| `_interpreter_path` | 97 | - |
+| `_print_json` | 105 | - |
+| `_json_text` | 111 | - |
+| `_env_with_venv` | 116 | A copy of os.environ with this environment in front of PATH. |
+
+### `src/commands/completion.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `completion_script` | 20 | The completion script for `shell`, as text. |
+| `_cmd_completion` | 134 | - |
+
+### `src/commands/launch.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_applications` | 13 | The launcher's application table, as the window reads it. |
+| `_find_application` | 19 | One application by name or by the package it installs. |
+| `_has_package` | 46 | Is this distribution installed in the environment? |
+| `_cmd_launch` | 69 | Start a launcher application from the terminal. |
+
+### `src/commands/machine.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_cmd_pythons` | 14 | Every interpreter VenvStudio can find, newest first. |
+| `_version_number` | 40 | "uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32". |
+| `_cmd_tools` | 55 | Which environment tools are installed, where, and what version. |
+| `_cmd_cache` | 90 | B48 from the terminal: what the toolchain left on this disk. |
+| `_cmd_doctor` | 155 | Check an environment, or all of them, and say what is wrong. |
+| `_cmd_config` | 233 | Read and write the same settings file the window uses. |
+
+### `src/commands/parser.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `build_parser` | 12 | Every command, its arguments and its help. |
 
 ### `src/core/cli_tools_manager.py`
 
@@ -940,41 +992,41 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/conflict_manager.py`
 
-**class _ScanWorker** (line 113)
+**class _ScanWorker** (line 114)
 
 | Method | Line | Doc |
 |---|---|---|
-| `run` | 122 | - |
+| `run` | 123 | - |
 
-**class ConflictManagerDialog** (line 135)
+**class ConflictManagerDialog** (line 136)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_build_ui` | 171 | - |
-| `_populate_python_dropdown` | 332 | Fill Python dropdown with Python installations from Settings → Python. |
-| `_current_py_ver` | 375 | - |
-| `_on_context_changed` | 385 | - |
-| `_do_search` | 392 | - |
-| `_do_scan` | 410 | Scan installed packages in background thread. |
-| `_on_scan_done` | 431 | - |
-| `_install_command_for` | 496 | Real, literal command a user would type -- the 'live demonstration' |
-| `_find_learn_topic` | 513 | Best-effort match against LEARN_CATEGORIES' existing "Library — |
-| `_on_row_selected` | 543 | - |
-| `_on_detail_install` | 598 | - |
-| `_on_detail_create_env` | 606 | - |
-| `_on_detail_open_learn` | 611 | - |
-| `_on_detail_try_alternative` | 621 | - |
-| `_export_table` | 632 | - |
-| `_populate_all_table` | 674 | - |
+| `_build_ui` | 172 | - |
+| `_populate_python_dropdown` | 333 | Fill Python dropdown with Python installations from Settings → Python. |
+| `_current_py_ver` | 376 | - |
+| `_on_context_changed` | 386 | - |
+| `_do_search` | 393 | - |
+| `_do_scan` | 411 | Scan installed packages in background thread. |
+| `_on_scan_done` | 432 | - |
+| `_install_command_for` | 497 | Real, literal command a user would type -- the 'live demonstration' |
+| `_find_learn_topic` | 514 | Best-effort match against LEARN_CATEGORIES' existing "Library — |
+| `_on_row_selected` | 544 | - |
+| `_on_detail_install` | 599 | - |
+| `_on_detail_create_env` | 607 | - |
+| `_on_detail_open_learn` | 612 | - |
+| `_on_detail_try_alternative` | 622 | - |
+| `_export_table` | 633 | - |
+| `_populate_all_table` | 675 | - |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `confirm_removal` | 35 | Ask before an uninstall that would break something. One function. |
-| `_normalize` | 80 | - |
-| `_lookup` | 84 | - |
-| `_check_package` | 90 | - |
+| `confirm_removal` | 36 | Ask before an uninstall that would break something. One function. |
+| `_normalize` | 81 | - |
+| `_lookup` | 85 | - |
+| `_check_package` | 91 | - |
 
 ### `src/gui/env_dialog.py`
 
@@ -1016,36 +1068,36 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/env_dialog_create.py`
 
-**class EnvCreateMixin** (line 31)
+**class EnvCreateMixin** (line 32)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_create` | 34 | - |
-| `_create_conda` | 67 | - |
-| `_create_alt_env` | 156 | - |
-| `_create_venv` | 725 | - |
-| `_create_modern_env` | 784 | Create Hatch, PDM, or Pixi environment. |
+| `_create` | 35 | - |
+| `_create_conda` | 68 | - |
+| `_create_alt_env` | 157 | - |
+| `_create_venv` | 726 | - |
+| `_create_modern_env` | 785 | Create Hatch, PDM, or Pixi environment. |
 
 ### `src/gui/env_dialog_tools.py`
 
-**class EnvDialogToolsMixin** (line 14)
+**class EnvDialogToolsMixin** (line 15)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_find_tool_exe` | 18 | Where this tool is, or "". |
-| `_install_tool` | 106 | Install the missing tool via pip — user install or system with UAC. |
+| `_find_tool_exe` | 19 | Where this tool is, or "". |
+| `_install_tool` | 107 | Install the missing tool via pip — user install or system with UAC. |
 
 ### `src/gui/env_dialog_ui.py`
 
-**class EnvDialogUIMixin** (line 21)
+**class EnvDialogUIMixin** (line 22)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_populate_python_combo` | 24 | Fill python combo with found Python installations. |
-| `_setup_ui` | 84 | - |
-| `_on_env_type_changed` | 363 | Show/hide rows based on env type. |
-| `_on_python_changed` | 552 | Seçili Python'un tam yolunu göster. |
-| `_refresh_tool_path_ui` | 562 | Check if tool is available and update status note. |
+| `_populate_python_combo` | 25 | Fill python combo with found Python installations. |
+| `_setup_ui` | 85 | - |
+| `_on_env_type_changed` | 364 | Show/hide rows based on env type. |
+| `_on_python_changed` | 553 | Seçili Python'un tam yolunu göster. |
+| `_refresh_tool_path_ui` | 563 | Check if tool is available and update status note. |
 
 ### `src/gui/env_export.py`
 
@@ -1069,40 +1121,40 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/env_list.py`
 
-**class EnvListMixin** (line 198)
+**class EnvListMixin** (line 199)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_update_env_summary` | 201 | Recompute just the header summary line (counts + GB) from the |
-| `_refresh_env_list` | 272 | Phase 1: Load from cache instantly. Phase 2: fetch missing in background. |
-| `_show_env_empty_state` | 816 | The panel that stands in for an empty table. B252. |
-| `_on_env_detail_ready` | 854 | Update a single row with detailed info from background thread. |
-| `_on_all_details_done` | 881 | - |
-| `_update_info_label_fast` ⚠ | 891 | - |
-| `_update_info_label` ⚠ | 896 | - |
-| `_on_env_selected` | 902 | - |
-| `_open_default_env` | 968 | On startup, open default env in Packages if set. |
-| `_show_env_context_menu` | 986 | Show right-click context menu on environment table. |
-| `_resolve_command_tool` | 1113 | Rewrite a command's leading tool name to a real, runnable program. |
-| `_ql_project_entries` | 1180 | (project name, environment name, tool) for Quick Launch (B135). |
-| `_project_dir_for` | 1253 | Directory a project-scoped command should run in, or '' if n/a. |
-| `_offer_project_for_env` | 1320 | Offer to create the project this environment is missing (B137). |
-| `_run_env_command` | 1453 | N34: activate the given environment in a real terminal and |
-| `_make_default_env` | 1545 | - |
-| `_on_env_double_click` | 1563 | - |
-| `_get_env_path` | 1566 | Return actual path for env — handles pipx, poetry etc. |
-| `_get_selected_env_name` | 1585 | - |
+| `_update_env_summary` | 202 | Recompute just the header summary line (counts + GB) from the |
+| `_refresh_env_list` | 273 | Phase 1: Load from cache instantly. Phase 2: fetch missing in background. |
+| `_show_env_empty_state` | 821 | The panel that stands in for an empty table. B252. |
+| `_on_env_detail_ready` | 859 | Update a single row with detailed info from background thread. |
+| `_on_all_details_done` | 886 | - |
+| `_update_info_label_fast` ⚠ | 896 | - |
+| `_update_info_label` ⚠ | 901 | - |
+| `_on_env_selected` | 907 | - |
+| `_open_default_env` | 973 | On startup, open default env in Packages if set. |
+| `_show_env_context_menu` | 991 | Show right-click context menu on environment table. |
+| `_resolve_command_tool` | 1118 | Rewrite a command's leading tool name to a real, runnable program. |
+| `_ql_project_entries` | 1185 | (project name, environment name, tool) for Quick Launch (B135). |
+| `_project_dir_for` | 1258 | Directory a project-scoped command should run in, or '' if n/a. |
+| `_offer_project_for_env` | 1325 | Offer to create the project this environment is missing (B137). |
+| `_run_env_command` | 1458 | N34: activate the given environment in a real terminal and |
+| `_make_default_env` | 1550 | - |
+| `_on_env_double_click` | 1568 | - |
+| `_get_env_path` | 1571 | Return actual path for env — handles pipx, poetry etc. |
+| `_get_selected_env_name` | 1590 | - |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_shorten_location` | 24 | Home-relative, middle-elided display form of a directory path. |
-| `_broken_env_tooltip` | 45 | What to tell someone whose environment has lost its Python (B199). |
-| `_under_base` | 68 | Does this environment live in the base directory? |
-| `_envs_count` | 98 | The "{n} env(s)" part of the summary strip, translated (B272). |
-| `_more_locations` | 108 | The "+{n} more location(s)" chip, translated (B272). |
-| `_location_chips` | 113 | Build one summary chip per distinct location, plus a tooltip line. |
+| `_shorten_location` | 25 | Home-relative, middle-elided display form of a directory path. |
+| `_broken_env_tooltip` | 46 | What to tell someone whose environment has lost its Python (B199). |
+| `_under_base` | 69 | Does this environment live in the base directory? |
+| `_envs_count` | 99 | The "{n} env(s)" part of the summary strip, translated (B272). |
+| `_more_locations` | 109 | The "+{n} more location(s)" chip, translated (B272). |
+| `_location_chips` | 114 | Build one summary chip per distinct location, plus a tooltip line. |
 
 ### `src/gui/env_operations.py`
 
@@ -1137,15 +1189,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `set_venv` | 58 | Point the panel at an environment. |
 | `_apply_manual_env_text` | 247 | Put the current environment type's wording on the Manual tab. |
 | `_update_tabs_for_env_type` | 283 | Show/hide tabs based on current env type using removeTab/insertTab. |
-| `populate_env_list` | 504 | Populate the environment dropdown from main window. |
-| `_safe_clear_env_state` | 558 | Safely clear all env-related state when no env is selected or env was deleted. |
-| `_on_env_selector_changed` | 581 | Handle env dropdown change. |
-| `_update_env_info_bar` | 708 | Update all info labels for the selected environment — uses cache. |
-| `_hide_env_info_bar` | 878 | Hide all info bar labels when no env is selected. |
-| `_start_size_calc_async` | 884 | - |
-| `_retire_pkg_loader` | 926 | Detach the running package loader instead of killing it. |
-| `_on_pkg_loader_finished` | 971 | Drop references to loaders that have finished on their own. |
-| `_async_refresh_packages` | 977 | Load packages — from cache if available, otherwise background subprocess. |
+| `populate_env_list` | 481 | Populate the environment dropdown from main window. |
+| `_safe_clear_env_state` | 535 | Safely clear all env-related state when no env is selected or env was deleted. |
+| `_on_env_selector_changed` | 558 | Handle env dropdown change. |
+| `_update_env_info_bar` | 685 | Update all info labels for the selected environment — uses cache. |
+| `_hide_env_info_bar` | 855 | Hide all info bar labels when no env is selected. |
+| `_start_size_calc_async` | 861 | - |
+| `_retire_pkg_loader` | 903 | Detach the running package loader instead of killing it. |
+| `_on_pkg_loader_finished` | 948 | Drop references to loaders that have finished on their own. |
+| `_async_refresh_packages` | 954 | Load packages — from cache if available, otherwise background subprocess. |
 
 ### `src/gui/external_apps_dialog.py`
 
@@ -1155,6 +1207,36 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `_fill` | 82 | - |
 | `_download` | 118 | - |
+
+### `src/gui/flow_layout.py`
+
+**class FlowLayout** (line 14)
+
+| Method | Line | Doc |
+|---|---|---|
+| `addItem` | 26 | - |
+| `count` | 29 | - |
+| `itemAt` | 32 | - |
+| `takeAt` | 35 | - |
+| `expandingDirections` ⚠ | 38 | - |
+| `hasHeightForWidth` ⚠ | 41 | - |
+| `heightForWidth` | 44 | - |
+| `setGeometry` | 47 | - |
+| `sizeHint` | 51 | - |
+| `minimumSize` | 54 | - |
+| `_arrange` | 61 | - |
+
+**class CardGrid** (line 83)
+
+| Method | Line | Doc |
+|---|---|---|
+| `set_cards` | 105 | Show exactly these cards, in this order. |
+| `columns` | 118 | - |
+| `_widest` | 121 | - |
+| `minimumSizeHint` | 125 | One card wide, whatever is laid out now. |
+| `_fit` | 129 | - |
+| `_reflow` | 135 | - |
+| `resizeEvent` | 147 | - |
 
 ### `src/gui/install_history.py`
 
@@ -1252,15 +1334,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/launcher_ui.py`
 
-**class LauncherUIMixin** (line 23)
+**class LauncherUIMixin** (line 25)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_open_learn_topic` | 24 | Show the Learn page at the topic covering this app (N46). |
-| `_create_launcher_tab` | 65 | App Launcher tab — launch Orange, JupyterLab, Notebook from the env. |
-| `_create_app_card` | 135 | Create a single app launcher card. |
-| `_update_launcher_status` | 471 | Update launcher cards to show installed/not-installed status. |
-| `_update_quick_sidebar` | 718 | Update sidebar buttons — show only installed apps. |
+| `_open_learn_topic` | 26 | Show the Learn page at the topic covering this app (N46). |
+| `_create_launcher_tab` | 67 | App Launcher tab — launch Orange, JupyterLab, Notebook from the env. |
+| `_create_app_card` | 126 | Create a single app launcher card. |
+| `_update_launcher_status` | 462 | Update launcher cards to show installed/not-installed status. |
+| `_update_quick_sidebar` | 709 | Update sidebar buttons — show only installed apps. |
 
 ### `src/gui/learn_content.py`
 
@@ -1275,65 +1357,65 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/learn_install_dialog.py`
 
-**class LearnInstallDecision** (line 40)
+**class LearnInstallDecision** (line 41)
 
-**class LearnInstallDialog** (line 57)
+**class LearnInstallDialog** (line 58)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_default_colors` | 82 | - |
-| `_setup_ui` | 92 | - |
-| `_radio_style` | 287 | - |
-| `_on_dropdown_changed` | 295 | - |
-| `_build_install_command` | 301 | Build the shell install command based on current selection. |
-| `_on_copy_command` | 347 | Copy the generated install command to clipboard + status feedback. |
-| `_on_install_clicked` | 367 | - |
-| `_build_decision` | 374 | - |
+| `_default_colors` | 83 | - |
+| `_setup_ui` | 93 | - |
+| `_radio_style` | 288 | - |
+| `_on_dropdown_changed` | 296 | - |
+| `_build_install_command` | 302 | Build the shell install command based on current selection. |
+| `_on_copy_command` | 348 | Copy the generated install command to clipboard + status feedback. |
+| `_on_install_clicked` | 368 | - |
+| `_build_decision` | 375 | - |
 
 ### `src/gui/learn_page.py`
 
-**class TopicCard** (line 114)
+**class TopicCard** (line 115)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_setup` | 128 | - |
-| `_copy_snippet` | 512 | - |
-| `_open_snippet_in_editor` | 516 | N45: write the snippet to a file and open it in an editor. |
-| `_open_url` | 582 | - |
-| `_toggle_bookmark` | 586 | - |
-| `mousePressEvent` | 594 | - |
-| `_toggle` | 598 | - |
+| `_setup` | 129 | - |
+| `_copy_snippet` | 513 | - |
+| `_open_snippet_in_editor` | 517 | N45: write the snippet to a file and open it in an editor. |
+| `_open_url` | 583 | - |
+| `_toggle_bookmark` | 587 | - |
+| `mousePressEvent` | 595 | - |
+| `_toggle` | 599 | - |
 
-**class CategoryPanel** (line 604)
-
-| Method | Line | Doc |
-|---|---|---|
-| `_setup` | 617 | - |
-
-**class LearnPage** (line 678)
+**class CategoryPanel** (line 605)
 
 | Method | Line | Doc |
 |---|---|---|
-| `apply_theme` | 704 | Re-apply theme across the Learn page. |
-| `_on_bookmark_toggled` | 758 | - |
-| `_jump_to_topic` | 768 | Switch to the category containing this topic and expand the card. |
-| `_expand_topic_card` | 779 | Find the TopicCard with the given title and expand it. |
-| `_scroll_to_card` | 795 | Scroll the scroll area to make the card visible. |
-| `remove_bookmark` | 810 | Remove a bookmark externally (called from main_window sidebar). |
-| `_c` | 818 | - |
-| `_setup` | 821 | - |
-| `open_topic` | 913 | Open the Learn card for this exact topic title. |
-| `_build_category` | 931 | Fill the placeholder for category `idx`, if it is still empty (N85). |
-| `_switch_cat` | 954 | - |
-| `reload_language` | 960 | Re-read the Learn tree in the new language (phase 6). |
-| `refresh_theme` ⚠ | 997 | Re-apply theme colors. |
+| `_setup` | 618 | - |
+
+**class LearnPage** (line 679)
+
+| Method | Line | Doc |
+|---|---|---|
+| `apply_theme` | 705 | Re-apply theme across the Learn page. |
+| `_on_bookmark_toggled` | 759 | - |
+| `_jump_to_topic` | 769 | Switch to the category containing this topic and expand the card. |
+| `_expand_topic_card` | 780 | Find the TopicCard with the given title and expand it. |
+| `_scroll_to_card` | 796 | Scroll the scroll area to make the card visible. |
+| `remove_bookmark` | 811 | Remove a bookmark externally (called from main_window sidebar). |
+| `_c` | 819 | - |
+| `_setup` | 822 | - |
+| `open_topic` | 942 | Open the Learn card for this exact topic title. |
+| `_build_category` | 960 | Fill the placeholder for category `idx`, if it is still empty (N85). |
+| `_switch_cat` | 983 | - |
+| `reload_language` | 989 | Re-read the Learn tree in the new language (phase 6). |
+| `refresh_theme` ⚠ | 1027 | Re-apply theme colors. |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_md_to_html` | 22 | Lightweight Markdown-ish formatter for Learn body / info / table cells. |
-| `_categories` | 96 | The Learn tree in the language the user picked (phase 1/6). |
+| `_md_to_html` | 23 | Lightweight Markdown-ish formatter for Learn body / info / table cells. |
+| `_categories` | 97 | The Learn tree in the language the user picked (phase 1/6). |
 
 ### `src/gui/linux_fixes.py`
 
@@ -1374,46 +1456,46 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/main_window.py`
 
-**class MainWindow** (line 64)
+**class MainWindow** (line 65)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_deferred_startup_checks` | 176 | Startup work that does not have to finish before the window shows. |
-| `_auto_check_update` | 234 | Silently check for updates on startup — runs in background thread. |
-| `_on_update_found` | 256 | Called on main thread when an update is available. |
-| `_find_pipx_exe` | 267 | Same lookup order as env_dialog.py’s _find_pipx: PATH, then the |
-| `_update_install_pipx_visibility` | 308 | Show the button only when pipx genuinely isn’t on the system -- |
-| `_install_pipx` | 317 | Install pipx system-wide via pip, then let the normal env-list |
-| `_on_pipx_install_finished` | 347 | - |
-| `_c` | 360 | Return current theme color palette with font hierarchy. |
-| `_setup_window` | 370 | - |
-| `_setup_ui` | 408 | - |
-| `_create_env_page` | 701 | - |
-| `_hide_cmd_panel` | 957 | Hide the persistent educational command panel. |
-| `_on_env_header_clicked` | 964 | Toggle sort column/direction on header click; re-populate the table. |
-| `_selected_env_name` | 977 | Name in the Environments table's selected row, or None. |
-| `_on_env_user_interaction` | 992 | Called on manual user interaction (mouse click / key press) with env table. |
-| `eventFilter` | 1010 | Detect keyboard arrow navigation on env_table for panel hiding. |
-| `show_command` | 1027 | Surface the terminal command behind a UI action. |
-| `_fill_cmd_hints` | 1084 | Write the explanation box under the live command (B142). |
-| `_update_cmd_panel` | 1118 | Update the persistent educational command panel on the env page. |
-| `_build_deferred_page` | 1345 | Construct page 2 (Settings) or 3 (Learn) if it does not exist yet. |
-| `_preload_deferred_pages` | 1414 | Build the Settings and Learn pages before anyone asks for them. |
-| `_switch_page` | 1446 | - |
-| `_on_learn_install` | 1537 | Called when Learn page requests package install — show LearnInstallDialog. |
-| `_restyle_cmd_panel` | 1622 | Apply the current theme to this window's Command Reference panel. |
-| `_refresh_bookmarks` | 1636 | Update Quick Launch bookmark buttons. |
-| `_open_bookmark` | 1673 | Switch to Learn page and navigate to the topic. |
-| `_bookmark_context_menu` | 1679 | Right-click context menu on a bookmark button. |
-| `_open_package_manager` | 1693 | - |
-| `_open_terminal` | 1702 | - |
-| `_open_env_folder` | 1752 | Open the selected environment's folder in the system file manager. |
-| `_open_settings` | 1794 | Navigate to the settings page. |
-| `_on_settings_saved` | 1798 | Handle settings saved - refresh env list with potentially new base dir. |
-| `_show_about` | 1808 | - |
-| `_check_for_updates` | 1816 | Manually check for updates from Help menu. |
-| `closeEvent` | 1854 | - |
-| `showEvent` | 1975 | Re-connect screenChanged after window handle becomes available. |
+| `_deferred_startup_checks` | 177 | Startup work that does not have to finish before the window shows. |
+| `_auto_check_update` | 235 | Silently check for updates on startup — runs in background thread. |
+| `_on_update_found` | 257 | Called on main thread when an update is available. |
+| `_find_pipx_exe` | 268 | Same lookup order as env_dialog.py’s _find_pipx: PATH, then the |
+| `_update_install_pipx_visibility` | 309 | Show the button only when pipx genuinely isn’t on the system -- |
+| `_install_pipx` | 318 | Install pipx system-wide via pip, then let the normal env-list |
+| `_on_pipx_install_finished` | 348 | - |
+| `_c` | 361 | Return current theme color palette with font hierarchy. |
+| `_setup_window` | 371 | - |
+| `_setup_ui` | 409 | - |
+| `_create_env_page` | 702 | - |
+| `_hide_cmd_panel` | 962 | Hide the persistent educational command panel. |
+| `_on_env_header_clicked` | 969 | Toggle sort column/direction on header click; re-populate the table. |
+| `_selected_env_name` | 982 | Name in the Environments table's selected row, or None. |
+| `_on_env_user_interaction` | 997 | Called on manual user interaction (mouse click / key press) with env table. |
+| `eventFilter` | 1015 | Detect keyboard arrow navigation on env_table for panel hiding. |
+| `show_command` | 1032 | Surface the terminal command behind a UI action. |
+| `_fill_cmd_hints` | 1089 | Write the explanation box under the live command (B142). |
+| `_update_cmd_panel` | 1123 | Update the persistent educational command panel on the env page. |
+| `_build_deferred_page` | 1350 | Construct page 2 (Settings) or 3 (Learn) if it does not exist yet. |
+| `_preload_deferred_pages` | 1419 | Build the Settings and Learn pages before anyone asks for them. |
+| `_switch_page` | 1451 | - |
+| `_on_learn_install` | 1542 | Called when Learn page requests package install — show LearnInstallDialog. |
+| `_restyle_cmd_panel` | 1627 | Apply the current theme to this window's Command Reference panel. |
+| `_refresh_bookmarks` | 1641 | Update Quick Launch bookmark buttons. |
+| `_open_bookmark` | 1678 | Switch to Learn page and navigate to the topic. |
+| `_bookmark_context_menu` | 1684 | Right-click context menu on a bookmark button. |
+| `_open_package_manager` | 1698 | - |
+| `_open_terminal` | 1707 | - |
+| `_open_env_folder` | 1757 | Open the selected environment's folder in the system file manager. |
+| `_open_settings` | 1799 | Navigate to the settings page. |
+| `_on_settings_saved` | 1803 | Handle settings saved - refresh env list with potentially new base dir. |
+| `_show_about` | 1813 | - |
+| `_check_for_updates` | 1821 | Manually check for updates from Help menu. |
+| `closeEvent` | 1859 | - |
+| `showEvent` | 1980 | Re-connect screenChanged after window handle becomes available. |
 
 ### `src/gui/package_export.py`
 
@@ -1433,98 +1515,98 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/package_misc.py`
 
-**class PackageMiscMixin** (line 23)
+**class PackageMiscMixin** (line 24)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_pkg_table_context_menu` | 26 | Right-click context menu for packages table. |
-| `_catalog_table_context_menu` | 69 | Right-click context menu for catalog table — same style as Installed. |
-| `_show_pip_info` | 102 | Show package info — pip show if installed, PyPI API if not. |
-| `_copy_to_clipboard` | 288 | Copy text to clipboard. |
-| `_open_pypi` | 295 | Open package page on PyPI. |
-| `_filter_installed` | 300 | - |
-| `_tail` | 310 | The END of a tool's output, not its beginning (B154). |
-| `_show_command_hint` | 330 | Show the terminal command behind an action. |
-| `_set_env_cmd_strip` | 366 | Put the command in the header strip, next to the env details. |
-| `_copy_env_cmd` | 396 | Copy the command shown in the header strip. |
-| `_on_progress` | 410 | - |
-| `_on_install_finished` | 419 | - |
-| `_cancel_operation` | 491 | - |
-| `_abandon_worker` | 512 | Detach a worker that ignored cancel() instead of killing it. |
-| `_check_outdated` | 546 | Check for outdated packages and show update option. |
-| `_on_outdated_result` | 566 | - |
-| `_copy_preset_command` | 611 | Copy install command to clipboard (env-type-aware). |
-| `_copy_launcher_commands` | 628 | Copy both install and run commands, and SHOW them (B142c). |
-| `_uninstall_preset` | 644 | Uninstall all packages in a preset with confirmation. |
-| `_filter_catalog` | 725 | Filter catalog rows by search text. |
-| `_set_busy` | 736 | - |
-| `_skip_conda_mirror` ⚠ | 747 | Abandon the current conda mirror and move to the next one. |
-| `_on_tab_changed` | 761 | Build tab content lazily on first visit. |
-| `_tab_placeholder` | 769 | The empty widget that holds a tab's place until it is first opened. |
-| `_tab_key_at` | 796 | Which of _tab_defs sits at tab-bar position `index`, or None. |
-| `_ensure_tab_built` | 815 | Build the tab at tab-bar position `index`, if it is a placeholder. |
+| `_pkg_table_context_menu` | 27 | Right-click context menu for packages table. |
+| `_catalog_table_context_menu` | 70 | Right-click context menu for catalog table — same style as Installed. |
+| `_show_pip_info` | 103 | Show package info — pip show if installed, PyPI API if not. |
+| `_copy_to_clipboard` | 289 | Copy text to clipboard. |
+| `_open_pypi` | 296 | Open package page on PyPI. |
+| `_filter_installed` | 301 | - |
+| `_tail` | 311 | The END of a tool's output, not its beginning (B154). |
+| `_show_command_hint` | 331 | Show the terminal command behind an action. |
+| `_set_env_cmd_strip` | 367 | Put the command in the header strip, next to the env details. |
+| `_copy_env_cmd` | 397 | Copy the command shown in the header strip. |
+| `_on_progress` | 411 | - |
+| `_on_install_finished` | 420 | - |
+| `_cancel_operation` | 492 | - |
+| `_abandon_worker` | 513 | Detach a worker that ignored cancel() instead of killing it. |
+| `_check_outdated` | 547 | Check for outdated packages and show update option. |
+| `_on_outdated_result` | 567 | - |
+| `_copy_preset_command` | 612 | Copy install command to clipboard (env-type-aware). |
+| `_copy_launcher_commands` | 629 | Copy both install and run commands, and SHOW them (B142c). |
+| `_uninstall_preset` | 645 | Uninstall all packages in a preset with confirmation. |
+| `_filter_catalog` | 726 | Filter catalog rows by search text. |
+| `_set_busy` | 737 | - |
+| `_skip_conda_mirror` ⚠ | 748 | Abandon the current conda mirror and move to the next one. |
+| `_on_tab_changed` | 762 | Build tab content lazily on first visit. |
+| `_tab_placeholder` | 770 | The empty widget that holds a tab's place until it is first opened. |
+| `_tab_key_at` | 797 | Which of _tab_defs sits at tab-bar position `index`, or None. |
+| `_ensure_tab_built` | 816 | Build the tab at tab-bar position `index`, if it is a placeholder. |
 
 ### `src/gui/package_ops.py`
 
-**class PackageOpsMixin** (line 164)
+**class PackageOpsMixin** (line 165)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_get_catalog_lookup` ⚠ | 167 | Build {pkg_name_lower: (desc, category)} from PACKAGE_CATALOG. |
-| `_fill_packages_table` | 183 | Render `packages` into the Installed table. |
-| `_fill_packages_table_from_cache` | 214 | Fill the Installed table from the package cache. True if it did. |
-| `_on_packages_loaded` | 246 | Called when async package loading finishes. |
-| `refresh_packages` | 334 | Refresh installed packages list - invalidates cache and async reloads. |
-| `_refresh_packages_sync_legacy` ⚠ | 340 | Legacy sync refresh - kept for internal use only. |
-| `_populate_catalog` | 385 | - |
-| `_on_catalog_checkbox_changed` | 522 | - |
-| `_update_apply_button` | 525 | Enable Apply button only if there are actual changes. |
-| `_get_catalog_changes` | 541 | - |
-| `_apply_catalog_changes` | 567 | - |
-| `_chain_install` | 641 | - |
-| `_install_packages` | 649 | Install packages, after the pre-flight checks below. |
-| `_do_install` | 1045 | Actually start install worker (no confirm dialog). |
-| `_copy_install_command` | 1300 | Copy the install command for entered packages (env-type aware). |
-| `_install_manual` | 1346 | - |
-| `_ask_about_package` | 1454 | A name PyPI does not know. Returns what to use, or None to abort. |
-| `_poetry_project_dir` | 1481 | Return the poetry project directory (where pyproject.toml lives). |
-| `_make_uninstall_worker` | 1530 | Build the uninstall worker that matches the environment type. |
-| `_uninstall_selected` | 1641 | - |
+| `_get_catalog_lookup` ⚠ | 168 | Build {pkg_name_lower: (desc, category)} from PACKAGE_CATALOG. |
+| `_fill_packages_table` | 184 | Render `packages` into the Installed table. |
+| `_fill_packages_table_from_cache` | 215 | Fill the Installed table from the package cache. True if it did. |
+| `_on_packages_loaded` | 247 | Called when async package loading finishes. |
+| `refresh_packages` | 335 | Refresh installed packages list - invalidates cache and async reloads. |
+| `_refresh_packages_sync_legacy` ⚠ | 341 | Legacy sync refresh - kept for internal use only. |
+| `_populate_catalog` | 386 | - |
+| `_on_catalog_checkbox_changed` | 536 | - |
+| `_update_apply_button` | 539 | Enable Apply button only if there are actual changes. |
+| `_get_catalog_changes` | 555 | - |
+| `_apply_catalog_changes` | 581 | - |
+| `_chain_install` | 655 | - |
+| `_install_packages` | 663 | Install packages, after the pre-flight checks below. |
+| `_do_install` | 1059 | Actually start install worker (no confirm dialog). |
+| `_copy_install_command` | 1314 | Copy the install command for entered packages (env-type aware). |
+| `_install_manual` | 1360 | - |
+| `_ask_about_package` | 1468 | A name PyPI does not know. Returns what to use, or None to abort. |
+| `_poetry_project_dir` | 1495 | Return the poetry project directory (where pyproject.toml lives). |
+| `_make_uninstall_worker` | 1544 | Build the uninstall worker that matches the environment type. |
+| `_uninstall_selected` | 1655 | - |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_check_pypi_wheel_availability` | 122 | N9 live compatibility check -- now a thin call into package_check. |
+| `_check_pypi_wheel_availability` | 123 | N9 live compatibility check -- now a thin call into package_check. |
 
 ### `src/gui/package_panel.py`
 
-**class PackagePanel** (line 58)
+**class PackagePanel** (line 59)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_get_config` | 124 | Get a config value from cache, loading from ConfigManager once. |
-| `_get_venv_manager` | 137 | Return cached VenvManager, creating it only if base_dir changed. |
-| `_get_config_base_dir` | 152 | Return venv base dir from config (cached). |
-| `_invalidate_cache` | 163 | Call after install/uninstall/env-switch to force fresh data. |
-| `apply_theme` | 198 | Update hardcoded colors when theme changes. |
-| `_setup_ui` | 291 | - |
-| `_append_log` | 566 | Append colored HTML lines to output log. |
-| `_log_run_begin` | 610 | Start a new run: show a heading instead of wiping what came before. |
-| `_log_run_end` | 627 | Store the finished run against the current environment. |
-| `_current_env_path` | 642 | The environment the panel is showing, or "" when there is none. |
-| `_restore_install_log` ⚠ | 652 | Redraw this environment's saved runs into the output pane. |
-| `_clear_install_history` | 686 | Forget this environment's stored output, after asking. |
-| `_copy_output_log` | 708 | Copy output log content to clipboard. |
-| `_get_pkg_cache_key` | 719 | - |
-| `_load_pkg_cache` | 730 | - |
-| `_save_pkg_cache` | 742 | - |
-| `_invalidate_pkg_cache` | 772 | - |
-| `_invalidate_env_cache` | 787 | Invalidate cache for current env so env list refreshes correctly. |
-| `_update_terminal_tooltip` | 799 | Show the REAL, type-aware activation command for the current env. |
-| `_open_env_folder_here` | 822 | Open the selected environment's folder (F118). |
-| `_open_terminal_here` | 859 | Open terminal with current venv activated. |
-| `_c` | 934 | Return current theme color palette with font hierarchy. |
+| `_get_config` | 125 | Get a config value from cache, loading from ConfigManager once. |
+| `_get_venv_manager` | 138 | Return cached VenvManager, creating it only if base_dir changed. |
+| `_get_config_base_dir` | 153 | Return venv base dir from config (cached). |
+| `_invalidate_cache` | 164 | Call after install/uninstall/env-switch to force fresh data. |
+| `apply_theme` | 171 | Update hardcoded colors when theme changes. |
+| `_setup_ui` | 272 | - |
+| `_append_log` | 548 | Append colored HTML lines to output log. |
+| `_log_run_begin` | 592 | Start a new run: show a heading instead of wiping what came before. |
+| `_log_run_end` | 609 | Store the finished run against the current environment. |
+| `_current_env_path` | 624 | The environment the panel is showing, or "" when there is none. |
+| `_restore_install_log` ⚠ | 634 | Redraw this environment's saved runs into the output pane. |
+| `_clear_install_history` | 668 | Forget this environment's stored output, after asking. |
+| `_copy_output_log` | 690 | Copy output log content to clipboard. |
+| `_get_pkg_cache_key` | 701 | - |
+| `_load_pkg_cache` | 712 | - |
+| `_save_pkg_cache` | 724 | - |
+| `_invalidate_pkg_cache` | 754 | - |
+| `_invalidate_env_cache` | 769 | Invalidate cache for current env so env list refreshes correctly. |
+| `_update_terminal_tooltip` | 781 | Show the REAL, type-aware activation command for the current env. |
+| `_open_env_folder_here` | 804 | Open the selected environment's folder (F118). |
+| `_open_terminal_here` | 841 | Open terminal with current venv activated. |
+| `_c` | 916 | Return current theme color palette with font hierarchy. |
 
 ### `src/gui/package_panel_common.py`
 
@@ -1587,11 +1669,11 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/projects_page.py`
 
-**class ProjectsPageMixin** (line 729)
+**class ProjectsPageMixin** (line 730)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_create_projects_page` | 735 | - |
+| `_create_projects_page` | 736 | - |
 | `_on_new_project_clicked` | 1017 | Open the New Project dialog, then show the result here. |
 | `_known_project_paths` | 1033 | Recorded projects, newest first, dropping any that are gone. |
 | `_refresh_projects` | 1045 | Redraw the table from what is already recorded -- no disk walk. |
@@ -1637,22 +1719,22 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `detect_tool` | 44 | Which tool manages this project, read from its own files. |
-| `env_location_of` | 107 | The directory a project's environment should be COUNTED under. |
-| `env_roots` | 162 | The directories the tools keep out-of-project environments in (B64). |
-| `find_project_env` | 188 | Where this project's virtual environment actually lives, or "". |
-| `ask_tool_for_env` | 325 | Ask the tool itself where its environment is. Slow, and definitive. |
-| `read_project_meta_name` | 393 | The project's declared name, or the folder name if it declares none. |
-| `dir_size` | 408 | Bytes under `path`, giving up rather than blocking the interface. |
-| `fmt_size` | 471 | Bytes as something a person reads, matching the environments page. |
-| `count_installed` | 480 | How many packages are installed in this environment. |
-| `_proj_cache_file` | 534 | Where the size cache lives, beside env_cache.json. |
-| `load_project_cache` | 540 | Sizes remembered from last time, keyed by project path. |
-| `save_project_cache` | 568 | Write the cache out. Failure is not worth reporting -- it is a cache. |
-| `_dir_mtime` | 581 | - |
-| `read_project_meta` | 588 | Name, tool, python and dependency count for one project directory. |
-| `apply_cached_env` | 660 | Fill in an environment the guess missed but the cache remembers. |
-| `scan_for_projects` | 676 | Find project directories under `roots`, breadth-first to `depth`. |
+| `detect_tool` | 45 | Which tool manages this project, read from its own files. |
+| `env_location_of` | 108 | The directory a project's environment should be COUNTED under. |
+| `env_roots` | 163 | The directories the tools keep out-of-project environments in (B64). |
+| `find_project_env` | 189 | Where this project's virtual environment actually lives, or "". |
+| `ask_tool_for_env` | 326 | Ask the tool itself where its environment is. Slow, and definitive. |
+| `read_project_meta_name` | 394 | The project's declared name, or the folder name if it declares none. |
+| `dir_size` | 409 | Bytes under `path`, giving up rather than blocking the interface. |
+| `fmt_size` | 472 | Bytes as something a person reads, matching the environments page. |
+| `count_installed` | 481 | How many packages are installed in this environment. |
+| `_proj_cache_file` | 535 | Where the size cache lives, beside env_cache.json. |
+| `load_project_cache` | 541 | Sizes remembered from last time, keyed by project path. |
+| `save_project_cache` | 569 | Write the cache out. Failure is not worth reporting -- it is a cache. |
+| `_dir_mtime` | 582 | - |
+| `read_project_meta` | 589 | Name, tool, python and dependency count for one project directory. |
+| `apply_cached_env` | 661 | Fill in an environment the guess missed but the cache remembers. |
+| `scan_for_projects` | 677 | Find project directories under `roots`, breadth-first to `depth`. |
 
 ### `src/gui/qt_locale.py`
 
@@ -1680,72 +1762,72 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/settings_advanced.py`
 
-**class AdvancedMixin** (line 21)
+**class AdvancedMixin** (line 22)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_cli_target` | 25 | (shim_path, launch_target) for the current install kind. |
-| `_refresh_cli_status` | 39 | - |
-| `_install_cli_command` | 50 | Create a global 'venvstudio' command (VS Code's 'install code command' style). |
-| `_check_for_updates` | 98 | Check PyPI for new version. |
-| `_on_update_check_done` | 108 | Handle update check result. |
-| `_export_settings` | 135 | Export settings to a JSON file. |
-| `_import_settings` | 155 | Import settings from a JSON file. |
-| `_pick_env_and_freeze` | 186 | Let user pick an environment, return (freeze_text, python_version) or (None, None). |
-| `_export_env_requirements` | 227 | - |
-| `_export_env_dockerfile` | 242 | - |
-| `_export_env_docker_compose` | 265 | - |
-| `_export_env_pyproject` | 294 | - |
-| `_export_env_conda_yml` | 317 | - |
-| `_export_env_clipboard` | 338 | - |
-| `_save_settings` | 347 | Save all settings. |
-| `_reset_all` | 485 | Reset all settings to defaults. |
-| `_reset_appearance` | 501 | Reset Appearance section to defaults. |
-| `_reset_language` | 512 | Reset Language section to defaults. |
-| `_reset_general` | 520 | Reset General section to defaults. |
-| `_on_term_selector_toggled` | 536 | - |
-| `_make_terminal_card` | 548 | Build a card widget for a terminal emulator. |
-| `_install_noto_emoji` | 662 | Install Noto Color Emoji font via distro package manager. |
-| `_on_shared_cache_toggled` | 730 | Enable/disable cache path controls based on toggle. |
-| `_browse_cache_dir` | 736 | Browse for shared cache directory. |
-| `_reset_cache_dir` | 750 | Reset cache dir to default. |
-| `_clear_cache_dir` | 755 | Delete all files in the shared cache directory. |
-| `_load_cache_settings` | 776 | Load shared cache settings into UI widgets. |
+| `_cli_target` | 26 | (shim_path, launch_target) for the current install kind. |
+| `_refresh_cli_status` | 40 | - |
+| `_install_cli_command` | 51 | Create a global 'venvstudio' command (VS Code's 'install code command' style). |
+| `_check_for_updates` | 99 | Check PyPI for new version. |
+| `_on_update_check_done` | 109 | Handle update check result. |
+| `_export_settings` | 136 | Export settings to a JSON file. |
+| `_import_settings` | 156 | Import settings from a JSON file. |
+| `_pick_env_and_freeze` | 187 | Let user pick an environment, return (freeze_text, python_version) or (None, None). |
+| `_export_env_requirements` | 228 | - |
+| `_export_env_dockerfile` | 243 | - |
+| `_export_env_docker_compose` | 266 | - |
+| `_export_env_pyproject` | 295 | - |
+| `_export_env_conda_yml` | 318 | - |
+| `_export_env_clipboard` | 339 | - |
+| `_save_settings` | 348 | Save all settings. |
+| `_reset_all` | 486 | Reset all settings to defaults. |
+| `_reset_appearance` | 502 | Reset Appearance section to defaults. |
+| `_reset_language` | 513 | Reset Language section to defaults. |
+| `_reset_general` | 521 | Reset General section to defaults. |
+| `_on_term_selector_toggled` | 537 | - |
+| `_make_terminal_card` | 549 | Build a card widget for a terminal emulator. |
+| `_install_noto_emoji` | 663 | Install Noto Color Emoji font via distro package manager. |
+| `_on_shared_cache_toggled` | 731 | Enable/disable cache path controls based on toggle. |
+| `_browse_cache_dir` | 737 | Browse for shared cache directory. |
+| `_reset_cache_dir` | 751 | Reset cache dir to default. |
+| `_clear_cache_dir` | 756 | Delete all files in the shared cache directory. |
+| `_load_cache_settings` | 777 | Load shared cache settings into UI widgets. |
 
 ### `src/gui/settings_appearance.py`
 
-**class AppearanceMixin** (line 19)
+**class AppearanceMixin** (line 20)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_reset_fonts` | 21 | Reset all font settings to system defaults. |
-| `_on_theme_cb_toggled` | 48 | Enable/disable theme combo and apply theme live. |
-| `_on_theme_live_preview` | 65 | Apply theme instantly when dropdown changes — no Save needed. |
-| `_on_density_changed` | 75 | F55: spacing applies at once, like the theme dropdown above it. |
-| `_open_theme_editor` | 92 | F55: the colour editor, with this window as the live preview. |
-| `_cli_log_append` | 113 | - |
-| `_make_cli_card` | 147 | Create a card widget for binary CLI tools (starship, oh-my-posh). |
-| `_make_pip_card` | 275 | Create a card widget for pip-based tools (rich, textual, prompt_toolkit). |
-| `_cli_install` | 324 | - |
-| `_cli_uninstall` | 341 | - |
-| `_cli_configure` | 354 | - |
-| `_open_starship_editor` | 365 | Open inline editor for starship.toml. |
-| `_test_starship_in_terminal` | 432 | Open a terminal so user can see their Starship prompt in action. |
-| `_cli_done` | 462 | - |
-| `_install_nerd_font` | 507 | - |
-| `_after_nerd_font_install` | 535 | Called when Nerd Font installation finishes. On success, prompts |
-| `_guess_nerd_font_family` | 584 | Convert a download/UI label like 'FiraCode' into the actual |
-| `_verify_pip_venv` | 596 | Check pip and venv for selected Python, offer to fix if missing. |
-| `_fix_venv` | 716 | Attempt to install python3-venv on Linux. |
-| `_fix_pip` | 734 | Reinstall pip for the given Python executable. |
-| `_set_python_default_unix` | 762 | Set default Python on Linux/macOS using update-alternatives or symlinks. |
-| `_load_custom_terminals` | 898 | Load custom terminals from config into table. |
-| `_save_custom_terminals` | 916 | Save custom terminals from table to config. |
-| `_add_custom_terminal` | 928 | Add a new custom terminal. |
-| `_edit_custom_terminal` | 967 | Edit selected custom terminal. |
-| `_remove_custom_terminal` | 1007 | Remove selected custom terminal. |
-| `_detect_terminals` | 1022 | Scan for installed terminals on Linux, offer to install missing ones via pkexec. |
-| `_toggle_language` | 1133 | Enable/disable language combo based on checkbox. |
+| `_reset_fonts` | 22 | Reset all font settings to system defaults. |
+| `_on_theme_cb_toggled` | 49 | Enable/disable theme combo and apply theme live. |
+| `_on_theme_live_preview` | 66 | Apply theme instantly when dropdown changes — no Save needed. |
+| `_on_density_changed` | 76 | F55: spacing applies at once, like the theme dropdown above it. |
+| `_open_theme_editor` | 93 | F55: the colour editor, with this window as the live preview. |
+| `_cli_log_append` | 114 | - |
+| `_make_cli_card` | 148 | Create a card widget for binary CLI tools (starship, oh-my-posh). |
+| `_make_pip_card` | 276 | Create a card widget for pip-based tools (rich, textual, prompt_toolkit). |
+| `_cli_install` | 325 | - |
+| `_cli_uninstall` | 342 | - |
+| `_cli_configure` | 355 | - |
+| `_open_starship_editor` | 366 | Open inline editor for starship.toml. |
+| `_test_starship_in_terminal` | 433 | Open a terminal so user can see their Starship prompt in action. |
+| `_cli_done` | 463 | - |
+| `_install_nerd_font` | 508 | - |
+| `_after_nerd_font_install` | 536 | Called when Nerd Font installation finishes. On success, prompts |
+| `_guess_nerd_font_family` | 585 | Convert a download/UI label like 'FiraCode' into the actual |
+| `_verify_pip_venv` | 597 | Check pip and venv for selected Python, offer to fix if missing. |
+| `_fix_venv` | 717 | Attempt to install python3-venv on Linux. |
+| `_fix_pip` | 735 | Reinstall pip for the given Python executable. |
+| `_set_python_default_unix` | 763 | Set default Python on Linux/macOS using update-alternatives or symlinks. |
+| `_load_custom_terminals` | 899 | Load custom terminals from config into table. |
+| `_save_custom_terminals` | 917 | Save custom terminals from table to config. |
+| `_add_custom_terminal` | 929 | Add a new custom terminal. |
+| `_edit_custom_terminal` | 968 | Edit selected custom terminal. |
+| `_remove_custom_terminal` | 1008 | Remove selected custom terminal. |
+| `_detect_terminals` | 1023 | Scan for installed terminals on Linux, offer to install missing ones via pkexec. |
+| `_toggle_language` | 1134 | Enable/disable language combo based on checkbox. |
 
 ### `src/gui/settings_catalog.py`
 
@@ -1790,32 +1872,32 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/settings_editors.py`
 
-**class EditorsMixin** (line 20)
+**class EditorsMixin** (line 21)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_setup_vscode_ui_section` | 27 | - |
-| `_get_editor_venv_dir` | 128 | Best-effort resolution of the current default venv directory. |
-| `_refresh_editor_list` | 153 | Detect installed editors and fill the table. |
-| `_register_editor` | 253 | Register with one editor. |
-| `_unregister_editor` | 293 | Unregister from one editor, with confirmation. |
-| `_set_default_editor` | 322 | Remember which editor VenvStudio should open files with. |
-| `_register_all_editors` | 347 | Bulk register with every installed editor. |
+| `_setup_vscode_ui_section` | 28 | - |
+| `_get_editor_venv_dir` | 129 | Best-effort resolution of the current default venv directory. |
+| `_refresh_editor_list` | 154 | Detect installed editors and fill the table. |
+| `_register_editor` | 254 | Register with one editor. |
+| `_unregister_editor` | 294 | Unregister from one editor, with confirmation. |
+| `_set_default_editor` | 323 | Remember which editor VenvStudio should open files with. |
+| `_register_all_editors` | 348 | Bulk register with every installed editor. |
 
 ### `src/gui/settings_maintenance.py`
 
-**class _CacheSizeWorker** (line 26)
+**class _CacheSizeWorker** (line 27)
 
 | Method | Line | Doc |
 |---|---|---|
-| `stop` | 41 | - |
-| `run` | 44 | - |
+| `stop` | 42 | - |
+| `run` | 45 | - |
 
-**class MaintenanceMixin** (line 60)
+**class MaintenanceMixin** (line 61)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_setup_maintenance_section` | 63 | - |
+| `_setup_maintenance_section` | 64 | - |
 | `_refresh_caches` | 124 | - |
 | `_cache_measured` | 166 | - |
 | `_cache_done` | 174 | - |
@@ -1827,52 +1909,52 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/settings_page.py`
 
-**class _RefreshOnOpenComboBox** (line 68)
+**class _RefreshOnOpenComboBox** (line 71)
 
 | Method | Line | Doc |
 |---|---|---|
-| `wheelEvent` | 81 | - |
-| `showPopup` | 84 | - |
+| `wheelEvent` | 84 | - |
+| `showPopup` | 87 | - |
 
-**class SettingsPage** (line 96)
+**class SettingsPage** (line 99)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_c` | 113 | Return current theme color palette with font hierarchy. |
-| `_table_style` | 123 | - |
-| `_log_style` | 137 | - |
-| `_frame_style` | 145 | - |
-| `_refresh_styles` | 152 | Re-apply theme-dependent inline styles on every child widget. |
-| `_make_info_btn` | 265 | Return a small ℹ️ QToolButton that shows a tooltip on hover/click. |
-| `_make_section_reset_btn` | 286 | Return a small 'Reset' QPushButton for a settings section. |
-| `_make_group_title_row` | 294 | Returns (outer_widget, inner_layout) — a QWidget with a horizontal |
-| `_setup_ui` | 326 | - |
-| `_setup_appearance_section` | 394 | - |
-| `_setup_language_section` | 547 | - |
-| `_setup_python_ui_section` | 580 | - |
-| `_load_pipx_python_choices` | 1085 | Fill the pipx interpreter combo from the detected Python list. |
-| `_on_pipx_python_changed` | 1139 | Persist the pipx interpreter choice. |
-| `_write_pipx_marker_python` | 1156 | Update python_path inside the existing pipx marker file. |
-| `_channel_items` | 1193 | - |
-| `_load_conda_channels` | 1197 | - |
-| `_save_conda_channels` | 1207 | - |
-| `_add_conda_channel` | 1213 | - |
-| `_move_conda_channel_up` | 1234 | - |
-| `_move_conda_channel_down` | 1243 | - |
-| `_remove_conda_channel` | 1252 | - |
-| `_reset_conda_channels` | 1266 | - |
-| `_load_conda_mirrors` | 1277 | Fill the list widget from settings (or the built-in defaults). |
-| `_save_conda_mirrors` | 1288 | Persist the current list order to settings. |
-| `_add_conda_mirror` | 1299 | - |
-| `_move_conda_mirror_up` | 1323 | - |
-| `_move_conda_mirror_down` | 1332 | - |
-| `_remove_conda_mirror` | 1341 | - |
-| `_reset_conda_mirrors` | 1352 | - |
-| `_setup_general_section` | 1385 | - |
-| `_setup_catalog_ui_section` | 1502 | - |
-| `_setup_diagnostics_section` | 1696 | - |
-| `_create_desktop_shortcut_from_settings` | 1764 | Delegate to MainWindow._create_desktop_shortcut. |
-| `_setup_launch_section` | 1787 | - |
+| `_c` | 116 | Return current theme color palette with font hierarchy. |
+| `_table_style` | 126 | - |
+| `_log_style` | 140 | - |
+| `_frame_style` | 148 | - |
+| `_refresh_styles` | 155 | Re-apply theme-dependent inline styles on every child widget. |
+| `_make_info_btn` | 268 | Return a small ℹ️ QToolButton that shows a tooltip on hover/click. |
+| `_make_section_reset_btn` | 289 | Return a small 'Reset' QPushButton for a settings section. |
+| `_make_group_title_row` | 297 | Returns (outer_widget, inner_layout) — a QWidget with a horizontal |
+| `_setup_ui` | 329 | - |
+| `_setup_appearance_section` | 397 | - |
+| `_setup_language_section` | 553 | - |
+| `_setup_python_ui_section` | 587 | - |
+| `_load_pipx_python_choices` | 1093 | Fill the pipx interpreter combo from the detected Python list. |
+| `_on_pipx_python_changed` | 1147 | Persist the pipx interpreter choice. |
+| `_write_pipx_marker_python` | 1164 | Update python_path inside the existing pipx marker file. |
+| `_channel_items` | 1201 | - |
+| `_load_conda_channels` | 1205 | - |
+| `_save_conda_channels` | 1215 | - |
+| `_add_conda_channel` | 1221 | - |
+| `_move_conda_channel_up` | 1242 | - |
+| `_move_conda_channel_down` | 1251 | - |
+| `_remove_conda_channel` | 1260 | - |
+| `_reset_conda_channels` | 1274 | - |
+| `_load_conda_mirrors` | 1285 | Fill the list widget from settings (or the built-in defaults). |
+| `_save_conda_mirrors` | 1296 | Persist the current list order to settings. |
+| `_add_conda_mirror` | 1307 | - |
+| `_move_conda_mirror_up` | 1331 | - |
+| `_move_conda_mirror_down` | 1340 | - |
+| `_remove_conda_mirror` | 1349 | - |
+| `_reset_conda_mirrors` | 1360 | - |
+| `_setup_general_section` | 1393 | - |
+| `_setup_catalog_ui_section` | 1511 | - |
+| `_setup_diagnostics_section` | 1702 | - |
+| `_create_desktop_shortcut_from_settings` | 1769 | Delegate to MainWindow._create_desktop_shortcut. |
+| `_setup_launch_section` | 1792 | - |
 
 ### `src/gui/settings_python.py`
 
@@ -1937,54 +2019,54 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/settings_toolchain.py`
 
-**class ToolchainMixin** (line 56)
+**class ToolchainMixin** (line 57)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_tc_env_tools_changed` | 66 | Rescan environments after a backend was installed or removed (B257). |
-| `_make_pm_tool_row` ⚠ | 99 | - |
-| `_make_pm_conda_row` ⚠ | 130 | - |
-| `_pm_check_tool` | 149 | - |
-| `_pm_check_conda` | 188 | - |
-| `_pm_install_tool` | 202 | - |
-| `_pm_uninstall_tool` | 361 | - |
-| `_pm_download_micromamba` | 460 | - |
-| `_tc_show_links_menu` | 598 | Right-click a toolchain row for that tool's own documentation. |
-| `_tc_open_url` | 629 | Open a documentation link in the browser. |
-| `_tc_env_root` | 642 | The <env> directory if py_exe belongs to one, otherwise "". |
-| `_tc_pick_copy` | 663 | Which copy of `tool` should `action` touch? |
-| `_tc_begin_job` | 744 | True if this job may start; otherwise warn and return False. |
-| `_tc_end_job` | 756 | - |
-| `_build_toolchain_ui` | 759 | - |
-| `_tc_row_btns` | 925 | - |
-| `_tc_update_row_btns` | 1103 | Update button visibility based on install status. |
-| `_tc_scan_pythons` | 1125 | Populate combo from existing Python Versions table (no re-scan). |
-| `_tc_py_ver_tag` | 1251 | '310' / '314' for the SELECTED interpreter. Cached per exe. |
-| `_tc_forget_tool_paths` | 1280 | Drop the memo below. Called after anything that moves a tool. |
-| `_tc_find_tool` | 1284 | Find tool exe for the GIVEN Python, remembering the answer. |
-| `_tc_find_tool_uncached` | 1327 | The search itself. Everything goes through _tc_find_tool. |
-| `_tc_load_table` | 1526 | Reload table rows for the selected Python. |
-| `_tc_populate_table` | 1690 | Fill the table from (path, ver, display_path) rows -- pure UI, no |
-| `_tc_cache_age` | 1828 | Seconds since this Python's rows were scanned; 0 if unknown. |
-| `_tc_note_scan_age` | 1839 | Say how old the displayed rows are. |
-| `_tc_cache_file` | 1861 | Path to the toolchain scan cache -- same VenvStudio config dir |
-| `_tc_cache_read` | 1876 | Return cached rows for py_exe, or None if a rescan is needed. |
-| `_tc_cache_write` | 1957 | Persist scan results for py_exe so switching back to it later |
-| `_tc_check_python_update` | 1985 | Check whether a newer standalone Python build is available than |
-| `_tc_dir_is_writable` | 2083 | Can we write next to this executable? Used only to label the |
-| `_tc_do_install` | 2142 | - |
-| `_tc_do_remove` | 2513 | - |
-| `_tc_do_verify` ⚠ | 2712 | - |
-| `_tc_do_default` ⚠ | 2757 | - |
-| `_tc_download_mamba` | 2791 | - |
-| `_setup_toolchain_ui_section` | 2851 | - |
-| `_setup_cliops_section` | 2858 | - |
+| `_tc_env_tools_changed` | 67 | Rescan environments after a backend was installed or removed (B257). |
+| `_make_pm_tool_row` ⚠ | 100 | - |
+| `_make_pm_conda_row` ⚠ | 131 | - |
+| `_pm_check_tool` | 150 | - |
+| `_pm_check_conda` | 189 | - |
+| `_pm_install_tool` | 203 | - |
+| `_pm_uninstall_tool` | 362 | - |
+| `_pm_download_micromamba` | 461 | - |
+| `_tc_show_links_menu` | 599 | Right-click a toolchain row for that tool's own documentation. |
+| `_tc_open_url` | 630 | Open a documentation link in the browser. |
+| `_tc_env_root` | 643 | The <env> directory if py_exe belongs to one, otherwise "". |
+| `_tc_pick_copy` | 664 | Which copy of `tool` should `action` touch? |
+| `_tc_begin_job` | 745 | True if this job may start; otherwise warn and return False. |
+| `_tc_end_job` | 757 | - |
+| `_build_toolchain_ui` | 760 | - |
+| `_tc_row_btns` | 926 | - |
+| `_tc_update_row_btns` | 1104 | Update button visibility based on install status. |
+| `_tc_scan_pythons` | 1126 | Populate combo from existing Python Versions table (no re-scan). |
+| `_tc_py_ver_tag` | 1252 | '310' / '314' for the SELECTED interpreter. Cached per exe. |
+| `_tc_forget_tool_paths` | 1281 | Drop the memo below. Called after anything that moves a tool. |
+| `_tc_find_tool` | 1285 | Find tool exe for the GIVEN Python, remembering the answer. |
+| `_tc_find_tool_uncached` | 1328 | The search itself. Everything goes through _tc_find_tool. |
+| `_tc_load_table` | 1527 | Reload table rows for the selected Python. |
+| `_tc_populate_table` | 1691 | Fill the table from (path, ver, display_path) rows -- pure UI, no |
+| `_tc_cache_age` | 1829 | Seconds since this Python's rows were scanned; 0 if unknown. |
+| `_tc_note_scan_age` | 1840 | Say how old the displayed rows are. |
+| `_tc_cache_file` | 1862 | Path to the toolchain scan cache -- same VenvStudio config dir |
+| `_tc_cache_read` | 1877 | Return cached rows for py_exe, or None if a rescan is needed. |
+| `_tc_cache_write` | 1958 | Persist scan results for py_exe so switching back to it later |
+| `_tc_check_python_update` | 1986 | Check whether a newer standalone Python build is available than |
+| `_tc_dir_is_writable` | 2084 | Can we write next to this executable? Used only to label the |
+| `_tc_do_install` | 2143 | - |
+| `_tc_do_remove` | 2514 | - |
+| `_tc_do_verify` ⚠ | 2713 | - |
+| `_tc_do_default` ⚠ | 2758 | - |
+| `_tc_download_mamba` | 2792 | - |
+| `_setup_toolchain_ui_section` | 2852 | - |
+| `_setup_cliops_section` | 2859 | - |
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_shown_run` | 27 | subprocess.run that first shows the command (B256, the open F223). |
+| `_shown_run` | 28 | subprocess.run that first shows the command (B256, the open F223). |
 
 ### `src/gui/shortcuts.py`
 
@@ -2009,6 +2091,17 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_restore` | 88 | - |
 | `_save` | 94 | - |
 
+### `src/gui/style_icons.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_distance` | 30 | - |
+| `_png` | 38 | - |
+| `_cache_dir` | 64 | - |
+| `icon_url` | 75 | A path usable inside url(...), or '' when nothing can be written. |
+
 ### `src/gui/styles.py`
 
 **module-level functions**
@@ -2017,19 +2110,28 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `_apply_density` | 38 | Scale the padding in a finished stylesheet (F55). |
 | `_build_theme` | 69 | Build a complete QSS stylesheet from a color palette dict. |
-| `system_color_scheme` | 785 | "dark", "light", or "" when the desktop does not say. |
-| `_detect_color_scheme` | 815 | - |
-| `custom_palette` | 889 | The user's own palette (F55), or the base theme when there is none. |
-| `_palette_for` | 918 | - |
-| `resolve_theme` | 924 | A concrete palette id, following the desktop when asked to. |
-| `get_theme` | 938 | Return stylesheet for the given theme name with 3-level font settings. |
-| `_get_theme_cached` | 957 | - |
-| `_strip_bg` | 973 | A background one step away from `base`, for a command strip. |
-| `cmd_html` | 1000 | HTML fragment builders for a Command Reference panel. |
-| `cmd_panel_styles` | 1050 | (title, live, hints) stylesheets for a Command Reference panel. |
-| `get_colors` | 1110 | Return the color palette dict for the given theme name. |
-| `_get_colors_cached` | 1129 | Internal cache returning a tuple of (key, value) pairs (immutable, hashable). |
-| `invalidate_style_cache` | 1158 | Clear the QSS / palette cache. Call this when settings (theme, font |
+| `system_color_scheme` | 873 | "dark", "light", or "" when the desktop does not say. |
+| `_detect_color_scheme` | 903 | - |
+| `custom_palette` | 977 | The user's own palette (F55), or the base theme when there is none. |
+| `_palette_for` | 1006 | - |
+| `resolve_theme` | 1012 | A concrete palette id, following the desktop when asked to. |
+| `get_theme` | 1026 | Return stylesheet for the given theme name with 3-level font settings. |
+| `_get_theme_cached` | 1047 | - |
+| `is_light` | 1086 | Whether a palette has a light page, by luminance rather than by name. |
+| `contrast` | 1093 | WCAG contrast ratio of two #rrggbb colours, 1 to 21. |
+| `readable` | 1104 | `colour`, moved towards `towards` only as far as reading it needs. |
+| `_legible` | 1127 | A palette whose muted text can be read on every surface it is put on. |
+| `active_theme` | 1140 | The palette the window is wearing now. |
+| `_themed_map` | 1152 | - |
+| `alpha` | 1169 | `colour` at an opacity of 0-255, written the way Qt reads it. |
+| `plain` | 1183 | Text for a button, tab or check box, shown exactly as written. |
+| `themed` | 1193 | Read Mocha's hex values in `css` as roles, in the active theme. |
+| `_strip_bg` | 1223 | A background one step away from `base`, for a command strip. |
+| `cmd_html` | 1250 | HTML fragment builders for a Command Reference panel. |
+| `cmd_panel_styles` | 1300 | (title, live, hints) stylesheets for a Command Reference panel. |
+| `get_colors` | 1360 | Return the color palette dict for the given theme name. |
+| `_get_colors_cached` | 1379 | Internal cache returning a tuple of (key, value) pairs (immutable, hashable). |
+| `invalidate_style_cache` | 1391 | Clear the QSS / palette cache. Call this when settings (theme, font |
 
 ### `src/gui/syntax_highlighter.py`
 
@@ -2044,19 +2146,19 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/tab_builders.py`
 
-**class TabBuildersMixin** (line 24)
+**class TabBuildersMixin** (line 25)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_create_installed_tab` | 27 | - |
-| `_create_catalog_tab` | 118 | - |
-| `reload_presets_tab` | 220 | Reload presets tab — called after settings saved to show new custom presets. |
-| `_find_learn_topic_for_pkg` | 242 | Best-effort match against LEARN_CATEGORIES' existing "Library — |
-| `_build_preset_pkg_html` | 291 | Render a preset card's package list as rich text: packages with |
-| `_on_preset_pkg_link_clicked` | 314 | - |
-| `_create_presets_tab` | 321 | - |
-| `_update_preset_badges` | 464 | Update 'Installed' badge on presets. |
-| `_create_manual_tab` | 541 | - |
+| `_create_installed_tab` | 28 | - |
+| `_create_catalog_tab` | 119 | - |
+| `reload_presets_tab` | 227 | Reload presets tab — called after settings saved to show new custom presets. |
+| `_find_learn_topic_for_pkg` | 249 | Best-effort match against LEARN_CATEGORIES' existing "Library — |
+| `_build_preset_pkg_html` | 298 | Render a preset card's package list as rich text: packages with |
+| `_on_preset_pkg_link_clicked` | 321 | - |
+| `_create_presets_tab` | 328 | - |
+| `_update_preset_badges` | 471 | Update 'Installed' badge on presets. |
+| `_create_manual_tab` | 548 | - |
 
 ### `src/gui/table_sort.py`
 
@@ -2412,21 +2514,23 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/core/venv_manager.py` | `VenvInfo.to_dict` | 74 |
 | `src/core/venv_manager.py` | `VenvManager.invalidate_cache_by_name` | 639 |
 | `src/core/venv_manager_cache.py` | `_CacheMixin.remove_custom_location` | 362 |
-| `src/gui/env_list.py` | `EnvListMixin._update_info_label_fast` | 891 |
-| `src/gui/env_list.py` | `EnvListMixin._update_info_label` | 896 |
+| `src/gui/env_list.py` | `EnvListMixin._update_info_label_fast` | 896 |
+| `src/gui/env_list.py` | `EnvListMixin._update_info_label` | 901 |
 | `src/gui/env_operations.py` | `EnvOperationsMixin._rename_env` | 158 |
-| `src/gui/learn_page.py` | `LearnPage.refresh_theme` | 997 |
-| `src/gui/package_misc.py` | `PackageMiscMixin._skip_conda_mirror` | 747 |
-| `src/gui/package_ops.py` | `PackageOpsMixin._get_catalog_lookup` | 167 |
-| `src/gui/package_ops.py` | `PackageOpsMixin._refresh_packages_sync_legacy` | 340 |
-| `src/gui/package_panel.py` | `PackagePanel._restore_install_log` | 652 |
+| `src/gui/flow_layout.py` | `FlowLayout.expandingDirections` | 38 |
+| `src/gui/flow_layout.py` | `FlowLayout.hasHeightForWidth` | 41 |
+| `src/gui/learn_page.py` | `LearnPage.refresh_theme` | 1027 |
+| `src/gui/package_misc.py` | `PackageMiscMixin._skip_conda_mirror` | 748 |
+| `src/gui/package_ops.py` | `PackageOpsMixin._get_catalog_lookup` | 168 |
+| `src/gui/package_ops.py` | `PackageOpsMixin._refresh_packages_sync_legacy` | 341 |
+| `src/gui/package_panel.py` | `PackagePanel._restore_install_log` | 634 |
 | `src/gui/quicklaunch.py` | `QuickLaunchMixin._ql_load_env_packages` | 90 |
 | `src/gui/quicklaunch.py` | `QuickLaunchMixin._get_installed_from_cache` | 143 |
 | `src/gui/settings_catalog.py` | `CatalogMixin._set_vscode_interpreter` | 21 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_tool_row` | 99 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_conda_row` | 130 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_verify` | 2712 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_default` | 2757 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_tool_row` | 100 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_conda_row` | 131 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_verify` | 2713 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_default` | 2758 |
 | `src/gui/syntax_highlighter.py` | `PythonHighlighter.highlightBlock` | 109 |
 | `src/gui/table_sort.py` | `SortKeyItem.__lt__` | 43 |
 | `src/utils/logger.py` | `open_log_directory` | 1362 |
@@ -2434,4 +2538,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-114 files, 108 classes, 1320 functions/methods, 35 flagged.
+123 files, 110 classes, 1352 functions/methods, 37 flagged.

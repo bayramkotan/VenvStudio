@@ -34,17 +34,11 @@ _I18N = _ROOT / "src" / "utils" / "i18n_data"
 
 
 # conftest stubs PySide6 when it is absent, and a stub answers any attribute
-# with a dummy -- so importorskip("PySide6") succeeds against the stub and the
-# test then fails on the first real widget call. Subclassing is the probe that
-# tells them apart: a stub is not a class, so `class _X(QLabel)` raises there.
-try:
-    from PySide6.QtWidgets import QLabel as _QL
+# with a dummy, so importorskip("PySide6") succeeds against it. The real
+# package has a file on disk; the stand-in is a bare module object.
+import PySide6 as _pyside  # noqa: E402
 
-    class _RealQtProbe(_QL):
-        pass
-    _QT = True
-except Exception:                                          # pragma: no cover
-    _QT = False
+_QT = isinstance(getattr(_pyside, "__file__", None), str)
 
 
 def _read(path):

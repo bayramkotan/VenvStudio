@@ -15,6 +15,7 @@ codebase) keeps working unchanged.
 """
 
 from src.core.venv_manager_common import _fmt_path
+from src.gui.styles import themed
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QHeaderView, QLineEdit,
@@ -167,42 +168,26 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         self._vm_cache_base = ""
         self._system_tool_cache.clear()
 
-    # ── Theme color palettes ──
-    DARK = {
-        "bar_bg":      "#181825",
-        "bar_border":  "#313244",
-        "combo_bg":    "#1e1e2e",
-        "combo_fg":    "#cdd6f4",
-        "combo_border":"#89b4fa",
-        "py_ver":      "#a6e3a1",
-        "muted":       "#a6adc8",
-        "info":        "#6c7086",
-        "sep":         "#45475a",
-        "installed_bg":"#313244",
-        "installed_fg":"#a6e3a1",
-    }
-    LIGHT = {
-        "bar_bg":      "#e6e9ef",
-        "bar_border":  "#ccd0da",
-        "combo_bg":    "#ffffff",
-        "combo_fg":    "#4c4f69",
-        "combo_border":"#1e66f5",
-        "py_ver":      "#40a02b",
-        "muted":       "#6c6f85",
-        "info":        "#9ca0b0",
-        "sep":         "#ccd0da",
-        "installed_bg":"#dce0e8",
-        "installed_fg":"#40a02b",
-    }
-
     def apply_theme(self, theme: str = "dark"):
         """Update hardcoded colors when theme changes."""
-        c = self.LIGHT if theme.startswith("light") else self.DARK
+        # B262: this read one of two fixed tables, Mocha or Latte, so the bar
+        # kept Catppuccin's colours under the other eleven themes. The keys
+        # below are the ones those tables had, filled from the real palette.
+        p = self._c()
+        c = {
+            "bar_bg": p['sidebar'], "bar_border": p['border'],
+            "combo_bg": p['input_bg'], "combo_fg": p['fg'],
+            "combo_border": p['accent'], "py_ver": p['success'],
+            "muted": p['fg_muted'], "info": p['fg_muted'],
+            "sep": p['border'],
+        }
 
         if hasattr(self, "env_bar"):
             self.env_bar.setStyleSheet(
-                f"QFrame {{ background-color: {c['bar_bg']}; "
-                f"border-bottom: 2px solid {c['bar_border']}; }}"
+                # By name, not by class: QLabel inherits QFrame, so "QFrame"
+                # drew this line under every word in the bar as well.
+                f"#envBar {{ background-color: {c['bar_bg']}; "
+                f"border-bottom: 1px solid {c['bar_border']}; }}"
             )
         if hasattr(self, "env_selector"):
             self.env_selector.setStyleSheet(
@@ -210,7 +195,6 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
                 f"  background-color: {c['combo_bg']}; color: {c['combo_fg']};"
                 f"  border: 2px solid {c['combo_border']}; border-radius: 6px; }}"
                 f"QComboBox:hover {{ border-color: {c['combo_border']}; }}"
-                f"QComboBox::drop-down {{ border: none; width: 30px; }}"
                 f"QComboBox QAbstractItemView {{"
                 f"  background-color: {c['combo_bg']}; color: {c['combo_fg']};"
                 f"  selection-background-color: {c['combo_border']}; selection-color: {c['combo_bg']};"
@@ -226,12 +210,12 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             )
         if hasattr(self, "env_cmd_label"):
             self.env_cmd_label.setStyleSheet(
-                "color: #f9e2af; "
+                themed("color: #f9e2af; "
                 f"font-family: Consolas, 'JetBrains Mono', monospace; "
                 f"font-size: {self._c()['fs_small']}px; font-weight: bold; "
                 f"background: {self._c()['sidebar']}; "
                 f"border: 1px solid {self._c()['border']}; border-radius: 6px; "
-                f"padding: 6px 10px;"
+                f"padding: 6px 10px;")
             )
         info_style = f"color: {c['info']}; font-size: {self._c()['fs_tiny']}px;"
         sep_style  = f"color: {c['sep']}; font-size: {self._c()['fs_tiny']}px;"
@@ -258,30 +242,27 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             new_palette = self._c()
             old_palette = getattr(self, "_last_palette", None)
             if old_palette:
-                replacements = []
+                # One pass. Replacing role by role rewrote its own output:
+                # when the new border happened to equal the old background,
+                # the next role turned the border into the new background.
+                table = {}
                 for k, v_old in old_palette.items():
-                    if not (isinstance(v_old, str) and v_old.startswith("#")):
-                        continue
                     v_new = new_palette.get(k)
-                    if isinstance(v_new, str) and v_new and v_new != v_old:
-                        replacements.append((v_old.lower(), v_new))
-                        replacements.append((v_old.upper(), v_new))
-                if replacements:
-                    for w in self.findChildren(QWidget):
-                        try:
-                            ss = w.styleSheet()
-                            if not ss:
-                                continue
-                            new_ss = ss
-                            changed = False
-                            for v_old, v_new in replacements:
-                                if v_old in new_ss:
-                                    new_ss = new_ss.replace(v_old, v_new)
-                                    changed = True
-                            if changed:
-                                w.setStyleSheet(new_ss)
-                        except RuntimeError:
-                            pass
+                    if (isinstance(v_old, str) and v_old.startswith("#")
+                            and isinstance(v_new, str) and v_new):
+                        table.setdefault(v_old.lower(), v_new)
+                import re as _re
+                _hex = _re.compile(r"#[0-9a-fA-F]{6}\b")
+                for w in self.findChildren(QWidget):
+                    try:
+                        ss = w.styleSheet()
+                        new_ss = _hex.sub(
+                            lambda m: table.get(m.group(0).lower(), m.group(0)),
+                            ss) if ss else ss
+                        if new_ss != ss:
+                            w.setStyleSheet(new_ss)
+                    except RuntimeError:
+                        pass
             # Snapshot current palette for next switch
             self._last_palette = {k: v for k, v in new_palette.items()
                                   if isinstance(v, str) and v.startswith("#")}
@@ -295,11 +276,12 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
 
         # Environment selector at top (2-row bar)
         self.env_bar = QFrame()
+        self.env_bar.setObjectName("envBar")
         self.env_bar.setMinimumHeight(90)
         self.env_bar.setMaximumHeight(90)
         self.env_bar.setStyleSheet(
-            "QFrame { background-color: " + self._c()['sidebar'] + "; "
-            "border-bottom: 2px solid #313244; }"
+            themed("#envBar { background-color: " + self._c()['sidebar'] + "; "
+            "border-bottom: 1px solid #313244; }")
         )
         env_bar_outer = QVBoxLayout(self.env_bar)
         env_bar_outer.setContentsMargins(16, 6, 16, 4)
@@ -358,7 +340,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         # Python version label (bold, large)
         self.python_version_label = QLabel("")
         self.python_version_label.setStyleSheet(
-            "font-size: 15px; font-weight: bold; color: #a6e3a1; padding-left: 8px;"
+            themed("font-size: 15px; font-weight: bold; color: #a6e3a1; padding-left: 8px;")
         )
         row1.addWidget(self.python_version_label)
 
@@ -411,12 +393,12 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         self.env_cmd_label = QLabel("")
         self.env_cmd_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.env_cmd_label.setStyleSheet(
-            "color: #f9e2af; "
+            themed("color: #f9e2af; "
             f"font-family: Consolas, 'JetBrains Mono', monospace; "
             f"font-size: {self._c()['fs_small']}px; font-weight: bold; "
             f"background: {self._c()['sidebar']}; "
             f"border: 1px solid {self._c()['border']}; border-radius: 6px; "
-            f"padding: 6px 10px;"
+            f"padding: 6px 10px;")
         )
         # Ceiling so a long command cannot squeeze the env controls on a
         # narrow window; the text is elided before this bites, and the full
@@ -603,7 +585,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
                 color = "#6c7086"
             else:
                 color = "#cdd6f4"
-            self.output_log.append(f'<span style="color:{color};">{escaped}</span>')
+            self.output_log.append(themed(f'<span style="color:{color};">') + f'{escaped}</span>')
 
     # ── Manual Install history (B31) ──────────────────────────────────────
 
@@ -621,7 +603,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         if self.output_log.toPlainText().strip():
             self.output_log.append("")
         self.output_log.append(
-            f'<span style="color:#6c7086;">'
+            themed('<span style="color:#6c7086;">') +
             f'──────── {_stamp}  {title} ────────</span>')
 
     def _log_run_end(self):
@@ -671,14 +653,14 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
             return
         for run in runs:
             self.output_log.append(
-                f'<span style="color:#6c7086;">'
+                themed('<span style="color:#6c7086;">') +
                 f'──────── {run.get("time", "")}  {run.get("title", "")} '
                 f'────────</span>')
             self._append_log("\n".join(run.get("lines", [])))
         # Lines redrawn from history must not be saved back as a new run.
         self._log_run_lines = []
         self.output_log.append(
-            '<span style="color:#6c7086;">'
+            themed('<span style="color:#6c7086;">') +
             '──────── end of saved history ────────</span>')
         _sb = self.output_log.verticalScrollBar()
         _sb.setValue(_sb.maximum())

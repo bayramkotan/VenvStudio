@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QHeaderView, QInputDialog, QDialog, QDialogButtonBox,
     QProgressBar, QListWidget, QListWidgetItem, QTextEdit,
 )
+from src.gui.styles import themed
 from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
@@ -563,7 +564,7 @@ class AdvancedMixin:
         status_lbl = QLabel(
             "✅ " + tr("st.installed_version").format(ver=ver) if ver
             else "❌ " + tr("st.not_installed"))
-        status_lbl.setStyleSheet(f"color: {'#a6e3a1' if ver else '#f38ba8'}; font-size: {c['fs_tiny']}px;")
+        status_lbl.setStyleSheet(themed(f"color: {'#a6e3a1' if ver else '#f38ba8'}; font-size: {c['fs_tiny']}px;"))
         layout.addWidget(status_lbl)
 
         # Description
@@ -599,7 +600,7 @@ class AdvancedMixin:
             new_ver = get_terminal_version(tid)
             if ok and new_ver:
                 sl.setText("✅ " + tr("installed_3").format(new_ver=new_ver))
-                sl.setStyleSheet(f"color: #a6e3a1; font-size: {c['fs_tiny']}px;")
+                sl.setStyleSheet(themed(f"color: #a6e3a1; font-size: {c['fs_tiny']}px;"))
                 ib.setEnabled(False)
                 ub.setEnabled(True)
                 # Add to Default Terminal dropdown if not already there
@@ -624,7 +625,7 @@ class AdvancedMixin:
                 self.cli_log.append(msg)
             if ok:
                 sl.setText("❌ " + tr("not_installed"))
-                sl.setStyleSheet(f"color: #f38ba8; font-size: {c['fs_tiny']}px;")
+                sl.setStyleSheet(themed(f"color: #f38ba8; font-size: {c['fs_tiny']}px;"))
                 ib.setEnabled(True)
                 ub.setEnabled(False)
                 # Remove from Default Terminal dropdown

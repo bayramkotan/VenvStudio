@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QComboBox, QCheckBox, QPushButton, QGroupBox, QFormLayout,
     QProgressBar, QSizePolicy, QWidget, QTextEdit,
 )
+from src.gui.styles import themed
 from src.utils.i18n import tr
 from PySide6.QtCore import Qt
 
@@ -124,7 +125,7 @@ class EnvDialogUIMixin:
         loc_layout = QHBoxLayout()
         loc_layout.setSpacing(8)
         self.location_label = QLabel(str(self.config.get_venv_base_dir()))
-        self.location_label.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self.location_label.setStyleSheet(themed("color: #a6adc8; font-size: 12px;"))
         self.location_label.setMinimumWidth(120)
         loc_layout.addWidget(self.location_label, 1)
         change_btn = QPushButton(tr("browse"))
@@ -191,7 +192,7 @@ class EnvDialogUIMixin:
         _conda_note = QLabel(
             "📦 " + tr("uses_conda_forge_channel_installs_r")
         )
-        _conda_note.setStyleSheet("color: #a6adc8; font-size: 11px;")
+        _conda_note.setStyleSheet(themed("color: #a6adc8; font-size: 11px;"))
         _conda_note.setWordWrap(True)
         _conda_layout.addWidget(_conda_note)
 
@@ -216,7 +217,7 @@ class EnvDialogUIMixin:
         _py_inner_layout.addWidget(self.python_combo)
 
         self.python_path_label = QLabel("")
-        self.python_path_label.setStyleSheet("color: #a6adc8; font-size: 11px;")
+        self.python_path_label.setStyleSheet(themed("color: #a6adc8; font-size: 11px;"))
         self.python_path_label.setWordWrap(False)
         self.python_path_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         _py_inner_layout.addWidget(self.python_path_label)
@@ -234,7 +235,7 @@ class EnvDialogUIMixin:
         _ts_layout.setSpacing(8)
 
         self.tool_status_label = QLabel("")
-        self.tool_status_label.setStyleSheet("font-size: 11px; color: #f9e2af;")
+        self.tool_status_label.setStyleSheet(themed("font-size: 11px; color: #f9e2af;"))
         _ts_layout.addWidget(self.tool_status_label, 1)
 
         self.tool_install_user_btn = QPushButton(tr("install_for_user"))
@@ -285,7 +286,7 @@ class EnvDialogUIMixin:
         _sys_pkg_desc.setWordWrap(True)
         _sys_pkg_desc.setTextFormat(Qt.RichText)
         _sys_pkg_desc.setStyleSheet(
-            "color: #a6adc8; font-size: 12px; padding: 0px 20px 4px 20px;"
+            themed("color: #a6adc8; font-size: 12px; padding: 0px 20px 4px 20px;")
         )
         options_layout.addWidget(_sys_pkg_desc)
         self.options_group.setLayout(options_layout)
@@ -300,7 +301,7 @@ class EnvDialogUIMixin:
         right_inner.setSpacing(8)
 
         self.status_label = QLabel(tr("ready_2"))
-        self.status_label.setStyleSheet("color: #585b70; font-size: 14px; font-weight: bold; padding: 2px 0;")
+        self.status_label.setStyleSheet(themed("color: #585b70; font-size: 14px; font-weight: bold; padding: 2px 0;"))
         right_inner.addWidget(self.status_label)
 
         self.progress_bar = QProgressBar()
@@ -312,7 +313,7 @@ class EnvDialogUIMixin:
         self.progress_msg_label = QLabel("")
         self.progress_msg_label.setWordWrap(True)
         self.progress_msg_label.setStyleSheet(
-            "color: #89b4fa; font-size: 16px; font-weight: bold; padding: 3px 4px;"
+            themed("color: #89b4fa; font-size: 16px; font-weight: bold; padding: 3px 4px;")
         )
         self.progress_msg_label.setVisible(False)
         right_inner.addWidget(self.progress_msg_label)
@@ -321,14 +322,14 @@ class EnvDialogUIMixin:
         self.cmd_label = QTextEdit()
         self.cmd_label.setReadOnly(True)
         self.cmd_label.setStyleSheet(
-            "background-color: #181825; border: 1px solid #313244; "
+            themed("background-color: #181825; border: 1px solid #313244; "
             "border-radius: 8px; padding: 4px; color: #cdd6f4; "
-            "font-family: Consolas, monospace; font-size: 15px;"
+            "font-family: Consolas, monospace; font-size: 15px;")
         )
         self.cmd_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.cmd_label.setHtml(
-            "<p style='color:#585b70;font-size:12px;padding:8px;'>"
-            "💡 Select an environment type to see terminal commands.</p>"
+            themed("<p style='color:#585b70;font-size:12px;padding:8px;'>"
+            "💡 Select an environment type to see terminal commands.</p>")
         )
         right_inner.addWidget(self.cmd_label, stretch=1)
 
@@ -439,13 +440,13 @@ class EnvDialogUIMixin:
         _name = "myproject"
         if hasattr(self, "name_input"):
             _name = self.name_input.text().strip() or "myproject"
-        def _cmd(t): return f"<span style='color:#89b4fa;font-family:Consolas,monospace;font-size:15px;'>{t}</span>"
-        def _path(t): return f"<span style='color:#a6e3a1;font-family:Consolas,monospace;font-size:15px;'>{t}</span>"
-        def _kw(t): return f"<span style='color:#cba6f7;font-family:Consolas,monospace;font-weight:bold;font-size:15px;'>{t}</span>"
-        def _ver(t): return f"<span style='color:#f9e2af;font-family:Consolas,monospace;font-size:15px;'>{t}</span>"
-        def _title(icon, text, color='#cdd6f4'): return f"<p style='font-size:20px;font-weight:bold;color:{color};margin:10px 0 6px 0;letter-spacing:0.5px;'>{icon}&nbsp; {text}</p>"
-        def _line(t): return f"<p style='margin:4px 0;font-size:15px;font-family:Consolas,monospace;color:#cdd6f4;background:#11111b;padding:4px 10px;border-radius:4px;'>{t}</p>"
-        def _note(t): return f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{t}</p>"
+        def _cmd(t): return themed(f"<span style='color:#89b4fa;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
+        def _path(t): return themed(f"<span style='color:#a6e3a1;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
+        def _kw(t): return themed(f"<span style='color:#cba6f7;font-family:Consolas,monospace;font-weight:bold;font-size:15px;'>{t}</span>")
+        def _ver(t): return themed(f"<span style='color:#f9e2af;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
+        def _title(icon, text, color='#cdd6f4'): return themed(f"<p style='font-size:20px;font-weight:bold;color:{color};margin:10px 0 6px 0;letter-spacing:0.5px;'>{icon}&nbsp; {text}</p>")
+        def _line(t): return themed(f"<p style='margin:4px 0;font-size:15px;font-family:Consolas,monospace;color:#cdd6f4;background:#11111b;padding:4px 10px;border-radius:4px;'>{t}</p>")
+        def _note(t): return themed(f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{t}</p>")
         hints = {
             "venv": (
                 _title("🐍", "Python venv", "#89b4fa") +
@@ -573,14 +574,14 @@ class EnvDialogUIMixin:
                 pass
         if found:
             self.tool_status_label.setText("✅ " + tr("found").format(env_type=env_type))
-            self.tool_status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+            self.tool_status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
             if hasattr(self, "tool_install_user_btn"):
                 self.tool_install_user_btn.setVisible(False)
             if hasattr(self, "tool_install_system_btn"):
                 self.tool_install_system_btn.setVisible(False)
         else:
             self.tool_status_label.setText("⚠️ " + tr("not_found").format(env_type=env_type))
-            self.tool_status_label.setStyleSheet("font-size: 11px; color: #f9e2af;")
+            self.tool_status_label.setStyleSheet(themed("font-size: 11px; color: #f9e2af;"))
             if hasattr(self, "tool_install_user_btn"):
                 self.tool_install_user_btn.setText(tr("install_user").format(env_type=env_type))
                 self.tool_install_user_btn.setVisible(True)

@@ -68,7 +68,8 @@ venvstudio-gui = "src.main:main"
 vs-gui = "src.main:main"
 
 [tool.setuptools]
-packages = ["src", "src.core", "src.gui", "src.utils"]
+packages = ["src", "src.commands", "src.core", "src.gui", "src.utils",
+            "src.utils.i18n_data"]
 
 [tool.setuptools.package-data]
 # B132. The old list had "assets/*.png" and friends under "*", which

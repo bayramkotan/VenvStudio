@@ -4,6 +4,7 @@ outdated check, preset copy/uninstall, tab lifecycle (moved from
 package_panel.py).
 """
 import os
+from src.gui.styles import themed
 import sys
 import subprocess
 from pathlib import Path
@@ -204,7 +205,7 @@ class PackageMiscMixin:
         # Source indicator
         if from_pypi:
             source_lbl = QLabel(f"⚠️ {tr('not_installed_from_pypi')}")
-            source_lbl.setStyleSheet(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px; padding: 2px 0;")
+            source_lbl.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_tiny']}px; padding: 2px 0;"))
             layout.addWidget(source_lbl)
 
         # Scrollable info area

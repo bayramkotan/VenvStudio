@@ -797,26 +797,27 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-114 Python files under `src/`, 106,894 lines in all.
+123 Python files under `src/`, 107,602 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|
 | `src/` | 3 | application entry point and package root |
+| `src/commands/` | 7 |  |
 | `src/core/` | 24 | everything that works without a window: environments, pip/uv/poetry/pdm/hatch/pixi/conda drivers, the conflict resolver, the Python downloader, config |
-| `src/gui/` | 57 | the interface: pages, dialogs, the launcher, settings mixins, themes |
+| `src/gui/` | 59 | the interface: pages, dialogs, the launcher, settings mixins, themes |
 | `src/utils/` | 8 | constants, the i18n tables, platform helpers, logging |
 | `src/utils/i18n_data/` | 22 | one dictionary per language |
 
 The ten longest modules, which is also the queue for splitting them up:
 
 - `src/gui/learn_content.py` — 4,208 lines
-- `src/gui/settings_toolchain.py` — 3,253 lines
-- `src/cli.py` — 3,131 lines
+- `src/gui/settings_toolchain.py` — 3,255 lines
 - `src/gui/projects_page.py` — 2,940 lines
 - `src/utils/i18n_data/learn_fr.py` — 2,704 lines
 - `src/utils/i18n_data/learn_de.py` — 2,690 lines
 - `src/utils/i18n_data/learn_es.py` — 2,626 lines
 - `src/utils/i18n_data/learn_pt.py` — 2,611 lines
+- `src/utils/platform_utils.py` — 2,597 lines
 - `src/utils/i18n_data/learn_ru.py` — 2,555 lines
 - `src/utils/i18n_data/learn_tr.py` — 2,547 lines
 

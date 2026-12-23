@@ -435,35 +435,12 @@ class EnvStateMixin:
                     else ["conda", "system_tools"]))
             ]
 
-            # Hide all cards first
-            for card in self.launcher_cards.values():
-                card.setVisible(False)
-                self.launcher_grid.removeWidget(card)
-
-            # Re-add only visible cards in order (no gaps)
-            #
-            # B107: `idx` used to come from enumerate(visible_apps), so an app
-            # with no card still consumed a grid position and left a hole.
-            # That is exactly what happened when RStudio, DBeaver, jamovi and
-            # JASP moved to Tools -> External Apps: they are still in
-            # app_definitions -- the dialog reads them from there -- but no
-            # card is built for them, .get() returns None, the `if` skips, and
-            # four cells stayed empty. The position now counts CARDS PLACED,
-            # not apps considered.
-            #
-            # Worth noting for the next time the Launch tab looks wrong: THIS
-            # is the code that lays the grid out at runtime, not the loop in
-            # launcher_ui.py that builds it once. Two turns were spent fixing
-            # alignment in the wrong file.
-            col_count = 3
-            _placed = 0
-            for app in visible_apps:
-                card = self.launcher_cards.get(app["name"])
-                if card:
-                    row, col = divmod(_placed, col_count)
-                    self.launcher_grid.addWidget(card, row, col)
-                    card.setVisible(True)
-                    _placed += 1
+            # B107: an app can be in app_definitions and have no card (the
+            # download-only ones moved to Tools -> External Apps), so the
+            # list is of CARDS, not of apps: a missing one leaves no hole.
+            self.launcher_grid.set_cards(
+                [self.launcher_cards[app["name"]] for app in visible_apps
+                 if app["name"] in self.launcher_cards])
 
             # B109: back to the top after a rebuild. The grid is emptied and
             # refilled here on every environment change, and the scroll

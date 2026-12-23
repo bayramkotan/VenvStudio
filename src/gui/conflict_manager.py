@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QComboBox, QFrame, QSizePolicy, QAbstractItemView, QProgressBar,
     QGroupBox, QFileDialog, QMessageBox,
 )
+from src.gui.styles import themed
 from src.utils.i18n import tr
 from PySide6.QtCore import Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor
@@ -403,7 +404,7 @@ class ConflictManagerDialog(QDialog):
                    "warning": "#f9e2af"}.get(sev, "#89b4fa")
             icon = {"ok": "✅", "error": "⛔", "warning": "⚠️"}.get(sev, "ℹ️")
             lines.append(f'<span style="color:{col}">{icon} {msg}</span><br>')
-        self._result_label.setText("".join(lines))
+        self._result_label.setText(themed("".join(lines)))
 
     # ── scan ──────────────────────────────────────────────────────────────────
 
@@ -482,7 +483,7 @@ class ConflictManagerDialog(QDialog):
                 self._table.setItem(r, 4, QTableWidgetItem(tr("st.no_known_issues")))
 
             if worst in ("error", "warning"):
-                bg = QColor(_SEVERITY_COLOR[worst][0])
+                bg = QColor(themed(_SEVERITY_COLOR[worst][0]))
                 bg.setAlpha(60)
                 for c in range(5):
                     item = self._table.item(r, c)
@@ -705,7 +706,7 @@ class ConflictManagerDialog(QDialog):
             self._table.setItem(r, 3, QTableWidgetItem(blocked))
             self._table.setItem(r, 4, QTableWidgetItem(rule.get("note", "")))
             if sev in ("error", "warning"):
-                bg = QColor(_SEVERITY_COLOR[sev][0])
+                bg = QColor(themed(_SEVERITY_COLOR[sev][0]))
                 bg.setAlpha(50)
                 for c in range(5):
                     item = self._table.item(r, c)

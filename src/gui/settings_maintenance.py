@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QThread, Signal
 
+from src.gui.flow_layout import FlowLayout
 from src.utils.i18n import tr
 
 
@@ -81,7 +82,7 @@ class MaintenanceMixin:
         self.cache_table.setMaximumHeight(260)
         box.addWidget(self.cache_table)
 
-        row = QHBoxLayout()
+        row = FlowLayout()
         self._cache_scan_btn = QPushButton("🔄 " + tr("mnt.measure"))
         self._cache_scan_btn.setObjectName("secondary")
         self._cache_scan_btn.clicked.connect(self._refresh_caches)
@@ -101,7 +102,6 @@ class MaintenanceMixin:
 
         self._cache_total = QLabel("")
         row.addWidget(self._cache_total)
-        row.addStretch()
         box.addLayout(row)
 
         group.setLayout(box)

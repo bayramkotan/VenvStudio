@@ -28,7 +28,8 @@ from PySide6.QtGui import QFont, QAction, QColor
 
 from src.core.venv_manager import VenvManager
 from src.core.config_manager import ConfigManager
-from src.gui.styles import get_theme
+from src.gui.flow_layout import FlowLayout
+from src.gui.styles import alpha, get_theme
 from src.gui.workers import (
     CloneWorker, EnvDetailWorker, DeleteWorker,
     RenameOnlyWorker, RenameFullWorker,
@@ -877,7 +878,11 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self._cmd_panel_widget.setVisible(False)
         layout.addWidget(self._cmd_panel_widget)
 
-        action_layout = QHBoxLayout()
+        # B262: wraps, and so does the row under Projects. In one line they
+        # needed 1,570 px in Turkish and 1,807 in Russian, and a layout that
+        # cannot shrink is the window's MINIMUM width: on a 1366-pixel laptop
+        # VenvStudio could not be made to fit the screen.
+        action_layout = FlowLayout()
 
         self.btn_manage_pkgs = QPushButton(f"\U0001f4e6 {tr('manage_packages')}")
         self.btn_manage_pkgs.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_manage_pkgs", ""))
@@ -942,16 +947,16 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.btn_make_default.setEnabled(False)
         action_layout.addWidget(self.btn_make_default)
 
-        action_layout.addStretch()
-
         self.btn_delete = QPushButton(f"\U0001f5d1\ufe0f {tr('delete')}")
         self.btn_delete.setObjectName("danger")
         self.btn_delete.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_delete", ""))
         self.btn_delete.clicked.connect(self._delete_env)
         self.btn_delete.setEnabled(False)
-        action_layout.addWidget(self.btn_delete)
 
-        layout.addLayout(action_layout)
+        action_row = QHBoxLayout()
+        action_row.addLayout(action_layout, 1)
+        action_row.addWidget(self.btn_delete, 0, Qt.AlignTop)
+        layout.addLayout(action_row)
         return page
 
     def _hide_cmd_panel(self):
@@ -1659,7 +1664,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 f"QPushButton {{ background: transparent; color: {self._c()['fg']}; "
                 f"border: none; border-radius: 6px; text-align: left; "
                 f"font-size: {self._c()['fs_tiny']}px; padding: 0 8px; }}"
-                f"QPushButton:hover {{ background: {self._c()['accent']}22; }}"
+                f"QPushButton:hover {{ background: {alpha(self._c()['accent'], 34)}; }}"
             )
             btn.setCursor(Qt.PointingHandCursor)
             # Navigate to Learn page on click

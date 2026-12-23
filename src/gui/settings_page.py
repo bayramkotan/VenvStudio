@@ -3,6 +3,7 @@ VenvStudio - Settings Page
 Main SettingsPage class.
 """
 from PySide6.QtWidgets import (
+    QSizePolicy,
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QComboBox, QLineEdit, QSpinBox, QCheckBox, QGroupBox,
     QFormLayout, QFileDialog, QMessageBox, QScrollArea,
@@ -15,6 +16,8 @@ from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.platform_utils import fit_button_width as _fit_w
 from src.utils.constants import APP_NAME, APP_VERSION
+from src.gui.flow_layout import FlowLayout
+from src.gui.styles import plain
 from src.utils.i18n import tr
 from src.utils.platform_utils import fit_table_columns as _fit_cols
 import os, subprocess, shutil
@@ -493,7 +496,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             cb = QCheckBox()
             cb.setChecked(False)
             cb.setFixedHeight(ROW_H)
-            cb.setFixedWidth(20)
+            cb.setFixedWidth(24)
             row.addWidget(cb)
 
             font_combo = QFontComboBox()
@@ -517,6 +520,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             hint_lbl.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; font-style: italic;")
             hint_lbl.setFixedHeight(ROW_H)
             hint_lbl.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+            hint_lbl.setToolTip(hint)
+            hint_lbl.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             row.addWidget(hint_lbl, 1)
 
             setattr(self, f"font_{level_id}_cb", cb)
@@ -537,6 +542,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
 
         # UI Scale info
         scale_label = QLabel(tr("ui_scaling_follows_your_system_display"))
+        scale_label.setWordWrap(True)
         scale_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         appearance_layout.addWidget(scale_label)
 
@@ -553,6 +559,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         ))
         lang_group = QGroupBox()
         lang_layout = QFormLayout()
+        lang_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         lang_layout.setSpacing(12)
 
         lang_row = QHBoxLayout()
@@ -613,7 +620,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         python_layout.addWidget(self.python_table)
 
         # Python action buttons
-        py_btn_layout = QHBoxLayout()
+        # B262: wraps. As one row this asked for 1,211 px, and Settings was
+        # cut off on the right in any window narrower than that.
+        py_btn_layout = FlowLayout()
 
         download_py_btn = QPushButton("⬇️ " + tr("download_python"))
         download_py_btn.setObjectName("secondary")
@@ -648,13 +657,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         set_system_btn.clicked.connect(lambda: self._set_python_default("system"))
         py_btn_layout.addWidget(set_system_btn)
 
-        verify_btn = QPushButton("🔍 " + tr("verify_pip_venv"))
+        verify_btn = QPushButton(plain("🔍 " + tr("verify_pip_venv")))
         verify_btn.setObjectName("secondary")
         verify_btn.setToolTip(tr("check_if_pip_and_venv_are"))
         verify_btn.clicked.connect(self._verify_pip_venv)
         py_btn_layout.addWidget(verify_btn)
 
-        py_btn_layout.addStretch()
         python_layout.addLayout(py_btn_layout)
 
         # Default Python
@@ -683,6 +691,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         ))
         paths_group = QGroupBox()
         paths_layout = QFormLayout()
+        paths_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         paths_layout.setSpacing(12)
 
         # Venv base dir
@@ -706,6 +715,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         paths_layout.addRow(tr("environment_directory") + ":", venv_dir_layout)
 
         path_info = QLabel(tr("all_new_virtual_environments_will_be"))
+        path_info.setWordWrap(True)
         path_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         paths_layout.addRow("", path_info)
 
@@ -827,7 +837,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.conda_channel_list.setToolTip(tr("cnd.channels_tip"))
         _chan_box.addWidget(self.conda_channel_list)
 
-        _chan_btns = QHBoxLayout()
+        _chan_btns = FlowLayout()
         for _txt, _w, _fn, _obj in (
             (tr("add") + "...", 110, self._add_conda_channel, "secondary"),
             (tr("move_up"), 110, self._move_conda_channel_up, "secondary"),
@@ -840,7 +850,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             _fit_w(_b, _w)
             _b.clicked.connect(_fn)
             _chan_btns.addWidget(_b)
-        _chan_btns.addStretch()
         _chan_box.addLayout(_chan_btns)
 
         paths_layout.addRow(_chan_label, _chan_box)
@@ -869,7 +878,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         )
         _mirror_box.addWidget(self.conda_mirror_list)
 
-        _mirror_btns = QHBoxLayout()
+        _mirror_btns = FlowLayout()
         for _txt, _w, _fn, _obj in (
             (tr("add") + "...", 110, self._add_conda_mirror, "secondary"),
             (tr("move_up"), 110, self._move_conda_mirror_up, "secondary"),
@@ -883,7 +892,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             _fit_w(_b, _w)
             _b.clicked.connect(_fn)
             _mirror_btns.addWidget(_b)
-        _mirror_btns.addStretch()
         _mirror_box.addLayout(_mirror_btns)
 
         paths_layout.addRow(_mirror_label, _mirror_box)
@@ -1391,6 +1399,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         ))
         general_group = QGroupBox(f"⚙️ {tr('general')}")
         general_layout = QFormLayout()
+        general_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         general_layout.setSpacing(10)
 
         self.auto_pip_cb = QCheckBox(tr("auto_upgrade_pip"))
@@ -1562,7 +1571,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.custom_categories_list.setStyleSheet(self._table_style(13))
         cat_mgr_layout.addWidget(self.custom_categories_list)
 
-        cat_mgr_btns = QHBoxLayout()
+        cat_mgr_btns = FlowLayout()
         add_category_btn = QPushButton("+ " + tr("add_category"))
         add_category_btn.setObjectName("secondary")
         add_category_btn.clicked.connect(self._add_custom_category)
@@ -1573,7 +1582,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         remove_category_btn.clicked.connect(self._remove_custom_category)
         cat_mgr_btns.addWidget(remove_category_btn)
 
-        cat_mgr_btns.addStretch()
         cat_mgr_layout.addLayout(cat_mgr_btns)
         cat_mgr_group.setLayout(cat_mgr_layout)
         layout.addWidget(cat_mgr_group)
@@ -1628,7 +1636,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.custom_presets_table.setStyleSheet(self._table_style(13))
         preset_layout.addWidget(self.custom_presets_table)
 
-        preset_btn_row = QHBoxLayout()
+        preset_btn_row = FlowLayout()
         add_preset_btn = QPushButton("➕ " + tr("add_preset"))
         add_preset_btn.setObjectName("secondary")
         add_preset_btn.clicked.connect(self._add_custom_preset)
@@ -1641,7 +1649,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         preset_btn_row.addWidget(add_preset_btn)
         preset_btn_row.addWidget(edit_preset_btn)
         preset_btn_row.addWidget(del_preset_btn)
-        preset_btn_row.addStretch()
         preset_layout.addLayout(preset_btn_row)
 
         preset_group.setLayout(preset_layout)
@@ -1676,7 +1683,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.custom_catalog_table.setMaximumHeight(200)
         catalog_layout.addWidget(self.custom_catalog_table)
 
-        cat_btn_layout = QHBoxLayout()
+        cat_btn_layout = FlowLayout()
         add_cat_btn = QPushButton("+ " + tr("add_package"))
         add_cat_btn.setObjectName("secondary")
         add_cat_btn.clicked.connect(self._add_custom_catalog_pkg)
@@ -1687,7 +1694,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         remove_cat_btn.clicked.connect(self._remove_custom_catalog_pkg)
         cat_btn_layout.addWidget(remove_cat_btn)
 
-        cat_btn_layout.addStretch()
         catalog_layout.addLayout(cat_btn_layout)
         catalog_group.setLayout(catalog_layout)
         layout.addWidget(catalog_group)
@@ -1698,7 +1704,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         diag_group = QGroupBox("🔧 " + tr("diagnostics"))
         diag_layout = QVBoxLayout()
 
-        diag_btn_layout = QHBoxLayout()
+        diag_btn_layout = FlowLayout()
         open_log_btn = QPushButton("📄 " + tr("open_log_folder"))
         open_log_btn.setObjectName("secondary")
         open_log_btn.clicked.connect(self._open_log_folder)
@@ -1719,12 +1725,12 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         add_vs_path_btn.clicked.connect(self._toggle_vs_cli)
         diag_btn_layout.addWidget(add_vs_path_btn)
 
-        diag_btn_layout.addStretch()
         diag_layout.addLayout(diag_btn_layout)
 
         # Second row — destructive actions
-        diag_btn_layout2 = QHBoxLayout()
-        clear_all_btn = QPushButton("🗑️ " + tr("remove_all_settings_cache"))
+        diag_btn_layout2 = FlowLayout()
+        clear_all_btn = QPushButton(
+            plain("🗑️ " + tr("remove_all_settings_cache")))
         clear_all_btn.setObjectName("danger")
         clear_all_btn.clicked.connect(self._clear_all_data)
         diag_btn_layout2.addWidget(clear_all_btn)
@@ -1755,7 +1761,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         import_settings_btn.clicked.connect(self._import_settings)
         diag_btn_layout2.addWidget(import_settings_btn)
 
-        diag_btn_layout2.addStretch()
         diag_layout.addLayout(diag_btn_layout2)
         diag_group.setLayout(diag_layout)
         layout.addWidget(diag_group)

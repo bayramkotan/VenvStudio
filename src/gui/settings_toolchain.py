@@ -1,5 +1,6 @@
 """VenvStudio - Settings: ToolchainMixin"""
 import logging
+from src.gui.styles import plain, themed
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -103,7 +104,7 @@ class ToolchainMixin:
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(6)
         status = QLabel("🔍 " + tr("checking"))
-        status.setStyleSheet("font-size: 11px; color: #a6adc8;")
+        status.setStyleSheet(themed("font-size: 11px; color: #a6adc8;"))
         rl.addWidget(status, 1)
         user_btn = QPushButton(tr("install_user_2").format(tool=tool))
         user_btn.setObjectName("secondary")
@@ -134,7 +135,7 @@ class ToolchainMixin:
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(6)
         status = QLabel("🔍 " + tr("checking"))
-        status.setStyleSheet("font-size: 11px; color: #a6adc8;")
+        status.setStyleSheet(themed("font-size: 11px; color: #a6adc8;"))
         rl.addWidget(status, 1)
         dl_btn = QPushButton("⬇ " + tr("download_micromamba"))
         dl_btn.setObjectName("secondary")
@@ -177,11 +178,11 @@ class ToolchainMixin:
             except Exception:
                 pass
             status_label.setText(f"✅ {found}")
-            status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
             uninstall_btn.setVisible(True)
         else:
             status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
             user_btn.setVisible(True)
             sys_btn.setVisible(False)   # N64: user scope only
 
@@ -193,10 +194,10 @@ class ToolchainMixin:
             exe = None
         if exe:
             status_label.setText(f"✅ {exe}")
-            status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
         else:
             status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
             dl_btn.setVisible(True)
 
     def _pm_install_tool(self, tool, pkg, scope, status_label, btn):
@@ -204,7 +205,7 @@ class ToolchainMixin:
         btn.setEnabled(False)
         btn.setText(tr("installing"))
         status_label.setText("⏳ " + tr("installing_5").format(tool=tool))
-        status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
+        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
         def _do(callback=None):
             import subprocess, shutil, os, site
 
@@ -340,7 +341,7 @@ class ToolchainMixin:
         def _done(success, result):
             if success:
                 status_label.setText(f"✅ {result}")
-                status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+                status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
                 btn.setVisible(False)
                 try:
                     from src.core.tool_registry import ToolRegistry
@@ -349,7 +350,7 @@ class ToolchainMixin:
                 self._tc_env_tools_changed(tool)
             else:
                 status_label.setText(f"❌ {result}")
-                status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+                status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
                 btn.setEnabled(True)
                 btn.setText(tr("install_user_2").format(tool=tool))
         from src.gui.package_panel import WorkerThread
@@ -362,7 +363,7 @@ class ToolchainMixin:
         import sys, subprocess, shutil, os
         btn.setEnabled(False)
         status_label.setText("⏳ " + tr("removing").format(tool=tool))
-        status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
+        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
 
         def _do_remove():
             # uv: prefer self-uninstall or delete binary
@@ -443,7 +444,7 @@ class ToolchainMixin:
         success = _do_remove()
         if success:
             status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
             try:
                 from src.core.tool_registry import ToolRegistry
                 ToolRegistry().remove(tool)
@@ -454,14 +455,14 @@ class ToolchainMixin:
             self._tc_env_tools_changed(tool)
         else:
             status_label.setText("❌ " + tr("remove_failed"))
-            status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
         btn.setEnabled(True)
 
     def _pm_download_micromamba(self, status_label, btn):
         btn.setEnabled(False)
         btn.setText(tr("downloading"))
         status_label.setText("⏳ " + tr("downloading_micromamba"))
-        status_label.setStyleSheet("font-size: 11px; color: #89b4fa;")
+        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
         def _do(callback=None):
             try:
                 from src.core.micromamba_installer import download_micromamba
@@ -472,11 +473,11 @@ class ToolchainMixin:
         def _done(success, result):
             if success:
                 status_label.setText(f"✅ {result}")
-                status_label.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+                status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
                 btn.setVisible(False)
             else:
                 status_label.setText(f"❌ {result[:100]}")
-                status_label.setStyleSheet("font-size: 11px; color: #f38ba8;")
+                status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
                 btn.setEnabled(True)
                 btn.setText("⬇ " + tr("download_micromamba"))
         from src.gui.package_panel import WorkerThread
@@ -772,9 +773,9 @@ class ToolchainMixin:
 
         grp = QGroupBox()
         grp.setStyleSheet(
-            f"QGroupBox {{ border: 1px solid {self._c().get('border', '#444')}; "
+            themed(f"QGroupBox {{ border: 1px solid {self._c().get('border', '#444')}; "
             f"border-radius: 6px; padding: 8px; margin-top: 4px; "
-            f"background: {self._c().get('bg_secondary', '#1e1e2e')}; }}"
+            f"background: {self._c().get('bg_secondary', '#1e1e2e')}; }}")
         )
         vl = QVBoxLayout(grp)
         vl.setSpacing(8)
@@ -1773,7 +1774,7 @@ class ToolchainMixin:
                 st_text = "❌ Not found"
                 st_color = "#f38ba8"
             si = QTableWidgetItem(st_text)
-            si.setForeground(QColor(st_color))
+            si.setForeground(QColor(themed(st_color)))
             si.setData(256, path)
             si.setData(257, _py)
             tbl.setItem(row, 1, si)
@@ -2179,7 +2180,7 @@ class ToolchainMixin:
             si = tbl.item(row, 1)
             if si:
                 si.setText("⏳ " + tr("installing"))
-                si.setForeground(QColor("#89b4fa"))
+                si.setForeground(QColor(themed("#89b4fa")))
 
             def _do_pixi(_pixi_exe=_pixi_exe, callback=None):
                 import subprocess, shutil, os, sys
@@ -2280,12 +2281,12 @@ class ToolchainMixin:
                 if ok:
                     if si2:
                         si2.setText("👤 " + tr("user"))   # reload below re-derives it
-                        si2.setForeground(QColor("#a6e3a1"))
+                        si2.setForeground(QColor(themed("#a6e3a1")))
                     _QTimer.singleShot(800, lambda: self._tc_load_table(_py, force=True))
                 else:
                     if si2:
                         si2.setText("❌ " + tr("failed"))
-                        si2.setForeground(QColor("#f38ba8"))
+                        si2.setForeground(QColor(themed("#f38ba8")))
                     from PySide6.QtWidgets import QMessageBox
                     QMessageBox.warning(self, tr("pixi_install_failed"), result)
 
@@ -2316,7 +2317,7 @@ class ToolchainMixin:
             if _owner_up:
                 py_exe = _owner_up
 
-        if si: si.setText("⏳ " + tr("installing")); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("installing")); si.setForeground(QColor(themed("#89b4fa")))
 
         # Pre-import subprocess_args outside worker thread
         try:
@@ -2485,7 +2486,7 @@ class ToolchainMixin:
             if not ok:
                 if si2:
                     si2.setText("❌ " + tr("failed"))
-                    si2.setForeground(QColor("#f38ba8"))
+                    si2.setForeground(QColor(themed("#f38ba8")))
                 QMessageBox.warning(None, tr("install_failed_3").format(tool=tool), str(res))
                 return
             QTimer.singleShot(500, lambda: self._tc_load_table(py_exe, force=True))
@@ -2526,7 +2527,7 @@ class ToolchainMixin:
         if _owner:
             py_exe = _owner
 
-        if si: si.setText("⏳ " + tr("removing_2")); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("removing_2")); si.setForeground(QColor(themed("#89b4fa")))
         _home = __import__("os").path.expanduser("~")
 
         def _do(callback=None):
@@ -2791,7 +2792,7 @@ class ToolchainMixin:
     def _tc_download_mamba(self, tbl, row):
         from PySide6.QtGui import QColor
         si=tbl.item(row,1)
-        if si: si.setText("⏳ " + tr("downloading")); si.setForeground(QColor("#89b4fa"))
+        if si: si.setText("⏳ " + tr("downloading")); si.setForeground(QColor(themed("#89b4fa")))
         def _do(callback=None):
             try:
                 from src.core.micromamba_installer import download_micromamba
@@ -2823,7 +2824,7 @@ class ToolchainMixin:
                 return
             si=tbl.item(row,1)
             if si:
-                si.setText(f"❌ {res[:40]}"); si.setForeground(QColor("#f38ba8"))
+                si.setText(f"❌ {res[:40]}"); si.setForeground(QColor(themed("#f38ba8")))
         if not self._tc_begin_job("operation"):
             return
         from src.gui.package_panel import WorkerThread
@@ -3082,7 +3083,8 @@ class ToolchainMixin:
         self.nerd_font_cb.toggled.connect(self.nerd_font_combo.setEnabled)
         font_inner.addWidget(self.nerd_font_combo, 1)
 
-        install_font_btn = QPushButton("⬇️ " + tr("download_install_font"))
+        install_font_btn = QPushButton(
+            plain("⬇️ " + tr("download_install_font")))
         install_font_btn.setObjectName("secondary")
         install_font_btn.clicked.connect(self._install_nerd_font)
         font_inner.addWidget(install_font_btn)

@@ -137,7 +137,7 @@ class TestTheFix:
     def test_run_cli_reconfigures_both_streams(self):
         source = (_ROOT / "src" / "cli.py").read_text(encoding="utf-8")
         body = source[source.index("def run_cli("):]
-        head = body[:body.index("from src.utils.constants import APP_VERSION")]
+        head = body[:body.index("parser = build_parser(")]
         assert "sys.stdout" in head and "sys.stderr" in head, \
             "akislar run_cli'nin basinda ayarlanmali, cikti yazilmadan once"
         assert 'reconfigure(encoding="utf-8")' in head
@@ -147,5 +147,5 @@ class TestTheFix:
         which is worse: the JSON would parse and be wrong."""
         source = (_ROOT / "src" / "cli.py").read_text(encoding="utf-8")
         body = source[source.index("def run_cli("):]
-        head = body[:body.index("from src.utils.constants import APP_VERSION")]
+        head = body[:body.index("parser = build_parser(")]
         assert "errors=" not in head, head[-400:]

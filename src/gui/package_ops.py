@@ -3,6 +3,7 @@ Catalog population, install/uninstall, apply-changes logic
 (moved from package_panel.py).
 """
 from src.core.venv_manager_common import _fmt_path
+from src.gui.styles import themed
 import os
 import sys
 import subprocess
@@ -413,7 +414,16 @@ class PackageOpsMixin:
         self.catalog_table.setRowCount(0)
         self._catalog_initial_state = {}
 
-        categories = PACKAGE_CATALOG if selected == "all" else {selected: PACKAGE_CATALOG.get(selected, {})}
+        # B286: copies. The custom packages are merged into this below, and
+        # "all" used to BE the catalog: every refresh appended the user's own
+        # packages to the shared table again, so they were listed twice after
+        # one install, three times after two, and leaked into every other
+        # reader of PACKAGE_CATALOG until the application was closed.
+        _names = PACKAGE_CATALOG if selected == "all" else (selected,)
+        categories = {
+            n: {**PACKAGE_CATALOG[n],
+                "packages": list(PACKAGE_CATALOG[n]["packages"])}
+            for n in _names if n in PACKAGE_CATALOG}
 
         # Include custom catalog packages from config
         from src.core.config_manager import ConfigManager
@@ -446,6 +456,7 @@ class PackageOpsMixin:
                 continue
             for pkg in cat_data.get("packages", []):
                 self.catalog_table.insertRow(row)
+                self.catalog_table.setRowHeight(row, 36)
 
                 is_installed = pkg["name"].lower() in self.installed_package_names
 
@@ -453,6 +464,7 @@ class PackageOpsMixin:
                 cb.setChecked(is_installed)
                 cb.stateChanged.connect(self._on_catalog_checkbox_changed)
                 cb_widget = QWidget()
+                cb_widget.setObjectName("cell")
                 cb_layout = QHBoxLayout(cb_widget)
                 cb_layout.addWidget(cb)
                 cb_layout.setAlignment(Qt.AlignCenter)
@@ -470,7 +482,7 @@ class PackageOpsMixin:
                 name_font = _bold_font_from(self.catalog_table)
                 name_item.setFont(name_font)
                 if is_installed:
-                    name_item.setForeground(QColor("#a6e3a1"))
+                    name_item.setForeground(QColor(themed("#a6e3a1")))
                 self.catalog_table.setItem(row, 1, name_item)
 
                 desc_item = QTableWidgetItem(pkg["desc"])
@@ -485,6 +497,7 @@ class PackageOpsMixin:
 
                 # Links column: PyPI + optional Docs
                 links_widget = QWidget()
+                links_widget.setObjectName("cell")
                 links_layout = QHBoxLayout(links_widget)
                 links_layout.setContentsMargins(2, 1, 2, 1)
                 links_layout.setSpacing(3)
@@ -492,22 +505,23 @@ class PackageOpsMixin:
                 docs_url = _PACKAGE_DOCS.get(pkg_name_for_link.lower())
 
                 pypi_btn = QPushButton("PyPI")
-                pypi_btn.setFixedSize(34, 20)
+                pypi_btn.setFixedSize(pypi_btn.fontMetrics().horizontalAdvance("PyPI") + 16, 22)
                 pypi_btn.setStyleSheet(
-                    f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
+                    themed(f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
                     "color: #89b4fa; border: 1px solid #45475a; border-radius: 3px; }"
-                    "QPushButton:hover { background: #45475a; }"
+                    "QPushButton:hover { background: #45475a; }")
                 )
                 pypi_btn.clicked.connect(lambda _, n=pkg_name_for_link: self._open_pypi(n))
                 links_layout.addWidget(pypi_btn)
 
                 if docs_url:
                     docs_btn = QPushButton(tr("docs"))
-                    docs_btn.setFixedSize(34, 20)
+                    docs_btn.setFixedSize(
+                        docs_btn.fontMetrics().horizontalAdvance(docs_btn.text()) + 16, 22)
                     docs_btn.setStyleSheet(
-                        f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
+                        themed(f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
                         "color: #a6e3a1; border: 1px solid #45475a; border-radius: 3px; }"
-                        "QPushButton:hover { background: #45475a; }"
+                        "QPushButton:hover { background: #45475a; }")
                     )
                     docs_btn.clicked.connect(lambda _, u=docs_url: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(u))
                     links_layout.addWidget(docs_btn)
@@ -531,9 +545,9 @@ class PackageOpsMixin:
         if has_changes:
             parts = []
             if to_install:
-                parts.append(f"+{len(to_install)} install")
+                parts.append(f"+{len(to_install)} {tr('install').lower()}")
             if to_uninstall:
-                parts.append(f"-{len(to_uninstall)} remove")
+                parts.append(f"-{len(to_uninstall)} {tr('uninstall').lower()}")
             self.changes_label.setText(" | ".join(parts))
         else:
             self.changes_label.setText("")

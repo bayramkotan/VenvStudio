@@ -13,16 +13,12 @@ def _read(rel):
     return (_SRC / rel).read_text(encoding="utf-8")
 
 
-# conftest stubs PySide6 when it is absent and a stub answers anything, so
-# importorskip is no test at all. Subclassing is: a stub is not a class.
-try:
-    from PySide6.QtWidgets import QLabel as _QL
+# conftest puts a stand-in for PySide6 in place when it is absent, and the
+# stand-in answers anything -- importorskip is no test at all. The real
+# package has a file on disk; the stand-in is a bare module object.
+import PySide6 as _pyside  # noqa: E402
 
-    class _RealQtProbe(_QL):
-        pass
-    _QT = True
-except Exception:                                          # pragma: no cover
-    _QT = False
+_QT = isinstance(getattr(_pyside, "__file__", None), str)
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -268,7 +264,7 @@ class TestShellCompletion:
         misses one it does, is worse than none -- it teaches the wrong
         command tree."""
         from src.cli import COMMANDS
-        _src = (_SRC / "cli.py").read_text(encoding="utf-8")
+        _src = (_SRC / "commands" / "parser.py").read_text(encoding="utf-8")
         # The lookbehind matters: "preset_sub.add_parser" also ends in
         # "sub.add_parser", and without it the preset subcommands are
         # counted as top-level ones. The \s* matters too: a parser with
@@ -280,7 +276,7 @@ class TestShellCompletion:
 
     def test_the_preset_subcommands_match_too(self):
         from src.cli import PRESET_SUB
-        _src = (_SRC / "cli.py").read_text(encoding="utf-8")
+        _src = (_SRC / "commands" / "parser.py").read_text(encoding="utf-8")
         _declared = set(re.findall(r'preset_sub\.add_parser\(\s*"([a-z]+)"', _src))
         assert _declared == set(PRESET_SUB), _declared.symmetric_difference(PRESET_SUB)
 
@@ -321,5 +317,5 @@ class TestShellCompletion:
         assert "#compdef" in capsys.readouterr().out
 
     def test_it_is_in_the_help_so_it_can_be_found(self):
-        _src = (_SRC / "cli.py").read_text(encoding="utf-8")
+        _src = (_SRC / "commands" / "parser.py").read_text(encoding="utf-8")
         assert "vs completion bash" in _src

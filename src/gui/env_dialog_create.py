@@ -7,6 +7,7 @@ preserved VERBATIM (including their own `if env_type == ...:` guard) inside
 re-indentation/transcription risk during the split.
 """
 from pathlib import Path
+from src.gui.styles import themed
 from src.utils.i18n import tr
 
 from PySide6.QtWidgets import QMessageBox
@@ -77,7 +78,7 @@ class EnvCreateMixin:
             self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
-            self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
+            self.status_label.setStyleSheet(themed("color: #89b4fa; font-size: 15px; font-weight: bold;"))
             self.status_label.setText("⚙️ " + tr("preparing_micromamba"))
 
             # Terminal banner — conda env creation start
@@ -134,14 +135,14 @@ class EnvCreateMixin:
                             f"Python: {python_version or 'none'}",
                         ],
                     )
-                    self.status_label.setStyleSheet("color: #a6e3a1; font-size: 15px; font-weight: bold;")
+                    self.status_label.setStyleSheet(themed("color: #a6e3a1; font-size: 15px; font-weight: bold;"))
                     self.status_label.setText(f"✅ {message}")
                     self.env_created.emit(name)
                     # Keep dialog open so user can see commands. Cancel → Close.
                     self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{name}'", details=[str(message)])
-                    self.status_label.setStyleSheet("color: #f38ba8; font-size: 15px; font-weight: bold;")
+                    self.status_label.setStyleSheet(themed("color: #f38ba8; font-size: 15px; font-weight: bold;"))
                     self.status_label.setText(f"❌ {message}")
                     self.cancel_btn.setText(tr("close"))
 
@@ -236,7 +237,7 @@ class EnvCreateMixin:
             self.create_btn.setText(tr("creating"))
             self.name_input.setEnabled(False)
             self.env_type_combo.setEnabled(False)
-            self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
+            self.status_label.setStyleSheet(themed("color: #89b4fa; font-size: 15px; font-weight: bold;"))
             self.status_label.setText("⚙️ " + tr("creating_environment").format(env_type=env_type))
 
             # Terminal banner — uv/poetry/pipx env creation start
@@ -704,14 +705,14 @@ class EnvCreateMixin:
                             f"Path: {_env_path}",
                         ],
                     )
-                    self.status_label.setStyleSheet("color: #a6e3a1; font-size: 15px; font-weight: bold;")
+                    self.status_label.setStyleSheet(themed("color: #a6e3a1; font-size: 15px; font-weight: bold;"))
                     self.status_label.setText(f"✅ {message}")
                     self.env_created.emit(_name)
                     # Keep dialog open so user can see commands. Cancel → Close.
                     self.cancel_btn.setText(tr("close"))
                 else:
                     banner_error(f"Could not create '{_name}'", details=[str(message)])
-                    self.status_label.setStyleSheet("color: #f38ba8; font-size: 15px; font-weight: bold;")
+                    self.status_label.setStyleSheet(themed("color: #f38ba8; font-size: 15px; font-weight: bold;"))
                     self.status_label.setText("❌ " + tr("failed"))
                     self.cancel_btn.setText(tr("close"))
 
@@ -730,7 +731,7 @@ class EnvCreateMixin:
         self.create_btn.setText(tr("creating"))
         self.name_input.setEnabled(False)
         self.python_combo.setEnabled(False)
-        self.status_label.setStyleSheet("color: #89b4fa; font-size: 15px; font-weight: bold;")
+        self.status_label.setStyleSheet(themed("color: #89b4fa; font-size: 15px; font-weight: bold;"))
         self.status_label.setText("⚙️ " + tr("initializing"))
         self.cancel_btn.setText(tr("cancel"))
         self.cancel_btn.setObjectName("danger")
@@ -742,12 +743,12 @@ class EnvCreateMixin:
         venv_path = os.path.join(location, name)
 
         from src.utils.platform_utils import get_platform
-        def _c(t): return f"<span style='color:#89b4fa;font-family:Consolas,monospace;font-size:15px;'>{t}</span>"
-        def _p(t): return f"<span style='color:#a6e3a1;font-family:Consolas,monospace;font-size:15px;'>{t}</span>"
-        def _k(t): return f"<span style='color:#cba6f7;font-family:Consolas,monospace;font-weight:bold;font-size:15px;'>{t}</span>"
-        def _ln(t): return f"<p style='margin:4px 0;font-size:15px;font-family:Consolas,monospace;color:#cdd6f4;background:#11111b;padding:4px 10px;border-radius:4px;'>{t}</p>"
-        def _nt(t): return f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{t}</p>"
-        def _ttl(icon,txt,col): return f"<p style='font-size:20px;font-weight:bold;color:{col};margin:10px 0 6px 0;'>{icon}&nbsp; {txt}</p>"
+        def _c(t): return themed(f"<span style='color:#89b4fa;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
+        def _p(t): return themed(f"<span style='color:#a6e3a1;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
+        def _k(t): return themed(f"<span style='color:#cba6f7;font-family:Consolas,monospace;font-weight:bold;font-size:15px;'>{t}</span>")
+        def _ln(t): return themed(f"<p style='margin:4px 0;font-size:15px;font-family:Consolas,monospace;color:#cdd6f4;background:#11111b;padding:4px 10px;border-radius:4px;'>{t}</p>")
+        def _nt(t): return themed(f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{t}</p>")
+        def _ttl(icon,txt,col): return themed(f"<p style='font-size:20px;font-weight:bold;color:{col};margin:10px 0 6px 0;'>{icon}&nbsp; {txt}</p>")
         if get_platform() == "windows":
             activate_cmd = _ln(_p(venv_path + "\\Scripts\\Activate.ps1"))
             activate_note = _nt("Activate (Windows PowerShell):")

@@ -20,6 +20,7 @@ from the directory, because a directory tells you nothing and guessing wrongly
 here would send a `poetry install` at a pdm project.
 """
 import os
+from src.gui.flow_layout import FlowLayout
 from src.utils.i18n import tr
 from pathlib import Path
 
@@ -910,8 +911,7 @@ class ProjectsPageMixin:
         # [project] name, the src/ package directory and every
         # [project.scripts] entry together -- doing half of that breaks the
         # project.
-        _actions = QHBoxLayout()
-        _actions.setSpacing(8)
+        _actions = FlowLayout()
 
         self._pbtn_sync = QPushButton("↻  " + tr("sync"))
         self._pbtn_sync.setFixedHeight(38)
@@ -999,16 +999,16 @@ class ProjectsPageMixin:
         self._pbtn_export.setMenu(_emenu)
         _actions.addWidget(self._pbtn_export)
 
-        _actions.addStretch()
-
         self._pbtn_delete = QPushButton("🗑️ " + tr("delete"))
         self._pbtn_delete.setObjectName("danger")
         self._pbtn_delete.setFixedHeight(38)
         self._pbtn_delete.setToolTip(tr("delete_the_project_folder_from_disk"))
         self._pbtn_delete.clicked.connect(self._delete_project)
-        _actions.addWidget(self._pbtn_delete)
 
-        layout.addLayout(_actions)
+        _action_row = QHBoxLayout()
+        _action_row.addLayout(_actions, 1)
+        _action_row.addWidget(self._pbtn_delete, 0, Qt.AlignTop)
+        layout.addLayout(_action_row)
 
         self._refresh_projects()
         self._update_project_buttons()
@@ -1919,13 +1919,13 @@ class ProjectsPageMixin:
         self._pbtn_run.setVisible(bool(_rn) or not _has)
         self._pbtn_run.setEnabled(_has and bool(_rn))
         self._pbtn_run.setText(
-            f"\u25b6  {' '.join(_rn)} \u2026" if _rn else "\u25b6  Run")
+            f"\u25b6  {' '.join(_rn)} \u2026" if _rn else "\u25b6  " + tr("run"))
 
         _up = self._UPDATE_CMD.get(_add_tool)
         self._pbtn_update.setVisible(bool(_up) or not _has)
         self._pbtn_update.setEnabled(_has and bool(_up))
         self._pbtn_update.setText(
-            f"\u2b06  {' '.join(_up)}" if _up else "\u2b06  Update")
+            f"\u2b06  {' '.join(_up)}" if _up else "\u2b06  " + tr("update"))
         self._pbtn_update.setToolTip(
             tr("upgrade_dependencies_within_the_ranges_the"))
 
@@ -1933,7 +1933,7 @@ class ProjectsPageMixin:
         self._pbtn_build.setVisible(bool(_bd) or not _has)
         self._pbtn_build.setEnabled(_has and bool(_bd))
         self._pbtn_build.setText(
-            f"\U0001f4e6  {' '.join(_bd)}" if _bd else "\U0001f4e6  Build")
+            f"\U0001f4e6  {' '.join(_bd)}" if _bd else "\U0001f4e6  " + tr("build"))
         self._pbtn_build.setToolTip(
             tr("build_a_wheel_and_a_source"))
 

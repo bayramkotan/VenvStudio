@@ -12,18 +12,12 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _SRC = _ROOT / "src"
 
 
-# conftest stubs PySide6 when it is absent, and a stub answers any attribute
-# with a dummy -- so importorskip("PySide6") succeeds against the stub and the
-# test then fails on the first real widget call. Subclassing is the probe that
-# tells them apart: a stub is not a class, so `class _X(QLabel)` raises there.
-try:
-    from PySide6.QtWidgets import QLabel as _QL
+# conftest puts a stand-in for PySide6 in place when it is absent, and the
+# stand-in answers anything -- importorskip is no test at all. The real
+# package has a file on disk; the stand-in is a bare module object.
+import PySide6 as _pyside  # noqa: E402
 
-    class _RealQtProbe(_QL):
-        pass
-    _QT = True
-except Exception:                                          # pragma: no cover
-    _QT = False
+_QT = isinstance(getattr(_pyside, "__file__", None), str)
 
 
 def _read(rel):
@@ -326,7 +320,8 @@ class TestLauncherLinks:
 class TestConsoleNoise:
 
     def test_the_flags_exist(self):
-        _s = (_SRC / "cli.py").read_text(encoding="utf-8")
+        _s = (_SRC / "commands" / "parser.py").read_text(
+            encoding="utf-8")
         assert '"--verbose"' in _s and '"-q", "--quiet"' in _s
 
     def test_dash_v_is_still_the_version_flag(self):
@@ -334,7 +329,8 @@ class TestConsoleNoise:
         turning it into a logging flag breaks somebody's script."""
         from src.cli import _FLAG_ALIASES
         assert _FLAG_ALIASES.get("-v") == "-V"
-        _s = (_SRC / "cli.py").read_text(encoding="utf-8")
+        _s = (_SRC / "commands" / "parser.py").read_text(
+            encoding="utf-8")
         assert '"-v", "--verbose"' not in _s
 
     def test_they_are_mutually_exclusive(self):

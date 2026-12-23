@@ -190,17 +190,12 @@ def test_the_panel_names_the_directory_that_was_searched():
     assert "{p5}" in _panel
 
 
-# conftest stubs PySide6 when it is absent, and a stub answers hasattr() for
-# anything -- so asking it a question is no test at all. Subclassing is: a
-# stub is not a class, and `class _X(QLabel)` raises TypeError there.
-try:
-    from PySide6.QtWidgets import QLabel as _QL
+# conftest puts a stand-in for PySide6 in place when it is absent, and the
+# stand-in answers anything -- importorskip is no test at all. The real
+# package has a file on disk; the stand-in is a bare module object.
+import PySide6 as _pyside  # noqa: E402
 
-    class _RealQtProbe(_QL):
-        pass
-    _QT = True
-except Exception:                                          # pragma: no cover
-    _QT = False
+_QT = isinstance(getattr(_pyside, "__file__", None), str)
 
 
 @pytest.mark.skipif(not _QT, reason="needs real PySide6")

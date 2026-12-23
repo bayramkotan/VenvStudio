@@ -15,6 +15,8 @@ VENVSTUDIO_TODO.md
 
 # Temporary diagnostic scripts (see v1.6.92)
 _*.py
+# ... which matches this too, and left a new package without it.
+!__init__.py
 
 # Rust core build output (B276). Cargo.lock IS committed: CI builds
 # with --locked, so a dependency cannot change under a release without

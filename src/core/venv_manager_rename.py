@@ -11,7 +11,7 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-from src.core.venv_manager_common import banner_start, banner_success, banner_error, banner_warning
+from src.core.venv_manager_common import env_name_problem, banner_start, banner_success, banner_error, banner_warning
 
 _log = logging.getLogger("venvstudio.core.venv_manager")
 
@@ -22,6 +22,9 @@ class _RenameMixin:
     def rename_venv(self, old_name: str, new_name: str,
                     old_path: Optional[str] = None, env_type: str = "venv") -> tuple[bool, str]:
         _log.info(f"rename_venv: {old_name!r} → {new_name!r} env_type={env_type!r}")
+        _problem = env_name_problem(new_name)
+        if _problem:
+            return False, _problem
         banner_start(
             f"Renaming '{old_name}' → '{new_name}' (folder-only)",
             details=[f"Type: {env_type}", f"Path: {old_path or (self.base_dir / old_name)}"],

@@ -36,6 +36,7 @@ from src.core.venv_manager_common import (
     _log,
     _fmt_path,
     _run,
+    env_name_problem,
     _robust_rmtree,
     _find_windows_python,
     broken_venv_reason,
@@ -201,6 +202,9 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
         """
         _log.info(f"create_venv: name={name!r} python={python_path} "
                   f"with_pip={with_pip} system_site={system_site_packages}")
+        _problem = env_name_problem(name)
+        if _problem:
+            return False, _problem
         banner_start(
             f"Creating environment '{name}'",
             details=[

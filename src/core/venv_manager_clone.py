@@ -18,9 +18,31 @@ from src.utils.platform_utils import (
     get_python_executable,
     get_pip_executable,
 )
-from src.core.venv_manager_common import _run, banner_start, banner_success, banner_error, banner_warning
+from src.core.venv_manager_common import _run, env_name_problem, banner_start, banner_success, banner_error, banner_warning
 
 _log = logging.getLogger("venvstudio.core.venv_manager")
+
+
+def _base_python(env_path):
+    """The interpreter an environment was made from, or None.
+
+    From `home` in pyvenv.cfg: sys._base_executable names the environment's
+    own python before 3.11.
+    """
+    try:
+        cfg = {}
+        text = (Path(env_path) / "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
+        for line in text.splitlines():
+            key, _, value = line.partition("=")
+            cfg[key.strip().lower()] = value.strip()
+        home = cfg.get("home")
+        short = ".".join((cfg.get("version") or cfg.get("version_info") or "").split(".")[:2])
+        for name in (f"python{short}", "python3", "python", "python.exe"):
+            if home and (Path(home) / name).is_file():
+                return str(Path(home) / name)
+    except OSError as e:
+        _log.debug(f"_base_python: {e}")
+    return None
 
 
 class _CloneMixin:
@@ -30,6 +52,9 @@ class _CloneMixin:
                    source_path: Optional[str] = None, source_type: str = "venv") -> tuple[bool, str]:
         _log.info(f"clone_venv: {source_name!r} → {target_name!r} "
                   f"source_type={source_type!r} source_path={source_path!r}")
+        _problem = env_name_problem(target_name)
+        if _problem:
+            return False, _problem
         banner_start(
             f"Cloning '{source_name}' → '{target_name}'",
             details=[
@@ -141,7 +166,7 @@ class _CloneMixin:
                     req_file = target_path / "requirements_clone.txt"
                     req_file.write_text(requirements, encoding="utf-8")
                     _inst_r = _run([poetry_bin, "run", "pip", "install", "-r", str(req_file)],
-                                   capture_output=True, text=True, timeout=600,
+                                   capture_output=True, text=True, timeout=3600,
                                    cwd=str(target_path))
                     req_file.unlink(missing_ok=True)
                     if _inst_r.returncode != 0:
@@ -249,7 +274,7 @@ class _CloneMixin:
                 result = _run(
                     [str(mm), "create", "-p", str(target_path),
                      "--clone", str(source_path_obj), "--yes"],
-                    capture_output=True, text=True, timeout=600,
+                    capture_output=True, text=True, timeout=3600,
                 )
                 if result.returncode != 0:
                     return False, f"micromamba clone failed:\n{result.stderr.strip() or result.stdout.strip()}"
@@ -346,7 +371,7 @@ class _CloneMixin:
                     result = _run(
                         [uv_bin, "pip", "install", "-r", str(req_file),
                          "--python", str(target_py)],
-                        capture_output=True, text=True, timeout=600,
+                        capture_output=True, text=True, timeout=3600,
                     )
                     req_file.unlink(missing_ok=True)
                     if result.returncode != 0:
@@ -432,7 +457,11 @@ class _CloneMixin:
                     f"and start fresh."
                 )
 
-            success, msg = self.create_venv(target_name, callback=callback)
+            # B308: on the Python the source runs on. Without it a copy of a
+            # 3.11 environment was a 3.13 one, with pins made for 3.11.
+            success, msg = self.create_venv(
+                target_name, python_path=_base_python(source_path_obj),
+                callback=callback)
             if not success:
                 return False, msg
 
@@ -447,7 +476,7 @@ class _CloneMixin:
 
                 result = _run(
                     [str(target_pip), "install", "-r", str(req_file)],
-                    capture_output=True, text=True, timeout=300,
+                    capture_output=True, text=True, timeout=3600,
                 )
                 req_file.unlink(missing_ok=True)
 

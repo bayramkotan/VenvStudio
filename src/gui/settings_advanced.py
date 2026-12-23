@@ -268,7 +268,7 @@ class AdvancedMixin:
         if not freeze:
             return
         compose = (
-            f"version: '3.8'\nservices:\n  app:\n    build: .\n"
+            f"services:\n  app:\n    build: .\n"
             f"    ports:\n      - \"8000:8000\"\n    volumes:\n      - .:/app\n"
         )
         dockerfile = (
@@ -296,11 +296,11 @@ class AdvancedMixin:
         freeze, py_ver = self._pick_env_and_freeze()
         if not freeze:
             return
-        deps = "\n".join(f'    "{l.strip()}",' for l in freeze.strip().splitlines()
-                         if l.strip() and not l.startswith("#"))
+        from src.core.env_export_text import project_dependencies
+        deps = project_dependencies(freeze)
         content = (
             f'[build-system]\nrequires = ["setuptools>=68.0", "wheel"]\n'
-            f'build-backend = "setuptools.backends._legacy:_Backend"\n\n'
+            f'build-backend = "setuptools.build_meta"\n\n'
             f'[project]\nname = "myproject"\nversion = "0.1.0"\n'
             f'requires-python = ">={py_ver}"\ndependencies = [\n{deps}\n]\n'
         )

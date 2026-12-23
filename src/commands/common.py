@@ -40,6 +40,38 @@ _ACTIVATE = {
 }
 
 
+def _shell_path(path: str, shell: str) -> str:
+    """`path` as one word of `shell`. Untouched when it already is one.
+
+    B309: an environment called "my env" gave a line the shell read as two
+    words, and `eval "$(vs activate "my env")"` failed.
+    """
+    import re
+    if re.fullmatch(r"[\w@%+=:,./\\~-]+", path) and "%" not in path:
+        return path
+    if shell == "cmd":
+        return f'"{path}"'
+    if shell == "powershell":
+        return "& '" + path.replace("'", "''") + "'"
+    if shell == "fish":
+        return "'" + path.replace("\\", "\\\\").replace("'", "\\'") + "'"
+    if shell == "nu":
+        return f'"{path}"'
+    return "'" + path.replace("'", "'\"'\"'") + "'"
+
+
+def _python_by_version(wanted: str):
+    """"3.12" -> the newest 3.12 on this machine, or None.
+
+    B310: `vs create ml --python 3.12` looked for a file called 3.12.
+    """
+    from src.utils.platform_utils import find_system_pythons
+    for version, path in find_system_pythons() or []:
+        if version == wanted or version.startswith(wanted + "."):
+            return path
+    return None
+
+
 def _pip_manager_for(info):
     from pathlib import Path
     from src.core.pip_manager import PipManager

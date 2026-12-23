@@ -43,7 +43,8 @@ class EnvCreateMixin:
             return
 
         invalid_chars = set(' /\\:*?"<>|')
-        if any(c in invalid_chars for c in name):
+        from src.core.venv_manager_common import env_name_problem
+        if any(c in invalid_chars for c in name) or env_name_problem(name):
             QMessageBox.warning(
                 self, tr("warning"),
                 tr("environment_name_contains_invalid_characters_avo")

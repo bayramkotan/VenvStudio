@@ -458,7 +458,7 @@ def installed_requirements(python_exe, timeout: float = 30.0):
         import json as _json
         import subprocess as _sp
         from src.utils.platform_utils import subprocess_args
-        _res = _sp.run([str(python_exe), "-c", _REQ_SCRIPT],
+        _res = _sp.run([str(python_exe), "-E", "-c", _REQ_SCRIPT],   # B307
                        **subprocess_args(capture_output=True, text=True,
                                          timeout=timeout))
         if _res.returncode != 0 or not (_res.stdout or "").strip():

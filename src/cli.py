@@ -48,7 +48,7 @@ from src.commands.common import (  # noqa: E402,F401
     COMMANDS, EXIT_REFUSED, _ACTIVATE, _env_or_exit,
     _env_python_version, _env_with_venv, _find_env, _interpreter_path,
     _json_text, _managers, _packages_changed, _pip_manager_for,
-    _print_json)
+    _print_json, _python_by_version, _shell_path)
 from src.commands.launch import (  # noqa: E402,F401
     _applications, _cmd_launch, _find_application, _has_package)
 from src.commands.catalog import (  # noqa: E402,F401
@@ -432,7 +432,23 @@ def _cmd_create(args) -> int:
     if _find_env(vm, args.name):
         print(f"Error: environment '{args.name}' already exists.")
         return 1
+    import re
+    from src.core.venv_manager_common import env_name_problem
+    problem = env_name_problem(args.name)
+    if problem:
+        print(f"Error: {problem}")
+        return 1
     etype = getattr(args, "type", "venv") or "venv"
+    # uv and conda take a version themselves, and can download it.
+    if (args.python and etype not in ("uv", "conda")
+            and re.fullmatch(r"\d+(\.\d+){1,2}", args.python)):
+        found = _python_by_version(args.python)
+        if not found:
+            print(f"Error: there is no Python {args.python} here. "
+                  f"See: vs pythons, or let uv get it: "
+                  f"vs create {args.name} -t uv --python {args.python}")
+            return 1
+        args.python = found
     from pathlib import Path
     vm.drop_cache(Path(vm.base_dir) / args.name)
     if etype == "venv":
@@ -1519,7 +1535,8 @@ def _cmd_activate(args) -> int:
     from src.utils.platform_utils import env_root
     bindir = _os.path.join(str(env_root(info.path)),
                            "Scripts" if _os.name == "nt" else "bin")
-    print(template.format(path=_os.path.join(bindir, script)))
+    print(template.format(
+        path=_shell_path(_os.path.join(bindir, script), shell)))
     return 0
 
 

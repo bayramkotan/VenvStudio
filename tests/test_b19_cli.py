@@ -583,7 +583,6 @@ class TestTheWindowUsesTheSameGenerators:
 
     @pytest.mark.parametrize("gone", [
         "FROM python:{py_ver}-slim",
-        "version: '3.8'",
         "[build-system]",
         "channels:",
     ])

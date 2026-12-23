@@ -83,7 +83,6 @@ def compose_dockerfile(py_ver: str = "3.12") -> str:
 def docker_compose() -> str:
     return (
         HEADER + "\n"
-        "version: '3.8'\n\n"
         "services:\n"
         "  app:\n"
         "    build: .\n"
@@ -97,13 +96,26 @@ def docker_compose() -> str:
     )
 
 
+def project_dependencies(freeze: str) -> str:
+    """The lines inside `dependencies = [...]`.
+
+    An editable install (`-e git+...`) is pip's own notation and not a
+    dependency specifier; one such line makes the whole file invalid. It
+    is kept as a comment. Quotes inside a marker are escaped.
+    """
+    return "\n".join(
+        "    # " + line if line.startswith("-") else
+        '    "' + line.replace("\\", "\\\\").replace('"', '\\"') + '",'
+        for line in _dep_lines(freeze))
+
+
 def pyproject(freeze: str, py_ver: str = "3.12",
               name: str = "myproject") -> str:
-    deps = "\n".join('    "' + line + '",' for line in _dep_lines(freeze))
+    deps = project_dependencies(freeze)
     return (
         "[build-system]\n"
         'requires = ["setuptools>=68.0", "wheel"]\n'
-        'build-backend = "setuptools.backends._legacy:_Backend"\n\n'
+        'build-backend = "setuptools.build_meta"\n\n'
         "[project]\n"
         'name = "' + str(name) + '"\n'
         'version = "0.1.0"\n'

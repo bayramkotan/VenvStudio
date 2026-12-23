@@ -1412,7 +1412,8 @@ def get_activate_command(venv_path: Path) -> str:
     venv_path = env_root(venv_path)
     if system == "windows":
         return str(venv_path / "Scripts" / "activate.bat")
-    return f"source {venv_path / 'bin' / 'activate'}"
+    import shlex
+    return f"source {shlex.quote(str(venv_path / 'bin' / 'activate'))}"
 
 
 _PY_VER_CACHE = None

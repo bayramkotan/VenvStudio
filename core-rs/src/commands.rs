@@ -255,8 +255,22 @@ fn activate(args: &ActivateArgs) -> i32 {
             return 2;
         }
     };
-    out!("{}{}", before, env::bin_dir(&e.path).join(script).display());
+    let path = env::bin_dir(&e.path).join(script).display().to_string();
+    out!("{}{}", before, shell_path(&path, shell));
     0
+}
+
+/// The path as one word of the shell; untouched when it already is one.
+fn shell_path(path: &str, shell: &str) -> String {
+    if path.chars().all(|c| c.is_alphanumeric() || "_@+=:,./\\~-".contains(c)) {
+        return path.to_string();
+    }
+    match shell {
+        "cmd" | "nu" => format!("\"{path}\""),
+        "powershell" => format!("& '{}'", path.replace('\'', "''")),
+        "fish" => format!("'{}'", path.replace('\\', "\\\\").replace('\'', "\\'")),
+        _ => format!("'{}'", path.replace('\'', "'\"'\"'")),
+    }
 }
 
 fn run(args: &RunArgs) -> i32 {
@@ -527,8 +541,10 @@ fn ok(mut c: std::process::Command) -> Result<(), String> {
 
 fn create(args: &CreateArgs) -> i32 {
     // The name becomes a directory, and nothing but one.
-    if args.name.is_empty() || args.name.starts_with(['.', '-'])
-        || args.name.contains(['/', '\\', ':']) {
+    if args.name.is_empty() || args.name.starts_with(['.', '-', ' '])
+        || args.name.ends_with(['.', ' '])
+        || args.name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
+        || args.name.contains(|c: char| c < ' ') {
         eprintln!("Error: '{}' cannot be the name of an environment.", args.name);
         return 2;
     }
@@ -538,7 +554,20 @@ fn create(args: &CreateArgs) -> i32 {
         eprintln!("Error: environment '{}' already exists.", args.name);
         return 1;
     }
-    let python = if !args.python.is_empty() {
+    let version = args.python.starts_with(|c: char| c.is_ascii_digit())
+        && args.python.chars().all(|c| c.is_ascii_digit() || c == '.');
+    let python = if version && args.kind != "uv" {
+        // "3.12" is a version, not a file. uv takes it as it is.
+        let within = format!("{}.", args.python);
+        let found = machine::pythons().into_iter()
+            .find(|(v, _)| *v == args.python || v.starts_with(&within)).map(|(_, p)| p);
+        if found.is_none() {
+            eprintln!("Error: there is no Python {0} here. See: vs-core pythons, or let uv get \
+                       it: vs-core create {1} -t uv --python {0}", args.python, args.name);
+            return 1;
+        }
+        found
+    } else if !args.python.is_empty() {
         Some(PathBuf::from(&args.python))
     } else {
         machine::pythons().into_iter().next().map(|(_, p)| p)

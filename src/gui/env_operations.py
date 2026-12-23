@@ -51,7 +51,8 @@ class EnvOperationsMixin:
             return None
         new_name = new_name.strip()
         invalid_chars = set(' /\\:*?"<>|')
-        if any(c in invalid_chars for c in new_name):
+        from src.core.venv_manager_common import env_name_problem
+        if any(c in invalid_chars for c in new_name) or env_name_problem(new_name):
             QMessageBox.warning(self, tr("warning"), tr("invalid_characters"))
             return None
         return new_name

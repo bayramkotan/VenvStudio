@@ -82,8 +82,6 @@ jobs:
   # stop the Python application.
   rust-core:
     runs-on: ${{ matrix.os }}
-    # GitHub is often short of macOS machines; that must not fail a release.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,10 +94,6 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             asset: vs-core-windows-x86_64.exe
-          # macos-latest, not a number: GitHub retired macos-14 on 2026-11-02.
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            asset: vs-core-macos-arm64
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -170,8 +164,12 @@ jobs:
   build-macos:
     needs: [tests]
     runs-on: macos-latest
-    # The release goes out without the macOS file if no machine is free.
+    # GitHub is often short of macOS machines. Nothing waits for this job:
+    # the release goes out, and release-macos adds the file when there is one.
     continue-on-error: true
+    timeout-minutes: 20
+    outputs:
+      built: ${{ steps.done.outputs.built }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -190,7 +188,27 @@ jobs:
         with:
           name: VenvStudio-macOS
           path: dist/VenvStudio
-          if-no-files-found: warn
+          if-no-files-found: error
+      # continue-on-error makes a failed job count as a success for the jobs
+      # after it, so the result is said out loud.
+      - id: done
+        run: echo "built=yes" >> "$GITHUB_OUTPUT"
+
+  release-macos:
+    needs: [release, build-macos]
+    if: "!cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success' && needs.build-macos.outputs.built == 'yes'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: VenvStudio-macOS
+      - run: |
+          mv VenvStudio VenvStudio-macOS
+          gh release upload "$GITHUB_REF_NAME" VenvStudio-macOS --clobber --repo "$GITHUB_REPOSITORY"
 
   build-linux-appimage:
     needs: [tests]
@@ -548,7 +566,7 @@ jobs:
   release:
     # rust-core is waited for, not required: always() below lets a release go
     # out without vs-core if that job fails.
-    needs: [build-windows, build-macos, build-linux-appimage, rust-core]
+    needs: [build-windows, build-linux-appimage, rust-core]
     runs-on: ubuntu-latest
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-windows.result == 'success'
 
@@ -614,16 +632,11 @@ jobs:
         continue-on-error: true
         run: |
           ls -laR
-          # Rename macOS binary
-          mv VenvStudio-macOS/VenvStudio VenvStudio-macOS/VenvStudio-macOS 2>/dev/null || true
-
           # Calculate file sizes for release notes
           WIN_SIZE=$(du -sh VenvStudio-Windows/VenvStudio.exe 2>/dev/null | cut -f1 || echo "—")
-          MAC_SIZE=$(du -sh VenvStudio-macOS/VenvStudio-macOS 2>/dev/null | cut -f1 || echo "—")
           LNX_SIZE=$(du -sh VenvStudio-Linux-AppImage/VenvStudio*.AppImage 2>/dev/null | cut -f1 || echo "—")
 
           echo "win_size=$WIN_SIZE" >> $GITHUB_OUTPUT
-          echo "mac_size=$MAC_SIZE" >> $GITHUB_OUTPUT
           echo "lnx_size=$LNX_SIZE" >> $GITHUB_OUTPUT
 
       - name: Create Release
@@ -632,7 +645,6 @@ jobs:
           files: |
             VenvStudio-Windows/VenvStudio.exe
             VenvStudio-Linux-AppImage/VenvStudio*.AppImage
-            VenvStudio-macOS/VenvStudio-macOS
             vs-core-*/vs-core-*
           body: |
             <div align="center">
@@ -661,8 +673,8 @@ jobs:
             |:--------:|:-----|:----:|:------|
             | 🪟 **Windows** x64 | `VenvStudio.exe` | ${{ steps.sizes.outputs.win_size }} | Portable — no install needed |
             | 🐧 **Linux** x64 | `VenvStudio-x86_64.AppImage` | ${{ steps.sizes.outputs.lnx_size }} | `chmod +x` then run |
-            | 🍎 **macOS** ARM64 | `VenvStudio-macOS` | ${{ steps.sizes.outputs.mac_size }} | Apple Silicon + Rosetta 2 |
-            | 🦀 **vs-core** | `vs-core-linux-x86_64`, `vs-core-windows-x86_64.exe`, `vs-core-macos-arm64` | ~1 MB | The command line alone, no Python needed |
+            | 🍎 **macOS** ARM64 | `VenvStudio-macOS` | — | Apple Silicon. Added after the other files, when GitHub has a macOS machine free |
+            | 🦀 **vs-core** | `vs-core-linux-x86_64`, `vs-core-windows-x86_64.exe` | ~1 MB | The command line alone, no Python needed |
             | 📦 **PyPI** | `pip install venvstudio` | — | `pip install --upgrade venvstudio` |
 
             ---

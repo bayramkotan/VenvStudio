@@ -19,6 +19,21 @@ from pathlib import Path
 _log = logging.getLogger("venvstudio.core.venv_manager")
 
 
+def env_name_problem(name) -> str:
+    """Why `name` cannot be the name of a NEW environment, or "".
+
+    B306. The name becomes a directory under the environments folder, and
+    nothing but one. `vs create ../x` made an environment outside that
+    folder, and `vs rename ml ../x` moved an existing one there -- where no
+    list ever looked again. Checked here so that every way in is covered.
+    """
+    name = str(name or "")
+    if (not name or name[0] in ".- " or name[-1] in ". "
+            or any(c in '/\\:*?"<>|' or ord(c) < 32 for c in name)):
+        return f"'{name}' cannot be the name of an environment."
+    return ""
+
+
 def _fmt_path(p) -> str:
     """Display-only path formatting for log messages.
 
@@ -347,6 +362,12 @@ def _run(*args, **kwargs):
     # merged afterwards, so it never saw text=True and none of the 50 calls
     # made here got the UTF-8 decoding it exists to add.
     kwargs = subprocess_args(**kwargs)
+    # B307: with PYTHONPATH set, `pip freeze` of an environment also lists
+    # what lies on that path, and a clone installed all of it.
+    _env = dict(os.environ if kwargs.get("env") is None else kwargs["env"])
+    _env.pop("PYTHONPATH", None)
+    _env.pop("PYTHONHOME", None)
+    kwargs["env"] = _env
 
     # Log the command being executed (visible in terminal when TTY)
     try:

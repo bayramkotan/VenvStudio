@@ -216,6 +216,8 @@ class PipManager:
                 env.pop(_var, None)
         else:
             # Windows: only strip the handful that can appear cross-platform
+            env.pop("PYTHONPATH", None)      # B307
+            env.pop("PYTHONHOME", None)
             env.pop("APPIMAGE", None)
             env.pop("APPDIR", None)
             env.pop("ARGV0", None)

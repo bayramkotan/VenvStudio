@@ -14,7 +14,7 @@ APP_VERSION = "1.6.134"
 # -- has nothing to do with VenvStudio's version, so the comparison is made
 # against this number instead. Raise it ONLY when the meaning of a cached
 # field changes; the next launch then drops the cache once, as intended.
-ENV_CACHE_SCHEMA = 2
+ENV_CACHE_SCHEMA = 3
 # Caches written by a VenvStudio older than this are dropped whatever the
 # recorded schema says. v1.4.96 is where the pip-list race was fixed, which
 # is the reason the wipe existed in the first place.

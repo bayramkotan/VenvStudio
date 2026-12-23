@@ -33,6 +33,8 @@ def env_aware_environ(venv_path, base=None):
     launched JupyterLab answered 3.14 from /usr/bin while its kernel was
     correctly the environment's 3.10.
     """
+    from src.utils.platform_utils import env_root
+    venv_path = env_root(venv_path)                # B301: PDM and pixi
     _e = dict(os.environ if base is None else base)
     _scripts = os.path.join(
         str(venv_path), "Scripts" if get_platform() == "windows" else "bin")

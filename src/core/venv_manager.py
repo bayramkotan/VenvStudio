@@ -829,24 +829,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                             pass
                     _pinfo = VenvInfo(name=_pname, path=_penv, is_valid=True, env_type="poetry")
                     # Python version from pyvenv.cfg
-                    _pycfg = _penv / "pyvenv.cfg"
-                    if _pycfg.exists():
-                        try:
-                            for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
-                                if _line.strip().startswith("version"):
-                                    _ver = _line.split("=", 1)[1].strip()
-                                    # Clean: "3.14.3.final.0" → "3.14.3"
-                                    _ver_parts = _ver.split(".")
-                                    _clean = []
-                                    for _p in _ver_parts:
-                                        if _p.isdigit():
-                                            _clean.append(_p)
-                                        else:
-                                            break
-                                    _pinfo.python_version = ".".join(_clean) if _clean else _ver
-                                    break
-                        except Exception:
-                            pass
+                    _pinfo.python_version = venv_cfg_version(_penv) or "Unknown"
                     # Package count — check cache first
                     _pcached = self._read_cache(_penv)
                     if _pcached:
@@ -1054,15 +1037,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         if marker_pyver:
                             info.python_version = marker_pyver
                         else:
-                            _pycfg = _venv_dir / "pyvenv.cfg"
-                            if _pycfg.exists():
-                                try:
-                                    for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
-                                        if _line.strip().startswith("version"):
-                                            info.python_version = _line.split("=", 1)[1].strip()
-                                            break
-                                except Exception:
-                                    pass
+                            info.python_version = venv_cfg_version(_venv_dir)
                             if not info.python_version:
                                 _py = get_python_executable(_venv_dir)
                                 if _py.exists():
@@ -1307,17 +1282,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         venvs.append(info)
                         continue
                     # Try pyvenv.cfg first (no subprocess needed)
-                    _pycfg = item / "pyvenv.cfg"
-                    if _pycfg.exists():
-                        try:
-                            for _line in _pycfg.read_text(encoding="utf-8", errors="replace").splitlines():
-                                if _line.strip().startswith("version"):
-                                    _v = _line.split("=", 1)[1].strip()
-                                    _parts = [p for p in _v.split(".") if p.isdigit()]
-                                    info.python_version = ".".join(_parts) if _parts else _v
-                                    break
-                        except Exception:
-                            pass
+                    info.python_version = venv_cfg_version(item)
                     if not info.python_version:
                         try:
                             result = _run(
@@ -1466,17 +1431,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         env_type="hatch",
                     )
                     # Python version from pyvenv.cfg
-                    _pycfg2 = _real_env / "pyvenv.cfg"
-                    if _pycfg2.exists():
-                        try:
-                            for _line in _pycfg2.read_text(encoding="utf-8", errors="replace").splitlines():
-                                if _line.strip().startswith("version"):
-                                    _ver2 = _line.split("=", 1)[1].strip()
-                                    _vp = [p for p in _ver2.split(".") if p.isdigit()]
-                                    _hinfo.python_version = ".".join(_vp) if _vp else _ver2
-                                    break
-                        except Exception:
-                            pass
+                    _hinfo.python_version = venv_cfg_version(_real_env) or "Unknown"
                     # Package count + size from cache or pip list
                     _hcached = self._read_cache(_real_env)
                     if _hcached:

@@ -215,6 +215,38 @@ def count_installed_packages(venv_path) -> int:
     return len(_names)
 
 
+def installed_from_disk(venv_path) -> list:
+    """[(name, version)] from the metadata every installer leaves (PEP 376).
+
+    B302. pip is asked first, everywhere; this is for an environment that has
+    no pip to ask -- PDM and uv make those, and so does --without-pip. The
+    Installed tab, `vs packages` and `vs freeze` said such an environment was
+    empty, however much was in it.
+    """
+    from src.utils.platform_utils import env_root
+    root = env_root(venv_path)
+    found = {}
+    for site in [root / "Lib" / "site-packages",
+                 *sorted(root.glob("lib/python*/site-packages"))]:
+        for meta in sorted(site.glob("*.dist-info/METADATA")):
+            name = version = ""
+            try:
+                with open(meta, encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        if not line.strip():
+                            break                       # end of the headers
+                        if line.startswith("Name:"):
+                            name = line[5:].strip()
+                        elif line.startswith("Version:"):
+                            version = line[8:].strip()
+            except OSError:
+                continue
+            if name:
+                found.setdefault(name.lower().replace("_", "-"),
+                                 (name, version))
+    return [found[key] for key in sorted(found)]
+
+
 def count_packages_fast(venv_path):
     """How many packages are installed, or None when pip must be asked.
 

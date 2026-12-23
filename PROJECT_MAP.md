@@ -14,15 +14,15 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 1901 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 1940 | VenvStudio - Command Line Interface |
 | `src/commands/__init__.py` | 2 | The `vs` commands, one file per subject (B17). |
 | `src/commands/catalog.py` | 172 | `vs search`, `vs catalog` and `vs show`: the package catalogue. |
-| `src/commands/common.py` | 130 | What every `vs` command needs: the managers, one environment, JSON. |
+| `src/commands/common.py` | 151 | What every `vs` command needs: the managers, one environment, JSON. |
 | `src/commands/completion.py` | 170 | `vs completion`: shell completion scripts (F54). |
 | `src/commands/launch.py` | 207 | `vs launch`: the launcher's applications from a terminal (B279). |
 | `src/commands/learn.py` | 160 | `vs learn`: the Learn pages, in the terminal (B19). |
 | `src/commands/machine.py` | 294 | `vs pythons`, `tools`, `cache`, `doctor` and `config`: this computer. |
-| `src/commands/parser.py` | 507 | The `vs` command line: every command, argument and help text. |
+| `src/commands/parser.py` | 510 | The `vs` command line: every command, argument and help text. |
 | `src/commands/project.py` | 221 | `vs project`: what the Projects page does, from the terminal (B19). |
 | `src/commands/toolchain.py` | 122 | `vs tools install|remove`: put an environment tool on this machine (B19). |
 | `src/core/__init__.py` | 2 | - |
@@ -36,7 +36,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/launch_plan.py` | 83 | Where a launcher application runs, and what its command becomes. |
 | `src/core/micromamba_installer.py` | 1008 | micromamba installer + MicromambaEnv manager |
 | `src/core/package_check.py` | 585 | VenvStudio - does this package actually exist? |
-| `src/core/pip_manager.py` | 1040 | VenvStudio - Pip Manager |
+| `src/core/pip_manager.py` | 1054 | VenvStudio - Pip Manager |
 | `src/core/projects.py` | 919 | What a project is: its tool, its environment, its commands. No Qt. |
 | `src/core/python_downloader.py` | 704 | VenvStudio - Python Downloader |
 | `src/core/recent_envs.py` | 101 | RecentEnvsManager — tracks recently opened/selected environments. |
@@ -46,10 +46,10 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/tool_install.py` | 154 | Installing and removing the environment tools: which command, and why. |
 | `src/core/tool_registry.py` | 359 | Tool Registry — tracks installed tool paths and versions. |
 | `src/core/updater.py` | 142 | VenvStudio - Auto Update Checker |
-| `src/core/venv_manager.py` | 1715 | VenvStudio - Virtual Environment Manager |
+| `src/core/venv_manager.py` | 1670 | VenvStudio - Virtual Environment Manager |
 | `src/core/venv_manager_cache.py` | 377 | venv_manager cache mixin — split from venv_manager.py. |
 | `src/core/venv_manager_clone.py` | 480 | venv_manager clone mixin — split from venv_manager.py. |
-| `src/core/venv_manager_common.py` | 346 | venv_manager shared helpers — split from venv_manager.py. |
+| `src/core/venv_manager_common.py` | 378 | venv_manager shared helpers — split from venv_manager.py. |
 | `src/core/venv_manager_rename.py` | 295 | venv_manager rename mixin — split from venv_manager.py. |
 | `src/gui/__init__.py` | 2 | - |
 | `src/gui/about_dialog.py` | 226 | The About dialog. |
@@ -68,7 +68,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/flow_layout.py` | 150 | Layouts that follow the width they are given (B262). |
 | `src/gui/install_history.py` | 134 | VenvStudio - Manual Install output history (B31). |
 | `src/gui/jupyter_servers_dialog.py` | 396 | VenvStudio - Tools -> Running Jupyter Servers. |
-| `src/gui/launcher_run.py` | 1872 | VenvStudio - Package Panel: Launcher Run Mixin |
+| `src/gui/launcher_run.py` | 1874 | VenvStudio - Package Panel: Launcher Run Mixin |
 | `src/gui/launcher_shortcuts.py` | 360 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
 | `src/gui/launcher_ui.py` | 812 | VenvStudio - Package Panel: Launcher UI Mixin |
 | `src/gui/learn_content.py` | 4209 | learn_page content data — VenvStudio Learn categories/topics. |
@@ -140,8 +140,8 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/i18n_data/tr.py` | 1576 | VenvStudio i18n — tr translations (auto-split from i18n.py). |
 | `src/utils/i18n_data/zh.py` | 1576 | VenvStudio i18n — zh translations (auto-split from i18n.py). |
 | `src/utils/links.py` | 196 | Every address the program can send someone to, written once. |
-| `src/utils/logger.py` | 1397 | VenvStudio - Comprehensive Logging & Crash Protection System |
-| `src/utils/platform_utils.py` | 2598 | VenvStudio - Platform-specific utilities |
+| `src/utils/logger.py` | 1401 | VenvStudio - Comprehensive Logging & Crash Protection System |
+| `src/utils/platform_utils.py` | 2619 | VenvStudio - Platform-specific utilities |
 | `src/utils/sort_keys.py` | 65 | VenvStudio — turning a formatted cell back into something comparable. |
 
 ## Data
@@ -175,57 +175,57 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `_normalize_argv` | 81 | Accept `--create NAME` as an alias for `create NAME` (and the |
-| `is_cli_invocation` | 110 | True if argv asks for CLI mode: a known subcommand, or ANY |
-| `_cmd_list` | 140 | - |
-| `_find_tool` | 156 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
-| `_create_uv_env` | 165 | Create a uv-managed venv. Returns (ok, message). |
-| `_create_poetry_env` | 193 | Create a Poetry-managed venv. Covers the common path (poetry new |
-| `_create_conda_env` | 278 | Create a conda-managed venv via micromamba. Returns (ok, message). |
-| `_create_modern_env` | 320 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
-| `_cmd_create` | 399 | - |
-| `_cmd_delete` | 429 | - |
-| `_cmd_packages` | 449 | - |
-| `_cmd_install` | 467 | - |
-| `_cmd_uninstall` | 471 | - |
-| `_pkg_op` | 475 | - |
-| `_slugify` | 506 | Turn a preset name like "📊 Data Science Starter" into a |
-| `_preset_lookup` | 515 | Resolve a user-typed preset query (slug, or a plain-text |
-| `_cmd_preset` | 544 | - |
-| `_cmd_preset_list` | 550 | - |
-| `_cmd_preset_op` | 564 | - |
-| `_version_key` | 614 | A comparable key for "1.6.107". |
-| `_install_method` | 632 | How THIS copy was installed: (method, where, how to upgrade it). |
-| `_versions_from_simple` | 763 | Every version named by a filename on the simple index. |
-| `_pypi_latest_json` | 789 | (version, age_in_seconds) from the JSON API. |
-| `_pypi_latest_simple` | 802 | (version, age_in_seconds) from the simple index. |
-| `_latest_version` | 819 | The newest version PyPI will admit to, and how fresh that answer is. |
-| `_elevation_cmd` | 870 | How to run a command as root here, or None if we should not try. |
-| `_run_upgrade` | 897 | Run the upgrade and say what happened. |
-| `_python_for` | 912 | The interpreter an upgrade command will run, or "" if it is not one. |
-| `_installed_version` | 927 | What `python_exe` says venvstudio's version is, or None. |
-| `_install_facts` | 957 | Everything `vs update` should be able to say about this copy. |
-| `_report_upgrade` | 1015 | Check what is installed now and say so. Returns the exit code. |
-| `_cmd_update` | 1072 | - |
-| `_cmd_version` | 1220 | - |
-| `_preflight_install` | 1251 | The conflict check in front of every install. 0 to proceed. |
-| `_preflight_removal` | 1289 | The check in front of every uninstall. 0 to proceed. |
-| `_cmd_info` | 1331 | One environment in detail. --json for scripts. |
-| `_cmd_clone` | 1386 | - |
-| `_cmd_rename` | 1404 | Folder rename by default, full rename with --full. |
-| `_cmd_path` | 1435 | The environment's directory, and nothing else, for use in scripts. |
-| `_cmd_python` | 1444 | The interpreter path, for an editor or a shebang. |
-| `_cmd_activate` | 1457 | PRINT the activation command; a child process cannot activate for |
-| `_guess_shell` | 1488 | The shell this was most likely typed into. |
-| `_cmd_run` | 1497 | Run a command inside an environment, exit code and all. |
-| `_cmd_outdated` | 1534 | - |
-| `_cmd_upgrade` | 1563 | Upgrade named packages, or every outdated one with --all. |
-| `_cmd_freeze` | 1593 | - |
-| `_cmd_export` | 1611 | Every format the window exports, from the same text generators. |
-| `_cmd_import` | 1660 | Install from a requirements file. B35's first half, from the CLI. |
-| `_cmd_check` | 1693 | Run the Conflict Manager without installing anything. |
-| `_cmd_gui` | 1740 | Start the window from the CLI. |
-| `run_cli` | 1768 | Parse arguments and run the requested subcommand. Returns exit code. |
+| `_normalize_argv` | 82 | Accept `--create NAME` as an alias for `create NAME` (and the |
+| `is_cli_invocation` | 111 | True if argv asks for CLI mode: a known subcommand, or ANY |
+| `_cmd_list` | 141 | - |
+| `_find_tool` | 175 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
+| `_create_uv_env` | 184 | Create a uv-managed venv. Returns (ok, message). |
+| `_create_poetry_env` | 212 | Create a Poetry-managed venv. Covers the common path (poetry new |
+| `_create_conda_env` | 309 | Create a conda-managed venv via micromamba. Returns (ok, message). |
+| `_create_modern_env` | 351 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
+| `_cmd_create` | 430 | - |
+| `_cmd_delete` | 460 | - |
+| `_cmd_packages` | 480 | - |
+| `_cmd_install` | 501 | - |
+| `_cmd_uninstall` | 505 | - |
+| `_pkg_op` | 509 | - |
+| `_slugify` | 541 | Turn a preset name like "📊 Data Science Starter" into a |
+| `_preset_lookup` | 550 | Resolve a user-typed preset query (slug, or a plain-text |
+| `_cmd_preset` | 579 | - |
+| `_cmd_preset_list` | 585 | - |
+| `_cmd_preset_op` | 599 | - |
+| `_version_key` | 650 | A comparable key for "1.6.107". |
+| `_install_method` | 668 | How THIS copy was installed: (method, where, how to upgrade it). |
+| `_versions_from_simple` | 799 | Every version named by a filename on the simple index. |
+| `_pypi_latest_json` | 825 | (version, age_in_seconds) from the JSON API. |
+| `_pypi_latest_simple` | 838 | (version, age_in_seconds) from the simple index. |
+| `_latest_version` | 855 | The newest version PyPI will admit to, and how fresh that answer is. |
+| `_elevation_cmd` | 906 | How to run a command as root here, or None if we should not try. |
+| `_run_upgrade` | 933 | Run the upgrade and say what happened. |
+| `_python_for` | 948 | The interpreter an upgrade command will run, or "" if it is not one. |
+| `_installed_version` | 963 | What `python_exe` says venvstudio's version is, or None. |
+| `_install_facts` | 993 | Everything `vs update` should be able to say about this copy. |
+| `_report_upgrade` | 1051 | Check what is installed now and say so. Returns the exit code. |
+| `_cmd_update` | 1108 | - |
+| `_cmd_version` | 1256 | - |
+| `_preflight_install` | 1287 | The conflict check in front of every install. 0 to proceed. |
+| `_preflight_removal` | 1325 | The check in front of every uninstall. 0 to proceed. |
+| `_cmd_info` | 1367 | One environment in detail. --json for scripts. |
+| `_cmd_clone` | 1422 | - |
+| `_cmd_rename` | 1440 | Folder rename by default, full rename with --full. |
+| `_cmd_path` | 1471 | The environment's directory, and nothing else, for use in scripts. |
+| `_cmd_python` | 1480 | The interpreter path, for an editor or a shebang. |
+| `_cmd_activate` | 1493 | PRINT the activation command; a child process cannot activate for |
+| `_guess_shell` | 1525 | The shell this was most likely typed into. |
+| `_cmd_run` | 1534 | Run a command inside an environment, exit code and all. |
+| `_cmd_outdated` | 1571 | - |
+| `_cmd_upgrade` | 1600 | Upgrade named packages, or every outdated one with --all. |
+| `_cmd_freeze` | 1631 | - |
+| `_cmd_export` | 1649 | Every format the window exports, from the same text generators. |
+| `_cmd_import` | 1698 | Install from a requirements file. B35's first half, from the CLI. |
+| `_cmd_check` | 1732 | Run the Conflict Manager without installing anything. |
+| `_cmd_gui` | 1779 | Start the window from the CLI. |
+| `run_cli` | 1807 | Parse arguments and run the requested subcommand. Returns exit code. |
 
 ### `src/commands/catalog.py`
 
@@ -246,14 +246,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | Function | Line | Doc |
 |---|---|---|
 | `_pip_manager_for` | 43 | - |
-| `_env_python_version` | 51 | "3.12" for an environment, or "" when it cannot be asked. |
-| `_managers` | 71 | Build core managers exactly like the GUI does (shared config). |
-| `_find_env` | 79 | Resolve an environment by name; returns VenvInfo or None. |
-| `_env_or_exit` | 87 | (venv_manager, info) for `name`, or print and return (vm, None). |
-| `_interpreter_path` | 96 | - |
-| `_print_json` | 104 | - |
-| `_json_text` | 110 | - |
-| `_env_with_venv` | 115 | A copy of os.environ with this environment in front of PATH. |
+| `_packages_changed` | 56 | Forget what the list remembers about this environment. |
+| `_env_python_version` | 71 | "3.12" for an environment, or "" when it cannot be asked. |
+| `_managers` | 91 | Build core managers exactly like the GUI does (shared config). |
+| `_find_env` | 99 | Resolve an environment by name; returns VenvInfo or None. |
+| `_env_or_exit` | 107 | (venv_manager, info) for `name`, or print and return (vm, None). |
+| `_interpreter_path` | 116 | - |
+| `_print_json` | 124 | - |
+| `_json_text` | 130 | - |
+| `_env_with_venv` | 135 | A copy of os.environ with this environment in front of PATH. |
 
 ### `src/commands/completion.py`
 
@@ -621,42 +622,48 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 **class PackageInfo** (line 16)
 
-**class PipManager** (line 25)
+**class PipManager** (line 35)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_find_uv` | 38 | Find uv executable — check venv, system Scripts, then PATH. |
-| `_ensure_uv` | 88 | Ensure uv is available, install globally if not. |
-| `backend` | 109 | - |
-| `backend` | 113 | - |
-| `_check_ssl` ⚠ | 116 | Check if SSL is available in this environment's Python. |
-| `_run_pip` | 150 | Run a pip/uv command and return the result. |
-| `_is_pipx_home` | 232 | True when venv_path is the pipx home rather than a real venv. |
-| `_list_pipx_packages` | 247 | List apps installed with pipx. |
-| `list_packages` | 279 | List all installed packages. |
-| `list_outdated` | 295 | List outdated packages. |
-| `install_packages` | 314 | Install one or more packages. |
-| `_env_python_xy` | 405 | (major, minor) of the environment's own Python, or None. |
-| `_explain_not_found` | 423 | B194/F206: the real reason pip found no distribution, or "". |
-| `_install_hatch` | 442 | Install packages via hatch run pip install. |
-| `_uninstall_with_tool` | 477 | Remove packages with the project tool, so pyproject.toml is updated. |
-| `_uninstall_hatch_note` | 526 | hatch has no remove command, so say what to do instead. |
-| `_install_poetry` | 551 | Install packages via `poetry add`. |
-| `_project_dir` | 612 | Where the project lives, which is not always where the env lives. |
-| `_poetry_project_name` | 655 | `ptr-project` from `ptr-project-fm2xxDZ4-py3.14`, or "". |
-| `_pyproject_name` | 668 | The `name` a project calls itself, normalised the way poetry does. |
-| `_known_project_dirs` | 680 | Projects VenvStudio has recorded, newest first. |
-| `_install_pdm` | 721 | Install packages via pdm add. |
-| `_install_pixi` | 741 | Install packages via pixi add --pypi. |
-| `uninstall_packages` | 764 | Uninstall one or more packages. |
-| `_detect_backend_kind` | 838 | Best-effort env kind for export: 'conda' | 'poetry' | 'pipx' | 'plain'. |
-| `_freeze_conda` | 873 | `micromamba list --export` — captures conda-installed packages that |
-| `_freeze_poetry` | 910 | `poetry export` from the project's lock — the declared/locked deps, |
-| `freeze` | 946 | Get pip freeze output (requirements.txt format). |
-| `export_requirements` | 981 | Export installed packages to a requirements.txt file. |
-| `import_requirements` | 994 | Install packages from a requirements.txt file. |
-| `search_pypi` ⚠ | 1019 | Search PyPI for packages (pip search is deprecated, so we provide |
-| `get_package_info` ⚠ | 1026 | Get detailed info about an installed package. |
+| `_find_uv` | 48 | Find uv executable — check venv, system Scripts, then PATH. |
+| `_ensure_uv` | 98 | Ensure uv is available, install globally if not. |
+| `backend` | 119 | - |
+| `backend` | 123 | - |
+| `_check_ssl` ⚠ | 126 | Check if SSL is available in this environment's Python. |
+| `_run_pip` | 160 | Run a pip/uv command and return the result. |
+| `_is_pipx_home` | 242 | True when venv_path is the pipx home rather than a real venv. |
+| `_list_pipx_packages` | 257 | List apps installed with pipx. |
+| `list_packages` | 289 | List all installed packages. |
+| `list_outdated` | 307 | List outdated packages. |
+| `install_packages` | 326 | Install one or more packages. |
+| `_env_python_xy` | 417 | (major, minor) of the environment's own Python, or None. |
+| `_explain_not_found` | 435 | B194/F206: the real reason pip found no distribution, or "". |
+| `_install_hatch` | 454 | Install packages via hatch run pip install. |
+| `_uninstall_with_tool` | 489 | Remove packages with the project tool, so pyproject.toml is updated. |
+| `_uninstall_hatch_note` | 538 | hatch has no remove command, so say what to do instead. |
+| `_install_poetry` | 563 | Install packages via `poetry add`. |
+| `_project_dir` | 624 | Where the project lives, which is not always where the env lives. |
+| `_poetry_project_name` | 667 | `ptr-project` from `ptr-project-fm2xxDZ4-py3.14`, or "". |
+| `_pyproject_name` | 680 | The `name` a project calls itself, normalised the way poetry does. |
+| `_known_project_dirs` | 692 | Projects VenvStudio has recorded, newest first. |
+| `_install_pdm` | 733 | Install packages via pdm add. |
+| `_install_pixi` | 753 | Install packages via pixi add --pypi. |
+| `uninstall_packages` | 776 | Uninstall one or more packages. |
+| `_detect_backend_kind` | 850 | Best-effort env kind for export: 'conda' | 'poetry' | 'pipx' | 'plain'. |
+| `_freeze_conda` | 885 | `micromamba list --export` — captures conda-installed packages that |
+| `_freeze_poetry` | 922 | `poetry export` from the project's lock — the declared/locked deps, |
+| `freeze` | 958 | Get pip freeze output (requirements.txt format). |
+| `export_requirements` | 995 | Export installed packages to a requirements.txt file. |
+| `import_requirements` | 1008 | Install packages from a requirements.txt file. |
+| `search_pypi` ⚠ | 1033 | Search PyPI for packages (pip search is deprecated, so we provide |
+| `get_package_info` ⚠ | 1040 | Get detailed info about an installed package. |
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_tool` | 25 | PATH first, then where the tool installs itself (B230). |
 
 ### `src/core/projects.py`
 
@@ -941,8 +948,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `invalidate_memory_cache` | 653 | Clear only the in-memory env-list cache -- does NOT mark any |
 | `sync_cache_with_disk` | 667 | Remove stale cache entries — but only for envs inside base_dir. |
 | `list_venvs_fast` | 696 | - |
-| `list_venvs` | 1521 | - |
-| `get_venv_info` | 1642 | - |
+| `list_venvs` | 1476 | - |
+| `get_venv_info` | 1597 | - |
 
 ### `src/core/venv_manager_cache.py`
 
@@ -992,9 +999,10 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `venv_python_home` | 146 | The interpreter directory pyvenv.cfg says this venv was built on. |
 | `venv_cfg_version` | 159 | The Python version pyvenv.cfg recorded, digits only. |
 | `count_installed_packages` | 187 | How many packages are on disk, without running anything. |
-| `count_packages_fast` | 218 | How many packages are installed, or None when pip must be asked. |
-| `broken_venv_reason` | 262 | Why this venv cannot run, in words, or "" when it is fine. |
-| `_run` | 307 | subprocess.run wrapper — uses subprocess_args for platform safety. |
+| `installed_from_disk` | 218 | [(name, version)] from the metadata every installer leaves (PEP 376). |
+| `count_packages_fast` | 250 | How many packages are installed, or None when pip must be asked. |
+| `broken_venv_reason` | 294 | Why this venv cannot run, in words, or "" when it is fine. |
+| `_run` | 339 | subprocess.run wrapper — uses subprocess_args for platform safety. |
 
 ### `src/core/venv_manager_rename.py`
 
@@ -1385,26 +1393,26 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/gui/launcher_run.py`
 
-**class LauncherRunMixin** (line 90)
+**class LauncherRunMixin** (line 92)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_launch_system_app` | 93 | Detect and launch a system-level application. |
-| `_is_spyder_app` | 321 | True for the Spyder card, whichever way it is launched. |
-| `apply_spyder_conf` | 328 | Add --conf-dir for Spyder, preparing the config if it is missing. |
-| `_prepare_spyder_conf` | 354 | Write a Spyder config dir inside the env, pinned to its Python. |
-| `_log_launch_command` | 417 | Box the command used to start an app, so the log teaches it. |
-| `_launch_exe` | 445 | Launch an executable with proper detach/console flags. |
-| `_on_system_install_finished` | 524 | Called after a system tool silent install completes. |
-| `_env_python_version_string` | 591 | "3.14.6" for the environment's own interpreter, or "". |
-| `_get_orange3_packages` | 611 | Return the right Orange3 packages based on Python version. |
-| `_launch_script` | 647 | Let user pick a .py file and run it with the selected framework. |
-| `_launch_probe` | 758 | One-shot check on a just-launched app; report an early crash. |
-| `_launch_app` | 809 | Launch an app from the selected environment. |
-| `_on_app_install_finished` | 1413 | After installing an app package, refresh and launch. |
-| `_uninstall_app` | 1537 | Uninstall an app from the selected environment with confirmation. |
-| `_on_system_uninstall_finished` | 1776 | After removing a conda system app: clear caches and refresh. |
-| `_get_app_icon_path` | 1822 | Return the absolute path to the app's .ico (Windows) or .png (Linux/macOS) icon. |
+| `_launch_system_app` | 95 | Detect and launch a system-level application. |
+| `_is_spyder_app` | 323 | True for the Spyder card, whichever way it is launched. |
+| `apply_spyder_conf` | 330 | Add --conf-dir for Spyder, preparing the config if it is missing. |
+| `_prepare_spyder_conf` | 356 | Write a Spyder config dir inside the env, pinned to its Python. |
+| `_log_launch_command` | 419 | Box the command used to start an app, so the log teaches it. |
+| `_launch_exe` | 447 | Launch an executable with proper detach/console flags. |
+| `_on_system_install_finished` | 526 | Called after a system tool silent install completes. |
+| `_env_python_version_string` | 593 | "3.14.6" for the environment's own interpreter, or "". |
+| `_get_orange3_packages` | 613 | Return the right Orange3 packages based on Python version. |
+| `_launch_script` | 649 | Let user pick a .py file and run it with the selected framework. |
+| `_launch_probe` | 760 | One-shot check on a just-launched app; report an early crash. |
+| `_launch_app` | 811 | Launch an app from the selected environment. |
+| `_on_app_install_finished` | 1415 | After installing an app package, refresh and launch. |
+| `_uninstall_app` | 1539 | Uninstall an app from the selected environment with confirmation. |
+| `_on_system_uninstall_finished` | 1778 | After removing a conda system app: clear caches and refresh. |
+| `_get_app_icon_path` | 1824 | Return the absolute path to the app's .ico (Windows) or .png (Linux/macOS) icon. |
 
 **module-level functions**
 
@@ -2459,11 +2467,11 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `format` | 291 | - |
 
-**class SafeWorkerMixin** (line 1308)
+**class SafeWorkerMixin** (line 1312)
 
 | Method | Line | Doc |
 |---|---|---|
-| `safe_run` | 1326 | Context manager that wraps QThread.run() with crash protection. |
+| `safe_run` | 1330 | Context manager that wraps QThread.run() with crash protection. |
 
 **module-level functions**
 
@@ -2478,32 +2486,32 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_has_rich` | 335 | Check if Rich is importable. |
 | `_visual_width` | 344 | Approximate terminal cell width of `s`. |
 | `_banner_to_file` | 380 | Record a banner into the log FILE only (never the console handler). |
-| `_safe_print` | 429 | print() that never raises on Windows code pages. |
-| `banner` | 461 | Print a visually distinct banner for major events. |
-| `banner_start` | 573 | Convenience: start banner for beginning of an operation. |
-| `banner_success` | 579 | Convenience: success banner for completed operation. |
-| `banner_error` | 585 | Convenience: error banner for failed operation. |
-| `banner_warning` | 591 | Convenience: warning banner. |
-| `_command_history_file` | 614 | Where the history lives. Beside the config, not the logs: the log |
-| `_load_command_history` | 621 | Read the stored history once, on first access. |
-| `_save_command_history` | 646 | Mirror the list to disk. Best-effort: never raises into the caller. |
-| `get_command_history` | 660 | Every recorded command: {time, context, command}. Loads from disk once. |
-| `clear_command_history` | 666 | Forget the recorded commands. Returns how many were dropped. |
-| `banner_command` | 675 | Show the terminal command behind a UI action. |
-| `install_qt_message_handler` | 721 | Route Qt's own warnings into the log, with a Python traceback. |
-| `setup_logging` | 778 | Initialize the VenvStudio logging system. |
-| `_safe_format_exception` | 939 | Format an exception without triggering Python 3.13 + PySide6 6.10.2 |
-| `_install_sys_excepthook` | 974 | Replace sys.excepthook to catch all unhandled exceptions in the main thread. |
-| `_install_threading_excepthook` | 993 | Catch unhandled exceptions in background threads (Python 3.8+). |
-| `_write_crash_report` | 1018 | Write a dedicated crash report file with full system context. |
-| `_cleanup_old_crash_logs` | 1064 | Delete crash_*.log files older than max_age_days. |
-| `get_logger` | 1083 | Get a child logger. |
-| `safe_slot` | 1099 | Decorator for Qt slots that catches exceptions and logs them |
-| `safe_call` | 1157 | Call a function with exception protection. |
-| `logged_subprocess` | 1179 | Run a subprocess with logging, timeout protection, and error handling. |
-| `log_perf` | 1278 | Context manager to log execution time of a block. |
-| `open_log_directory` ⚠ | 1362 | Open the log directory in the system file manager. |
-| `get_recent_crash_logs` ⚠ | 1376 | Return recent crash log summaries for display in Settings/About. |
+| `_safe_print` | 433 | print() that never raises on Windows code pages. |
+| `banner` | 465 | Print a visually distinct banner for major events. |
+| `banner_start` | 577 | Convenience: start banner for beginning of an operation. |
+| `banner_success` | 583 | Convenience: success banner for completed operation. |
+| `banner_error` | 589 | Convenience: error banner for failed operation. |
+| `banner_warning` | 595 | Convenience: warning banner. |
+| `_command_history_file` | 618 | Where the history lives. Beside the config, not the logs: the log |
+| `_load_command_history` | 625 | Read the stored history once, on first access. |
+| `_save_command_history` | 650 | Mirror the list to disk. Best-effort: never raises into the caller. |
+| `get_command_history` | 664 | Every recorded command: {time, context, command}. Loads from disk once. |
+| `clear_command_history` | 670 | Forget the recorded commands. Returns how many were dropped. |
+| `banner_command` | 679 | Show the terminal command behind a UI action. |
+| `install_qt_message_handler` | 725 | Route Qt's own warnings into the log, with a Python traceback. |
+| `setup_logging` | 782 | Initialize the VenvStudio logging system. |
+| `_safe_format_exception` | 943 | Format an exception without triggering Python 3.13 + PySide6 6.10.2 |
+| `_install_sys_excepthook` | 978 | Replace sys.excepthook to catch all unhandled exceptions in the main thread. |
+| `_install_threading_excepthook` | 997 | Catch unhandled exceptions in background threads (Python 3.8+). |
+| `_write_crash_report` | 1022 | Write a dedicated crash report file with full system context. |
+| `_cleanup_old_crash_logs` | 1068 | Delete crash_*.log files older than max_age_days. |
+| `get_logger` | 1087 | Get a child logger. |
+| `safe_slot` | 1103 | Decorator for Qt slots that catches exceptions and logs them |
+| `safe_call` | 1161 | Call a function with exception protection. |
+| `logged_subprocess` | 1183 | Run a subprocess with logging, timeout protection, and error handling. |
+| `log_perf` | 1282 | Context manager to log execution time of a block. |
+| `open_log_directory` ⚠ | 1366 | Open the log directory in the system file manager. |
+| `get_recent_crash_logs` ⚠ | 1380 | Return recent crash log summaries for display in Settings/About. |
 
 ### `src/utils/platform_utils.py`
 
@@ -2537,31 +2545,32 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `qt_missing_help` | 836 | What to actually DO when the GUI cannot start for want of PySide6. |
 | `browse_start_dir` | 913 | A directory QFileDialog will actually honour as a starting point. |
 | `get_config_dir` | 946 | Return the platform-appropriate config directory. |
-| `get_python_executable` | 960 | Return the python executable path inside a venv. |
-| `get_pip_executable` | 1029 | Return the pip executable path inside a venv. |
-| `get_pipx_executable` | 1064 | Find pipx executable — prefer direct binary, fallback sys.executable -m pipx. |
-| `get_pipx_cmd` | 1102 | Return the command list to invoke pipx. |
-| `get_configured_terminal` | 1117 | The terminal the user chose in Settings, or "" if they chose none. |
-| `_get_config_path_override` | 1180 | Return a user-configured path override from VenvStudio config, or None. |
-| `get_default_poetry_venvs_path` | 1207 | Poetry's own default virtualenvs directory for this platform. |
-| `get_default_pipx_home` | 1220 | pipx's own default home directory for this platform. |
-| `get_default_conda_envs_dir` | 1231 | micromamba's own default envs directory for this platform. |
-| `get_poetry_venvs_path` | 1239 | Return the poetry virtualenvs directory. |
-| `get_conda_envs_dir` | 1253 | Return the conda/micromamba envs directory override, or None (use default). |
-| `_pipx_home_candidates` | 1261 | Where pipx keeps its venvs, in the order pipx itself would pick. |
-| `get_pipx_home` | 1286 | Find pipx home directory (where venvs are stored). |
-| `invalidate_pipx_home_cache` | 1355 | Forget the remembered pipx home. |
-| `list_pipx_apps` | 1364 | List (app_name, venv_path) for pipx-installed apps under |
-| `get_activate_command` | 1389 | Return the activation command for a venv (for display purposes). |
-| `_python_version_stamp` | 1400 | Size and mtime -- enough to notice an upgraded interpreter. |
-| `_python_version_from_cache` | 1409 | A previously recorded version for this exact executable, or "". |
-| `_python_version_to_cache` | 1433 | Record it. Best-effort: a failure costs one subprocess, nothing more. |
-| `find_system_pythons` | 1456 | Find available Python installations on the system. |
-| `last_terminal_command` | 1599 | The command the most recent open_terminal_at launched, or "". |
-| `open_terminal_at` | 1604 | Open a terminal/console at the given path. |
-| `get_venv_size` | 2416 | Calculate and return human-readable size of a venv directory. |
-| `open_url` | 2465 | Open a URL in the default web browser — AppImage-safe. |
-| `open_folder` | 2504 | Open a folder in the system file manager. |
+| `env_root` | 960 | The directory that holds bin/ or Scripts/. |
+| `get_python_executable` | 978 | Return the python executable path inside a venv. |
+| `get_pip_executable` | 1048 | Return the pip executable path inside a venv. |
+| `get_pipx_executable` | 1084 | Find pipx executable — prefer direct binary, fallback sys.executable -m pipx. |
+| `get_pipx_cmd` | 1122 | Return the command list to invoke pipx. |
+| `get_configured_terminal` | 1137 | The terminal the user chose in Settings, or "" if they chose none. |
+| `_get_config_path_override` | 1200 | Return a user-configured path override from VenvStudio config, or None. |
+| `get_default_poetry_venvs_path` | 1227 | Poetry's own default virtualenvs directory for this platform. |
+| `get_default_pipx_home` | 1240 | pipx's own default home directory for this platform. |
+| `get_default_conda_envs_dir` | 1251 | micromamba's own default envs directory for this platform. |
+| `get_poetry_venvs_path` | 1259 | Return the poetry virtualenvs directory. |
+| `get_conda_envs_dir` | 1273 | Return the conda/micromamba envs directory override, or None (use default). |
+| `_pipx_home_candidates` | 1281 | Where pipx keeps its venvs, in the order pipx itself would pick. |
+| `get_pipx_home` | 1306 | Find pipx home directory (where venvs are stored). |
+| `invalidate_pipx_home_cache` | 1375 | Forget the remembered pipx home. |
+| `list_pipx_apps` | 1384 | List (app_name, venv_path) for pipx-installed apps under |
+| `get_activate_command` | 1409 | Return the activation command for a venv (for display purposes). |
+| `_python_version_stamp` | 1421 | Size and mtime -- enough to notice an upgraded interpreter. |
+| `_python_version_from_cache` | 1430 | A previously recorded version for this exact executable, or "". |
+| `_python_version_to_cache` | 1454 | Record it. Best-effort: a failure costs one subprocess, nothing more. |
+| `find_system_pythons` | 1477 | Find available Python installations on the system. |
+| `last_terminal_command` | 1620 | The command the most recent open_terminal_at launched, or "". |
+| `open_terminal_at` | 1625 | Open a terminal/console at the given path. |
+| `get_venv_size` | 2437 | Calculate and return human-readable size of a venv directory. |
+| `open_url` | 2486 | Open a URL in the default web browser — AppImage-safe. |
+| `open_folder` | 2525 | Open a folder in the system file manager. |
 
 ### `src/utils/sort_keys.py`
 
@@ -2586,9 +2595,9 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/core/code_map.py` | `_Reader.visit_ClassDef` | 220 |
 | `src/core/code_map.py` | `_Reader.visit_Assign` | 235 |
 | `src/core/micromamba_installer.py` | `is_conda_env` | 978 |
-| `src/core/pip_manager.py` | `PipManager._check_ssl` | 116 |
-| `src/core/pip_manager.py` | `PipManager.search_pypi` | 1019 |
-| `src/core/pip_manager.py` | `PipManager.get_package_info` | 1026 |
+| `src/core/pip_manager.py` | `PipManager._check_ssl` | 126 |
+| `src/core/pip_manager.py` | `PipManager.search_pypi` | 1033 |
+| `src/core/pip_manager.py` | `PipManager.get_package_info` | 1040 |
 | `src/core/tool_registry.py` | `ToolRegistry.get_scope` | 132 |
 | `src/core/tool_registry.py` | `ToolRegistry.get_version` | 335 |
 | `src/core/tool_registry.py` | `ToolRegistry.get_info` | 340 |
@@ -2614,9 +2623,9 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_default` | 2385 |
 | `src/gui/syntax_highlighter.py` | `PythonHighlighter.highlightBlock` | 109 |
 | `src/gui/table_sort.py` | `SortKeyItem.__lt__` | 43 |
-| `src/utils/logger.py` | `open_log_directory` | 1362 |
-| `src/utils/logger.py` | `get_recent_crash_logs` | 1376 |
+| `src/utils/logger.py` | `open_log_directory` | 1366 |
+| `src/utils/logger.py` | `get_recent_crash_logs` | 1380 |
 
 ---
 
-130 files, 110 classes, 1382 functions/methods, 37 flagged.
+130 files, 110 classes, 1386 functions/methods, 37 flagged.

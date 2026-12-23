@@ -404,7 +404,9 @@ def _banner_to_file(style: str, title: str, details: Optional[List[str]] = None)
         # It existed; it did nothing.
         _written = 0
         _node = lg
+        _any = 0
         while _node:
+            _any += len(_node.handlers)
             for h in list(_node.handlers):
                 if isinstance(h, logging.FileHandler):
                     h.handle(rec)
@@ -413,7 +415,9 @@ def _banner_to_file(style: str, title: str, details: Optional[List[str]] = None)
                 break
             _node = _node.parent
 
-        if not _written:
+        # B300: but only where a log was set up. The `vs` commands set none
+        # up, so each create and delete printed this twice to the terminal.
+        if not _written and _any:
             # Never silent again. A banner that reaches no file is a fact
             # worth knowing, and the empty log is how this went unnoticed.
             logging.getLogger("venvstudio.banner").warning(

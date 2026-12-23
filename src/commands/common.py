@@ -45,7 +45,27 @@ def _pip_manager_for(info):
     from src.core.pip_manager import PipManager
     backend_map = {"uv": "uv", "poetry": "pip", "conda": "pip", "pipx": "pip"}
     etype = getattr(info, "env_type", "venv") or "venv"
-    return PipManager(Path(info.path), backend=backend_map.get(etype, "pip"))
+    # B298: env_type was not passed, so `vs install` ran plain pip inside a
+    # poetry, pdm or pixi environment -- the package was importable and
+    # missing from pyproject.toml -- while the window, which does pass it,
+    # ran `poetry add` for the same click (B44).
+    return PipManager(Path(info.path), backend=backend_map.get(etype, "pip"),
+                      env_type=etype)
+
+
+def _packages_changed(vm, info) -> None:
+    """Forget what the list remembers about this environment.
+
+    B297. The window does this after every install; the commands did not, so
+    `vs install ml rich` followed by `vs list`, or by opening the window,
+    showed the package count from before.
+    """
+    try:
+        from pathlib import Path
+        vm.invalidate_cache(Path(info.path))
+        vm.invalidate_memory_cache()
+    except Exception:
+        pass          # a stale number is not worth failing an install over
 
 
 def _env_python_version(info, timeout: float = 10.0) -> str:
@@ -120,10 +140,11 @@ def _env_with_venv(info):
     PYTHONHOME removed because a stray one breaks the interpreter.
     """
     import os as _os
+    from src.utils.platform_utils import env_root
     env = dict(_os.environ)
-    bindir = _os.path.join(str(info.path),
-                           "Scripts" if _os.name == "nt" else "bin")
-    env["VIRTUAL_ENV"] = str(info.path)
+    root = str(env_root(info.path))
+    bindir = _os.path.join(root, "Scripts" if _os.name == "nt" else "bin")
+    env["VIRTUAL_ENV"] = root
     env["PATH"] = bindir + _os.pathsep + env.get("PATH", "")
     env.pop("PYTHONHOME", None)
     return env

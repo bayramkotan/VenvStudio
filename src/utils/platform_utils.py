@@ -957,6 +957,24 @@ def get_config_dir() -> Path:
     return config_dir
 
 
+def env_root(venv_path) -> Path:
+    """The directory that holds bin/ or Scripts/.
+
+    B301. For most environments that is the environment. PDM and pixi keep
+    theirs INSIDE the project -- .venv and .pixi/envs/default -- and were
+    asked for project/bin/python, which does not exist: `vs doctor` called a
+    working PDM environment broken, the Installed tab was empty, and running
+    or launching anything in it failed.
+    """
+    path = Path(venv_path)
+    if (path / "pyvenv.cfg").is_file() or (path / "conda-meta").is_dir():
+        return path
+    for inner in (path / ".venv", path / ".pixi" / "envs" / "default"):
+        if (inner / "pyvenv.cfg").is_file() or (inner / "conda-meta").is_dir():
+            return inner
+    return path
+
+
 def get_python_executable(venv_path: Path) -> Path:
     """Return the python executable path inside a venv."""
     import sys as _sys, json as _json
@@ -977,7 +995,7 @@ def get_python_executable(venv_path: Path) -> Path:
                     _scripts = "Scripts" if get_platform() == "windows" else "bin"
                     _exe = "python.exe" if get_platform() == "windows" else "python"
                     return Path(_pvenv) / _scripts / _exe
-            if _type == "pixi":
+            if _type == "pixi" and env_root(venv_path) == Path(venv_path):
                 # Pixi stores the python inside its own cache, not under venv_path.
                 # Ask pixi where it put python for this project directory.
                 # Cache result in marker to avoid repeated subprocess calls.
@@ -1013,6 +1031,7 @@ def get_python_executable(venv_path: Path) -> Path:
                 return Path(_sys.executable)
         except Exception:
             pass
+    venv_path = env_root(venv_path)
     if get_platform() == "windows":
         # conda envs put python.exe at the ROOT, not under Scripts\\.
         # Probing Scripts\\python.exe (which doesn't exist) caused
@@ -1053,6 +1072,7 @@ def get_pip_executable(venv_path: Path) -> Path:
                     return Path(_pvenv) / _scripts / _exe
         except Exception:
             pass
+    venv_path = env_root(venv_path)
     if get_platform() == "windows":
         # conda: pip.exe (if present) sits in Scripts\\, but python is at root.
         _scripts_pip = venv_path / "Scripts" / "pip.exe"
@@ -1389,6 +1409,7 @@ def list_pipx_apps(pipx_home) -> list:
 def get_activate_command(venv_path: Path) -> str:
     """Return the activation command for a venv (for display purposes)."""
     system = get_platform()
+    venv_path = env_root(venv_path)
     if system == "windows":
         return str(venv_path / "Scripts" / "activate.bat")
     return f"source {venv_path / 'bin' / 'activate'}"

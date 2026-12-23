@@ -47,7 +47,8 @@ import sys
 from src.commands.common import (  # noqa: E402,F401
     COMMANDS, EXIT_REFUSED, _ACTIVATE, _env_or_exit,
     _env_python_version, _env_with_venv, _find_env, _interpreter_path,
-    _json_text, _managers, _pip_manager_for, _print_json)
+    _json_text, _managers, _packages_changed, _pip_manager_for,
+    _print_json)
 from src.commands.launch import (  # noqa: E402,F401
     _applications, _cmd_launch, _find_application, _has_package)
 from src.commands.catalog import (  # noqa: E402,F401
@@ -140,6 +141,24 @@ def is_cli_invocation(argv) -> bool:
 def _cmd_list(args) -> int:
     _config, vm = _managers()
     envs = vm.list_venvs_fast(skip_calc=True)
+    from src.core.venv_manager_common import (count_installed_packages,
+                                              venv_cfg_version)
+    for e in envs:
+        # B295: skip_calc leaves "..." and 0 for an environment that has no
+        # cache entry yet. In the window a scan fills them in a moment later;
+        # here nothing did, so on a machine where the window had not been
+        # opened every environment was "..." with no packages, for ever.
+        # Both answers are on disk and cost a millisecond.
+        if e.python_version == "...":
+            e.python_version = venv_cfg_version(e.path) or "?"
+            e.package_count = count_installed_packages(e.path)
+    if getattr(args, "json", False):
+        return _print_json([
+            {"name": e.name, "type": getattr(e, "env_type", "") or "venv",
+             "python": getattr(e, "python_version", "") or "",
+             "packages": getattr(e, "package_count", 0),
+             "path": str(e.path), "broken": bool(getattr(e, "broken", False))}
+            for e in envs])
     if not envs:
         print("No environments found.")
         return 0
@@ -209,6 +228,14 @@ def _create_poetry_env(name: str, path, python: str = None):
     if r.returncode != 0:
         return False, r.stderr[:400] or "poetry new failed"
 
+    # B299: `poetry env use` is what makes the environment, and it ran only
+    # when --python was given. Without it this command left a project with
+    # no environment and said "created"; `vs list` did not show it and every
+    # other command answered "not found".
+    if not python:
+        import shutil
+        python = shutil.which("python3") or shutil.which("python") or (
+            "" if getattr(sys, "frozen", False) else sys.executable)
     if python:
         # An unbounded requires-python (">=X.Y") makes Poetry's
         # resolver reject packages carrying version exclusions later
@@ -246,7 +273,8 @@ def _create_poetry_env(name: str, path, python: str = None):
         r2 = subprocess.run(cmd2, capture_output=True, timeout=60,
                              cwd=str(path), **subprocess_args(text=True))
         if r2.returncode != 0:
-            print(f"Warning: poetry env use failed: {r2.stderr[:200]}")
+            return False, ("poetry made the project but not its environment:\n"
+                           + (r2.stderr or r2.stdout or "")[:400])
 
     # Resolve + record the REAL venv path (poetry keeps it in its own
     # cache, not inside the project dir), same dual-marker approach
@@ -259,6 +287,9 @@ def _create_poetry_env(name: str, path, python: str = None):
         real_venv = vr.stdout.strip().splitlines()[-1].strip() if vr.stdout.strip() else ""
     except Exception:
         pass
+    if not real_venv:
+        return False, (f"poetry made the project at {path} but no environment. "
+                       f"Try again with --python PATH")
     marker = {
         "type": "poetry", "name": name,
         "poetry_project_dir": str(path),
@@ -454,6 +485,9 @@ def _cmd_packages(args) -> int:
         return 1
     pm = _pip_manager_for(info)
     pkgs = pm.list_packages()
+    if getattr(args, "json", False):
+        return _print_json([{"name": p.name, "version": p.version}
+                            for p in pkgs or []])
     if not pkgs:
         print("(no packages)")
         return 0
@@ -497,6 +531,7 @@ def _pkg_op(args, install: bool) -> int:
     print(f"{verb} in '{args.env}': {' '.join(args.packages)}")
     fn = pm.install_packages if install else pm.uninstall_packages
     ok, output = fn(args.packages)
+    _packages_changed(vm, info)
     if output:
         print(output.strip())
     print("OK" if ok else "FAILED")
@@ -592,6 +627,7 @@ def _cmd_preset_op(args, install: bool) -> int:
     print(f"{verb} preset '{real_name}' in '{args.env}' ({', '.join(pkgs)})")
     fn = pm.install_packages if install else pm.uninstall_packages
     ok, output = fn(pkgs)
+    _packages_changed(vm, info)
     if output:
         print(output.strip())
     print("OK" if ok else "FAILED")
@@ -1479,7 +1515,8 @@ def _cmd_activate(args) -> int:
         return 2
     script, template = entry
     import os as _os
-    bindir = _os.path.join(str(info.path),
+    from src.utils.platform_utils import env_root
+    bindir = _os.path.join(str(env_root(info.path)),
                            "Scripts" if _os.name == "nt" else "bin")
     print(template.format(path=_os.path.join(bindir, script)))
     return 0
@@ -1584,6 +1621,7 @@ def _cmd_upgrade(args) -> int:
         return rc
     print(f"Upgrading in '{info.name}': {' '.join(targets)}")
     ok, output = pm.install_packages(targets, upgrade=True)
+    _packages_changed(_vm, info)
     if output:
         print(output.strip())
     print("OK" if ok else "FAILED")
@@ -1686,6 +1724,7 @@ def _cmd_import(args) -> int:
         return rc
     ok, msg = _pip_manager_for(info).import_requirements(
         path, callback=(lambda m: print(f"  {m}")) if args.verbose else None)
+    _packages_changed(_vm, info)
     print(msg)
     return 0 if ok else 1
 

@@ -175,7 +175,9 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("list", help="List all environments").set_defaults(func=_cmd_list)
+    p = sub.add_parser("list", help="List all environments")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_list)
 
     p = sub.add_parser("create", help="Create a new environment")
     p.add_argument("name")
@@ -193,6 +195,7 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
 
     p = sub.add_parser("packages", help="List packages in an environment")
     p.add_argument("env")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
     p.set_defaults(func=_cmd_packages)
 
     p = sub.add_parser("install", help="Install packages into an environment")

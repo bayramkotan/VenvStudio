@@ -22,6 +22,16 @@ class PackageInfo:
     is_outdated: bool = False
 
 
+def _tool(name: str) -> str:
+    """PATH first, then where the tool installs itself (B230)."""
+    import shutil
+    found = shutil.which(name)
+    if found:
+        return found
+    from src.core.tool_registry import find_tool
+    return find_tool(name)
+
+
 class PipManager:
     """Manages pip/uv operations for a specific virtual environment."""
 
@@ -53,7 +63,7 @@ class PipManager:
             return self._uv_exe
 
         # 2. System PATH
-        found = shutil.which("uv")
+        found = _tool("uv")
         if found:
             self._uv_exe = found
             return self._uv_exe
@@ -290,7 +300,9 @@ class PipManager:
                 ]
         except (json.JSONDecodeError, subprocess.TimeoutExpired, Exception):
             pass
-        return []
+        from src.core.venv_manager_common import installed_from_disk
+        return [PackageInfo(name=n, version=v)
+                for n, v in installed_from_disk(self.venv_path)]
 
     def list_outdated(self) -> List[PackageInfo]:
         """List outdated packages."""
@@ -443,7 +455,7 @@ class PipManager:
         """Install packages via hatch run pip install."""
         import shutil, subprocess as _sp
         from src.utils.platform_utils import subprocess_args as _spa
-        hatch = shutil.which("hatch")
+        hatch = _tool("hatch")
         if not hatch:
             return False, "hatch not found on PATH"
         cmd = [hatch, "run", "pip", "install"]
@@ -502,7 +514,7 @@ class PipManager:
                 f"one.\n\n"
                 f"If the project is somewhere else, open it once from the "
                 f"Projects tab and try again.")
-        _exe = shutil.which(tool)
+        _exe = _tool(tool)
         if not _exe and tool == "pixi":
             _cand = _o.path.expanduser("~/.pixi/bin/pixi")
             _exe = _cand if _o.path.isfile(_cand) else None
@@ -593,7 +605,7 @@ class PipManager:
         # Checked AFTER the project, because a missing project is the reason
         # this cannot work at all -- whether poetry is installed is a
         # secondary question.
-        poetry = shutil.which("poetry")
+        poetry = _tool("poetry")
         if not poetry:
             return False, "poetry not found on PATH"
         cmd = [poetry, "add"] + list(packages)
@@ -722,7 +734,7 @@ class PipManager:
         """Install packages via pdm add."""
         import shutil, subprocess as _sp
         from src.utils.platform_utils import subprocess_args as _spa
-        pdm = shutil.which("pdm")
+        pdm = _tool("pdm")
         if not pdm:
             return False, "pdm not found on PATH"
         cmd = [pdm, "add"] + list(packages)
@@ -914,7 +926,7 @@ class PipManager:
         try:
             import shutil as _sh
             from src.utils.platform_utils import subprocess_args
-            _poetry = _sh.which("poetry")
+            _poetry = _tool("poetry")
             _proj = None
             _marker = Path(self.venv_path) / ".venvstudio_env"
             if _marker.exists():
@@ -976,7 +988,9 @@ class PipManager:
                 return result.stdout
         except (subprocess.TimeoutExpired, Exception):
             pass
-        return ""
+        from src.core.venv_manager_common import installed_from_disk
+        return "".join(f"{n}=={v}\n"
+                       for n, v in installed_from_disk(self.venv_path))
 
     def export_requirements(self, filepath: Path) -> Tuple[bool, str]:
         """Export installed packages to a requirements.txt file."""

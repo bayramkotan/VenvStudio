@@ -219,6 +219,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                 details=[f"Path: {venv_path}", "Delete it first or pick a new name."],
             )
             return False, f"Environment '{name}' already exists at {venv_path}"
+        self.drop_cache(venv_path)
 
         if python_path:
             python_exe = python_path
@@ -543,6 +544,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
             else:
                 banner_error(f"Environment '{name}' not found", details=[f"Looked at: {venv_path}"])
                 return False, f"Environment '{name}' not found"
+        self.drop_cache(venv_path)
         try:
             if callback:
                 callback(f"Deleting {name}...")
@@ -1225,6 +1227,12 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         except Exception:
                             info.package_count = 0
                         # Size: for hatch use real env path, for others use project dir
+                        if not info.package_count:
+                            # The tool is not on PATH, or its environment
+                            # has no pip. What it holds is still on disk.
+                            from src.utils.platform_utils import env_root
+                            info.package_count = count_installed_packages(
+                                env_root(info.path))
                         _hep = marker_data.get("hatch_env_path", "") if env_type == "hatch" else ""
                         _size_path = Path(_hep) if _hep and Path(_hep).exists() else item
                         info.size = get_venv_size(_size_path)

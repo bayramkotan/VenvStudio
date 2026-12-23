@@ -83,13 +83,30 @@ class TestTheCrate:
         assert "cargo test" in workflow
         assert "check_rust_parity.py" in workflow
 
-    def test_ci_does_not_yet_gate_the_release_on_it(self):
-        """It ships no artifact at this stage, so a failure in it must not
-        stop a release of the Python application. When the binary starts
-        shipping this becomes a needs: and this test changes with it."""
+    def test_the_release_waits_for_it_but_does_not_need_it(self):
+        """Its binaries are attached to the release, so the release waits.
+        A failure in it must still not stop the Python application."""
         workflow = _read(_ROOT / ".github" / "workflows" / "build.yml")
-        gated = re.findall(r"needs: \[([^\]]*)\]", workflow)
-        assert not any("rust-core" in g for g in gated), gated
+        release = workflow.split("\n  release:", 1)[1].split("\n    steps:")[0]
+        assert "rust-core" in release and "if: always()" in release
+        pypi = workflow.split("\n  publish-pypi:", 1)[1].split("\n    steps:")[0]
+        assert "rust-core" not in pypi
+
+    def test_the_crate_is_staged_with_the_apps_version_and_data(self, monkeypatch, tmp_path):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "package_crate", _ROOT / "tools" / "package_crate.py")
+        crate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(crate)
+        monkeypatch.setattr(crate, "STAGE", str(tmp_path / "crate"))
+        from src.utils.constants import APP_VERSION
+        assert crate.stage() == APP_VERSION
+        for name in ("Cargo.toml", "Cargo.lock"):
+            assert 'version = "%s"' % APP_VERSION in _read(
+                tmp_path / "crate" / name)
+        for name in crate.DATA:
+            assert (tmp_path / "crate" / "data" / name).read_bytes() == (
+                _ROOT / "src" / "utils" / name).read_bytes()
 
     def test_it_reads_the_real_data_files(self):
         """include_str! of the same JSON the Python side reads. A second
@@ -98,7 +115,8 @@ class TestTheCrate:
         source = _read(_CORE / "src" / "data.rs")
         for name in ("conflict_rules.json", "package_catalog.json",
                      "applications.json"):
-            assert 'include_str!("../../src/utils/%s")' % name in source, name
+            assert 'include_str!(concat!(env!("VS_DATA"), "/%s"))' % name in source, name
+        assert 'join("src").join("utils")' in _read(_CORE / "build.rs")
 
     def test_the_rust_side_carries_no_copy_of_the_tables(self):
         """A rule name hard-coded in Rust outside the tests would be the

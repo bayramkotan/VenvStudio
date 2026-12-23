@@ -1,11 +1,8 @@
 //! VenvStudio's core as a standalone binary.
 //!
-//! B276, step one of the Rust core. What is here is everything that can
-//! be answered from the data tables alone: the conflict check, the
-//! package catalogue and the launcher's application table. Nothing here
-//! discovers environments, runs pip or touches the network -- that is
-//! the next piece of work, and mixing it in would have made this one
-//! impossible to check against the Python side.
+//! This file answers what the data tables know: the conflict check, the
+//! package catalogue and the launcher's application table (B276).
+//! commands.rs has everything that touches an environment.
 //!
 //! WHY THIS EXISTS. VenvStudio's job is managing Pythons, but it needs a
 //! Python to run, so it cannot be the first thing installed on a clean
@@ -26,6 +23,30 @@
 //!   2  bad arguments  (clap's own, deliberately not changed)
 //!   3  refused by the conflict check
 
+/// Write one line, and treat a closed pipe as the end rather than a crash.
+///
+/// B277. `vs-core catalog | head` panicked: head takes its ten lines, closes
+/// the pipe, and `println!` has nowhere to write, so the process died with
+/// `failed printing to stdout: Broken pipe` and a note about RUST_BACKTRACE.
+/// Piping output into head is completely ordinary use, and the right answer
+/// to a reader that has stopped reading is to stop writing.
+macro_rules! out {
+    ($($arg:tt)*) => {{
+        use std::io::Write;
+        let stdout = std::io::stdout();
+        let mut lock = stdout.lock();
+        if let Err(e) = writeln!(lock, $($arg)*) {
+            if e.kind() == std::io::ErrorKind::BrokenPipe {
+                std::process::exit(0);
+            }
+            eprintln!("vs-core: could not write to stdout: {}", e);
+            std::process::exit(1);
+        }
+    }};
+}
+
+mod commands;
+
 use venvstudio_core::{conflict, data};
 
 use clap::{Args, Parser, Subcommand};
@@ -34,13 +55,13 @@ use serde_json::json;
 
 /// Refused by the conflict check -- separate from 1 so a script can tell
 /// "this would break your environment" from "pip fell over".
-const EXIT_REFUSED: i32 = 3;
+pub(crate) const EXIT_REFUSED: i32 = 3;
 
 #[derive(Parser)]
 #[command(
     name = "vs-core",
-    about = "VenvStudio's core: the conflict check and the catalogue, \
-             with no Python needed",
+    about = "VenvStudio's core: environments, the conflict check and the \
+             catalogue, with no Python needed",
     long_about = None,
     version,
     after_help = "\
@@ -50,9 +71,8 @@ Exit codes:
   2  bad arguments
   3  refused by the conflict check
 
-This binary answers only what the data tables know. Creating
-environments, installing packages and reading what is installed still
-live in the Python CLI (vs); see core-rs/README.md."
+Poetry, PDM, hatch, pixi, conda and pipx environments are listed and read
+here and changed with vs, the Python command."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -73,13 +93,18 @@ enum Command {
     Apps(AppsArgs),
     /// Where the data came from, and how much of it there is
     Data(DataArgs),
+    #[command(flatten)]
+    Env(commands::EnvCommand),
 }
 
 #[derive(Args)]
 struct CheckArgs {
     /// Packages to check. A requirement specifier is fine: numpy>=1.26
-    #[arg(required = true)]
+    #[arg(required_unless_present = "env")]
     packages: Vec<String>,
+    /// Check against this environment; with no packages, what it holds
+    #[arg(short, long, default_value = "")]
+    env: String,
     /// The Python version to check against, as X.Y
     #[arg(short, long, default_value = "")]
     python: String,
@@ -135,29 +160,11 @@ struct DataArgs {
     json: bool,
 }
 
-/// Write one line, and treat a closed pipe as the end rather than a crash.
-///
-/// B277. `vs-core catalog | head` panicked: head takes its ten lines, closes
-/// the pipe, and `println!` has nowhere to write, so the process died with
-/// `failed printing to stdout: Broken pipe` and a note about RUST_BACKTRACE.
-/// Piping output into head is completely ordinary use, and the right answer
-/// to a reader that has stopped reading is to stop writing.
-macro_rules! out {
-    ($($arg:tt)*) => {{
-        use std::io::Write;
-        let stdout = std::io::stdout();
-        let mut lock = stdout.lock();
-        if let Err(e) = writeln!(lock, $($arg)*) {
-            if e.kind() == std::io::ErrorKind::BrokenPipe {
-                std::process::exit(0);
-            }
-            eprintln!("vs-core: could not write to stdout: {}", e);
-            std::process::exit(1);
-        }
-    }};
+pub(crate) fn exit(code: i32) -> ! {
+    std::process::exit(code)
 }
 
-fn print_json(value: serde_json::Value) -> i32 {
+pub(crate) fn print_json(value: serde_json::Value) -> i32 {
     match serde_json::to_string_pretty(&value) {
         Ok(text) => {
             out!("{}", text);
@@ -171,24 +178,38 @@ fn print_json(value: serde_json::Value) -> i32 {
 }
 
 fn cmd_check(data: &Data, args: &CheckArgs) -> i32 {
-    let report = conflict::check_static(data, &args.packages, &args.python, &args.env_type);
+    let mut packages = args.packages.clone();
+    let (mut python, mut env_type) = (args.python.clone(), args.env_type.clone());
+    let mut checked = "requested";
+    if !args.env.is_empty() {
+        let env = commands::find(&args.env);
+        python = commands::python_of(&env);
+        env_type = env.kind.clone();
+        if packages.is_empty() {
+            checked = "installed";
+            packages = venvstudio_core::env::packages(&env.path)
+                .into_values().map(|p| p.name).collect();
+        }
+    }
+    let report = conflict::check_static(data, &packages, &python, &env_type);
 
     if args.json {
         return print_json(json!({
-            "python": args.python,
-            "env_type": args.env_type,
-            "checked": "requested",
-            "count": args.packages.len(),
+            "python": python,
+            "env_type": env_type,
+            "checked": checked,
+            "count": packages.len(),
             "blocks": report.blocks,
             "warnings": report.warnings,
         }));
     }
 
     out!(
-        "{} requested package(s), Python {}, {}",
-        args.packages.len(),
-        if args.python.is_empty() { "?" } else { &args.python },
-        args.env_type
+        "{} {} package(s), Python {}, {}",
+        packages.len(),
+        checked,
+        if python.is_empty() { "?" } else { &python },
+        env_type
     );
     if report.is_empty() {
         out!("No conflicts found.");
@@ -340,22 +361,14 @@ fn cmd_show(data: &Data, args: &ShowArgs) -> i32 {
         .filter(|a| conflict::normalise(&a.package) == key)
         .collect();
 
-    if catalogue.is_none() && rule.is_none() && launches.is_empty() {
+    let held = commands::holders(&key);
+    if catalogue.is_none() && rule.is_none() && launches.is_empty() && held.is_empty() {
         eprintln!("Nothing known about {:?}.", args.package);
         return 1;
     }
 
     if args.json {
-        // The keys `vs show --json` emits, in that order. `installed` is
-        // the one this side cannot fill: knowing which environments hold
-        // the package is environment discovery, which this binary does
-        // not do yet.
-        //
-        // It is null rather than absent or [], and the difference
-        // matters: [] says "installed nowhere", which would be a claim
-        // this binary has not checked and cannot make. null says "not
-        // known", and a script reading it gets a value rather than a
-        // KeyError.
+        // The keys `vs show --json` emits, in that order.
         return print_json(json!({
             "name": key,
             "catalog": catalogue.map(|(c, _, d)| vec![json!({
@@ -366,7 +379,7 @@ fn cmd_show(data: &Data, args: &ShowArgs) -> i32 {
             // `vs show --json` emits the six or eight that rule actually
             // carries.
             "rule": rule.map(|r| serde_json::Value::Object(r.raw.clone())),
-            "installed": serde_json::Value::Null,
+            "installed": held,
         }));
         // No `launches_as` here, though the human-readable output below
         // prints it. `vs show --json` does not emit that key, and an
@@ -406,6 +419,10 @@ fn cmd_show(data: &Data, args: &ShowArgs) -> i32 {
     if !launches.is_empty() {
         let names: Vec<&str> = launches.iter().map(|a| a.name.as_str()).collect();
         out!("  launches as  {}", names.join(", "));
+    }
+    for held in &held {
+        out!("  installed    {} {}", held["env"].as_str().unwrap_or(""),
+             held["version"].as_str().unwrap_or(""));
     }
     0
 }
@@ -453,7 +470,7 @@ fn cmd_apps(data: &Data, args: &AppsArgs) -> i32 {
         } else if app.command.is_empty() {
             format!("pip install {}", app.package)
         } else {
-            format!("python -m {}", app.command.join(" ").trim_start_matches("-m ").to_string())
+            format!("python -m {}", app.command.join(" ").trim_start_matches("-m "))
         };
         out!("{}  {}", " ".repeat(width), how);
     }
@@ -494,6 +511,7 @@ fn main() {
         Command::Show(args) => cmd_show(&data, args),
         Command::Apps(args) => cmd_apps(&data, args),
         Command::Data(args) => cmd_data(&data, args),
+        Command::Env(cmd) => commands::dispatch(&data, cmd),
     };
     std::process::exit(code);
 }

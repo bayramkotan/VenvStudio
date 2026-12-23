@@ -664,7 +664,7 @@ uses, so `vs install` refuses what the window would refuse and `vs uninstall`
 tells you what else needs the package first — which pip never does.
 
 Exit codes: `0` done · `1` failed · `2` bad arguments · `3` refused by the
-conflict check. `--json` is available on `info`, `outdated`, `check`, `search`,
+conflict check. `--json` is available on `list`, `packages`, `info`, `outdated`, `check`, `search`,
 `catalog`, `show`, `pythons`, `tools`, `cache` and `config`.
 
 | Short | Full | What it does |
@@ -706,6 +706,10 @@ conflict check. `--json` is available on `info`, `outdated`, `check`, `search`,
 | `vs show PKG` | | Catalogue entry, conflict rule, and where it is installed |
 | `vs pythons` | | Every Python interpreter found on this machine |
 | `vs tools` | | uv, poetry, pdm, hatch, pixi, micromamba, pipx, conda |
+| `vs tools install TOOL...` | | Put one on this machine (`remove` takes it off) |
+| `vs project list\|scan\|new\|info` | | Find projects, make one, look at one |
+| `vs project sync\|run\|add\|build` | | Work in one with the tool that owns it |
+| `vs learn [WORDS]` | | The Learn pages, in the terminal, in ten languages |
 | `vs cache [--clean]` | | What the toolchain left on this disk, and clean it |
 | `vs config list\|get KEY\|set K V` | | Read and write VenvStudio settings |
 | `vs gui` | | Start the window explicitly |
@@ -729,6 +733,12 @@ vs cache --clean                       # reclaim the toolchain caches
 ```
 
 On Windows, `venvstudio-gui` starts the GUI without a console window.
+
+**No Python on the machine?** [`vs-core`](core-rs/README.md) is the command line
+alone, as one small binary: `vs-core list`, `create`, `install`, `run`, `doctor`,
+`check` and the catalogue. Take it from the
+[releases](https://github.com/bayramkotan/VenvStudio/releases), or
+`cargo install venvstudio-core`.
 
 ---
 
@@ -797,7 +807,7 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-130 Python files under `src/`, 108,650 lines in all.
+130 Python files under `src/`, 108,673 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|

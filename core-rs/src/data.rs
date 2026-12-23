@@ -143,9 +143,9 @@ struct ApplicationFile {
     applications: Vec<Application>,
 }
 
-const CONFLICT_JSON: &str = include_str!("../../src/utils/conflict_rules.json");
-const CATALOG_JSON: &str = include_str!("../../src/utils/package_catalog.json");
-const APPLICATIONS_JSON: &str = include_str!("../../src/utils/applications.json");
+const CONFLICT_JSON: &str = include_str!(concat!(env!("VS_DATA"), "/conflict_rules.json"));
+const CATALOG_JSON: &str = include_str!(concat!(env!("VS_DATA"), "/package_catalog.json"));
+const APPLICATIONS_JSON: &str = include_str!(concat!(env!("VS_DATA"), "/applications.json"));
 
 /// Everything the three files hold, in the order they were written.
 ///

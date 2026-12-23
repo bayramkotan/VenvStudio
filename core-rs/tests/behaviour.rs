@@ -299,3 +299,58 @@ fn no_application_declares_an_impossible_version_window() {
         }
     }
 }
+
+// ── environments, where Python has nothing to compare with ─────────────
+
+#[test]
+fn poetry_directory_names_lose_their_hash_and_others_do_not() {
+    use venvstudio_core::env::poetry_name;
+    for (dir, name) in [
+        ("pppp-InEhWoJ9-py3.14", "pppp"),
+        ("pppp-GwxGrfX--py3.14", "pppp"),
+        ("my-shop-InEhWoJ9-py3.12", "my-shop"),
+        ("tuhaf-bir-ad", "tuhaf-bir-ad"),
+        ("çok-InEhWoJ9-py3.12", "çok"),
+        ("x-py3.12", "x-py3.12"),
+        ("-py3.12", "-py3.12"),
+    ] {
+        assert_eq!(poetry_name(dir), name);
+    }
+}
+
+#[test]
+fn versions_are_read_out_of_whatever_a_tool_says() {
+    use venvstudio_core::machine::version_number;
+    for (said, number) in [
+        ("uv 0.11.32 (x86_64-unknown-linux-gnu)", "0.11.32"),
+        ("Poetry (version 2.4.3)", "2.4.3"),
+        ("PDM, version 2.30.0", "2.30.0"),
+        ("1.4.3\nsecond line 9.9", "1.4.3"),
+        ("", ""),
+    ] {
+        assert_eq!(version_number(said), number);
+    }
+}
+
+#[test]
+fn removing_names_who_is_left_needing_it() {
+    use std::fs;
+    use venvstudio_core::env::{count_packages, dependents, packages};
+    let dir = std::env::temp_dir().join(format!("vs-core-deps-{}", std::process::id()));
+    let site = dir.join("Lib").join("site-packages");
+    for (name, needs) in [("numpy", ""), ("pandas", "Requires-Dist: numpy>=1.26\n"),
+                          ("dask", "Requires-Dist: numpy; extra == 'array'\n")] {
+        let info = site.join(format!("{name}-1.0.dist-info"));
+        fs::create_dir_all(&info).unwrap();
+        fs::write(info.join("METADATA"),
+                  format!("Name: {name}\nVersion: 1.0\n{needs}\nName: body\n")).unwrap();
+    }
+    assert_eq!(count_packages(&dir), 3);
+    assert_eq!(packages(&dir)["pandas"].version, "1.0");
+    // pandas needs it; dask only for an extra nobody has to have asked for.
+    assert_eq!(dependents(&dir, &["NumPy>=1".into()]),
+               vec![("NumPy>=1".to_string(), vec!["pandas".to_string()])]);
+    // Both going at once: nobody is left.
+    assert!(dependents(&dir, &["numpy".into(), "pandas".into()]).is_empty());
+    fs::remove_dir_all(dir).unwrap();
+}

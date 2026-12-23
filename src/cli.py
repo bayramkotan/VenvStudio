@@ -162,7 +162,7 @@ def _cmd_list(args) -> int:
     if not envs:
         print("No environments found.")
         return 0
-    w = max(len(e.name) for e in envs) + 2
+    w = max(4, *(len(e.name) for e in envs)) + 2
     print(f"{'NAME':<{w}}{'TYPE':<8}{'PYTHON':<10}{'PACKAGES':<10}PATH")
     for e in envs:
         etype = getattr(e, "env_type", "") or "venv"
@@ -433,6 +433,8 @@ def _cmd_create(args) -> int:
         print(f"Error: environment '{args.name}' already exists.")
         return 1
     etype = getattr(args, "type", "venv") or "venv"
+    from pathlib import Path
+    vm.drop_cache(Path(vm.base_dir) / args.name)
     if etype == "venv":
         ok, msg = vm.create_venv(
             args.name,
@@ -441,7 +443,6 @@ def _cmd_create(args) -> int:
             system_site_packages=args.system_site_packages,
         )
     else:
-        from pathlib import Path
         path = Path(vm.base_dir) / args.name
         if etype == "uv":
             ok, msg = _create_uv_env(args.name, path, args.python)
@@ -1587,7 +1588,7 @@ def _cmd_outdated(args) -> int:
     if not data:
         print("Everything is up to date.")
         return 0
-    w = max(len(r["name"]) for r in data) + 2
+    w = max(7, *(len(r["name"]) for r in data)) + 2
     print(f"{'PACKAGE':<{w}}{'INSTALLED':<14}LATEST")
     for r in data:
         print(f"{r['name']:<{w}}{r['version']:<14}{r['latest']}")

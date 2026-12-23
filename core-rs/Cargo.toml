@@ -3,10 +3,17 @@ name = "venvstudio-core"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
-description = "VenvStudio's core, as a single binary that needs no Python"
+description = "Manage Python environments without a Python: list, create, inspect and check them from one small binary"
 license = "LGPL-3.0-or-later"
 repository = "https://github.com/bayramkotan/VenvStudio"
-publish = false
+homepage = "https://venvstudio.com"
+readme = "README.md"
+keywords = ["python", "venv", "virtualenv", "uv", "environment"]
+categories = ["command-line-utilities", "development-tools"]
+build = "build.rs"
+# Never `cargo publish` from here: this directory has no data files and its
+# version is a placeholder. tools/package_crate.py stages a crate that has
+# the tables inside and carries VenvStudio's own version.
 
 [lib]
 name = "venvstudio_core"

@@ -1,17 +1,24 @@
-# VenvStudio core, in Rust
+# vs-core
 
-Step one. Everything here can be answered from the data tables alone: the
-conflict check, the package catalogue and the launcher's application
-table. It discovers no environments, runs no pip and touches no network.
+VenvStudio's command line as one binary that needs no Python. It lists,
+inspects, creates and deletes environments, installs into them behind the
+same conflict check the application uses, and answers from the same package
+catalogue.
 
 ```
-cd core-rs
-cargo build
-./target/debug/vs-core check pyside2 --python 3.12     # exits 3
-./target/debug/vs-core apps --env-type venv
-./target/debug/vs-core search dataframe
-./target/debug/vs-core data
+cargo install venvstudio-core        # installs `vs-core`
+
+vs-core list                         # venv, uv, poetry, hatch, PDM, pixi, conda, pipx
+vs-core create ml -t uv -p 3.13      # uv fetches a Python if there is none
+vs-core install ml pandas
+vs-core run ml python -c "import pandas"
+vs-core doctor
+vs-core check pyside2 --python 3.12  # exits 3: refused
 ```
+
+Binaries for Linux (static), Windows and macOS are attached to every
+[release](https://github.com/bayramkotan/VenvStudio/releases). The full
+application is `pip install venvstudio`.
 
 ## Why this exists
 
@@ -22,17 +29,16 @@ one Linux x86-64 box, release build:
 | | Python CLI | this |
 |---|---|---|
 | `--help` | 36 ms | 1.4 ms |
-| size | needs an interpreter + 5.2 MB of translations | 876 KB |
-| needs | Python 3.10+ | libc |
+| size | needs an interpreter + 5.2 MB of translations | 1.1 MB |
+| needs | Python 3.10+ | nothing |
 
 It is **not** faster at the real work. Everything slow in VenvStudio is a
 pip subprocess and the network, and no amount of Rust makes `pip install
 torch` finish sooner. Anyone expecting that should be told so rather than
 left to find out.
 
-It is also not a static binary yet: it links against glibc, which every
-Linux has. A genuinely static one is `--target
-x86_64-unknown-linux-musl`, and that is a decision for the day it ships.
+The released Linux binary is static (`x86_64-unknown-linux-musl`), so it
+runs whatever glibc the distribution has.
 
 ## One source of data, and one source of truth
 
@@ -80,16 +86,19 @@ the drift this crate exists to avoid, and it happened.
 | `catalog --categories` | `{category name: count}` |
 | `search Q` | `[{category, name, description}]` |
 | `show PKG` | `{name, catalog, rule, installed}` |
+| `list` | `[{name, type, python, packages, path, broken}]` |
 
 `show`'s `rule` is the stored record passed straight through, so it
 carries the six or eight keys that rule actually has — only some rules
 have an `alternative` or a `latest_python`, and rebuilding the object from
 typed fields gave every rule the same eight.
 
-`show`'s `installed` is **null** here, where the Python side lists the
-environments holding the package. Null means not known; `[]` would claim
-it is installed nowhere, which this binary has not checked and cannot.
-The harness skips that one key and asserts it is the only key skipped.
+`info`, `packages`, `outdated`, `pythons` and `tools` have `--json` too, in
+the shapes `vs` uses.
+
+The harness also builds a machine with one environment of each kind,
+including a broken one, a mislabelled one and one kept outside the folder,
+and compares what the two sides find there.
 
 ## Encoding
 
@@ -121,25 +130,36 @@ apart:
 
 ## What is not here
 
-Creating environments, installing, listing what is installed, reading
-interpreters off disk — all of that is environment discovery and it is
-the next piece of work. Until then the Python `vs` command does it, and
-this binary answers the questions that need no environment.
+Poetry, PDM, hatch, pixi, conda and pipx environments are listed, inspected,
+checked and run here, but not changed: each keeps a manifest or a record of
+its own, and editing the environment behind its back leaves that wrong. Use
+`vs` for those. Cloning, renaming, exporting, the launcher, projects, Learn
+and the cache cleaner are in `vs` as well.
 
-`show` therefore reports the catalogue entry, the rule and which launcher
-application installs the package, but not which of your environments it
-is installed in: that needs discovery. The Python `vs show` does include
-it. Different answers from the same command name would be worse than a
-missing line, so the line is missing and says so.
+Listing writes nothing. After a change, the entry the window keeps for that
+environment is marked old, so the two never show different counts.
+
+## Building from the repository
+
+```
+cd core-rs
+cargo build
+python3 ../tools/check_rust_parity.py
+```
+
+The data tables are `../src/utils/*.json`. A published crate cannot reach
+them, so `tools/package_crate.py` stages one that has them inside, with
+VenvStudio's own version number; `core-rs/Cargo.toml` itself says 0.1.0 and
+is never published.
 
 ## Layout
 
 ```
 src/data.rs       the three JSON files, deserialised, in file order
 src/conflict.rs   check_static, ported; the one piece that had to be exact
-src/main.rs       the CLI
-tests/behaviour.rs  22 tests, against the real tables
+src/env.rs        which environments exist and what is in them
+src/machine.rs    interpreters and tools on this computer
+src/commands.rs   the commands that need an environment
+src/main.rs       the command line, and the commands that need only data
+tests/behaviour.rs  against the real tables
 ```
-
-`src/lib.rs` exists so the tests and the harness call the same code the
-binary does, rather than a copy of it.

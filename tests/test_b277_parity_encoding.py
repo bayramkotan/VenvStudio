@@ -178,11 +178,9 @@ class TestTheHarnessCoverage:
         import check_rust_parity as harness
         assert hasattr(harness, "compare_commands")
 
-    def test_it_declares_the_one_key_it_cannot_compare(self):
-        """`installed` needs environment discovery. A declared gap that is
-        asserted beats an accidental one that is not."""
+    def test_it_compares_what_they_find_on_a_machine(self):
         import check_rust_parity as harness
-        assert harness.SHOW_UNFILLED == ("installed",)
+        assert hasattr(harness, "compare_environments")
 
     def test_it_reports_a_shape_difference_rather_than_crashing(self):
         import check_rust_parity as harness

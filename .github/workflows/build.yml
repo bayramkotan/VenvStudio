@@ -81,13 +81,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # musl on Linux: a static binary, which runs on every distribution
+        # whatever its glibc. That is the one people are given.
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: vs-core-linux-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: vs-core-windows-x86_64.exe
+          - os: macos-14
+            target: aarch64-apple-darwin
+            asset: vs-core-macos-arm64
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - name: Build
         working-directory: core-rs
         run: cargo build --locked
@@ -96,19 +109,28 @@ jobs:
         run: cargo test --locked
       - name: Does it agree with the Python core
         run: python tools/check_rust_parity.py
+      # From the staged crate, not from core-rs: that is where the version
+      # number is, and it is what crates.io will build.
+      - name: Does the crate build on its own
+        run: python tools/package_crate.py --check
       - name: Release build
-        working-directory: core-rs
-        run: cargo build --release --locked
+        working-directory: build/crate
+        run: cargo build --release --locked --target ${{ matrix.target }}
       - name: What came out
-        working-directory: core-rs
         shell: bash
         run: |
-          BIN=target/release/vs-core
-          [ -f "$BIN" ] || BIN=target/release/vs-core.exe
-          ls -l "$BIN"
-          ./"$BIN" data
+          mkdir -p out
+          BIN=build/crate/target/${{ matrix.target }}/release/vs-core
+          [ -f "$BIN" ] || BIN=$BIN.exe
+          cp "$BIN" "out/${{ matrix.asset }}"
+          ls -l out
+          "./out/${{ matrix.asset }}" --version
       - name: The release binary agrees too
-        run: python tools/check_rust_parity.py --binary core-rs/target/release/vs-core
+        run: python tools/check_rust_parity.py --binary out/${{ matrix.asset }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
 
   build-windows:
     needs: [tests]
@@ -538,7 +560,9 @@ jobs:
           if-no-files-found: warn
 
   release:
-    needs: [build-windows, build-macos, build-linux-appimage]
+    # rust-core is waited for, not required: always() below lets a release go
+    # out without vs-core if that job fails.
+    needs: [build-windows, build-macos, build-linux-appimage, rust-core]
     runs-on: ubuntu-latest
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-windows.result == 'success'
 
@@ -623,6 +647,7 @@ jobs:
             VenvStudio-Windows/VenvStudio.exe
             VenvStudio-Linux-AppImage/VenvStudio*.AppImage
             VenvStudio-macOS/VenvStudio-macOS
+            vs-core-*/vs-core-*
           body: |
             <div align="center">
 
@@ -651,6 +676,7 @@ jobs:
             | 🪟 **Windows** x64 | `VenvStudio.exe` | ${{ steps.sizes.outputs.win_size }} | Portable — no install needed |
             | 🐧 **Linux** x64 | `VenvStudio-x86_64.AppImage` | ${{ steps.sizes.outputs.lnx_size }} | `chmod +x` then run |
             | 🍎 **macOS** ARM64 | `VenvStudio-macOS` | ${{ steps.sizes.outputs.mac_size }} | Apple Silicon + Rosetta 2 |
+            | 🦀 **vs-core** | `vs-core-linux-x86_64`, `vs-core-windows-x86_64.exe`, `vs-core-macos-arm64` | ~1 MB | The command line alone, no Python needed |
             | 📦 **PyPI** | `pip install venvstudio` | — | `pip install --upgrade venvstudio` |
 
             ---
@@ -717,3 +743,62 @@ jobs:
         with:
           skip-existing: true
           attestations: false
+
+  # Skipped, not failed, until the secret exists:
+  #   gh secret set CARGO_REGISTRY_TOKEN
+  publish-crate:
+    needs: [build-windows, rust-core]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    env:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        if: env.CARGO_REGISTRY_TOKEN != ''
+      - name: Publish venvstudio-core
+        if: env.CARGO_REGISTRY_TOKEN != ''
+        run: python3 tools/package_crate.py --publish
+      - name: No token
+        if: env.CARGO_REGISTRY_TOKEN == ''
+        run: echo "::notice::crates.io was skipped, CARGO_REGISTRY_TOKEN is not set."
+
+  # The version number in the footer of venvstudio.com. After PyPI, so the
+  # site never names a version nobody can install yet. Four secrets; without
+  # SITE_SSH_KEY the job says so and ends:
+  #   SITE_SSH_KEY   private key    SITE_KNOWN_HOSTS  ssh-keyscan output
+  #   SITE_LOGIN     user@host      SITE_PATH         directory on the server
+  #   SITE_PORT      ssh port
+  update-site:
+    needs: [publish-pypi]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    env:
+      SITE_SSH_KEY: ${{ secrets.SITE_SSH_KEY }}
+      SITE_KNOWN_HOSTS: ${{ secrets.SITE_KNOWN_HOSTS }}
+      SITE_LOGIN: ${{ secrets.SITE_LOGIN }}
+      SITE_PORT: ${{ secrets.SITE_PORT }}
+      SITE_PATH: ${{ secrets.SITE_PATH }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: No key
+        if: env.SITE_SSH_KEY == ''
+        run: echo "::notice::The site was skipped, SITE_SSH_KEY is not set."
+      - name: Write the footer into every page
+        if: env.SITE_SSH_KEY != ''
+        run: |
+          umask 077
+          mkdir -p ~/.ssh site/assets
+          printf '%s\n' "$SITE_SSH_KEY" > ~/.ssh/site
+          printf '%s\n' "$SITE_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SCP="scp -q -i $HOME/.ssh/site -P $SITE_PORT -o BatchMode=yes"
+          $SCP "$SITE_LOGIN:$SITE_PATH/*.html" site/
+          $SCP "$SITE_LOGIN:$SITE_PATH/assets/style.css" site/assets/
+          $SCP "$SITE_LOGIN:$SITE_PATH/assets/kotan-tech-64.png" site/assets/
+          chmod 644 site/*.html site/assets/*
+          cp -r site before
+          python3 tools/site_footer.py --dir site
+          for f in $(cd site && find . -type f); do
+            cmp -s "site/$f" "before/$f" || $SCP -p "site/$f" "$SITE_LOGIN:$SITE_PATH/$f"
+          done
+          rm -f ~/.ssh/site

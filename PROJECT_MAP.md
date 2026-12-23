@@ -14,7 +14,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 1940 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 1941 | VenvStudio - Command Line Interface |
 | `src/commands/__init__.py` | 2 | The `vs` commands, one file per subject (B17). |
 | `src/commands/catalog.py` | 172 | `vs search`, `vs catalog` and `vs show`: the package catalogue. |
 | `src/commands/common.py` | 151 | What every `vs` command needs: the managers, one environment, JSON. |
@@ -46,8 +46,8 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/tool_install.py` | 154 | Installing and removing the environment tools: which command, and why. |
 | `src/core/tool_registry.py` | 359 | Tool Registry — tracks installed tool paths and versions. |
 | `src/core/updater.py` | 142 | VenvStudio - Auto Update Checker |
-| `src/core/venv_manager.py` | 1670 | VenvStudio - Virtual Environment Manager |
-| `src/core/venv_manager_cache.py` | 377 | venv_manager cache mixin — split from venv_manager.py. |
+| `src/core/venv_manager.py` | 1678 | VenvStudio - Virtual Environment Manager |
+| `src/core/venv_manager_cache.py` | 391 | venv_manager cache mixin — split from venv_manager.py. |
 | `src/core/venv_manager_clone.py` | 480 | venv_manager clone mixin — split from venv_manager.py. |
 | `src/core/venv_manager_common.py` | 378 | venv_manager shared helpers — split from venv_manager.py. |
 | `src/core/venv_manager_rename.py` | 295 | venv_manager rename mixin — split from venv_manager.py. |
@@ -161,11 +161,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | File | Lines | What it holds |
 |---|---|---|
+| `core-rs/build.rs` | 23 | Where the data tables are. |
+| `core-rs/src/commands.rs` | 788 | The commands that need an environment. Same names, same --json shapes and |
 | `core-rs/src/conflict.rs` | 258 | check_static, ported from src/core/conflict_resolver.py. |
 | `core-rs/src/data.rs` | 242 | The data tables, read from the same JSON the Python side reads. |
-| `core-rs/src/lib.rs` | 11 | VenvStudio's core as a library, so the binary and the parity harness |
-| `core-rs/src/main.rs` | 500 | VenvStudio's core as a standalone binary. |
-| `core-rs/tests/behaviour.rs` | 302 | What the core must do, checked against the real data tables. |
+| `core-rs/src/env.rs` | 495 | Which environments are on this machine, and what is in them. |
+| `core-rs/src/lib.rs` | 8 | VenvStudio's core as a library, so the binary, the tests and the parity |
+| `core-rs/src/machine.rs` | 184 | The programs on this computer: interpreters and environment tools. |
+| `core-rs/src/main.rs` | 518 | VenvStudio's core as a standalone binary. |
+| `core-rs/tests/behaviour.rs` | 357 | What the core must do, checked against the real data tables. |
 
 ## Definitions
 
@@ -184,48 +188,48 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_create_conda_env` | 309 | Create a conda-managed venv via micromamba. Returns (ok, message). |
 | `_create_modern_env` | 351 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
 | `_cmd_create` | 430 | - |
-| `_cmd_delete` | 460 | - |
-| `_cmd_packages` | 480 | - |
-| `_cmd_install` | 501 | - |
-| `_cmd_uninstall` | 505 | - |
-| `_pkg_op` | 509 | - |
-| `_slugify` | 541 | Turn a preset name like "📊 Data Science Starter" into a |
-| `_preset_lookup` | 550 | Resolve a user-typed preset query (slug, or a plain-text |
-| `_cmd_preset` | 579 | - |
-| `_cmd_preset_list` | 585 | - |
-| `_cmd_preset_op` | 599 | - |
-| `_version_key` | 650 | A comparable key for "1.6.107". |
-| `_install_method` | 668 | How THIS copy was installed: (method, where, how to upgrade it). |
-| `_versions_from_simple` | 799 | Every version named by a filename on the simple index. |
-| `_pypi_latest_json` | 825 | (version, age_in_seconds) from the JSON API. |
-| `_pypi_latest_simple` | 838 | (version, age_in_seconds) from the simple index. |
-| `_latest_version` | 855 | The newest version PyPI will admit to, and how fresh that answer is. |
-| `_elevation_cmd` | 906 | How to run a command as root here, or None if we should not try. |
-| `_run_upgrade` | 933 | Run the upgrade and say what happened. |
-| `_python_for` | 948 | The interpreter an upgrade command will run, or "" if it is not one. |
-| `_installed_version` | 963 | What `python_exe` says venvstudio's version is, or None. |
-| `_install_facts` | 993 | Everything `vs update` should be able to say about this copy. |
-| `_report_upgrade` | 1051 | Check what is installed now and say so. Returns the exit code. |
-| `_cmd_update` | 1108 | - |
-| `_cmd_version` | 1256 | - |
-| `_preflight_install` | 1287 | The conflict check in front of every install. 0 to proceed. |
-| `_preflight_removal` | 1325 | The check in front of every uninstall. 0 to proceed. |
-| `_cmd_info` | 1367 | One environment in detail. --json for scripts. |
-| `_cmd_clone` | 1422 | - |
-| `_cmd_rename` | 1440 | Folder rename by default, full rename with --full. |
-| `_cmd_path` | 1471 | The environment's directory, and nothing else, for use in scripts. |
-| `_cmd_python` | 1480 | The interpreter path, for an editor or a shebang. |
-| `_cmd_activate` | 1493 | PRINT the activation command; a child process cannot activate for |
-| `_guess_shell` | 1525 | The shell this was most likely typed into. |
-| `_cmd_run` | 1534 | Run a command inside an environment, exit code and all. |
-| `_cmd_outdated` | 1571 | - |
-| `_cmd_upgrade` | 1600 | Upgrade named packages, or every outdated one with --all. |
-| `_cmd_freeze` | 1631 | - |
-| `_cmd_export` | 1649 | Every format the window exports, from the same text generators. |
-| `_cmd_import` | 1698 | Install from a requirements file. B35's first half, from the CLI. |
-| `_cmd_check` | 1732 | Run the Conflict Manager without installing anything. |
-| `_cmd_gui` | 1779 | Start the window from the CLI. |
-| `run_cli` | 1807 | Parse arguments and run the requested subcommand. Returns exit code. |
+| `_cmd_delete` | 461 | - |
+| `_cmd_packages` | 481 | - |
+| `_cmd_install` | 502 | - |
+| `_cmd_uninstall` | 506 | - |
+| `_pkg_op` | 510 | - |
+| `_slugify` | 542 | Turn a preset name like "📊 Data Science Starter" into a |
+| `_preset_lookup` | 551 | Resolve a user-typed preset query (slug, or a plain-text |
+| `_cmd_preset` | 580 | - |
+| `_cmd_preset_list` | 586 | - |
+| `_cmd_preset_op` | 600 | - |
+| `_version_key` | 651 | A comparable key for "1.6.107". |
+| `_install_method` | 669 | How THIS copy was installed: (method, where, how to upgrade it). |
+| `_versions_from_simple` | 800 | Every version named by a filename on the simple index. |
+| `_pypi_latest_json` | 826 | (version, age_in_seconds) from the JSON API. |
+| `_pypi_latest_simple` | 839 | (version, age_in_seconds) from the simple index. |
+| `_latest_version` | 856 | The newest version PyPI will admit to, and how fresh that answer is. |
+| `_elevation_cmd` | 907 | How to run a command as root here, or None if we should not try. |
+| `_run_upgrade` | 934 | Run the upgrade and say what happened. |
+| `_python_for` | 949 | The interpreter an upgrade command will run, or "" if it is not one. |
+| `_installed_version` | 964 | What `python_exe` says venvstudio's version is, or None. |
+| `_install_facts` | 994 | Everything `vs update` should be able to say about this copy. |
+| `_report_upgrade` | 1052 | Check what is installed now and say so. Returns the exit code. |
+| `_cmd_update` | 1109 | - |
+| `_cmd_version` | 1257 | - |
+| `_preflight_install` | 1288 | The conflict check in front of every install. 0 to proceed. |
+| `_preflight_removal` | 1326 | The check in front of every uninstall. 0 to proceed. |
+| `_cmd_info` | 1368 | One environment in detail. --json for scripts. |
+| `_cmd_clone` | 1423 | - |
+| `_cmd_rename` | 1441 | Folder rename by default, full rename with --full. |
+| `_cmd_path` | 1472 | The environment's directory, and nothing else, for use in scripts. |
+| `_cmd_python` | 1481 | The interpreter path, for an editor or a shebang. |
+| `_cmd_activate` | 1494 | PRINT the activation command; a child process cannot activate for |
+| `_guess_shell` | 1526 | The shell this was most likely typed into. |
+| `_cmd_run` | 1535 | Run a command inside an environment, exit code and all. |
+| `_cmd_outdated` | 1572 | - |
+| `_cmd_upgrade` | 1601 | Upgrade named packages, or every outdated one with --all. |
+| `_cmd_freeze` | 1632 | - |
+| `_cmd_export` | 1650 | Every format the window exports, from the same text generators. |
+| `_cmd_import` | 1699 | Install from a requirements file. B35's first half, from the CLI. |
+| `_cmd_check` | 1733 | Run the Conflict Manager without installing anything. |
+| `_cmd_gui` | 1780 | Start the window from the CLI. |
+| `run_cli` | 1808 | Parse arguments and run the requested subcommand. Returns exit code. |
 
 ### `src/commands/catalog.py`
 
@@ -940,16 +944,16 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `set_base_dir` | 117 | Change the base directory. |
 | `ensure_pipx_env` | 122 | Auto-create a pipx marker env in pipx home dir if pipx is installed. |
 | `create_venv` | 190 | Create a new virtual environment. |
-| `_detect_distro_family` | 445 | - |
-| `_try_install_venv_package` | 472 | - |
-| `delete_venv` | 521 | Delete a virtual environment. |
-| `invalidate_cache_by_name` ⚠ | 639 | - |
-| `invalidate_all_caches` | 642 | - |
-| `invalidate_memory_cache` | 653 | Clear only the in-memory env-list cache -- does NOT mark any |
-| `sync_cache_with_disk` | 667 | Remove stale cache entries — but only for envs inside base_dir. |
-| `list_venvs_fast` | 696 | - |
-| `list_venvs` | 1476 | - |
-| `get_venv_info` | 1597 | - |
+| `_detect_distro_family` | 446 | - |
+| `_try_install_venv_package` | 473 | - |
+| `delete_venv` | 522 | Delete a virtual environment. |
+| `invalidate_cache_by_name` ⚠ | 641 | - |
+| `invalidate_all_caches` | 644 | - |
+| `invalidate_memory_cache` | 655 | Clear only the in-memory env-list cache -- does NOT mark any |
+| `sync_cache_with_disk` | 669 | Remove stale cache entries — but only for envs inside base_dir. |
+| `list_venvs_fast` | 698 | - |
+| `list_venvs` | 1484 | - |
+| `get_venv_info` | 1605 | - |
 
 ### `src/core/venv_manager_cache.py`
 
@@ -968,7 +972,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_save_custom_locations` | 342 | - |
 | `add_custom_location` | 351 | Register an env created OUTSIDE base_dir so list_venvs_fast() |
 | `remove_custom_location` ⚠ | 362 | - |
-| `invalidate_cache` | 369 | - |
+| `drop_cache` | 369 | Forget an environment that is going away, or one about to be made. |
+| `invalidate_cache` | 383 | - |
 
 **module-level functions**
 
@@ -2604,7 +2609,7 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/core/tool_registry.py` | `ToolRegistry.list_all` | 344 |
 | `src/core/tool_registry.py` | `ToolRegistry.update_version` | 354 |
 | `src/core/venv_manager.py` | `VenvInfo.to_dict` | 74 |
-| `src/core/venv_manager.py` | `VenvManager.invalidate_cache_by_name` | 639 |
+| `src/core/venv_manager.py` | `VenvManager.invalidate_cache_by_name` | 641 |
 | `src/core/venv_manager_cache.py` | `_CacheMixin.remove_custom_location` | 362 |
 | `src/gui/env_list.py` | `EnvListMixin._update_info_label_fast` | 896 |
 | `src/gui/env_list.py` | `EnvListMixin._update_info_label` | 901 |
@@ -2628,4 +2633,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-130 files, 110 classes, 1386 functions/methods, 37 flagged.
+130 files, 110 classes, 1387 functions/methods, 37 flagged.

@@ -366,6 +366,20 @@ class _CacheMixin:
         if len(new_locations) != len(locations):
             self._save_custom_locations(new_locations)
 
+    def drop_cache(self, venv_path: Path) -> None:
+        """Forget an environment that is going away, or one about to be made.
+
+        B303. The cache is filed under the path, and nothing removed the
+        entry on delete. Deleting `ml` and creating a new `ml` showed the
+        new, empty environment with the old one's packages and size.
+        """
+        try:
+            all_cache = self._load_all_cache()
+            if all_cache.pop(self._cache_key(Path(venv_path)), None) is not None:
+                self._save_all_cache(all_cache)
+        except Exception as e:
+            _log.debug(f"[Cache] could not drop {venv_path}: {e}")
+
     def invalidate_cache(self, venv_path: Path) -> None:
         all_cache = self._load_all_cache()
         key = self._cache_key(venv_path)

@@ -178,14 +178,6 @@ def differences(want, got, python_version, env_type):
     return out
 
 
-#: `vs show --json` carries one key this binary cannot fill: knowing which
-#: environments hold a package is environment discovery. It is null on the
-#: Rust side rather than absent or [], and the comparison below skips it
-#: and asserts it is the ONLY thing skipped -- a declared gap that is
-#: checked, rather than an accidental one that is not.
-SHOW_UNFILLED = ("installed",)
-
-
 def compare_commands(binary):
     """The other five commands, not just `check`.
 
@@ -218,28 +210,126 @@ def compare_commands(binary):
         if want != got:
             problems.append(_describe(label, want, got))
 
-    # show: every key but the declared one, over a spread of packages --
+    # show: over a spread of packages --
     # one with a rule and a catalogue entry, one with neither, one whose
     # note is the non-ASCII one that started all this.
     for package in ("pandas", "flask", "winreg", "tensorflow", "pyside2"):
         args = ["show", package, "--json"]
         want, got = python_json(*args), rust_json(binary, *args)
-        skipped = [k for k in want if k not in got or k in SHOW_UNFILLED]
-        if sorted(skipped) != sorted(SHOW_UNFILLED):
-            problems.append({
-                "command": "show %s" % package,
-                "what": "which keys are unfilled",
-                "expected_to_skip": list(SHOW_UNFILLED),
-                "actually_skipped": sorted(skipped),
-            })
-        trimmed_want = {k: v for k, v in want.items()
-                        if k not in SHOW_UNFILLED}
-        trimmed_got = {k: v for k, v in got.items()
-                       if k not in SHOW_UNFILLED}
-        if trimmed_want != trimmed_got:
-            problems.append(_describe("show %s" % package,
-                                      trimmed_want, trimmed_got))
+        if want != got:
+            problems.append(_describe("show %s" % package, want, got))
 
+    return problems
+
+
+def _make_environments(home):
+    """One of each kind, laid out the way its own tool lays it out.
+
+    By hand rather than by running nine tools: what is compared is how the
+    two sides READ a machine, and CI has none of those tools.
+    """
+    from pathlib import Path
+    base = Path(home) / "venv"
+    win = os.name == "nt"
+
+    def env(path, version="3.12.4", packages=(), python=True, marker=None):
+        path = Path(path)
+        scripts = path / ("Scripts" if win else "bin")
+        scripts.mkdir(parents=True)
+        if python:
+            (scripts / ("python.exe" if win else "python")).write_bytes(b"")
+        (path / "pyvenv.cfg").write_text(
+            "home = /nowhere\nversion_info = %s\n" % version, encoding="utf-8")
+        site = path / ("Lib/site-packages" if win
+                       else "lib/python3.12/site-packages")
+        site.mkdir(parents=True)
+        for name, ver in packages:
+            info = site / ("%s-%s.dist-info" % (name, ver))
+            info.mkdir()
+            (info / "METADATA").write_text(
+                "Metadata-Version: 2.1\nName: %s\nVersion: %s\n"
+                "Requires-Dist: six>=1; python_version<'4'\n\nbody\n"
+                % (name, ver), encoding="utf-8")
+        if marker:
+            mark(path, **marker)
+        return path
+
+    def mark(path, **data):
+        path.mkdir(parents=True, exist_ok=True)
+        (path / ".venvstudio_env").write_text(json.dumps(data),
+                                              encoding="utf-8")
+
+    env(base / "Alpha", packages=[("numpy", "2.1.0"), ("Typing_Ext", "4.0")])
+    env(base / "virtualenv-made", "3.13.18.final.0")
+    env(base / "uv-made", packages=[("rich", "14.0")],
+        marker={"type": "uv", "name": "uv-made"})
+    env(base / "mislabelled", marker={"type": "system_tools"})
+    env(base / "broken", "3.9.1", [("six", "1.17.0")], python=False)
+    mark(base / "just-tools", type="system_tools")
+    mark(base / "proj-pdm", type="pdm", python_version="3.12.4")
+    env(base / "proj-pdm" / ".venv", packages=[("attrs", "25.1")])
+    mark(base / "proj-poetry", type="poetry")
+    outside = env(Path(home) / "elsewhere" / "kept-apart",
+                  packages=[("six", "1.16.0")])
+    config = Path(home) / "VenvStudio"
+    if sys.platform == "darwin":
+        config = Path(home) / "Library/Application Support/VenvStudio"
+    config.mkdir(parents=True)
+    (config / "settings.json").write_text(json.dumps(
+        {"venv_base_dir": str(base)}), encoding="utf-8")
+    (config / "custom_env_locations.json").write_text(json.dumps(
+        [{"name": "kept-apart", "path": str(outside), "env_type": "venv"}]),
+        encoding="utf-8")
+    poetry = Path(home) / {
+        "nt": "pypoetry/Cache/virtualenvs"}.get(
+            os.name, "Library/Caches/pypoetry/virtualenvs"
+            if sys.platform == "darwin" else ".cache/pypoetry/virtualenvs")
+    env(poetry / "shop-InEhWoJ9-py3.12", packages=[("django", "5.2")])
+    env(poetry / "odd-GwxGrfX--py3.12")
+    env(poetry / "not-a-poetry-name")
+
+
+def compare_environments(binary):
+    """list, packages, path, python and show, over the machine above."""
+    import tempfile
+    problems = []
+    with tempfile.TemporaryDirectory() as home:
+        home = os.path.realpath(home)
+        _make_environments(home)
+        saved = dict(os.environ)
+        os.environ.update(HOME=home, USERPROFILE=home, APPDATA=home,
+                          LOCALAPPDATA=home, XDG_CONFIG_HOME=home,
+                          XDG_DATA_HOME=os.path.join(home, "share"))
+        os.environ.pop("PIPX_HOME", None)
+        try:
+            # Twice: the first Python listing has no cache and files one,
+            # and B295 to B297 were each a difference between the two.
+            for label in ("list, nothing cached", "list, cached"):
+                want = python_json("list", "--json")
+                got = rust_json(binary, "list", "--json")
+                for row in want + got:
+                    row["path"] = os.path.normcase(os.path.normpath(row["path"]))
+                if want != got:
+                    problems.append(_describe(label, want, got))
+            for name in [r["name"] for r in want if r["type"] != "system_tools"]:
+                args = ["packages", name, "--json"]
+                key = lambda p: p["name"].lower()
+                a = sorted(python_json(*args), key=key)
+                b = sorted(rust_json(binary, *args), key=key)
+                if a != b:
+                    problems.append(_describe("packages " + name, a, b))
+            for package in ("six", "typing-ext", "nowhere-to-be-found"):
+                args = ["show", package, "--json"]
+                try:
+                    a = python_json(*args)["installed"]
+                    b = rust_json(binary, *args)["installed"]
+                except RuntimeError:
+                    continue            # unknown everywhere: both refuse
+                if a != b:
+                    problems.append(_describe("show " + package, a, b))
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
     return problems
 
 
@@ -347,6 +437,13 @@ def main(argv=None):
         print("  commands       %s" % (
             "ok" if not command_problems
             else "%d fark" % len(command_problems)))
+
+    environment_problems = compare_environments(binary)
+    problems.extend(environment_problems)
+    if not args.quiet:
+        print("  environments   %s" % (
+            "ok" if not environment_problems
+            else "%d fark" % len(environment_problems)))
 
     if args.json:
         with open(args.json, "w", encoding="utf-8") as fh:

@@ -94,7 +94,8 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             asset: vs-core-windows-x86_64.exe
-          - os: macos-14
+          # macos-latest, not a number: GitHub retired macos-14 on 2026-11-02.
+          - os: macos-latest
             target: aarch64-apple-darwin
             asset: vs-core-macos-arm64
     steps:
@@ -162,29 +163,6 @@ jobs:
         with:
           name: VenvStudio-Windows
           path: dist/VenvStudio.exe
-          if-no-files-found: warn
-
-  build-macos-arm:
-    needs: [tests]
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Install deps
-        run: |
-          python -m pip install --upgrade pip
-          pip install PySide6 pyinstaller Pillow
-      - name: Build (ARM64)
-        run: python build.py
-      # B294: a build that does not open is not uploaded.
-      - name: Check the build runs
-        run: python tools/check_frozen.py dist/VenvStudio
-      - uses: actions/upload-artifact@v5
-        with:
-          name: VenvStudio-macOS-arm64
-          path: dist/VenvStudio
           if-no-files-found: warn
 
   build-macos:

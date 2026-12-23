@@ -46,7 +46,7 @@ def test_every_job_that_builds_a_binary_runs_it():
     text = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
     jobs = re.split(r"(?m)^  (?=[\w-]+:\s*$)", text)
     building = [j for j in jobs if re.search(r"run: python build\.py", j)]
-    assert len(building) >= 4
+    assert len(building) == 3     # Windows, macOS, Linux
     for job in building:
         assert "tools/check_frozen.py" in job, job.splitlines()[0]
         assert job.index("check_frozen.py") < job.rindex("upload-artifact")

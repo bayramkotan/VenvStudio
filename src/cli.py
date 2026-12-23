@@ -56,6 +56,9 @@ from src.commands.catalog import (  # noqa: E402,F401
 from src.commands.machine import (  # noqa: E402,F401
     MANAGED_TOOLS, _cmd_cache, _cmd_config, _cmd_doctor, _cmd_pythons,
     _cmd_tools, _version_number)
+from src.commands.learn import _cmd_learn  # noqa: E402,F401
+from src.commands.project import (  # noqa: E402,F401
+    PROJECT_SUB, _cmd_project)
 from src.commands.completion import (  # noqa: E402,F401
     COMPLETION_SHELLS, CONFIG_SUB, EXPORT_FORMATS, GLOBAL_FLAGS,
     PRESET_SUB, _cmd_completion, completion_script)

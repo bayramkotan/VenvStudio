@@ -3,6 +3,7 @@
 import argparse
 from src.commands.common import (
     _ACTIVATE)
+from src.core.tool_install import INSTALLABLE
 from src.commands.completion import COMPLETION_SHELLS, EXPORT_FORMATS
 
 # Split out of src/cli.py (B17), which imports and re-exports everything here:
@@ -33,12 +34,14 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
     _cmd_info = commands["_cmd_info"]
     _cmd_install = commands["_cmd_install"]
     _cmd_launch = commands["_cmd_launch"]
+    _cmd_learn = commands["_cmd_learn"]
     _cmd_list = commands["_cmd_list"]
     _cmd_outdated = commands["_cmd_outdated"]
     _cmd_packages = commands["_cmd_packages"]
     _cmd_path = commands["_cmd_path"]
     _cmd_preset = commands["_cmd_preset"]
     _cmd_python = commands["_cmd_python"]
+    _cmd_project = commands["_cmd_project"]
     _cmd_pythons = commands["_cmd_pythons"]
     _cmd_rename = commands["_cmd_rename"]
     _cmd_run = commands["_cmd_run"]
@@ -102,10 +105,23 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
             "  vs show PKG                       Catalogue entry, conflict rule,\n"
             "                                     and where it is installed\n"
             "\n"
+            "PROJECTS (uv, poetry, pdm, hatch, pixi)\n"
+            "  vs project new NAME -t TOOL       Start one\n"
+            "  vs project list|scan|info         Find them, look at one\n"
+            "  vs project sync|update|build P    With the project's own tool\n"
+            "  vs project add P PKG              Declares it and installs it\n"
+            "  vs project run P CMD              Inside its environment\n"
+            "\n"
+            "LEARNING\n"
+            "  vs learn                          The subjects\n"
+            "  vs learn WORDS                    Find a page and read it\n"
+            "  vs learn TITLE --code             Only its example\n"
+            "\n"
             "THIS MACHINE\n"
             "  vs pythons                        Interpreters found\n"
             "  vs tools                          uv, poetry, pdm, hatch, pixi,\n"
             "                                     micromamba, pipx, conda\n"
+            "  vs tools install|remove TOOL      Per-user, no password\n"
             "  vs cache [--clean [TOOL]]         Toolchain disk usage\n"
             "  vs config list|get KEY|set K V    Settings\n"
             "  vs update [--check]               Update VenvStudio itself\n"
@@ -364,6 +380,16 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="Machine-readable output")
     p.set_defaults(func=_cmd_tools)
 
+    tools_sub = p.add_subparsers(dest="tools_command")
+    for _verb, _help in (("install", "Install tools for this user"),
+                         ("remove", "Remove tools the way they came")):
+        tp = tools_sub.add_parser(_verb, help=_help)
+        tp.add_argument("names", nargs="+", metavar="TOOL",
+                        choices=INSTALLABLE,
+                        help=", ".join(INSTALLABLE))
+        tp.add_argument("-y", "--yes", action="store_true",
+                        help="Do not ask for confirmation")
+
     p = sub.add_parser("cache",
                        help="What the toolchain left on this disk, and clean it")
     p.add_argument("--clean", nargs="?", const="all", metavar="TOOL",
@@ -417,6 +443,59 @@ def build_parser(commands: dict) -> argparse.ArgumentParser:
     p.set_defaults(func=_cmd_update)
 
     sub.add_parser("version", help="Show VenvStudio version").set_defaults(func=_cmd_version)
+
+    p = sub.add_parser("learn",
+                       help="Read the Learn pages in the terminal")
+    p.add_argument("topic", nargs="*",
+                   help="A subject, a page title, or words to look for")
+    p.add_argument("--lang", default="",
+                   help="Language code (default: the one in Settings)")
+    p.add_argument("--code", action="store_true",
+                   help="Print only the example, to pipe or save")
+    p.add_argument("--json", action="store_true", help="Machine-readable output")
+    p.set_defaults(func=_cmd_learn)
+
+    p = sub.add_parser("project",
+                       help="uv, poetry, pdm, hatch and pixi projects")
+    project_sub = p.add_subparsers(dest="project_command", required=True)
+    pp = project_sub.add_parser("list", help="Projects VenvStudio knows")
+    pp.add_argument("--json", action="store_true")
+    pp = project_sub.add_parser("scan", help="Look for projects in folders")
+    pp.add_argument("folders", nargs="*", help="Default: this folder")
+    pp.add_argument("--depth", type=int, default=3)
+    pp.add_argument("--save", action="store_true",
+                    help="Add what is found to the list")
+    pp.add_argument("--json", action="store_true")
+    pp = project_sub.add_parser("info", help="One project in detail")
+    pp.add_argument("project", nargs="?", default="",
+                    help="A name from the list or a folder (default: here)")
+    pp.add_argument("--json", action="store_true")
+    pp = project_sub.add_parser("new", help="Start a project")
+    pp.add_argument("name")
+    pp.add_argument("-t", "--tool", default="uv",
+                    choices=["uv", "poetry", "pdm", "hatch", "pixi"])
+    pp.add_argument("-C", "--location", default=".",
+                    help="Folder to create it in (default: here)")
+    pp.add_argument("--layout", default="",
+                    help="uv: app, lib; poetry: src, flat; hatch: cli; "
+                         "pdm: a build backend; pixi: pyproject, pixi")
+    pp.add_argument("--no-git", action="store_true")
+    for _verb, _help in (
+            ("sync", "Install what the project declares"),
+            ("update", "Upgrade within the declared ranges"),
+            ("build", "Build a wheel and an sdist"),
+            ("forget", "Take it off the list; the folder stays")):
+        pp = project_sub.add_parser(_verb, help=_help)
+        pp.add_argument("project", nargs="?", default="")
+    pp = project_sub.add_parser("run", help="Run a command inside it")
+    pp.add_argument("project")
+    pp.add_argument("args", nargs=argparse.REMAINDER, metavar="CMD")
+    pp = project_sub.add_parser("add", help="Add dependencies")
+    pp.add_argument("project")
+    pp.add_argument("args", nargs="+", metavar="PKG")
+    pp.add_argument("-f", "--force", action="store_true",
+                    help="Add even if the conflict check refuses")
+    p.set_defaults(func=_cmd_project)
 
     # F54: shell completion. The command tree and the global flags only --
     # see completion_script for why environment names are left out.

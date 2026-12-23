@@ -1,6 +1,5 @@
 """`vs search`, `vs catalog` and `vs show`: the package catalogue."""
 
-import sys
 from src.commands.common import (
     _managers, _pip_manager_for, _print_json)
 

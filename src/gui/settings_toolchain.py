@@ -62,7 +62,8 @@ class ToolchainMixin:
     # whole class of environments discoverable that the scanner skipped a
     # moment ago; removing pipx takes one away. starship and oh-my-posh do
     # neither, so they do not force a rescan.
-    _ENV_TOOLS = ("uv", "poetry", "pipx", "pixi", "conda", "hatch", "pdm")
+    _ENV_TOOLS = ("uv", "poetry", "pipx", "pixi", "conda", "hatch", "pdm",
+                  "micromamba")
 
     def _tc_env_tools_changed(self, tool: str) -> None:
         """Rescan environments after a backend was installed or removed (B257).
@@ -97,396 +98,6 @@ class ToolchainMixin:
                     return
         except Exception as _e:
             _log.debug(f"[TC] env refresh after {tool}: {_e}")
-    def _make_pm_tool_row(self, tool: str, pkg: str, label: str):
-        from PySide6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QLabel
-        row = QWidget()
-        rl = QHBoxLayout(row)
-        rl.setContentsMargins(0, 0, 0, 0)
-        rl.setSpacing(6)
-        status = QLabel("🔍 " + tr("checking"))
-        status.setStyleSheet(themed("font-size: 11px; color: #a6adc8;"))
-        rl.addWidget(status, 1)
-        user_btn = QPushButton(tr("install_user_2").format(tool=tool))
-        user_btn.setObjectName("secondary")
-        user_btn.setFixedHeight(26)
-        user_btn.setVisible(False)
-        user_btn.clicked.connect(lambda checked=False, t=tool, p=pkg, st=status, b=user_btn: self._pm_install_tool(t, p, "user", st, b))
-        rl.addWidget(user_btn)
-        # N64: the "Install (System)" button is gone. It is kept as a hidden
-        # placeholder only so _pm_check_tool's signature and every caller
-        # stay untouched; nothing ever shows it. See _pm_install_tool for
-        # why system-scope installs were dropped altogether.
-        sys_btn = QPushButton("")
-        sys_btn.setVisible(False)
-        uninstall_btn = QPushButton(tr("uninstall"))
-        uninstall_btn.setObjectName("secondary")
-        uninstall_btn.setFixedHeight(26)
-        uninstall_btn.setVisible(False)
-        uninstall_btn.clicked.connect(lambda checked=False, t=tool, p=pkg, st=status, b=uninstall_btn: self._pm_uninstall_tool(t, p, st, b))
-        rl.addWidget(uninstall_btn)
-        from PySide6.QtCore import QTimer
-        QTimer.singleShot(200, lambda: self._pm_check_tool(tool, status, user_btn, sys_btn, uninstall_btn))
-        return row
-
-    def _make_pm_conda_row(self):
-        from PySide6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QLabel
-        row = QWidget()
-        rl = QHBoxLayout(row)
-        rl.setContentsMargins(0, 0, 0, 0)
-        rl.setSpacing(6)
-        status = QLabel("🔍 " + tr("checking"))
-        status.setStyleSheet(themed("font-size: 11px; color: #a6adc8;"))
-        rl.addWidget(status, 1)
-        dl_btn = QPushButton("⬇ " + tr("download_micromamba"))
-        dl_btn.setObjectName("secondary")
-        dl_btn.setFixedHeight(26)
-        dl_btn.setVisible(False)
-        dl_btn.clicked.connect(lambda checked=False, st=status, b=dl_btn: self._pm_download_micromamba(st, b))
-        rl.addWidget(dl_btn)
-        from PySide6.QtCore import QTimer
-        QTimer.singleShot(250, lambda: self._pm_check_conda(status, dl_btn))
-        return row
-
-    def _pm_check_tool(self, tool, status_label, user_btn, sys_btn, uninstall_btn):
-        import shutil, os, sys, site
-        candidates = []
-        for n in (tool, tool + ".exe"):
-            w = shutil.which(n)
-            if w: candidates.append(w)
-        try:
-            ub = site.getuserbase()
-            scripts = os.path.join(ub, "Scripts" if sys.platform == "win32" else "bin")
-            for n in (tool, tool + ".exe"):
-                candidates.append(os.path.join(scripts, n))
-        except Exception:
-            pass
-        py_scripts = os.path.join(os.path.dirname(sys.executable), "Scripts" if sys.platform == "win32" else "bin")
-        for n in (tool, tool + ".exe"):
-            candidates.append(os.path.join(py_scripts, n))
-        if sys.platform == "win32":
-            py_appdata = os.path.join(os.environ.get("APPDATA", ""), "Python")
-            if os.path.isdir(py_appdata):
-                for sub in os.listdir(py_appdata):
-                    s = os.path.join(py_appdata, sub, "Scripts")
-                    for n in (tool, tool + ".exe"):
-                        candidates.append(os.path.join(s, n))
-        found = next((c for c in candidates if c and os.path.isfile(c)), "")
-        if found:
-            try:
-                from src.core.tool_registry import ToolRegistry
-                ToolRegistry().register(tool, found, installed_by="system")
-            except Exception:
-                pass
-            status_label.setText(f"✅ {found}")
-            status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
-            uninstall_btn.setVisible(True)
-        else:
-            status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-            user_btn.setVisible(True)
-            sys_btn.setVisible(False)   # N64: user scope only
-
-    def _pm_check_conda(self, status_label, dl_btn):
-        try:
-            from src.core.micromamba_installer import get_micromamba_exe
-            exe = get_micromamba_exe()
-        except Exception:
-            exe = None
-        if exe:
-            status_label.setText(f"✅ {exe}")
-            status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
-        else:
-            status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-            dl_btn.setVisible(True)
-
-    def _pm_install_tool(self, tool, pkg, scope, status_label, btn):
-        import sys
-        btn.setEnabled(False)
-        btn.setText(tr("installing"))
-        status_label.setText("⏳ " + tr("installing_5").format(tool=tool))
-        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
-        def _do(callback=None):
-            import subprocess, shutil, os, site
-
-            def _detect_pm():
-                for pm in ("apt", "pacman", "dnf", "zypper"):
-                    if shutil.which(pm): return pm
-                return None
-
-            def _is_ext_managed():
-                try:
-                    import sysconfig
-                    stdlib = sysconfig.get_path("stdlib")
-                    return bool(stdlib and os.path.exists(os.path.join(stdlib, "EXTERNALLY-MANAGED")))
-                except Exception: return False
-
-            # N64 (2026-08-23): system-scope installs are gone entirely.
-            #
-            # Supporting them meant elevation, and elevation from a desktop
-            # app is where this feature kept breaking: ShellExecuteW returned
-            # before pip had finished, so failures read as successes; plain
-            # `sudo` asked for a password on a TTY that does not exist and hung
-            # until the timeout; pkexec is missing on plenty of systems; and a
-            # writability check meant to INFORM the user ended up demanding
-            # admin rights for a USER install. A per-user install needs no
-            # rights at all, works everywhere, and wins on PATH anyway.
-            #
-            # Tools already installed system-wide are still listed -- their
-            # rows simply carry no action buttons (see _tc_update_row_btns).
-            if sys.platform != "win32" and _is_ext_managed():
-                # PEP 668 system — strategy depends on scope
-                pm = _detect_pm()
-                if True:   # user scope is the only scope now
-                    # USER install — never use sudo/pkexec, just pip --user or official installer
-                    if tool == "uv":
-                        r = _shown_run([sys.executable, "-m", "pip", "install", "uv",
-                                            "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, timeout=120, **subprocess_args(text=True))
-                        if r.returncode != 0:
-                            r = _shown_run(["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
-                                               capture_output=True, timeout=120, **subprocess_args(text=True))
-                            if r.returncode != 0: return False, r.stderr[:200]
-                    elif tool == "pixi":
-                        # Pixi: always use official installer, never pip
-                        # First: remove pip-installed fake pixi if present
-                        import shutil as _sh2, subprocess as _sp2
-                        _pip_pixi = None
-                        try:
-                            import importlib.util
-                            if importlib.util.find_spec("pixi") is not None:
-                                _pip_pixi = True
-                        except Exception:
-                            pass
-                        if _pip_pixi:
-                            # Try to remove pip pixi (may need admin on Windows)
-                            _sp2.run(
-                                [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
-                        if sys.platform == "win32":
-                            _winget = _sh2.which("winget")
-                            if _winget:
-                                r = _shown_run([_winget, "install", "prefix-dev.pixi",
-                                                    "--accept-package-agreements",
-                                                    "--accept-source-agreements"],
-                                                   capture_output=True, timeout=300, **subprocess_args(text=True))
-                                if r.returncode != 0:
-                                    # Fallback: PowerShell installer
-                                    r = _shown_run(
-                                        ["powershell", "-NoProfile", "-Command",
-                                         "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                        capture_output=True, timeout=300, **subprocess_args(text=True))
-                            else:
-                                r = _shown_run(
-                                    ["powershell", "-NoProfile", "-Command",
-                                     "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                    capture_output=True, timeout=300, **subprocess_args(text=True))
-                            if r.returncode != 0: return False, r.stderr[:300]
-                        else:
-                            r = _shown_run(
-                                ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                                capture_output=True, timeout=300, **subprocess_args(text=True))
-                            if r.returncode != 0: return False, r.stderr[:300]
-                    elif tool == "poetry":
-                        _pipx = shutil.which("pipx")
-                        _done_poetry = False
-                        if _pipx:
-                            r = _shown_run([_pipx, "install", "poetry"],
-                                               capture_output=True, timeout=180, **subprocess_args(text=True))
-                            _done_poetry = r.returncode == 0
-                        if not _done_poetry:
-                            r = _shown_run(["sh", "-c", "curl -sSL https://install.python-poetry.org | python3 -"],
-                                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
-                                               env={**os.environ, "POETRY_HOME": os.path.expanduser("~/.local/share/pypoetry")})
-                            if r.returncode != 0: return False, r.stderr[:200]
-                    elif tool == "pipx":
-                        r = _shown_run([sys.executable, "-m", "pip", "install", "pipx",
-                                            "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, timeout=120, **subprocess_args(text=True))
-                        if r.returncode != 0: return False, r.stderr[:200]
-                    else:
-                        r = _shown_run([sys.executable, "-m", "pip", "install", pkg,
-                                            "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, timeout=120, **subprocess_args(text=True))
-                        if r.returncode != 0: return False, r.stderr[:200]
-            else:
-                r = _shown_run([sys.executable, "-m", "pip", "install", pkg, "--user", "-q"],
-                                   **subprocess_args(capture_output=True, text=True, timeout=120))
-                if r.returncode != 0: return False, (r.stderr or "failed")[:200]
-            if tool == "pipx":
-                try: _shown_run([sys.executable, "-m", "pipx", "ensurepath"], **subprocess_args(capture_output=True, timeout=30))
-                except Exception: pass
-            candidates = []
-            for n in (tool, tool + ".exe"):
-                w = shutil.which(n)
-                if w: candidates.append(w)
-            try:
-                ub = site.getuserbase()
-                s = os.path.join(ub, "Scripts" if sys.platform == "win32" else "bin")
-                for n in (tool, tool + ".exe"):
-                    c = os.path.join(s, n)
-                    if os.path.isfile(c): candidates.append(c)
-            except Exception: pass
-            if sys.platform == "win32":
-                pa = os.path.join(os.environ.get("APPDATA", ""), "Python")
-                if os.path.isdir(pa):
-                    for sub in os.listdir(pa):
-                        s = os.path.join(pa, sub, "Scripts")
-                        for n in (tool, tool + ".exe"):
-                            c = os.path.join(s, n)
-                            if os.path.isfile(c): candidates.append(c)
-            found = next((c for c in candidates if c and os.path.isfile(c)), None)
-            if found: return True, found
-            return False, "Installed but not found in PATH — restart may be needed"
-        def _done(success, result):
-            if success:
-                status_label.setText(f"✅ {result}")
-                status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
-                btn.setVisible(False)
-                try:
-                    from src.core.tool_registry import ToolRegistry
-                    ToolRegistry().register(tool, result, installed_by="venvstudio")
-                except Exception: pass
-                self._tc_env_tools_changed(tool)
-            else:
-                status_label.setText(f"❌ {result}")
-                status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-                btn.setEnabled(True)
-                btn.setText(tr("install_user_2").format(tool=tool))
-        from src.gui.package_panel import WorkerThread
-        w = WorkerThread(_do, parent=self)
-        w.finished.connect(_done)
-        w.start()
-        self._pm_worker = w
-
-    def _pm_uninstall_tool(self, tool, pkg, status_label, btn):
-        import sys, subprocess, shutil, os
-        btn.setEnabled(False)
-        status_label.setText("⏳ " + tr("removing").format(tool=tool))
-        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
-
-        def _do_remove():
-            # uv: prefer self-uninstall or delete binary
-            if tool == "uv":
-                _uv = shutil.which("uv")
-                if _uv and os.path.isfile(_uv):
-                    # curl-installed uv → delete binary
-                    _local_bins = [
-                        os.path.join(os.path.expanduser("~"), ".local", "bin", "uv"),
-                        os.path.join(os.path.expanduser("~"), ".cargo", "bin", "uv"),
-                    ]
-                    if any(_uv == p for p in _local_bins):
-                        try:
-                            os.remove(_uv)
-                            return True
-                        except Exception:
-                            pass
-                # fallback: pip uninstall --break-system-packages
-                r = _shown_run(
-                    [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
-                     "--break-system-packages"],
-                    **subprocess_args(capture_output=True, text=True, timeout=60))
-                return r.returncode == 0
-
-            # poetry: use official uninstaller if available
-            if tool == "poetry":
-                _poetry_uninstall = os.path.join(
-                    os.path.expanduser("~"), ".local", "share", "pypoetry",
-                    "venv", "bin", "poetry")
-                if os.path.exists(_poetry_uninstall):
-                    r = _shown_run(
-                        ["python3", "-", "--uninstall"],
-                        input=_shown_run(
-                            ["curl", "-sSL", "https://install.python-poetry.org"],
-                            capture_output=True, timeout=30, **subprocess_args()).stdout,
-                        capture_output=True, timeout=60, **subprocess_args(text=True))
-                    if r.returncode == 0:
-                        return True
-                # fallback: pip uninstall
-                r = _shown_run(
-                    [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
-                     "--break-system-packages"],
-                    **subprocess_args(capture_output=True, text=True, timeout=60))
-                return r.returncode == 0
-
-            # pixi: remove ~/.pixi directory + pip-installed fake if present
-            if tool == "pixi":
-                import shutil as _sh
-                # Remove pip-installed fake pixi
-                try:
-                    _shown_run(
-                        [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                        capture_output=True, timeout=60, **subprocess_args(text=True))
-                except Exception:
-                    pass
-                # Remove ~/.pixi (official install location)
-                _pixi_home = os.path.expanduser("~/.pixi")
-                if not os.path.exists(_pixi_home):
-                    _pixi_home = os.path.join(os.environ.get("LOCALAPPDATA", ""), ".pixi")
-                if os.path.exists(_pixi_home):
-                    try:
-                        _sh.rmtree(_pixi_home)
-                    except Exception as e:
-                        return False
-                return True
-
-            # Default: pip uninstall with --break-system-packages fallback
-            r = _shown_run(
-                [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q"],
-                **subprocess_args(capture_output=True, text=True, timeout=60))
-            if r.returncode != 0 and "externally-managed" in (r.stderr or r.stdout):
-                r = _shown_run(
-                    [sys.executable, "-m", "pip", "uninstall", pkg, "-y", "-q",
-                     "--break-system-packages"],
-                    **subprocess_args(capture_output=True, text=True, timeout=60))
-            return r.returncode == 0
-
-        success = _do_remove()
-        if success:
-            status_label.setText("❌ " + tr("not_installed"))
-            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-            try:
-                from src.core.tool_registry import ToolRegistry
-                ToolRegistry().remove(tool)
-            except Exception:
-                pass
-            # B257: the list still shows environments this backend owned,
-            # and they are gone.
-            self._tc_env_tools_changed(tool)
-        else:
-            status_label.setText("❌ " + tr("remove_failed"))
-            status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-        btn.setEnabled(True)
-
-    def _pm_download_micromamba(self, status_label, btn):
-        btn.setEnabled(False)
-        btn.setText(tr("downloading"))
-        status_label.setText("⏳ " + tr("downloading_micromamba"))
-        status_label.setStyleSheet(themed("font-size: 11px; color: #89b4fa;"))
-        def _do(callback=None):
-            try:
-                from src.core.micromamba_installer import download_micromamba
-                path = download_micromamba(progress_cb=callback)
-                return True, str(path)
-            except Exception as e:
-                return False, str(e)
-        def _done(success, result):
-            if success:
-                status_label.setText(f"✅ {result}")
-                status_label.setStyleSheet(themed("font-size: 11px; color: #a6e3a1;"))
-                btn.setVisible(False)
-            else:
-                status_label.setText(f"❌ {result[:100]}")
-                status_label.setStyleSheet(themed("font-size: 11px; color: #f38ba8;"))
-                btn.setEnabled(True)
-                btn.setText("⬇ " + tr("download_micromamba"))
-        from src.gui.package_panel import WorkerThread
-        w = WorkerThread(_do, parent=self)
-        w.finished.connect(_done)
-        w.start()
-        self._pm_worker = w
-
-
     # ════════════════════════════════════════════════════════
     # TOOLCHAIN MANAGER
     # Per-Python: pip | venv | uv | poetry | pipx | conda
@@ -2279,6 +1890,7 @@ class ToolchainMixin:
                     pass
                 si2 = _tbl.item(_row, 1)
                 if ok:
+                    self._tc_env_tools_changed("pixi")
                     if si2:
                         si2.setText("👤 " + tr("user"))   # reload below re-derives it
                         si2.setForeground(QColor(themed("#a6e3a1")))
@@ -2402,7 +2014,7 @@ class ToolchainMixin:
 
             if _is_win:
                 # N64: user scope only -- the elevated path is gone (see the
-                # note in _pm_install_tool for the full reasoning).
+                # note in _tc_do_remove).
                 r = _pip_user()
                 if r.returncode != 0:
                     return False, (r.stderr or r.stdout or "failed")[:300]
@@ -2489,6 +2101,7 @@ class ToolchainMixin:
                     si2.setForeground(QColor(themed("#f38ba8")))
                 QMessageBox.warning(None, tr("install_failed_3").format(tool=tool), str(res))
                 return
+            self._tc_env_tools_changed(tool)
             QTimer.singleShot(500, lambda: self._tc_load_table(py_exe, force=True))
 
         # Conda removal takes the whole toolchain down with it, so confirm
@@ -2603,6 +2216,19 @@ class ToolchainMixin:
                     os.path.join(_home, ".local", "bin", "pipx"),
                 ],
             }
+            # B288: a launcher pipx or uv put there is a link into their own
+            # environment. Deleting the link left the tool registered, and
+            # the next Install answered "already installed" and put nothing
+            # back. Its owner removes it; the rules are the CLI's.
+            from src.core.tool_install import owner_of, remove_plan
+            if owner_of(tool, _tool_exe) in ("pipx", "uv"):
+                _kind, _plan = remove_plan(tool, _tool_exe)
+                if _kind == "run":
+                    r = _shown_run(_plan, cwd=_home, **subprocess_args(
+                        capture_output=True, text=True, timeout=120))
+                    if r.returncode != 0:
+                        return False, (r.stderr or r.stdout or "failed")[:300]
+                    return True, f"{tool} removed successfully"
             # 1. Try direct binary removal for user-installed tools
             for _cand in _local_bin_candidates.get(tool, []):
                 if _tool_exe and os.path.normpath(_tool_exe) == os.path.normpath(_cand):
@@ -2701,6 +2327,7 @@ class ToolchainMixin:
                 QMessageBox.information(None, tr("cannot_remove_automatically"), res)
                 QTimer.singleShot(0, lambda: self._tc_load_table(py_exe, force=True))
                 return
+            self._tc_env_tools_changed(tool)
             QTimer.singleShot(300, lambda: self._tc_load_table(py_exe, force=True))
 
         if not self._tc_begin_job("upgrade"):
@@ -2820,6 +2447,7 @@ class ToolchainMixin:
                 if not _py:
                     import sys as _sys5
                     _py = _sys5.executable
+                self._tc_env_tools_changed("micromamba")
                 _QT.singleShot(0, lambda: self._tc_load_table(_py, force=True))
                 return
             si=tbl.item(row,1)

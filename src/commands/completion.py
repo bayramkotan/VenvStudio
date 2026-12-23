@@ -3,6 +3,7 @@
 import sys
 from src.commands.common import (
     COMMANDS)
+from src.commands.project import PROJECT_SUB
 
 # Split out of src/cli.py (B17), which imports and re-exports everything here:
 # `from src.cli import ...` keeps working and there is one place to look.
@@ -10,6 +11,7 @@ from src.commands.common import (
 
 PRESET_SUB = ("list", "install", "remove")
 CONFIG_SUB = ("list", "get", "set")
+TOOLS_SUB = ("install", "remove")
 GLOBAL_FLAGS = ("--help", "--version", "--verbose", "--quiet")
 EXPORT_FORMATS = ("requirements", "dockerfile", "compose", "pyproject",
                   "conda", "json")
@@ -37,6 +39,8 @@ def completion_script(shell: str) -> str:
     _pre = " ".join(PRESET_SUB)
     _cfg = " ".join(CONFIG_SUB)
     _fmts = " ".join(EXPORT_FORMATS)
+    _prj = " ".join(PROJECT_SUB)
+    _tls = " ".join(TOOLS_SUB)
 
     if shell == "bash":
         return f"""# VenvStudio completion for bash.
@@ -51,6 +55,14 @@ _venvstudio_complete() {{
     fi
     if [ "$prev" = "config" ]; then
         COMPREPLY=( $(compgen -W "{_cfg}" -- "$cur") )
+        return
+    fi
+    if [ "$COMP_CWORD" -eq 2 ] && [ "$prev" = "project" ]; then
+        COMPREPLY=( $(compgen -W "{_prj}" -- "$cur") )
+        return
+    fi
+    if [ "$COMP_CWORD" -eq 2 ] && [ "$prev" = "tools" ]; then
+        COMPREPLY=( $(compgen -W "{_tls}" -- "$cur") )
         return
     fi
     if [ "$prev" = "-f" ] || [ "$prev" = "--format" ]; then
@@ -91,6 +103,18 @@ _venvstudio() {{
         _describe 'config command' sub
         return
     fi
+    if [[ "${{words[2]}}" == "project" ]] && (( CURRENT == 3 )); then
+        local -a sub
+        sub=({_prj})
+        _describe 'project command' sub
+        return
+    fi
+    if [[ "${{words[2]}}" == "tools" ]] && (( CURRENT == 3 )); then
+        local -a sub
+        sub=({_tls})
+        _describe 'tools command' sub
+        return
+    fi
     if [[ "${{words[CURRENT-1]}}" == "-f" || "${{words[CURRENT-1]}}" == "--format" ]]; then
         local -a fmts
         fmts=({_fmts})
@@ -120,6 +144,11 @@ compdef _venvstudio venvstudio
                 _lines.append(
                     f"complete -c {_bin} -n '__fish_seen_subcommand_from "
                     f"config' -a '{_c}'")
+            for _parent, _subs in (("project", PROJECT_SUB),
+                                   ("tools", TOOLS_SUB)):
+                _lines.append(
+                    f"complete -c {_bin} -n '__fish_seen_subcommand_from "
+                    f"{_parent}' -a '{' '.join(_subs)}'")
             _lines.append(
                 f"complete -c {_bin} -n '__fish_seen_subcommand_from export' "
                 f"-s f -l format -a '{' '.join(EXPORT_FORMATS)}'")

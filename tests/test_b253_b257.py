@@ -156,12 +156,10 @@ class TestCommandsAreShown:
         _s = _read("gui/settings_toolchain.py")
         assert "def _shown_run" in _s
         assert "banner_command" in _s
-        assert _s.count("_shown_run(") >= 25
+        assert _s.count("_shown_run(") >= 10
 
     def test_no_install_or_remove_path_bypasses_the_banner(self):
         _left = _subprocess_calls_in("gui/settings_toolchain.py", {
-            ("_pm_install_tool", "_do"),
-            ("_pm_uninstall_tool", "_do_remove"),
             ("_tc_do_install", "_do"),
             ("_tc_do_install", "_do_pixi"),
             ("_tc_do_remove", "_do"),
@@ -201,13 +199,21 @@ class TestEnvRefreshAfterToolchain:
         _s = _read("gui/settings_toolchain.py")
         _line = [_l for _l in _s.splitlines() if "_ENV_TOOLS = (" in _l]
         assert _line, "_ENV_TOOLS is gone"
-        _t = ast.literal_eval(_line[0].split("=", 1)[1].strip())
+        _t = ast.literal_eval(
+            _s.split("_ENV_TOOLS = ", 1)[1].split(")", 1)[0] + ")")
         assert {"uv", "poetry", "pipx", "pixi"} <= set(_t)
         assert "starship" not in _t, "a prompt theme creates no environments"
 
     def test_install_and_remove_both_call_it(self):
         _s = _read("gui/settings_toolchain.py")
-        assert _s.count("_tc_env_tools_changed(") >= 3   # def + install + remove
+        # B291: counting calls is not enough. Both of them were inside
+        # _pm_install_tool and _pm_uninstall_tool, which nothing had called
+        # since the Toolchain table replaced them, so this passed while the
+        # list never refreshed. The live handlers are named here.
+        for _fn in ("_tc_do_install", "_tc_do_remove", "_tc_download_mamba"):
+            _body = _s.split(f"    def {_fn}(")[1].split("\n    def ")[0]
+            assert "_tc_env_tools_changed(" in _body, _fn
+        assert "def _pm_install_tool" not in _s
 
     @pytest.mark.skipif(not _QT, reason="needs real PySide6")
     def test_it_refreshes_for_a_backend_and_not_for_a_prompt(self):

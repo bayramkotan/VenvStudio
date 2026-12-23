@@ -1,6 +1,5 @@
 """`vs pythons`, `tools`, `cache`, `doctor` and `config`: this computer."""
 
-import os
 import sys
 from src.commands.common import (
     _env_python_version, _find_env, _interpreter_path, _json_text,
@@ -52,13 +51,27 @@ def _version_number(text: str) -> str:
     return found.group(0) if found else first[:24]
 
 
+def _where(tool: str) -> str:
+    import shutil
+    from src.commands.toolchain import _find
+    try:
+        return _find(tool) or shutil.which(tool) or ""
+    except Exception:
+        return shutil.which(tool) or ""
+
+
 def _cmd_tools(args) -> int:
     """Which environment tools are installed, where, and what version."""
-    import shutil
+    if getattr(args, "tools_command", None):
+        from src.commands import toolchain
+        return getattr(toolchain, "tools_" + args.tools_command)(
+            args.names, args.yes)
     import subprocess
     rows = []
     for tool in MANAGED_TOOLS:
-        path = shutil.which(tool) or ""
+        # B290: shutil.which alone said "not installed" for a tool that the
+        # window finds and uses, whenever its directory was not on PATH.
+        path = _where(tool)
         version = ""
         if path and not args.fast:
             try:

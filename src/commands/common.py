@@ -1,7 +1,5 @@
 """What every `vs` command needs: the managers, one environment, JSON."""
 
-import os
-import sys
 
 from src.utils.platform_utils import subprocess_args
 
@@ -17,7 +15,8 @@ COMMANDS = ("list", "create", "delete", "info", "clone", "rename", "path",
             "uninstall", "upgrade", "outdated", "freeze", "export",
             "import", "check", "preset", "search", "catalog", "show",
             "pythons", "tools", "cache", "doctor", "config", "gui",
-            "update", "version", "completion")
+            "update", "version", "completion",
+            "learn", "project")
 
 
 EXIT_REFUSED = 3

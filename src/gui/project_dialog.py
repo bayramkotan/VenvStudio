@@ -279,32 +279,8 @@ class NewProjectDialog(QDialog):
         _path = os.path.join(_loc, _name)
         _git = self._git.isChecked()
 
-        if _id == "uv":
-            argv = ["uv", "init", _path, "--name", _name]
-            argv += ["--app"] if _choice == "app" else ["--lib"]
-            argv += ["--vcs", "git" if _git else "none"]
-
-        elif _id == "poetry":
-            argv = ["poetry", "new", _path, "--name", _name]
-            argv += ["--src"] if _choice == "src" else ["--flat"]
-
-        elif _id == "hatch":
-            # NAME first, LOCATION second -- the odd one out.
-            argv = ["hatch", "new", _name, _path]
-            if _choice == "cli":
-                argv.append("--cli")
-
-        elif _id == "pdm":
-            # -n is not optional here: without it pdm asks questions and a GUI
-            # subprocess has no one to answer them.
-            argv = ["pdm", "init", "-p", _path, "--name", _name,
-                    "-n", "--backend", _choice or "pdm-backend"]
-            if not _git:
-                argv.append("--no-git")
-
-        else:                       # pixi
-            argv = ["pixi", "init", _path, "--format", _choice or "pyproject"]
-
+        from src.core.projects import new_project_command
+        argv = new_project_command(_id, _path, _name, _choice or "", _git)
         return argv, _path
 
     def _update_preview(self):

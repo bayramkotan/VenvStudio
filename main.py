@@ -430,9 +430,12 @@ def _check_qt_xcb_deps():
              "from PySide6.QtWidgets import QApplication; "
              "import sys; sys.argv=['t']; "
              "a=QApplication.instance() or QApplication(sys.argv)"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
-            env={**os.environ, "QT_QPA_PLATFORM": "xcb",
-                 "DISPLAY": os.environ.get("DISPLAY", ":0")}
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=10,
+            # B293: with the environment as it is. This forced xcb and :0, so
+            # a Wayland desktop that never uses xcb was asked to install its
+            # libraries, and one with no display at all was told they were
+            # missing.
         )
         if result.returncode == 0:
             return  # Qt xcb works fine
@@ -440,6 +443,12 @@ def _check_qt_xcb_deps():
         err = result.stderr + result.stdout
         if "xcb" not in err.lower() and "platform plugin" not in err.lower():
             return
+        if "could not connect to display" in err.lower():
+            print("VenvStudio needs a graphical session to open its window, "
+                  "and there is none here.\n"
+                  "Its commands work without one:  vs --help",
+                  file=sys.stderr)
+            sys.exit(1)
     except Exception:
         return
 
@@ -476,28 +485,28 @@ def _check_qt_xcb_deps():
     if not packages or not base_cmd:
         return
 
-    # Try to show a dialog — if Qt can't start, fall back to terminal prompt
+    # B293: asked in the terminal, never in a dialog. Reaching this line
+    # means Qt could not start; creating a QApplication to say so aborts the
+    # process from inside Qt, where no `except` can catch it, so the one
+    # message that would have helped was the one that crashed.
     pkg_str = "  " + "\n  ".join(packages)
-    try:
-        from PySide6.QtWidgets import QApplication, QMessageBox
-        _app = QApplication.instance() or QApplication(sys.argv)
-        reply = QMessageBox.question(
-            None,
-            "VenvStudio — Missing Qt Dependencies",
-            f"VenvStudio needs system libraries to display its window:\n\n"
-            f"{pkg_str}\n\n"
-            f"Install now? (admin password required)",
-            QMessageBox.Yes | QMessageBox.No,
-        )
-        if reply != QMessageBox.Yes:
-            return
-    except Exception:
-        # Qt can't even show a dialog — ask in terminal
-        print("\nVenvStudio needs Qt xcb libraries:")
-        print(pkg_str)
-        ans = input("\nInstall now? [Y/n]: ").strip().lower()
-        if ans not in ("", "y", "yes"):
-            return
+    print("\nVenvStudio cannot open its window: Qt needs these system "
+          "libraries:")
+    print(pkg_str)
+    if not sys.stdin or not sys.stdin.isatty():
+        _text = f"sudo {' '.join(base_cmd + packages)}"
+        print(f"\nInstall them with:\n  {_text}")
+        # Started from a menu there is no terminal to read that in.
+        for _tool in (["zenity", "--error", "--text"], ["kdialog", "--error"],
+                      ["notify-send", "VenvStudio"]):
+            if shutil.which(_tool[0]):
+                subprocess.run(_tool + [
+                    f"VenvStudio needs system libraries:\n\n{_text}"])
+                break
+        sys.exit(1)
+    ans = input("\nInstall now? [Y/n]: ").strip().lower()
+    if ans not in ("", "y", "yes", "e", "evet"):
+        sys.exit(1)
 
     # Install via pkexec or sudo
     full_cmd = base_cmd + packages
@@ -532,7 +541,31 @@ from src.utils.platform_utils import (
     install_qt_message_filter,
 )
 
+def _command_line() -> bool:
+    """Run `vs list` and the rest, and say whether that is what was asked.
+
+    B292. Only src/main.py -- the pip entry point -- did this. The Windows
+    .exe, the AppImage and the .app are built from THIS file, so every
+    command given to them opened the window, including through the `vs`
+    command that Settings installs and points at them.
+
+    macOS passes -psn_... to an application started from the Finder, and
+    PyInstaller passes --multiprocessing-fork to its own children. Both look
+    like options and neither is ours.
+    """
+    first = sys.argv[1] if len(sys.argv) > 1 else ""
+    if not first or first.startswith(("-psn", "--multiprocessing")):
+        return False
+    from src.cli import is_cli_invocation, run_cli
+    if not is_cli_invocation(sys.argv):
+        return False
+    from src.utils.console import attach_console
+    attach_console()
+    sys.exit(run_cli(sys.argv))
+
+
 def main():
+    _command_line()
     logger = None
     try:
         from PySide6.QtWidgets import QApplication
@@ -846,6 +879,10 @@ def main():
         logger.info("MainWindow created successfully")
 
         window.show()
+        from src.gui import selftest
+        if selftest.requested():
+            selftest.run(app, window)
+
         logger.info("MainWindow shown — entering event loop")
 
         # ── B197: first-launch checks run AFTER the window is on screen ──

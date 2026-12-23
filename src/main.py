@@ -185,6 +185,10 @@ def main():
         window = MainWindow()
         window.show()
 
+        from src.gui import selftest
+        if selftest.requested():
+            selftest.run(app, window)
+
         sys.exit(app.exec())
     except ImportError as e:
         # B40: an installed copy can run and show nothing, and the old

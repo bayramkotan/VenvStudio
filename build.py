@@ -202,6 +202,7 @@ def get_hidden_imports():
         "src.utils.logger", "src.utils.platform_utils",
         "src.core.python_downloader", "src.core.updater",
         "src.core.cli_tools_manager",
+        "src.cli",
     ]
 
 
@@ -222,10 +223,20 @@ def get_excludes():
         "PySide6.QtSvg", "PySide6.QtSvgWidgets",
         "PySide6.QtCharts", "PySide6.QtDataVisualization",
         "PySide6.QtNetworkAuth",
-        "tkinter", "unittest", "html", "xml",
+        "tkinter", "unittest",
+        # html is NOT here (B294): three pages use it, and excluding it made
+        # each of them fail in the packaged build only.
         "pydoc", "doctest", "ftplib", "imaplib", "smtplib", "xmlrpc",
         "turtle", "turtledemo",
     ]
+
+
+def package_data_files():
+    """The files under src/ that the program reads but does not import."""
+    return sorted(
+        p for p in Path("src").rglob("*")
+        if p.is_file() and p.suffix not in (".py", ".pyc", ".pyo")
+        and "__pycache__" not in p.parts)
 
 
 def build_command(one_file=True, debug=False):
@@ -271,20 +282,14 @@ def build_command(one_file=True, debug=False):
         cmd.extend(["--add-data", f"config{sep}config"])
     if ICON_DIR.exists():
         cmd.extend(["--add-data", f"assets{sep}assets"])
-    # B281. The brand marks live inside the package, at src/utils/brand/,
-    # so dirname(__file__) finds them in every install. A frozen build has
-    # to be told, because PyInstaller bundles a package's modules but not
-    # the files sitting beside them -- and with the marks gone from
-    # assets/, the assets line above no longer carries them.
-    _brand = Path("src/utils/brand")
-    if _brand.exists():
-        cmd.extend(["--add-data", f"{_brand}{sep}src/utils/brand"])
-
-    _links_json = Path("src/gui/launcher_links.json")
-    if _links_json.exists():
-        # Launcher link definitions — without this, frozen builds (AppImage/
-        # exe/dmg) silently lose the "Links" buttons (JSON not in bundle).
-        cmd.extend(["--add-data", f"{_links_json}{sep}src/gui"])
+    # B294: every file in the package that is not Python. PyInstaller bundles
+    # modules and nothing beside them, so each kind of data file used to need
+    # its own line here -- and in B275 three tables became JSON without one.
+    # v1.6.133 and v1.6.134 shipped an .exe, an AppImage and a macOS binary
+    # that stopped at import: "package_catalog.json is missing". A rule
+    # cannot be forgotten the way a line can.
+    for _file in package_data_files():
+        cmd.extend(["--add-data", f"{_file}{sep}{_file.parent.as_posix()}"])
 
     if IS_MACOS:
         cmd.extend(["--osx-bundle-identifier", "com.venvstudio.app"])

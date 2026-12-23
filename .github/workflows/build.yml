@@ -129,6 +129,9 @@ jobs:
       - name: Retry without windowed
         if: steps.build1.outcome == 'failure'
         run: python build.py --debug
+      # B294: a build that does not open is not uploaded.
+      - name: Check the build runs
+        run: python tools/check_frozen.py dist/VenvStudio.exe
       - uses: actions/upload-artifact@v5
         with:
           name: VenvStudio-Windows
@@ -149,6 +152,9 @@ jobs:
           pip install PySide6 pyinstaller Pillow
       - name: Build (ARM64)
         run: python build.py
+      # B294: a build that does not open is not uploaded.
+      - name: Check the build runs
+        run: python tools/check_frozen.py dist/VenvStudio
       - uses: actions/upload-artifact@v5
         with:
           name: VenvStudio-macOS-arm64
@@ -169,6 +175,9 @@ jobs:
           pip install PySide6 pyinstaller Pillow
       - name: Build
         run: python build.py
+      # B294: a build that does not open is not uploaded.
+      - name: Check the build runs
+        run: python tools/check_frozen.py dist/VenvStudio
       - uses: actions/upload-artifact@v5
         with:
           name: VenvStudio-macOS
@@ -216,6 +225,10 @@ jobs:
 
       - name: Build with PyInstaller (onedir for AppImage)
         run: python build.py --onedir
+
+      # B294: a build that does not open is not uploaded.
+      - name: Check the build runs
+        run: python tools/check_frozen.py dist/VenvStudio/VenvStudio
 
       - name: Create AppImage
         run: |
@@ -455,6 +468,14 @@ jobs:
 
           ls -la *.AppImage 2>/dev/null || echo "No AppImage created"
 
+      # The finished AppImage, not only what went into it: linuxdeploy adds
+      # and removes libraries on the way.
+      - name: Check the AppImage runs
+        run: |
+          APP=$(ls VenvStudio*.AppImage | head -1)
+          chmod +x "$APP"
+          python tools/check_frozen.py "$APP"
+
       - name: Smoke-test AppImage (headless)
         run: |
           set +e
@@ -611,7 +632,7 @@ jobs:
 
             [![PyPI](https://img.shields.io/badge/PyPI-${{ github.ref_name }}-a6e3a1?style=flat-square&logo=pypi&logoColor=white)](https://pypi.org/project/venvstudio/)
             [![License](https://img.shields.io/badge/License-LGPL--3.0-cba6f7?style=flat-square)](https://github.com/bayramkotan/VenvStudio/blob/main/LICENSE)
-            [![Python](https://img.shields.io/badge/Python-3.9%2B-89b4fa?style=flat-square&logo=python&logoColor=white)](https://python.org)
+            [![Python](https://img.shields.io/badge/Python-3.10%2B-89b4fa?style=flat-square&logo=python&logoColor=white)](https://python.org)
 
             </div>
 

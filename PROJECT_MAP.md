@@ -14,14 +14,17 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | File | Lines | What it holds |
 |---|---|---|
 | `src/__init__.py` | 2 | - |
-| `src/cli.py` | 1898 | VenvStudio - Command Line Interface |
+| `src/cli.py` | 1901 | VenvStudio - Command Line Interface |
 | `src/commands/__init__.py` | 2 | The `vs` commands, one file per subject (B17). |
-| `src/commands/catalog.py` | 173 | `vs search`, `vs catalog` and `vs show`: the package catalogue. |
-| `src/commands/common.py` | 131 | What every `vs` command needs: the managers, one environment, JSON. |
-| `src/commands/completion.py` | 141 | `vs completion`: shell completion scripts (F54). |
+| `src/commands/catalog.py` | 172 | `vs search`, `vs catalog` and `vs show`: the package catalogue. |
+| `src/commands/common.py` | 130 | What every `vs` command needs: the managers, one environment, JSON. |
+| `src/commands/completion.py` | 170 | `vs completion`: shell completion scripts (F54). |
 | `src/commands/launch.py` | 207 | `vs launch`: the launcher's applications from a terminal (B279). |
-| `src/commands/machine.py` | 281 | `vs pythons`, `tools`, `cache`, `doctor` and `config`: this computer. |
-| `src/commands/parser.py` | 428 | The `vs` command line: every command, argument and help text. |
+| `src/commands/learn.py` | 160 | `vs learn`: the Learn pages, in the terminal (B19). |
+| `src/commands/machine.py` | 294 | `vs pythons`, `tools`, `cache`, `doctor` and `config`: this computer. |
+| `src/commands/parser.py` | 507 | The `vs` command line: every command, argument and help text. |
+| `src/commands/project.py` | 221 | `vs project`: what the Projects page does, from the terminal (B19). |
+| `src/commands/toolchain.py` | 122 | `vs tools install|remove`: put an environment tool on this machine (B19). |
 | `src/core/__init__.py` | 2 | - |
 | `src/core/cli_tools_manager.py` | 1058 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |
@@ -34,11 +37,13 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/micromamba_installer.py` | 1008 | micromamba installer + MicromambaEnv manager |
 | `src/core/package_check.py` | 585 | VenvStudio - does this package actually exist? |
 | `src/core/pip_manager.py` | 1040 | VenvStudio - Pip Manager |
+| `src/core/projects.py` | 919 | What a project is: its tool, its environment, its commands. No Qt. |
 | `src/core/python_downloader.py` | 704 | VenvStudio - Python Downloader |
 | `src/core/recent_envs.py` | 101 | RecentEnvsManager — tracks recently opened/selected environments. |
 | `src/core/system_tools_installer.py` | 939 | VenvStudio - System Tools Installer |
 | `src/core/terminal_profile_setup.py` | 403 | Terminal Profile Setup (F172) |
 | `src/core/tool_caches.py` | 301 | VenvStudio — what the toolchain has left on this disk, and what of it |
+| `src/core/tool_install.py` | 154 | Installing and removing the environment tools: which command, and why. |
 | `src/core/tool_registry.py` | 359 | Tool Registry — tracks installed tool paths and versions. |
 | `src/core/updater.py` | 142 | VenvStudio - Auto Update Checker |
 | `src/core/venv_manager.py` | 1715 | VenvStudio - Virtual Environment Manager |
@@ -79,10 +84,11 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/package_panel_common.py` | 203 | VenvStudio - Package Panel: Common/Shared Classes |
 | `src/gui/package_reference.py` | 274 | VenvStudio - Package reference (F226). |
 | `src/gui/platform_utils.py` | 146 | VenvStudio - launching a command in a new terminal window. |
-| `src/gui/project_dialog.py` | 446 | VenvStudio - New Project dialog (N55 / B26). |
-| `src/gui/projects_page.py` | 2941 | VenvStudio - Projects page (B43, stage 1). |
+| `src/gui/project_dialog.py` | 422 | VenvStudio - New Project dialog (N55 / B26). |
+| `src/gui/projects_page.py` | 2128 | VenvStudio - Projects page (B43, stage 1). |
 | `src/gui/qt_locale.py` | 115 | Qt's own locale: the standard buttons and the layout direction. |
 | `src/gui/quicklaunch.py` | 328 | VenvStudio - MainWindow: Quick Launch Mixin |
+| `src/gui/selftest.py` | 74 | Open the window, visit every page, and say whether that worked (B294). |
 | `src/gui/settings_advanced.py` | 789 | VenvStudio - Settings: AdvancedMixin |
 | `src/gui/settings_appearance.py` | 1137 | VenvStudio - Settings: AppearanceMixin |
 | `src/gui/settings_catalog.py` | 637 | VenvStudio - Settings: CatalogMixin |
@@ -92,7 +98,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/settings_page.py` | 1862 | VenvStudio - Settings Page |
 | `src/gui/settings_python.py` | 881 | VenvStudio - Settings: PythonMixin |
 | `src/gui/settings_python_download.py` | 685 | VenvStudio - Settings: Python Download Dialog & Workers |
-| `src/gui/settings_toolchain.py` | 3256 | VenvStudio - Settings: ToolchainMixin |
+| `src/gui/settings_toolchain.py` | 2884 | VenvStudio - Settings: ToolchainMixin |
 | `src/gui/shortcuts.py` | 140 | VenvStudio — keyboard shortcuts, defined once and editable. |
 | `src/gui/shortcuts_dialog.py` | 122 | VenvStudio — Tools → Shortcuts: see them, change them, put them back. |
 | `src/gui/style_icons.py` | 101 | Small arrows and ticks for the stylesheet, in the theme's own colours (B262). |
@@ -105,8 +111,9 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/window_menu.py` | 1267 | VenvStudio - MainWindow: Menu Bar Mixin |
 | `src/gui/window_theme.py` | 345 | VenvStudio - MainWindow: Theme Mixin |
 | `src/gui/workers.py` | 256 | VenvStudio — Background worker threads. |
-| `src/main.py` | 213 | VenvStudio entry point for PyPI installation. |
+| `src/main.py` | 217 | VenvStudio entry point for PyPI installation. |
 | `src/utils/__init__.py` | 2 | - |
+| `src/utils/console.py` | 65 | Give a windowed Windows build its console back for the command line (B292). |
 | `src/utils/constants.py` | 605 | VenvStudio - Constants and Popular Package Catalog |
 | `src/utils/data_files.py` | 175 | The static data tables, read from JSON instead of from Python source. |
 | `src/utils/i18n.py` | 136 | VenvStudio - Internationalization (i18n) System |
@@ -168,57 +175,57 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `_normalize_argv` | 78 | Accept `--create NAME` as an alias for `create NAME` (and the |
-| `is_cli_invocation` | 107 | True if argv asks for CLI mode: a known subcommand, or ANY |
-| `_cmd_list` | 137 | - |
-| `_find_tool` | 153 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
-| `_create_uv_env` | 162 | Create a uv-managed venv. Returns (ok, message). |
-| `_create_poetry_env` | 190 | Create a Poetry-managed venv. Covers the common path (poetry new |
-| `_create_conda_env` | 275 | Create a conda-managed venv via micromamba. Returns (ok, message). |
-| `_create_modern_env` | 317 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
-| `_cmd_create` | 396 | - |
-| `_cmd_delete` | 426 | - |
-| `_cmd_packages` | 446 | - |
-| `_cmd_install` | 464 | - |
-| `_cmd_uninstall` | 468 | - |
-| `_pkg_op` | 472 | - |
-| `_slugify` | 503 | Turn a preset name like "📊 Data Science Starter" into a |
-| `_preset_lookup` | 512 | Resolve a user-typed preset query (slug, or a plain-text |
-| `_cmd_preset` | 541 | - |
-| `_cmd_preset_list` | 547 | - |
-| `_cmd_preset_op` | 561 | - |
-| `_version_key` | 611 | A comparable key for "1.6.107". |
-| `_install_method` | 629 | How THIS copy was installed: (method, where, how to upgrade it). |
-| `_versions_from_simple` | 760 | Every version named by a filename on the simple index. |
-| `_pypi_latest_json` | 786 | (version, age_in_seconds) from the JSON API. |
-| `_pypi_latest_simple` | 799 | (version, age_in_seconds) from the simple index. |
-| `_latest_version` | 816 | The newest version PyPI will admit to, and how fresh that answer is. |
-| `_elevation_cmd` | 867 | How to run a command as root here, or None if we should not try. |
-| `_run_upgrade` | 894 | Run the upgrade and say what happened. |
-| `_python_for` | 909 | The interpreter an upgrade command will run, or "" if it is not one. |
-| `_installed_version` | 924 | What `python_exe` says venvstudio's version is, or None. |
-| `_install_facts` | 954 | Everything `vs update` should be able to say about this copy. |
-| `_report_upgrade` | 1012 | Check what is installed now and say so. Returns the exit code. |
-| `_cmd_update` | 1069 | - |
-| `_cmd_version` | 1217 | - |
-| `_preflight_install` | 1248 | The conflict check in front of every install. 0 to proceed. |
-| `_preflight_removal` | 1286 | The check in front of every uninstall. 0 to proceed. |
-| `_cmd_info` | 1328 | One environment in detail. --json for scripts. |
-| `_cmd_clone` | 1383 | - |
-| `_cmd_rename` | 1401 | Folder rename by default, full rename with --full. |
-| `_cmd_path` | 1432 | The environment's directory, and nothing else, for use in scripts. |
-| `_cmd_python` | 1441 | The interpreter path, for an editor or a shebang. |
-| `_cmd_activate` | 1454 | PRINT the activation command; a child process cannot activate for |
-| `_guess_shell` | 1485 | The shell this was most likely typed into. |
-| `_cmd_run` | 1494 | Run a command inside an environment, exit code and all. |
-| `_cmd_outdated` | 1531 | - |
-| `_cmd_upgrade` | 1560 | Upgrade named packages, or every outdated one with --all. |
-| `_cmd_freeze` | 1590 | - |
-| `_cmd_export` | 1608 | Every format the window exports, from the same text generators. |
-| `_cmd_import` | 1657 | Install from a requirements file. B35's first half, from the CLI. |
-| `_cmd_check` | 1690 | Run the Conflict Manager without installing anything. |
-| `_cmd_gui` | 1737 | Start the window from the CLI. |
-| `run_cli` | 1765 | Parse arguments and run the requested subcommand. Returns exit code. |
+| `_normalize_argv` | 81 | Accept `--create NAME` as an alias for `create NAME` (and the |
+| `is_cli_invocation` | 110 | True if argv asks for CLI mode: a known subcommand, or ANY |
+| `_cmd_list` | 140 | - |
+| `_find_tool` | 156 | Look up a CLI tool (uv/poetry) on PATH. Unlike the GUI, the CLI |
+| `_create_uv_env` | 165 | Create a uv-managed venv. Returns (ok, message). |
+| `_create_poetry_env` | 193 | Create a Poetry-managed venv. Covers the common path (poetry new |
+| `_create_conda_env` | 278 | Create a conda-managed venv via micromamba. Returns (ok, message). |
+| `_create_modern_env` | 320 | Create a Hatch, PDM, or Pixi environment via CLI. Returns (ok, message). |
+| `_cmd_create` | 399 | - |
+| `_cmd_delete` | 429 | - |
+| `_cmd_packages` | 449 | - |
+| `_cmd_install` | 467 | - |
+| `_cmd_uninstall` | 471 | - |
+| `_pkg_op` | 475 | - |
+| `_slugify` | 506 | Turn a preset name like "📊 Data Science Starter" into a |
+| `_preset_lookup` | 515 | Resolve a user-typed preset query (slug, or a plain-text |
+| `_cmd_preset` | 544 | - |
+| `_cmd_preset_list` | 550 | - |
+| `_cmd_preset_op` | 564 | - |
+| `_version_key` | 614 | A comparable key for "1.6.107". |
+| `_install_method` | 632 | How THIS copy was installed: (method, where, how to upgrade it). |
+| `_versions_from_simple` | 763 | Every version named by a filename on the simple index. |
+| `_pypi_latest_json` | 789 | (version, age_in_seconds) from the JSON API. |
+| `_pypi_latest_simple` | 802 | (version, age_in_seconds) from the simple index. |
+| `_latest_version` | 819 | The newest version PyPI will admit to, and how fresh that answer is. |
+| `_elevation_cmd` | 870 | How to run a command as root here, or None if we should not try. |
+| `_run_upgrade` | 897 | Run the upgrade and say what happened. |
+| `_python_for` | 912 | The interpreter an upgrade command will run, or "" if it is not one. |
+| `_installed_version` | 927 | What `python_exe` says venvstudio's version is, or None. |
+| `_install_facts` | 957 | Everything `vs update` should be able to say about this copy. |
+| `_report_upgrade` | 1015 | Check what is installed now and say so. Returns the exit code. |
+| `_cmd_update` | 1072 | - |
+| `_cmd_version` | 1220 | - |
+| `_preflight_install` | 1251 | The conflict check in front of every install. 0 to proceed. |
+| `_preflight_removal` | 1289 | The check in front of every uninstall. 0 to proceed. |
+| `_cmd_info` | 1331 | One environment in detail. --json for scripts. |
+| `_cmd_clone` | 1386 | - |
+| `_cmd_rename` | 1404 | Folder rename by default, full rename with --full. |
+| `_cmd_path` | 1435 | The environment's directory, and nothing else, for use in scripts. |
+| `_cmd_python` | 1444 | The interpreter path, for an editor or a shebang. |
+| `_cmd_activate` | 1457 | PRINT the activation command; a child process cannot activate for |
+| `_guess_shell` | 1488 | The shell this was most likely typed into. |
+| `_cmd_run` | 1497 | Run a command inside an environment, exit code and all. |
+| `_cmd_outdated` | 1534 | - |
+| `_cmd_upgrade` | 1563 | Upgrade named packages, or every outdated one with --all. |
+| `_cmd_freeze` | 1593 | - |
+| `_cmd_export` | 1611 | Every format the window exports, from the same text generators. |
+| `_cmd_import` | 1660 | Install from a requirements file. B35's first half, from the CLI. |
+| `_cmd_check` | 1693 | Run the Conflict Manager without installing anything. |
+| `_cmd_gui` | 1740 | Start the window from the CLI. |
+| `run_cli` | 1768 | Parse arguments and run the requested subcommand. Returns exit code. |
 
 ### `src/commands/catalog.py`
 
@@ -226,11 +233,11 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `_catalog_rows` | 11 | [(category, package, description)] over the whole catalogue. |
-| `_catalog_counts` | 29 | {category: package count}, in the catalogue's own order. |
-| `_cmd_search` | 36 | Search the catalogue by name, description or category. |
-| `_cmd_catalog` | 65 | Browse the catalogue: categories, or one category's packages. |
-| `_cmd_show` | 106 | What is known about one package: the catalogue, the rules, and |
+| `_catalog_rows` | 10 | [(category, package, description)] over the whole catalogue. |
+| `_catalog_counts` | 28 | {category: package count}, in the catalogue's own order. |
+| `_cmd_search` | 35 | Search the catalogue by name, description or category. |
+| `_cmd_catalog` | 64 | Browse the catalogue: categories, or one category's packages. |
+| `_cmd_show` | 105 | What is known about one package: the catalogue, the rules, and |
 
 ### `src/commands/common.py`
 
@@ -238,15 +245,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `_pip_manager_for` | 44 | - |
-| `_env_python_version` | 52 | "3.12" for an environment, or "" when it cannot be asked. |
-| `_managers` | 72 | Build core managers exactly like the GUI does (shared config). |
-| `_find_env` | 80 | Resolve an environment by name; returns VenvInfo or None. |
-| `_env_or_exit` | 88 | (venv_manager, info) for `name`, or print and return (vm, None). |
-| `_interpreter_path` | 97 | - |
-| `_print_json` | 105 | - |
-| `_json_text` | 111 | - |
-| `_env_with_venv` | 116 | A copy of os.environ with this environment in front of PATH. |
+| `_pip_manager_for` | 43 | - |
+| `_env_python_version` | 51 | "3.12" for an environment, or "" when it cannot be asked. |
+| `_managers` | 71 | Build core managers exactly like the GUI does (shared config). |
+| `_find_env` | 79 | Resolve an environment by name; returns VenvInfo or None. |
+| `_env_or_exit` | 87 | (venv_manager, info) for `name`, or print and return (vm, None). |
+| `_interpreter_path` | 96 | - |
+| `_print_json` | 104 | - |
+| `_json_text` | 110 | - |
+| `_env_with_venv` | 115 | A copy of os.environ with this environment in front of PATH. |
 
 ### `src/commands/completion.py`
 
@@ -254,8 +261,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `completion_script` | 20 | The completion script for `shell`, as text. |
-| `_cmd_completion` | 134 | - |
+| `completion_script` | 22 | The completion script for `shell`, as text. |
+| `_cmd_completion` | 163 | - |
 
 ### `src/commands/launch.py`
 
@@ -268,18 +275,34 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_has_package` | 46 | Is this distribution installed in the environment? |
 | `_cmd_launch` | 69 | Start a launcher application from the terminal. |
 
+### `src/commands/learn.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_language` | 9 | - |
+| `_fold` | 19 | For matching: no case, no accents, no Turkish dotless i. |
+| `_tree` | 27 | [(category, topic, English title)] in reading order. |
+| `find_topics` | 43 | Topics matching `query`: an exact title alone, else every title with |
+| `_style` | 61 | The pages' own marks: **bold**, *emphasis*, `code`. |
+| `_wrap` | 71 | - |
+| `render` | 82 | One page as text. |
+| `_cmd_learn` | 115 | List the subjects, list one subject's pages, or print a page. |
+
 ### `src/commands/machine.py`
 
 **module-level functions**
 
 | Function | Line | Doc |
 |---|---|---|
-| `_cmd_pythons` | 14 | Every interpreter VenvStudio can find, newest first. |
-| `_version_number` | 40 | "uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32". |
-| `_cmd_tools` | 55 | Which environment tools are installed, where, and what version. |
-| `_cmd_cache` | 90 | B48 from the terminal: what the toolchain left on this disk. |
-| `_cmd_doctor` | 155 | Check an environment, or all of them, and say what is wrong. |
-| `_cmd_config` | 233 | Read and write the same settings file the window uses. |
+| `_cmd_pythons` | 13 | Every interpreter VenvStudio can find, newest first. |
+| `_version_number` | 39 | "uv 0.11.32 (x86_64-unknown-linux-gnu)" -> "0.11.32". |
+| `_where` | 54 | - |
+| `_cmd_tools` | 63 | Which environment tools are installed, where, and what version. |
+| `_cmd_cache` | 103 | B48 from the terminal: what the toolchain left on this disk. |
+| `_cmd_doctor` | 168 | Check an environment, or all of them, and say what is wrong. |
+| `_cmd_config` | 246 | Read and write the same settings file the window uses. |
 
 ### `src/commands/parser.py`
 
@@ -287,7 +310,37 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Function | Line | Doc |
 |---|---|---|
-| `build_parser` | 12 | Every command, its arguments and its help. |
+| `build_parser` | 13 | Every command, its arguments and its help. |
+
+### `src/commands/project.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_config` | 25 | - |
+| `_entries` | 30 | The list the Projects page shows, without folders that are gone. |
+| `_remember` | 40 | Put a project on the shared list, newest first, once. |
+| `_resolve` | 51 | A project by path, or by name from the list. None when neither. |
+| `_tool_argv` | 65 | `command` with its first word turned into a real path, or None. |
+| `_call` | 72 | - |
+| `_row` | 90 | - |
+| `_print_rows` | 100 | - |
+| `_cmd_project` | 108 | - |
+| `_preflight` | 208 | The Conflict Manager looks first, as it does before every install. |
+
+### `src/commands/toolchain.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `_find` | 10 | - |
+| `_forget` | 19 | The registry caches both answers, found and not found. |
+| `_run_shown` | 28 | Print the command, then run it with its own output on screen. |
+| `_confirm` | 43 | - |
+| `tools_install` ⚠ | 50 | Install each tool for this user, best method first. |
+| `tools_remove` ⚠ | 90 | Remove each tool the way it was installed. |
 
 ### `src/core/cli_tools_manager.py`
 
@@ -605,6 +658,32 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `search_pypi` ⚠ | 1019 | Search PyPI for packages (pip search is deprecated, so we provide |
 | `get_package_info` ⚠ | 1026 | Get detailed info about an installed package. |
 
+### `src/core/projects.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `detect_tool` | 19 | Which tool manages this project, read from its own files. |
+| `env_location_of` | 82 | The directory a project's environment should be COUNTED under. |
+| `env_roots` | 137 | The directories the tools keep out-of-project environments in (B64). |
+| `find_project_env` | 163 | Where this project's virtual environment actually lives, or "". |
+| `ask_tool_for_env` | 300 | Ask the tool itself where its environment is. Slow, and definitive. |
+| `read_project_meta_name` | 368 | The project's declared name, or the folder name if it declares none. |
+| `dir_size` | 383 | Bytes under `path`, giving up rather than blocking the interface. |
+| `fmt_size` | 446 | Bytes as something a person reads, matching the environments page. |
+| `count_installed` | 455 | How many packages are installed in this environment. |
+| `_proj_cache_file` | 509 | Where the size cache lives, beside env_cache.json. |
+| `load_project_cache` | 515 | Sizes remembered from last time, keyed by project path. |
+| `save_project_cache` | 543 | Write the cache out. Failure is not worth reporting -- it is a cache. |
+| `_dir_mtime` | 556 | - |
+| `declared_dependencies` | 563 | What a pyproject.toml declares, or None when it has no such section. |
+| `read_project_meta` | 600 | Name, tool, python and dependency count for one project directory. |
+| `apply_cached_env` | 667 | Fill in an environment the guess missed but the cache remembers. |
+| `scan_for_projects` | 683 | Find project directories under `roots`, breadth-first to `depth`. |
+| `lock_state` | 851 | (state, explanation) for the project's lock file. |
+| `new_project_command` | 891 | The tool's own command for starting a project. |
+
 ### `src/core/python_downloader.py`
 
 **class MirrorBackend** (line 92)
@@ -785,6 +864,19 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `human` | 236 | - |
 | `clean_plan` | 248 | (kind, detail) describing what cleaning this row would do. |
 | `clean` | 265 | Do it. Returns (ok, message). |
+
+### `src/core/tool_install.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `externally_managed` | 30 | PEP 668: pip refuses here without --break-system-packages. |
+| `in_virtualenv` | 37 | - |
+| `install_plan` | 41 | Commands to try, best first. The first that works is enough. |
+| `owner_of` | 73 | Who installed this executable: pipx, uv, self, system or unknown. |
+| `_windows_tool_homes` | 112 | - |
+| `remove_plan` | 121 | (kind, detail) for taking a tool away again. |
 
 ### `src/core/tool_registry.py`
 
@@ -1663,78 +1755,57 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_on_tool_changed` | 224 | - |
 | `_browse` | 261 | - |
 | `_build_command` | 270 | Return (argv, project_path) or (None, "") when the form is incomplete. |
-| `_update_preview` | 310 | - |
-| `_create` | 324 | - |
-| `_resolve_tool` | 430 | Absolute path to the tool, or "" if it cannot be found. |
+| `_update_preview` | 286 | - |
+| `_create` | 300 | - |
+| `_resolve_tool` | 406 | Absolute path to the tool, or "" if it cannot be found. |
 
 ### `src/gui/projects_page.py`
 
-**class ProjectsPageMixin** (line 730)
+**class ProjectsPageMixin** (line 52)
 
 | Method | Line | Doc |
 |---|---|---|
-| `_create_projects_page` | 736 | - |
-| `_on_new_project_clicked` | 1017 | Open the New Project dialog, then show the result here. |
-| `_known_project_paths` | 1033 | Recorded projects, newest first, dropping any that are gone. |
-| `_refresh_projects` | 1045 | Redraw the table from what is already recorded -- no disk walk. |
-| `_scan_projects` | 1159 | Walk the likely places and add whatever is found (B43). |
-| `_restyle_projects_table` | 1228 | Re-apply the table's own stylesheet for the current theme. |
-| `_fill_projects_table` | 1261 | B58: `metas` lets the caller hand over what it already read. |
-| `_selected_project_path` | 1383 | - |
-| `_show_project_context_menu` | 1390 | - |
-| `_proj_open_packages` | 1465 | Open this project's environment on the Packages page. |
-| `_proj_sync` | 1673 | Install what the selected project declares, with its own tool. |
-| `_lock_state` | 1697 | (state, explanation) for the project's lock file. |
-| `_project_scripts` | 1735 | Console scripts the project declares, from pyproject.toml. |
-| `_proj_run` | 1764 | Run something inside the project's environment, IN A TERMINAL. |
-| `_proj_update` | 1829 | Upgrade dependencies with the project's own tool (B46). |
-| `_proj_build` | 1839 | Build a distribution with the project's own tool (B46). |
-| `_proj_run_table` | 1843 | Shared body for Update and Build. |
-| `_proj_add_selected` | 1868 | Add Package for the selected row (the toolbar's version). |
-| `_update_project_buttons` | 1875 | Enable the action bar only when a row is selected (B46). |
-| `_show_project_commands_for` | 2023 | Fill the reference panel with this project's own commands (B53). |
-| `_verify_packages` | 2073 | Check each name through the shared checker (B55). |
-| `_ask_about_package` | 2090 | A name PyPI does not know. Returns what to use, or None to abort. |
-| `_proj_add_package` | 2114 | Add a dependency with the project's own tool. |
-| `_run_project_command` | 2217 | Run one of the project tool's commands, asking first. |
-| `_create_project_env` | 2332 | Build the project's environment with its own tool. |
-| `_cached_env_for` | 2351 | An environment path previously answered by the tool itself. |
-| `_cache_env_for` | 2360 | Remember it, so the tool is asked once and not on every refresh. |
-| `_proj_open_terminal` | 2372 | - |
-| `_proj_open_folder` | 2441 | - |
-| `_hide_proj_cmd_panel` | 2476 | Hide the Projects Command Reference panel (B193). |
-| `_on_proj_user_interaction` | 2484 | Clear the command panel when the user picks another project. |
-| `_show_project_command` | 2500 | Put a command in the reference panel and reveal it (B49). |
-| `_hints_to_html` | 2527 | Colour a block of plain-text command hints. |
-| `_rename_project` | 2552 | Rename the folder and the declared project name together. |
-| `_export_project` | 2627 | Export something useful about the project (B49). |
-| `_clone_project` | 2726 | Copy a project to a new folder beside it. |
-| `_delete_project` | 2818 | Delete the project folder from disk, after asking twice. |
-| `_clear_project_list` | 2873 | Forget every listed project. The folders themselves are untouched. |
-| `_record_project` | 2890 | Add a project to the recorded list (used by clone and by scan). |
-| `_drop_project_record` | 2911 | Remove a project from the recorded list, leaving the disk alone. |
-| `_forget_project` | 2924 | Drop it from the list. The directory itself is left alone. |
-
-**module-level functions**
-
-| Function | Line | Doc |
-|---|---|---|
-| `detect_tool` | 45 | Which tool manages this project, read from its own files. |
-| `env_location_of` | 108 | The directory a project's environment should be COUNTED under. |
-| `env_roots` | 163 | The directories the tools keep out-of-project environments in (B64). |
-| `find_project_env` | 189 | Where this project's virtual environment actually lives, or "". |
-| `ask_tool_for_env` | 326 | Ask the tool itself where its environment is. Slow, and definitive. |
-| `read_project_meta_name` | 394 | The project's declared name, or the folder name if it declares none. |
-| `dir_size` | 409 | Bytes under `path`, giving up rather than blocking the interface. |
-| `fmt_size` | 472 | Bytes as something a person reads, matching the environments page. |
-| `count_installed` | 481 | How many packages are installed in this environment. |
-| `_proj_cache_file` | 535 | Where the size cache lives, beside env_cache.json. |
-| `load_project_cache` | 541 | Sizes remembered from last time, keyed by project path. |
-| `save_project_cache` | 569 | Write the cache out. Failure is not worth reporting -- it is a cache. |
-| `_dir_mtime` | 582 | - |
-| `read_project_meta` | 589 | Name, tool, python and dependency count for one project directory. |
-| `apply_cached_env` | 661 | Fill in an environment the guess missed but the cache remembers. |
-| `scan_for_projects` | 677 | Find project directories under `roots`, breadth-first to `depth`. |
+| `_create_projects_page` | 58 | - |
+| `_on_new_project_clicked` | 339 | Open the New Project dialog, then show the result here. |
+| `_known_project_paths` | 355 | Recorded projects, newest first, dropping any that are gone. |
+| `_refresh_projects` | 367 | Redraw the table from what is already recorded -- no disk walk. |
+| `_scan_projects` | 481 | Walk the likely places and add whatever is found (B43). |
+| `_restyle_projects_table` | 550 | Re-apply the table's own stylesheet for the current theme. |
+| `_fill_projects_table` | 583 | B58: `metas` lets the caller hand over what it already read. |
+| `_selected_project_path` | 705 | - |
+| `_show_project_context_menu` | 712 | - |
+| `_proj_open_packages` | 787 | Open this project's environment on the Packages page. |
+| `_proj_sync` | 893 | Install what the selected project declares, with its own tool. |
+| `_lock_state` | 917 | (state, explanation): see src/core/projects.py. |
+| `_project_scripts` | 922 | Console scripts the project declares, from pyproject.toml. |
+| `_proj_run` | 951 | Run something inside the project's environment, IN A TERMINAL. |
+| `_proj_update` | 1016 | Upgrade dependencies with the project's own tool (B46). |
+| `_proj_build` | 1026 | Build a distribution with the project's own tool (B46). |
+| `_proj_run_table` | 1030 | Shared body for Update and Build. |
+| `_proj_add_selected` | 1055 | Add Package for the selected row (the toolbar's version). |
+| `_update_project_buttons` | 1062 | Enable the action bar only when a row is selected (B46). |
+| `_show_project_commands_for` | 1210 | Fill the reference panel with this project's own commands (B53). |
+| `_verify_packages` | 1260 | Check each name through the shared checker (B55). |
+| `_ask_about_package` | 1277 | A name PyPI does not know. Returns what to use, or None to abort. |
+| `_proj_add_package` | 1301 | Add a dependency with the project's own tool. |
+| `_run_project_command` | 1404 | Run one of the project tool's commands, asking first. |
+| `_create_project_env` | 1519 | Build the project's environment with its own tool. |
+| `_cached_env_for` | 1538 | An environment path previously answered by the tool itself. |
+| `_cache_env_for` | 1547 | Remember it, so the tool is asked once and not on every refresh. |
+| `_proj_open_terminal` | 1559 | - |
+| `_proj_open_folder` | 1628 | - |
+| `_hide_proj_cmd_panel` | 1663 | Hide the Projects Command Reference panel (B193). |
+| `_on_proj_user_interaction` | 1671 | Clear the command panel when the user picks another project. |
+| `_show_project_command` | 1687 | Put a command in the reference panel and reveal it (B49). |
+| `_hints_to_html` | 1714 | Colour a block of plain-text command hints. |
+| `_rename_project` | 1739 | Rename the folder and the declared project name together. |
+| `_export_project` | 1814 | Export something useful about the project (B49). |
+| `_clone_project` | 1913 | Copy a project to a new folder beside it. |
+| `_delete_project` | 2005 | Delete the project folder from disk, after asking twice. |
+| `_clear_project_list` | 2060 | Forget every listed project. The folders themselves are untouched. |
+| `_record_project` | 2077 | Add a project to the recorded list (used by clone and by scan). |
+| `_drop_project_record` | 2098 | Remove a project from the recorded list, leaving the disk alone. |
+| `_forget_project` | 2111 | Drop it from the list. The directory itself is left alone. |
 
 ### `src/gui/qt_locale.py`
 
@@ -1759,6 +1830,15 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_sync_ql_selector` | 194 | Üst dropdown değişince QL + env tablosunu sync et. |
 | `_update_ql_buttons` | 212 | package_panel'deki yükleme bittikten sonra çağrılır — fresh data kullan. |
 | `_rebuild_ql_buttons` | 222 | Verilen installed set'e göre QL butonlarını yeniden oluştur. |
+
+### `src/gui/selftest.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `requested` | 17 | - |
+| `run` | 21 | - |
 
 ### `src/gui/settings_advanced.py`
 
@@ -2023,44 +2103,37 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 | Method | Line | Doc |
 |---|---|---|
-| `_tc_env_tools_changed` | 67 | Rescan environments after a backend was installed or removed (B257). |
-| `_make_pm_tool_row` ⚠ | 100 | - |
-| `_make_pm_conda_row` ⚠ | 131 | - |
-| `_pm_check_tool` | 150 | - |
-| `_pm_check_conda` | 189 | - |
-| `_pm_install_tool` | 203 | - |
-| `_pm_uninstall_tool` | 362 | - |
-| `_pm_download_micromamba` | 461 | - |
-| `_tc_show_links_menu` | 599 | Right-click a toolchain row for that tool's own documentation. |
-| `_tc_open_url` | 630 | Open a documentation link in the browser. |
-| `_tc_env_root` | 643 | The <env> directory if py_exe belongs to one, otherwise "". |
-| `_tc_pick_copy` | 664 | Which copy of `tool` should `action` touch? |
-| `_tc_begin_job` | 745 | True if this job may start; otherwise warn and return False. |
-| `_tc_end_job` | 757 | - |
-| `_build_toolchain_ui` | 760 | - |
-| `_tc_row_btns` | 926 | - |
-| `_tc_update_row_btns` | 1104 | Update button visibility based on install status. |
-| `_tc_scan_pythons` | 1126 | Populate combo from existing Python Versions table (no re-scan). |
-| `_tc_py_ver_tag` | 1252 | '310' / '314' for the SELECTED interpreter. Cached per exe. |
-| `_tc_forget_tool_paths` | 1281 | Drop the memo below. Called after anything that moves a tool. |
-| `_tc_find_tool` | 1285 | Find tool exe for the GIVEN Python, remembering the answer. |
-| `_tc_find_tool_uncached` | 1328 | The search itself. Everything goes through _tc_find_tool. |
-| `_tc_load_table` | 1527 | Reload table rows for the selected Python. |
-| `_tc_populate_table` | 1691 | Fill the table from (path, ver, display_path) rows -- pure UI, no |
-| `_tc_cache_age` | 1829 | Seconds since this Python's rows were scanned; 0 if unknown. |
-| `_tc_note_scan_age` | 1840 | Say how old the displayed rows are. |
-| `_tc_cache_file` | 1862 | Path to the toolchain scan cache -- same VenvStudio config dir |
-| `_tc_cache_read` | 1877 | Return cached rows for py_exe, or None if a rescan is needed. |
-| `_tc_cache_write` | 1958 | Persist scan results for py_exe so switching back to it later |
-| `_tc_check_python_update` | 1986 | Check whether a newer standalone Python build is available than |
-| `_tc_dir_is_writable` | 2084 | Can we write next to this executable? Used only to label the |
-| `_tc_do_install` | 2143 | - |
-| `_tc_do_remove` | 2514 | - |
-| `_tc_do_verify` ⚠ | 2713 | - |
-| `_tc_do_default` ⚠ | 2758 | - |
-| `_tc_download_mamba` | 2792 | - |
-| `_setup_toolchain_ui_section` | 2852 | - |
-| `_setup_cliops_section` | 2859 | - |
+| `_tc_env_tools_changed` | 68 | Rescan environments after a backend was installed or removed (B257). |
+| `_tc_show_links_menu` | 210 | Right-click a toolchain row for that tool's own documentation. |
+| `_tc_open_url` | 241 | Open a documentation link in the browser. |
+| `_tc_env_root` | 254 | The <env> directory if py_exe belongs to one, otherwise "". |
+| `_tc_pick_copy` | 275 | Which copy of `tool` should `action` touch? |
+| `_tc_begin_job` | 356 | True if this job may start; otherwise warn and return False. |
+| `_tc_end_job` | 368 | - |
+| `_build_toolchain_ui` | 371 | - |
+| `_tc_row_btns` | 537 | - |
+| `_tc_update_row_btns` | 715 | Update button visibility based on install status. |
+| `_tc_scan_pythons` | 737 | Populate combo from existing Python Versions table (no re-scan). |
+| `_tc_py_ver_tag` | 863 | '310' / '314' for the SELECTED interpreter. Cached per exe. |
+| `_tc_forget_tool_paths` | 892 | Drop the memo below. Called after anything that moves a tool. |
+| `_tc_find_tool` | 896 | Find tool exe for the GIVEN Python, remembering the answer. |
+| `_tc_find_tool_uncached` | 939 | The search itself. Everything goes through _tc_find_tool. |
+| `_tc_load_table` | 1138 | Reload table rows for the selected Python. |
+| `_tc_populate_table` | 1302 | Fill the table from (path, ver, display_path) rows -- pure UI, no |
+| `_tc_cache_age` | 1440 | Seconds since this Python's rows were scanned; 0 if unknown. |
+| `_tc_note_scan_age` | 1451 | Say how old the displayed rows are. |
+| `_tc_cache_file` | 1473 | Path to the toolchain scan cache -- same VenvStudio config dir |
+| `_tc_cache_read` | 1488 | Return cached rows for py_exe, or None if a rescan is needed. |
+| `_tc_cache_write` | 1569 | Persist scan results for py_exe so switching back to it later |
+| `_tc_check_python_update` | 1597 | Check whether a newer standalone Python build is available than |
+| `_tc_dir_is_writable` | 1695 | Can we write next to this executable? Used only to label the |
+| `_tc_do_install` | 1754 | - |
+| `_tc_do_remove` | 2127 | - |
+| `_tc_do_verify` ⚠ | 2340 | - |
+| `_tc_do_default` ⚠ | 2385 | - |
+| `_tc_download_mamba` | 2419 | - |
+| `_setup_toolchain_ui_section` | 2480 | - |
+| `_setup_cliops_section` | 2487 | - |
 
 **module-level functions**
 
@@ -2321,6 +2394,14 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `main` | 21 | Main entry point — CLI if a subcommand is given, otherwise the GUI. |
 
+### `src/utils/console.py`
+
+**module-level functions**
+
+| Function | Line | Doc |
+|---|---|---|
+| `attach_console` | 14 | Connect stdin, stdout and stderr to where this was started from. |
+
 ### `src/utils/data_files.py`
 
 **class DataFileError** (line 83)
@@ -2498,6 +2579,8 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 | File | Name | Line |
 |---|---|---|
+| `src/commands/toolchain.py` | `tools_install` | 50 |
+| `src/commands/toolchain.py` | `tools_remove` | 90 |
 | `src/core/code_map.py` | `_Reader.visit_Import` | 150 |
 | `src/core/code_map.py` | `_Reader.visit_ImportFrom` | 155 |
 | `src/core/code_map.py` | `_Reader.visit_ClassDef` | 220 |
@@ -2527,10 +2610,8 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/gui/quicklaunch.py` | `QuickLaunchMixin._ql_load_env_packages` | 90 |
 | `src/gui/quicklaunch.py` | `QuickLaunchMixin._get_installed_from_cache` | 143 |
 | `src/gui/settings_catalog.py` | `CatalogMixin._set_vscode_interpreter` | 21 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_tool_row` | 100 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._make_pm_conda_row` | 131 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_verify` | 2713 |
-| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_default` | 2758 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_verify` | 2340 |
+| `src/gui/settings_toolchain.py` | `ToolchainMixin._tc_do_default` | 2385 |
 | `src/gui/syntax_highlighter.py` | `PythonHighlighter.highlightBlock` | 109 |
 | `src/gui/table_sort.py` | `SortKeyItem.__lt__` | 43 |
 | `src/utils/logger.py` | `open_log_directory` | 1362 |
@@ -2538,4 +2619,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-123 files, 110 classes, 1352 functions/methods, 37 flagged.
+130 files, 110 classes, 1382 functions/methods, 37 flagged.

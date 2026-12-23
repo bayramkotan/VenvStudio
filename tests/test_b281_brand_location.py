@@ -99,8 +99,10 @@ class TestPackaging:
     def test_a_frozen_build_is_told_about_them(self):
         """PyInstaller bundles a package's modules but not the files
         beside them, and assets/ no longer carries the marks."""
+        # B294 replaced the line per kind of file with a rule; what matters
+        # is that the marks are among what it finds.
         source = (_ROOT / "build.py").read_text(encoding="utf-8")
-        assert "src/utils/brand" in source
+        assert 'Path("src").rglob' in source
         assert "--add-data" in source
 
 

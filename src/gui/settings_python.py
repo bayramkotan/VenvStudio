@@ -257,19 +257,10 @@ class PythonMixin:
         default_norm = ""
         try:
             if os.name == "nt":
-                import subprocess as _sp
-                _CNW = 0x08000000  # CREATE_NO_WINDOW
                 # Read System PATH from registry (fresh, not cached process env)
-                sys_path = _sp.run(
-                    ["powershell", "-NoProfile", "-Command",
-                     "[Environment]::GetEnvironmentVariable('Path', 'Machine')"],
-                    capture_output=True, text=True, timeout=5, creationflags=_CNW
-                ).stdout.strip()
-                usr_path = _sp.run(
-                    ["powershell", "-NoProfile", "-Command",
-                     "[Environment]::GetEnvironmentVariable('Path', 'User')"],
-                    capture_output=True, text=True, timeout=5, creationflags=_CNW
-                ).stdout.strip()
+                from src.utils.platform_utils import read_windows_path
+                sys_path = read_windows_path("system")
+                usr_path = read_windows_path("user")
                 # User PATH takes priority (prepended by Set Default)
                 for p in (usr_path + ";" + sys_path).split(";"):
                     p = p.strip()
@@ -664,17 +655,9 @@ class PythonMixin:
 
         # Read both PATHs
         try:
-            user_path = subprocess.run(
-                ["powershell", "-NoProfile", "-Command",
-                 "[Environment]::GetEnvironmentVariable('Path', 'User')"],
-                capture_output=True, text=True, timeout=10, **subprocess_args()
-            ).stdout.strip() or ""
-
-            system_path = subprocess.run(
-                ["powershell", "-NoProfile", "-Command",
-                 "[Environment]::GetEnvironmentVariable('Path', 'Machine')"],
-                capture_output=True, text=True, timeout=10, **subprocess_args()
-            ).stdout.strip() or ""
+            from src.utils.platform_utils import read_windows_path
+            user_path = read_windows_path("user")
+            system_path = read_windows_path("system")
         except Exception as e:
             QMessageBox.critical(self, tr("error"), tr("failed_to_read_path").format(e=e))
             return
@@ -756,6 +739,7 @@ class PythonMixin:
 
         result_file = os.path.join(tempfile.gettempdir(), "_venvstudio_path_result.txt")
 
+        from src.utils.platform_utils import powershell_quote as _q
         # SAFE approach: only PREPEND selected Python to PATH — never delete anything else
         # This avoids accidentally removing winget, oh-my-posh, or other tools from PATH.
         # Users with multiple Python versions can use `py -3.x` launcher to choose.
@@ -766,14 +750,14 @@ try {{
     $uPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     $uParts = ($uPath -split ';') | Where-Object {{ $_.Trim() -ne '' }} | Where-Object {{
         $lower = $_.ToLower().TrimEnd('\\')
-        ($lower -ne '{python_dir.lower()}') -and ($lower -ne '{scripts_dir.lower()}')
+        ($lower -ne '{_q(python_dir.lower())}') -and ($lower -ne '{_q(scripts_dir.lower())}')
     }}
-    $newUser = ('{python_dir};{scripts_dir};' + ($uParts -join ';'))
+    $newUser = ('{_q(python_dir)};{_q(scripts_dir)};' + ($uParts -join ';'))
     [Environment]::SetEnvironmentVariable('Path', $newUser, 'User')
 
-    'OK' | Out-File -FilePath '{result_file}' -Encoding utf8
+    'OK' | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }} catch {{
-    $_.Exception.Message | Out-File -FilePath '{result_file}' -Encoding utf8
+    $_.Exception.Message | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }}
 '''
         else:  # system
@@ -783,21 +767,21 @@ try {{
     $sPath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
     $sParts = ($sPath -split ';') | Where-Object {{ $_.Trim() -ne '' }} | Where-Object {{
         $lower = $_.ToLower().TrimEnd('\\')
-        ($lower -ne '{python_dir.lower()}') -and ($lower -ne '{scripts_dir.lower()}')
+        ($lower -ne '{_q(python_dir.lower())}') -and ($lower -ne '{_q(scripts_dir.lower())}')
     }}
-    $newSys = ('{python_dir};{scripts_dir};' + ($sParts -join ';'))
+    $newSys = ('{_q(python_dir)};{_q(scripts_dir)};' + ($sParts -join ';'))
     [Environment]::SetEnvironmentVariable('Path', $newSys, 'Machine')
 
-    'OK' | Out-File -FilePath '{result_file}' -Encoding utf8
+    'OK' | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }} catch {{
-    $_.Exception.Message | Out-File -FilePath '{result_file}' -Encoding utf8
+    $_.Exception.Message | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }}
 '''
 
         # Write and execute
+        from src.utils.platform_utils import write_powershell_script
         ps_file = os.path.join(tempfile.gettempdir(), "_venvstudio_set_path.ps1")
-        with open(ps_file, 'w', encoding='utf-8') as f:
-            f.write(ps_script)
+        write_powershell_script(ps_file, ps_script)
 
         if os.path.exists(result_file):
             os.unlink(result_file)
@@ -811,15 +795,15 @@ try {{
                         f"-ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','\"{ps_file}\"' "
                         f"-Verb RunAs -Wait"
                     ],
-                    capture_output=True, text=True, timeout=120,
-                    **subprocess_args()
+                    capture_output=True, timeout=120,
+                    **subprocess_args(text=True)
                 )
             else:
                 subprocess.run(
                     ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
                      "-File", ps_file],
-                    capture_output=True, text=True, timeout=30,
-                    **subprocess_args()
+                    capture_output=True, timeout=30,
+                    **subprocess_args(text=True)
                 )
 
             import time
@@ -835,14 +819,7 @@ try {{
                     raise RuntimeError(result_text)
 
             if not success:
-                target_scope_name = 'Machine' if scope == 'system' else 'User'
-                verify = subprocess.run(
-                    ["powershell", "-NoProfile", "-Command",
-                     f"[Environment]::GetEnvironmentVariable('Path', '{target_scope_name}')"],
-                    capture_output=True, text=True, timeout=10,
-                    **subprocess_args()
-                )
-                if python_dir.lower() in verify.stdout.strip().lower():
+                if python_dir.lower() in read_windows_path(scope).lower():
                     success = True
 
             if success:

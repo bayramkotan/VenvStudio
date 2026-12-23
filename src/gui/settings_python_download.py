@@ -438,8 +438,8 @@ class PythonDownloadDialog(QDialog):
         try:
             result = subprocess.run(
                 [str(exe), "--version"],
-                capture_output=True, text=True, timeout=10,
-                **subprocess_args()
+                capture_output=True, timeout=10,
+                **subprocess_args(text=True)
             )
             ver = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
         except Exception:
@@ -497,21 +497,21 @@ class PythonDownloadDialog(QDialog):
     def _system_install_windows(self, actual_source, target, ver, source):
         """Windows system install via PowerShell admin elevation."""
         import subprocess, tempfile, os, shutil
-        from src.utils.platform_utils import subprocess_args
+        from src.utils.platform_utils import (
+            powershell_quote as _q, subprocess_args, write_powershell_script)
 
         result_file = os.path.join(tempfile.gettempdir(), "_venvstudio_install_result.txt")
         ps_script = f'''
 try {{
-    if (Test-Path '{target}') {{ Remove-Item -Recurse -Force '{target}' }}
-    Copy-Item -Recurse '{actual_source}' '{target}'
-    'OK' | Out-File -FilePath '{result_file}' -Encoding utf8
+    if (Test-Path '{_q(target)}') {{ Remove-Item -Recurse -Force '{_q(target)}' }}
+    Copy-Item -Recurse '{_q(actual_source)}' '{_q(target)}'
+    'OK' | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }} catch {{
-    $_.Exception.Message | Out-File -FilePath '{result_file}' -Encoding utf8
+    $_.Exception.Message | Out-File -FilePath '{_q(result_file)}' -Encoding utf8
 }}
 '''
         ps_file = os.path.join(tempfile.gettempdir(), "_venvstudio_install_py.ps1")
-        with open(ps_file, 'w', encoding='utf-8') as f:
-            f.write(ps_script)
+        write_powershell_script(ps_file, ps_script)
 
         if os.path.exists(result_file):
             os.unlink(result_file)
@@ -524,8 +524,8 @@ try {{
                     f"-ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','\"{ps_file}\"' "
                     f"-Verb RunAs -Wait"
                 ],
-                capture_output=True, text=True, timeout=300,
-                **subprocess_args()
+                capture_output=True, timeout=300,
+                **subprocess_args(text=True)
             )
 
             import time
@@ -582,8 +582,13 @@ fi
 echo "OK"
 '''
         import tempfile, os
-        script_file = os.path.join(tempfile.gettempdir(), "_venvstudio_install_py.sh")
-        with open(script_file, 'w') as f:
+        # B285: in a directory only this user can enter. The script is run as
+        # root, and a fixed name in the shared /tmp let any other account on
+        # the machine create it first or swap it before the password prompt
+        # was answered.
+        script_dir = tempfile.mkdtemp(prefix="venvstudio_")
+        script_file = os.path.join(script_dir, "install_py.sh")
+        with open(script_file, 'w', encoding='utf-8', newline='\n') as f:
             f.write(script)
         os.chmod(script_file, 0o755)
 
@@ -598,8 +603,8 @@ echo "OK"
             for cmd in sudo_cmds:
                 try:
                     result = subprocess.run(
-                        cmd, capture_output=True, text=True, timeout=120
-                    , **subprocess_args())
+                        cmd, capture_output=True, timeout=120
+                    , **subprocess_args(text=True))
                     if result.returncode == 0 and "OK" in result.stdout:
                         success = True
                         break
@@ -620,7 +625,7 @@ echo "OK"
                 )
         finally:
             try:
-                os.unlink(script_file)
+                shutil.rmtree(script_dir, ignore_errors=True)
             except Exception:
                 pass
 

@@ -337,7 +337,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         _ensurepip_env.pop(_v, None)
                     ensurepip_result = subprocess.run(
                         [str(python_in_venv), "-m", "ensurepip", "--upgrade"],
-                        capture_output=True, text=True, timeout=60,
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
                         env=_ensurepip_env,
                     )
                     if ensurepip_result.returncode != 0 or not pip_exe.exists():
@@ -444,7 +444,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
     @staticmethod
     def _detect_distro_family() -> str:
         try:
-            with open("/etc/os-release") as f:
+            with open("/etc/os-release", encoding="utf-8") as f:
                 content = f.read().lower()
             for line in content.splitlines():
                 if line.startswith("id_like=") or line.startswith("id="):
@@ -719,7 +719,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                 _marker = _pipx_home_path / ".venvstudio_env"
                 if _marker.exists():
                     try:
-                        with open(_marker) as _f:
+                        with open(_marker, encoding="utf-8") as _f:
                             _mdata = json.load(_f)
                     except Exception:
                         _mdata = {}
@@ -907,7 +907,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
             marker_data = {}
             if _use_marker:
                 try:
-                    with open(marker) as f:
+                    with open(marker, encoding="utf-8") as f:
                         marker_data = json.load(f)
                 except Exception:
                     marker_data = {}
@@ -1282,7 +1282,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
             meta_file = item / ".venvstudio_meta.json"
             if meta_file.exists():
                 try:
-                    with open(meta_file) as f:
+                    with open(meta_file, encoding="utf-8") as f:
                         meta = json.load(f)
                     info.created = meta.get("created", "")
                 except (json.JSONDecodeError, IOError):
@@ -1528,7 +1528,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                 marker = item / ".venvstudio_env"
                 if marker.exists():
                     try:
-                        with open(marker) as f:
+                        with open(marker, encoding="utf-8") as f:
                             marker_data = json.load(f)
                     except Exception:
                         marker_data = {}
@@ -1665,7 +1665,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
         meta_file = venv_path / ".venvstudio_meta.json"
         if meta_file.exists():
             try:
-                with open(meta_file) as f:
+                with open(meta_file, encoding="utf-8") as f:
                     meta = json.load(f)
                 info.created = meta.get("created", "")
             except (json.JSONDecodeError, IOError):

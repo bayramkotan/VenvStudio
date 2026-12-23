@@ -1173,8 +1173,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             _data["python_path"] = python_path
             try:
                 _pv = _sp.run([python_path, "--version"],
-                              capture_output=True, text=True, timeout=5,
-                              **_sa())
+                              capture_output=True, timeout=5,
+                              **_sa(text=True))
                 _ver = (_pv.stdout.strip()
                         or _pv.stderr.strip()).replace("Python ", "")
                 if _ver:

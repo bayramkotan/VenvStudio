@@ -108,7 +108,7 @@ class QuickLaunchMixin:
                     import subprocess, sys
                     python = self._vp / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
                     # B151: suppress console flash on Windows
-                    _kw = dict(capture_output=True, text=True, timeout=30)
+                    _kw = dict(capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
                     if sys.platform == "win32":
                         _kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
                     r = subprocess.run(

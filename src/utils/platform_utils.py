@@ -87,7 +87,93 @@ def subprocess_args(**kwargs):
     if kwargs.get("text") or kwargs.get("universal_newlines"):
         kwargs.setdefault("encoding", "utf-8")
         kwargs.setdefault("errors", "replace")
+        # B285: "pip forces it on its own streams" above was not true. A
+        # Python child whose stdout is a pipe encodes with the ANSI code
+        # page on Windows, so `pip freeze` of an editable install under
+        # C:\Users\Şükrü came back as cp1254 bytes, and reading those as
+        # UTF-8 loses the letters. Asking the child for UTF-8 makes both
+        # ends agree. Streams only: PYTHONUTF8 would also change how the
+        # child opens files, which is not ours to decide.
+        if sys.platform == "win32":
+            env = dict(kwargs.get("env") or os.environ)
+            env.setdefault("PYTHONIOENCODING", "utf-8")
+            kwargs["env"] = env
     return kwargs
+
+
+def powershell_command(command: str) -> list:
+    """argv for a PowerShell one-liner whose output is read back (B285).
+
+    Windows PowerShell writes redirected output in the console's OEM code
+    page (cp857 on a Turkish machine), which is neither UTF-8 nor the ANSI
+    page Python would guess. The prefix makes it write UTF-8.
+    """
+    return ["powershell", "-NoProfile", "-Command",
+            "[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + command]
+
+
+def powershell_quote(value) -> str:
+    """The inside of a single-quoted PowerShell string.
+
+    Only the apostrophe is special there, and it is escaped by doubling.
+    PowerShell also accepts the typographic apostrophes as quote marks, so
+    they are doubled too.
+    """
+    text = str(value)
+    for mark in ("'", "\u2018", "\u2019", "\u201a", "\u201b"):
+        text = text.replace(mark, mark * 2)
+    return text
+
+
+def write_powershell_script(path, script: str) -> None:
+    """Write a .ps1 that Windows PowerShell reads correctly (B285).
+
+    Windows PowerShell 5.1 decodes a script WITHOUT a byte order mark as
+    the ANSI code page. These scripts set PATH, so for a user whose folder
+    is C:\\Users\\Şükrü the entry written to the registry was mojibake
+    and the Python it pointed at was never found. utf-8-sig writes the mark.
+    """
+    with open(path, "w", encoding="utf-8-sig") as fh:
+        fh.write(script)
+
+
+def write_batch_script(path, body: str) -> None:
+    """Write a .bat/.cmd that cmd.exe reads correctly (B285).
+
+    cmd.exe reads a batch file in the console's OEM code page and does not
+    honour a byte order mark -- it would try to run it. Switching the code
+    page on the first line is what works; it is left out when the script is
+    plain ASCII and there is nothing to protect.
+    """
+    lines = body.replace("\r\n", "\n")
+    if not lines.isascii():
+        first, _, rest = lines.partition("\n")
+        lines = f"{first}\nchcp 65001 >nul\n{rest}"
+    with open(path, "wb") as fh:
+        fh.write(lines.replace("\n", "\r\n").encode("utf-8"))
+
+
+def read_windows_path(scope: str) -> str:
+    """The stored PATH of 'user' or 'system' (B285), from the registry.
+
+    It used to be asked of PowerShell, a second per question and read back
+    in the wrong code page. The registry API returns text, so there is no
+    encoding to get wrong. Variables are expanded, which is what
+    [Environment]::GetEnvironmentVariable did. '' when there is no value.
+    """
+    import winreg
+    if scope == "user":
+        root, key = winreg.HKEY_CURRENT_USER, "Environment"
+    else:
+        root, key = (winreg.HKEY_LOCAL_MACHINE,
+                     r"SYSTEM\CurrentControlSet\Control\Session Manager"
+                     r"\Environment")
+    try:
+        with winreg.OpenKey(root, key) as handle:
+            value, _kind = winreg.QueryValueEx(handle, "Path")
+    except FileNotFoundError:
+        return ""
+    return winreg.ExpandEnvironmentStrings(value or "").strip()
 
 
 def _project_dir_for_env(env_path, env_type: str):
@@ -907,7 +993,7 @@ def get_python_executable(venv_path: Path) -> Path:
                         if get_platform() != "windows" else
                         [_pixi_bin, "run", "where", "python"],
                         cwd=str(venv_path),
-                        capture_output=True, text=True, timeout=10
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10
                     )
                     _found = (_r.stdout or "").strip().splitlines()
                     for _line in _found:

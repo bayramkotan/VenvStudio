@@ -91,8 +91,8 @@ class EnvExportMixin:
             exe = get_python_executable(pm.venv_path)
             result = subprocess.run(
                 [str(exe), "--version"],
-                capture_output=True, text=True, timeout=10,
-                **subprocess_args()
+                capture_output=True, timeout=10,
+                **subprocess_args(text=True)
             )
             ver = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
             py_ver = ".".join(ver.split(".")[:2])

@@ -447,7 +447,7 @@ def default_source_dir(version: str = "") -> Path:
         try:
             import subprocess
             out = subprocess.run(["xdg-user-dir", "DOCUMENTS"],
-                                 capture_output=True, text=True, timeout=5, **subprocess_args())
+                                 capture_output=True, timeout=5, **subprocess_args(text=True))
             if out.returncode == 0 and out.stdout.strip():
                 docs = Path(out.stdout.strip())
         except Exception:

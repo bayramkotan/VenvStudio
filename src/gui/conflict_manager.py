@@ -344,8 +344,8 @@ class ConflictManagerDialog(QDialog):
                 r = subprocess.run(
                     [str(path), "-c",
                      "import sys; print('%d.%d' % sys.version_info[:2])"],
-                    capture_output=True, text=True, timeout=5
-                , **subprocess_args())
+                    capture_output=True, timeout=5
+                , **subprocess_args(text=True))
                 if r.returncode == 0:
                     v = r.stdout.strip()
                     if v not in seen:

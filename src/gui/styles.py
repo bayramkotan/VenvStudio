@@ -866,7 +866,7 @@ def _detect_color_scheme() -> str:
                 _out = _sp.run(
                     ["gsettings", "get", "org.gnome.desktop.interface",
                      "color-scheme"],
-                    capture_output=True, text=True, timeout=1.5
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1.5
                 ).stdout.strip().strip("'\"").lower()
                 if "prefer-dark" in _out:
                     return "dark"

@@ -70,8 +70,8 @@ class PackageExportMixin:
             python_exe = get_python_executable(self.pip_manager.venv_path)
             result = subprocess.run(
                 [str(python_exe), "--version"],
-                capture_output=True, text=True, timeout=10,
-                **subprocess_args()
+                capture_output=True, timeout=10,
+                **subprocess_args(text=True)
             )
             ver_text = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
             py_ver = ".".join(ver_text.split(".")[:2])  # "3.14"

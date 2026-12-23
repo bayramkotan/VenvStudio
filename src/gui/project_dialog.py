@@ -367,8 +367,8 @@ class NewProjectDialog(QDialog):
         try:
             _log.info(f"[Project] run: {' '.join(argv)}")
             proc = subprocess.run(
-                argv, capture_output=True, text=True, timeout=180,
-                **subprocess_args())
+                argv, capture_output=True, timeout=180,
+                **subprocess_args(text=True))
             _log.info(f"[Project]   -> exit={proc.returncode}")
         except subprocess.TimeoutExpired:
             self._status.setText("")

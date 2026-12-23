@@ -655,8 +655,8 @@ class AppearanceMixin:
                 for cmd in ["python", "python3"]:
                     result = subprocess.run(
                         ["which", cmd],
-                        capture_output=True, text=True, timeout=5
-                    , **subprocess_args())
+                        capture_output=True, timeout=5
+                    , **subprocess_args(text=True))
                     if result.returncode == 0:
                         which_path = result.stdout.strip()
                         if os.path.realpath(which_path) == real_selected:
@@ -810,8 +810,8 @@ class AppearanceMixin:
                         try:
                             r = subprocess.run(
                                 sudo + cmd,
-                                capture_output=True, text=True, timeout=30
-                            , **subprocess_args())
+                                capture_output=True, timeout=30
+                            , **subprocess_args(text=True))
                             if r.returncode == 0:
                                 break
                         except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -847,7 +847,7 @@ class AppearanceMixin:
                 success = False
                 for sudo in [["pkexec", "bash", "-c"], ["sudo", "bash", "-c"]]:
                     try:
-                        r = subprocess.run(sudo + [script], capture_output=True, text=True, timeout=30, **subprocess_args())
+                        r = subprocess.run(sudo + [script], capture_output=True, timeout=30, **subprocess_args(text=True))
                         if r.returncode == 0:
                             success = True
                             break
@@ -883,8 +883,8 @@ class AppearanceMixin:
                 r = subprocess.run(
                     ["osascript", "-e",
                      f'do shell script "{script}" with administrator privileges'],
-                    capture_output=True, text=True, timeout=60
-                , **subprocess_args())
+                    capture_output=True, timeout=60
+                , **subprocess_args(text=True))
                 if r.returncode == 0:
                     QMessageBox.information(
                         self, "✅ " + tr("success"),
@@ -1110,8 +1110,8 @@ class AppearanceMixin:
             try:
                 result = subprocess.run(
                     sudo_cmd + ["apt-get", "install", "-y", pkg],
-                    capture_output=True, text=True, timeout=120,
-                **subprocess_args())
+                    capture_output=True, timeout=120,
+                **subprocess_args(text=True))
                 if result.returncode == 0:
                     success = True
                     break

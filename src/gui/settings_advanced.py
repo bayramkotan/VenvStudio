@@ -67,12 +67,14 @@ class AdvancedMixin:
         try:
             shim.parent.mkdir(parents=True, exist_ok=True)
             if os.name == "nt":
-                shim.write_text(f'@echo off\r\n"{target}" %*\r\n', encoding="utf-8")
+                from src.utils.platform_utils import (
+                    powershell_quote, write_batch_script)
+                write_batch_script(shim, f'@echo off\n"{target}" %*\n')
                 # Add shim dir to the USER PATH persistently (no setx: it truncates >1024 chars)
                 import subprocess as _sp
                 _ps = (
                     "$p=[Environment]::GetEnvironmentVariable('Path','User');"
-                    f"$d='{shim.parent}';"
+                    f"$d='{powershell_quote(shim.parent)}';"
                     "if($p -notlike ('*'+$d+'*')){[Environment]::SetEnvironmentVariable('Path', $p+';'+$d, 'User')}"
                 )
                 _sp.run(["powershell", "-NoProfile", "-Command", _ps],
@@ -214,7 +216,7 @@ class AdvancedMixin:
             exe = get_python_executable(venv_path)
             result = subprocess.run(
                 [str(exe), "--version"],
-                capture_output=True, text=True, timeout=10, **subprocess_args()
+                capture_output=True, timeout=10, **subprocess_args(text=True)
             )
             ver = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
             py_ver = ".".join(ver.split(".")[:2])
@@ -667,7 +669,7 @@ class AdvancedMixin:
 
             def _detect_distro():
                 try:
-                    with open("/etc/os-release", "r") as f:
+                    with open("/etc/os-release", "r", encoding="utf-8") as f:
                         data = f.read()
                     info = {}
                     for line in data.splitlines():

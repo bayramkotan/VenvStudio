@@ -241,10 +241,10 @@ class ToolchainMixin:
                     if tool == "uv":
                         r = _shown_run([sys.executable, "-m", "pip", "install", "uv",
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120, **subprocess_args())
+                                           capture_output=True, timeout=120, **subprocess_args(text=True))
                         if r.returncode != 0:
                             r = _shown_run(["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"],
-                                               capture_output=True, text=True, timeout=120, **subprocess_args())
+                                               capture_output=True, timeout=120, **subprocess_args(text=True))
                             if r.returncode != 0: return False, r.stderr[:200]
                     elif tool == "pixi":
                         # Pixi: always use official installer, never pip
@@ -261,52 +261,52 @@ class ToolchainMixin:
                             # Try to remove pip pixi (may need admin on Windows)
                             _sp2.run(
                                 [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                                capture_output=True, text=True, timeout=60)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
                         if sys.platform == "win32":
                             _winget = _sh2.which("winget")
                             if _winget:
                                 r = _shown_run([_winget, "install", "prefix-dev.pixi",
                                                     "--accept-package-agreements",
                                                     "--accept-source-agreements"],
-                                                   capture_output=True, text=True, timeout=300, **subprocess_args())
+                                                   capture_output=True, timeout=300, **subprocess_args(text=True))
                                 if r.returncode != 0:
                                     # Fallback: PowerShell installer
                                     r = _shown_run(
                                         ["powershell", "-NoProfile", "-Command",
                                          "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                        capture_output=True, text=True, timeout=300, **subprocess_args())
+                                        capture_output=True, timeout=300, **subprocess_args(text=True))
                             else:
                                 r = _shown_run(
                                     ["powershell", "-NoProfile", "-Command",
                                      "iwr -useb https://pixi.sh/install.ps1 | iex"],
-                                    capture_output=True, text=True, timeout=300, **subprocess_args())
+                                    capture_output=True, timeout=300, **subprocess_args(text=True))
                             if r.returncode != 0: return False, r.stderr[:300]
                         else:
                             r = _shown_run(
                                 ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                                capture_output=True, text=True, timeout=300, **subprocess_args())
+                                capture_output=True, timeout=300, **subprocess_args(text=True))
                             if r.returncode != 0: return False, r.stderr[:300]
                     elif tool == "poetry":
                         _pipx = shutil.which("pipx")
                         _done_poetry = False
                         if _pipx:
                             r = _shown_run([_pipx, "install", "poetry"],
-                                               capture_output=True, text=True, timeout=180, **subprocess_args())
+                                               capture_output=True, timeout=180, **subprocess_args(text=True))
                             _done_poetry = r.returncode == 0
                         if not _done_poetry:
                             r = _shown_run(["sh", "-c", "curl -sSL https://install.python-poetry.org | python3 -"],
-                                               capture_output=True, text=True, timeout=180,
+                                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
                                                env={**os.environ, "POETRY_HOME": os.path.expanduser("~/.local/share/pypoetry")})
                             if r.returncode != 0: return False, r.stderr[:200]
                     elif tool == "pipx":
                         r = _shown_run([sys.executable, "-m", "pip", "install", "pipx",
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120, **subprocess_args())
+                                           capture_output=True, timeout=120, **subprocess_args(text=True))
                         if r.returncode != 0: return False, r.stderr[:200]
                     else:
                         r = _shown_run([sys.executable, "-m", "pip", "install", pkg,
                                             "--break-system-packages", "--user", "-q"],
-                                           capture_output=True, text=True, timeout=120, **subprocess_args())
+                                           capture_output=True, timeout=120, **subprocess_args(text=True))
                         if r.returncode != 0: return False, r.stderr[:200]
             else:
                 r = _shown_run([sys.executable, "-m", "pip", "install", pkg, "--user", "-q"],
@@ -398,7 +398,7 @@ class ToolchainMixin:
                         input=_shown_run(
                             ["curl", "-sSL", "https://install.python-poetry.org"],
                             capture_output=True, timeout=30, **subprocess_args()).stdout,
-                        capture_output=True, text=True, timeout=60, **subprocess_args())
+                        capture_output=True, timeout=60, **subprocess_args(text=True))
                     if r.returncode == 0:
                         return True
                 # fallback: pip uninstall
@@ -415,7 +415,7 @@ class ToolchainMixin:
                 try:
                     _shown_run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                        capture_output=True, text=True, timeout=60, **subprocess_args())
+                        capture_output=True, timeout=60, **subprocess_args(text=True))
                 except Exception:
                     pass
                 # Remove ~/.pixi (official install location)
@@ -1155,7 +1155,7 @@ class ToolchainMixin:
                            for i in range(combo.count())}:
                 try:
                     r = subprocess.run([sys.executable, "--version"],
-                        capture_output=True, text=True, timeout=3,
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3,
                         creationflags=0x08000000 if sys.platform == "win32" else 0)
                     ver = (r.stdout or r.stderr).strip().replace("Python ","")
                 except Exception:
@@ -1482,7 +1482,7 @@ class ToolchainMixin:
             if tool == "pixi":
                 try:
                     import subprocess as _sp
-                    _r = _sp.run([found, "--version"], capture_output=True, text=True, timeout=5)
+                    _r = _sp.run([found, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
                     _out = (_r.stdout + _r.stderr).lower()
                     if "pixiv" in _out or ("pixi" not in _out):
                         found = ""  # wrong pixi, keep searching
@@ -1501,7 +1501,7 @@ class ToolchainMixin:
                 if os.path.isfile(_c):
                     try:
                         import subprocess as _sp
-                        _r = _sp.run([_c, "--version"], capture_output=True, text=True, timeout=5)
+                        _r = _sp.run([_c, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
                         _out = (_r.stdout + _r.stderr).lower()
                         if "pixi" in _out and "pixiv" not in _out:
                             return _c
@@ -2186,7 +2186,7 @@ class ToolchainMixin:
                 if _pixi_exe:
                     # Already installed — self-update
                     r = _shown_run([_pixi_exe, "self-update"],
-                                       capture_output=True, text=True, timeout=120, **subprocess_args())
+                                       capture_output=True, timeout=120, **subprocess_args(text=True))
                     if r.returncode == 0:
                         return True, _pixi_exe
                     # self-update failed but pixi exists — not an error
@@ -2198,14 +2198,14 @@ class ToolchainMixin:
                     # Not installed — remove pip fake, then install
                     _shown_run(
                         [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
-                        capture_output=True, text=True, timeout=60, **subprocess_args())
+                        capture_output=True, timeout=60, **subprocess_args(text=True))
                     if sys.platform == "win32":
                         _winget = shutil.which("winget")
                         if _winget:
                             r = _shown_run([_winget, "install", "prefix-dev.pixi",
                                                 "--accept-package-agreements",
                                                 "--accept-source-agreements"],
-                                               capture_output=True, text=True, timeout=300, **subprocess_args())
+                                               capture_output=True, timeout=300, **subprocess_args(text=True))
                             if r.returncode == 0:
                                 _new = os.path.join(os.environ.get("USERPROFILE", ""),
                                                     ".pixi", "bin", "pixi.exe")
@@ -2249,7 +2249,7 @@ class ToolchainMixin:
                     else:
                         r = _shown_run(
                             ["sh", "-c", "curl -fsSL https://pixi.sh/install.sh | bash"],
-                            capture_output=True, text=True, timeout=300, **subprocess_args())
+                            capture_output=True, timeout=300, **subprocess_args(text=True))
                     if r.returncode == 0:
                         _new = os.path.expanduser("~/.pixi/bin/pixi")
                         if not os.path.isfile(_new):
@@ -2674,12 +2674,12 @@ class ToolchainMixin:
 
             # 4. Fallback: pip uninstall with --break-system-packages
             cmd = [py_exe, "-m", "pip", "uninstall", pkg, "-y", "-q"]
-            r = _shown_run(cmd, capture_output=True, text=True, timeout=60,
-                               cwd=_home, **subprocess_args())
+            r = _shown_run(cmd, capture_output=True, timeout=60,
+                               cwd=_home, **subprocess_args(text=True))
             if r.returncode != 0 and "externally-managed" in (r.stderr or r.stdout or ""):
                 cmd += ["--break-system-packages"]
-                r = _shown_run(cmd, capture_output=True, text=True, timeout=60,
-                                   cwd=_home, **subprocess_args())
+                r = _shown_run(cmd, capture_output=True, timeout=60,
+                                   cwd=_home, **subprocess_args(text=True))
             if r.returncode != 0:
                 return False, (r.stderr or r.stdout)[:200]
             return True, f"{tool} removed successfully"

@@ -177,8 +177,8 @@ def _create_uv_env(name: str, path, python: str = None):
     if python:
         cmd += ["--python", python]
     print(f"$ {' '.join(cmd)}")
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=120,
-                        **subprocess_args())
+    r = subprocess.run(cmd, capture_output=True, timeout=120,
+                        **subprocess_args(text=True))
     if r.returncode != 0:
         return False, r.stderr[:400] or "uv venv failed"
     # Same marker the GUI writes, so opening VenvStudio later recognises
@@ -208,8 +208,8 @@ def _create_poetry_env(name: str, path, python: str = None):
     path.mkdir(parents=True, exist_ok=True)
     cmd = [poetry_exe, "new", str(path)]
     print(f"$ {' '.join(cmd)}")
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=120,
-                        cwd=str(path.parent), **subprocess_args())
+    r = subprocess.run(cmd, capture_output=True, timeout=120,
+                        cwd=str(path.parent), **subprocess_args(text=True))
     if r.returncode != 0:
         return False, r.stderr[:400] or "poetry new failed"
 
@@ -223,7 +223,7 @@ def _create_poetry_env(name: str, path, python: str = None):
         try:
             vr = subprocess.run(
                 [python, "-c", "import sys;print('%d.%d'%sys.version_info[:2])"],
-                capture_output=True, text=True, timeout=8, **subprocess_args())
+                capture_output=True, timeout=8, **subprocess_args(text=True))
             sel_xy = (vr.stdout.strip() or vr.stderr.strip())
         except Exception:
             pass
@@ -247,8 +247,8 @@ def _create_poetry_env(name: str, path, python: str = None):
                 pass
         cmd2 = [poetry_exe, "env", "use", python]
         print(f"$ {' '.join(cmd2)}")
-        r2 = subprocess.run(cmd2, capture_output=True, text=True, timeout=60,
-                             cwd=str(path), **subprocess_args())
+        r2 = subprocess.run(cmd2, capture_output=True, timeout=60,
+                             cwd=str(path), **subprocess_args(text=True))
         if r2.returncode != 0:
             print(f"Warning: poetry env use failed: {r2.stderr[:200]}")
 
@@ -258,8 +258,8 @@ def _create_poetry_env(name: str, path, python: str = None):
     real_venv = ""
     try:
         vr = subprocess.run([poetry_exe, "env", "info", "--path"],
-                             capture_output=True, text=True, timeout=10,
-                             cwd=str(path), **subprocess_args())
+                             capture_output=True, timeout=10,
+                             cwd=str(path), **subprocess_args(text=True))
         real_venv = vr.stdout.strip().splitlines()[-1].strip() if vr.stdout.strip() else ""
     except Exception:
         pass
@@ -304,7 +304,7 @@ def _create_conda_env(name: str, path, python: str = None):
                 from src.utils.platform_utils import subprocess_args
                 vr = subprocess.run(
                     [python, "-c", "import sys;print('%d.%d'%sys.version_info[:2])"],
-                    capture_output=True, text=True, timeout=8, **subprocess_args())
+                    capture_output=True, timeout=8, **subprocess_args(text=True))
                 py_version = (vr.stdout.strip() or vr.stderr.strip())
             except Exception:
                 pass
@@ -355,20 +355,20 @@ def _create_modern_env(name: str, path, env_type: str, python: str = None):
     if env_type == "hatch":
         cmd = [tool_exe, "new", name]
         print(f"$ hatch new {name}")
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           cwd=str(path.parent), **subprocess_args())
+        r = subprocess.run(cmd, capture_output=True, 
+                           cwd=str(path.parent), **subprocess_args(text=True))
     elif env_type == "pdm":
         cmd = [tool_exe, "init", "--non-interactive"]
         if python:
             cmd += ["--python", python]
         print(f"$ pdm init --non-interactive" + (f" --python {python}" if python else ""))
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           cwd=str(path), **subprocess_args())
+        r = subprocess.run(cmd, capture_output=True, 
+                           cwd=str(path), **subprocess_args(text=True))
     elif env_type == "pixi":
         cmd = [tool_exe, "init", str(path)]
         print(f"$ pixi init {path}")
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           cwd=str(path.parent), **subprocess_args())
+        r = subprocess.run(cmd, capture_output=True, 
+                           cwd=str(path.parent), **subprocess_args(text=True))
 
     if r.returncode != 0:
         return False, f"{env_type} init failed:\n{r.stderr or r.stdout or 'unknown error'}"
@@ -381,7 +381,7 @@ def _create_modern_env(name: str, path, env_type: str, python: str = None):
         if python:
             try:
                 _rv = subprocess.run([python, "--version"], capture_output=True,
-                                     text=True, timeout=5, **subprocess_args())
+                                     timeout=5, **subprocess_args(text=True))
                 _pyver = (_rv.stdout.strip() or _rv.stderr.strip()).replace("Python ", "")
             except Exception:
                 pass

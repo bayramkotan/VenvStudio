@@ -729,7 +729,7 @@ class EnvOperationsMixin:
         if _chosen:
             try:
                 _pv = _sp.run([_chosen, "--version"], capture_output=True,
-                              text=True, timeout=5, **_sa())
+                              timeout=5, **_sa(text=True))
                 self._pipx_prev_python_version = (
                     _pv.stdout.strip() or _pv.stderr.strip()
                 ).replace("Python ", "")
@@ -803,8 +803,8 @@ class EnvOperationsMixin:
                 import subprocess as _sp
                 from src.utils.platform_utils import subprocess_args as _sa
                 _pv = _sp.run([_prev_py_path, "--version"],
-                              capture_output=True, text=True, timeout=5,
-                              **_sa())
+                              capture_output=True, timeout=5,
+                              **_sa(text=True))
                 _prev_py_ver = (_pv.stdout.strip()
                                 or _pv.stderr.strip()).replace("Python ", "")
             except Exception:

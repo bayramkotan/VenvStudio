@@ -305,12 +305,13 @@ $s.Save()
         # Write temp .ps1 and execute
         import tempfile
         ps_file = Path(tempfile.gettempdir()) / "_venvstudio_shortcut_tmp.ps1"
-        ps_file.write_text(ps_script, encoding="utf-8")
+        from src.utils.platform_utils import write_powershell_script
+        write_powershell_script(ps_file, ps_script)
         try:
             result = subprocess.run(
                 ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ps_file)],
-                capture_output=True, text=True, timeout=15,
-                **subprocess_args()
+                capture_output=True, timeout=15,
+                **subprocess_args(text=True)
             )
             if result.returncode != 0:
                 raise RuntimeError(f"PowerShell error: {result.stderr.strip()}")
@@ -326,7 +327,8 @@ $s.Save()
             # cmd happened to be. It gets the same directory as the .lnk.
             bat_content = (f'@echo off\ncd /d "{work_dir}"\n'
                            f'start "" /B "{python_exe}" {args_str}\n')
-            bat_path.write_text(bat_content, encoding="utf-8")
+            from src.utils.platform_utils import write_batch_script
+            write_batch_script(bat_path, bat_content)
 
     def _create_linux_shortcut(self, desktop, name, python_exe, cmd_args, icon_path, work_dir):
         """Create Linux .desktop file with icon."""

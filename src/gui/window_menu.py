@@ -406,15 +406,15 @@ class WindowMenuMixin:
                 result = subprocess.run(
                     [sys.executable, "-m", "pip", "install", "--upgrade",
                      "venvstudio", "--break-system-packages"],
-                    capture_output=True, text=True, timeout=120
-                , **subprocess_args())
+                    capture_output=True, timeout=120
+                , **subprocess_args(text=True))
                 prog.close()
                 if result.returncode != 0:
                     # Try without --break-system-packages
                     result2 = subprocess.run(
                         [sys.executable, "-m", "pip", "install", "--upgrade", "venvstudio"],
-                        capture_output=True, text=True, timeout=120
-                    , **subprocess_args())
+                        capture_output=True, timeout=120
+                    , **subprocess_args(text=True))
                     if result2.returncode != 0:
                         QMessageBox.critical(self, tr("install_failed_4"),
                             tr("pip_install_failed").format(p0=result2.stderr[:500]))
@@ -602,8 +602,8 @@ class WindowMenuMixin:
         desktop_dir = None
         try:
             desktop_dir = subprocess.check_output(
-                ["xdg-user-dir", "DESKTOP"], text=True, timeout=5
-            , **subprocess_args()).strip()
+                ["xdg-user-dir", "DESKTOP"], timeout=5
+            , **subprocess_args(text=True)).strip()
         except Exception:
             pass
         if not desktop_dir or not os.path.isdir(desktop_dir):

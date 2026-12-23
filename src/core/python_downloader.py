@@ -418,8 +418,8 @@ def get_installed_pythons() -> list:
             try:
                 result = subprocess.run(
                     [str(exe), "--version"],
-                    capture_output=True, text=True, timeout=10,
-                    **subprocess_args()
+                    capture_output=True, timeout=10,
+                    **subprocess_args(text=True)
                 )
                 ver = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
             except Exception:
@@ -549,8 +549,7 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
             except ImportError:
                 result = subprocess.run(
                     ["tar", "-xf", tmp_file, "-C", str(install_dir)],
-                    capture_output=True, text=True
-                , **subprocess_args())
+                    capture_output=True, **subprocess_args(text=True))
                 if result.returncode != 0:
                     raise RuntimeError(
                         f"Cannot extract .tar.zst: install 'zstandard' package "
@@ -587,8 +586,8 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
             ]
             result = subprocess.run(
                 msi_args,
-                capture_output=True, text=True, timeout=600,
-                **subprocess_args()
+                capture_output=True, timeout=600,
+                **subprocess_args(text=True)
             )
             if result.returncode != 0:
                 # MSI exit 1602 = user cancel, 1603 = fatal; surface the log path.
@@ -613,8 +612,8 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
             ]
             result = subprocess.run(
                 exe_args,
-                capture_output=True, text=True, timeout=600,
-                **subprocess_args()
+                capture_output=True, timeout=600,
+                **subprocess_args(text=True)
             )
             if result.returncode != 0:
                 raise RuntimeError(
@@ -632,12 +631,12 @@ def download_python(version_info: dict, progress_callback=None) -> Path:
             try:
                 subprocess.run(
                     [str(exe), "-m", "ensurepip", "--upgrade"],
-                    capture_output=True, text=True, timeout=60,
-                **subprocess_args())
+                    capture_output=True, timeout=60,
+                **subprocess_args(text=True))
                 subprocess.run(
                     [str(exe), "-m", "pip", "install", "--upgrade", "pip"],
-                    capture_output=True, text=True, timeout=60,
-                **subprocess_args())
+                    capture_output=True, timeout=60,
+                **subprocess_args(text=True))
             except Exception:
                 pass
 

@@ -326,8 +326,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     from src.utils.platform_utils import subprocess_args
                     r = subprocess.run(
                         [sys.executable, "-m", "pip", "install", "--user", "pipx", "-q"],
-                        capture_output=True, text=True, timeout=120,
-                        **subprocess_args()
+                        capture_output=True, timeout=120,
+                        **subprocess_args(text=True)
                     )
                     if r.returncode == 0:
                         self.finished_ok.emit(True, "pipx installed")

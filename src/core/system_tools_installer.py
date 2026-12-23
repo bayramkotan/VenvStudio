@@ -282,15 +282,15 @@ class RInstaller(BaseInstaller):
                 if dest_dir:
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     args.append(f"/DIR={dest_dir}")
-                result = subprocess.run(args, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(args, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"R installer failed ({result.returncode})\n{result.stderr[:300]}")
             elif plat == "macos":
                 result = subprocess.run(
                     ["sudo", "installer", "-pkg", str(installer), "-target", "/"],
-                    capture_output=True, text=True, timeout=300, **subprocess_args())
+                    capture_output=True, timeout=300, **subprocess_args(text=True))
                 if result.returncode != 0:
                     raise RuntimeError(f"R pkg install failed:\n{result.stderr[:300]}")
             if progress_cb:
@@ -305,7 +305,7 @@ class RInstaller(BaseInstaller):
 
     def _install_linux(self, progress_cb=None) -> bool:
         try:
-            with open("/etc/os-release") as f:
+            with open("/etc/os-release", encoding="utf-8") as f:
                 os_info = f.read().lower()
         except Exception:
             os_info = ""
@@ -329,8 +329,8 @@ class RInstaller(BaseInstaller):
             for cmd in cmds:
                 if progress_cb:
                     progress_cb(f"  $ {' '.join(cmd)}")
-                result = subprocess.run(cmd, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(cmd, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode != 0:
                     raise RuntimeError(result.stderr[:400])
             if progress_cb:
@@ -434,22 +434,22 @@ class RStudioInstaller(BaseInstaller):
                 if dest_dir:
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     args.append(f"/D={dest_dir}")
-                result = subprocess.run(args, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(args, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"RStudio installer failed ({result.returncode})")
             elif plat == "linux":
                 result = subprocess.run(
                     ["sudo", "dpkg", "-i", str(installer)],
-                    capture_output=True, text=True, timeout=300, **subprocess_args())
+                    capture_output=True, timeout=300, **subprocess_args(text=True))
                 if result.returncode != 0:
                     subprocess.run(["sudo", "apt-get", "install", "-f", "-y"],
                                    capture_output=True, timeout=120, **subprocess_args())
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(installer), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60, **subprocess_args())
+                    capture_output=True, timeout=60, **subprocess_args(text=True))
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -519,8 +519,8 @@ class OllamaInstaller(BaseInstaller):
                 if tool_dir:
                     tool_dir.mkdir(parents=True, exist_ok=True)
                     args.append(f"/D={tool_dir}")
-                result = subprocess.run(args, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(args, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"Ollama installer failed ({result.returncode})")
@@ -655,22 +655,22 @@ class DBeaverInstaller(BaseInstaller):
             elif plat == "windows":
                 result = subprocess.run(
                     [str(dest), "/S"],
-                    capture_output=True, text=True, timeout=300,
-                    **subprocess_args())
+                    capture_output=True, timeout=300,
+                    **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"DBeaver installer failed ({result.returncode})")
             elif plat == "linux":
                 result = subprocess.run(
                     ["sudo", "dpkg", "-i", str(dest)],
-                    capture_output=True, text=True, timeout=300, **subprocess_args())
+                    capture_output=True, timeout=300, **subprocess_args(text=True))
                 if result.returncode != 0:
                     subprocess.run(["sudo", "apt-get", "install", "-f", "-y"],
                                    capture_output=True, timeout=120, **subprocess_args())
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60, **subprocess_args())
+                    capture_output=True, timeout=60, **subprocess_args(text=True))
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -765,7 +765,7 @@ class JamoviInstaller(BaseInstaller):
                 target.chmod(0o755)
                 # Wrapper script named "jamovi" for PATH convenience
                 wrapper = bin_dir / "jamovi"
-                with open(wrapper, "w", newline="\n") as f:
+                with open(wrapper, "w", newline="\n", encoding="utf-8") as f:
                     f.write(f'#!/bin/sh\nexec "{target}" "$@"\n')
                 wrapper.chmod(0o755)
 
@@ -774,8 +774,8 @@ class JamoviInstaller(BaseInstaller):
                 if tool_dir:
                     tool_dir.mkdir(parents=True, exist_ok=True)
                     args.append(f"/D={tool_dir}")
-                result = subprocess.run(args, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(args, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"jamovi installer failed ({result.returncode})")
@@ -783,7 +783,7 @@ class JamoviInstaller(BaseInstaller):
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60, **subprocess_args())
+                    capture_output=True, timeout=60, **subprocess_args(text=True))
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),
@@ -874,7 +874,7 @@ class JASPInstaller(BaseInstaller):
                 shutil.copy2(str(dest), str(target))
                 target.chmod(0o755)
                 wrapper = bin_dir / "JASP"
-                with open(wrapper, "w", newline="\n") as f:
+                with open(wrapper, "w", newline="\n", encoding="utf-8") as f:
                     f.write(f'#!/bin/sh\nexec "{target}" "$@"\n')
                 wrapper.chmod(0o755)
 
@@ -883,8 +883,8 @@ class JASPInstaller(BaseInstaller):
                 if tool_dir:
                     tool_dir.mkdir(parents=True, exist_ok=True)
                     args.append(f"/D={tool_dir}")
-                result = subprocess.run(args, capture_output=True, text=True,
-                                        timeout=300, **subprocess_args())
+                result = subprocess.run(args, capture_output=True, 
+                                        timeout=300, **subprocess_args(text=True))
                 if result.returncode not in (0, 3010):
                     raise RuntimeError(
                         f"JASP installer failed ({result.returncode})")
@@ -892,7 +892,7 @@ class JASPInstaller(BaseInstaller):
             elif plat == "macos":
                 mount = subprocess.run(
                     ["hdiutil", "attach", str(dest), "-nobrowse", "-quiet"],
-                    capture_output=True, text=True, timeout=60, **subprocess_args())
+                    capture_output=True, timeout=60, **subprocess_args(text=True))
                 mount_point = next(
                     (l.split("\t")[-1].strip()
                      for l in mount.stdout.splitlines() if "/Volumes/" in l),

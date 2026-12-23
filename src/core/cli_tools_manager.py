@@ -266,7 +266,7 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
         if not exe_path:
             # Last resort: try running directly (may be in PATH via refresh)
             try:
-                r = subprocess.run(app["check_cmd"], capture_output=True, text=True, timeout=5, **subprocess_args())
+                r = subprocess.run(app["check_cmd"], capture_output=True, timeout=5, **subprocess_args(text=True))
                 if r.returncode == 0:
                     out = (r.stdout or r.stderr).strip().split("\n")[0]
                     return out if out else "installed"
@@ -275,7 +275,7 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
             return None
 
         cmd = [exe_path] + app["check_cmd"][1:]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=5, **subprocess_args())
+        r = subprocess.run(cmd, capture_output=True, timeout=5, **subprocess_args(text=True))
         if r.returncode == 0:
             out = (r.stdout or r.stderr).strip().split("\n")[0]
             return out if out else "installed"
@@ -294,7 +294,7 @@ def install_terminal(terminal_id: str, callback=None) -> tuple:
     # Detect Linux distro
     if sys_name == "linux":
         try:
-            with open("/etc/os-release") as f:
+            with open("/etc/os-release", encoding="utf-8") as f:
                 os_rel = f.read().lower()
             if "arch" in os_rel or "manjaro" in os_rel or "cachyos" in os_rel:
                 distro = "arch"
@@ -341,7 +341,7 @@ def uninstall_terminal(terminal_id: str, callback=None) -> tuple:
     sys_name = _plat.system().lower()
     if sys_name == "linux":
         try:
-            with open("/etc/os-release") as f:
+            with open("/etc/os-release", encoding="utf-8") as f:
                 os_rel = f.read().lower()
             if "arch" in os_rel or "manjaro" in os_rel or "cachyos" in os_rel:
                 distro = "arch"
@@ -481,7 +481,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             # Try PATH first, then VenvStudio bin dir
             for cmd in ["starship", str(_get_bin_dir() / "starship")]:
                 try:
-                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5, **subprocess_args())
+                    r = subprocess.run([cmd, "--version"], capture_output=True, timeout=5, **subprocess_args(text=True))
                     if r.returncode == 0:
                         return r.stdout.strip().split("\n")[0]
                 except (FileNotFoundError, OSError):
@@ -493,7 +493,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             # legacy ~/.local/bin location for backward compat.
             for cmd in [str(_get_omp_dir() / exe), exe, str(_get_bin_dir() / exe)]:
                 try:
-                    r = subprocess.run([cmd, "--version"], capture_output=True, text=True, timeout=5, **subprocess_args())
+                    r = subprocess.run([cmd, "--version"], capture_output=True, timeout=5, **subprocess_args(text=True))
                     if r.returncode == 0:
                         return r.stdout.strip()
                 except (FileNotFoundError, OSError):
@@ -515,8 +515,8 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             try:
                 r = subprocess.run(
                     [sys.executable, "-m", "pip", "show", pkg_name],
-                    capture_output=True, text=True, timeout=10
-                , **subprocess_args())
+                    capture_output=True, timeout=10
+                , **subprocess_args(text=True))
                 if r.returncode == 0:
                     for line in r.stdout.splitlines():
                         if line.startswith("Version:"):
@@ -547,10 +547,14 @@ def _get_shell_configs() -> list[Path]:
     ]
     if SYSTEM == "Windows":
         # PowerShell profile
+        from src.utils.platform_utils import powershell_command
         r = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", "echo $PROFILE"],
-            capture_output=True, text=True, timeout=5
-        , **subprocess_args())
+            # B285: the profile path holds the user's name; PowerShell has to
+            # be told to write it as UTF-8 or the file below is created in a
+            # folder that does not exist.
+            powershell_command("echo $PROFILE"),
+            capture_output=True, timeout=5
+        , **subprocess_args(text=True))
         if r.returncode == 0 and r.stdout.strip():
             ps_profile = Path(r.stdout.strip())
             if not ps_profile.exists():
@@ -712,8 +716,8 @@ class CliToolWorker(QThread):
         python = sys.executable
         r = subprocess.run(
             [python, "-m", "pip", "install", "--upgrade", pkg],
-            capture_output=True, text=True, timeout=120
-        , **subprocess_args())
+            capture_output=True, timeout=120
+        , **subprocess_args(text=True))
         if r.returncode == 0:
             self.finished.emit(True, f"✅ {pkg} installed successfully")
         else:
@@ -915,8 +919,8 @@ class CliToolWorker(QThread):
             python = sys.executable
             r = subprocess.run(
                 [python, "-m", "pip", "uninstall", "-y", PIP_TOOLS[tool]["pip"]],
-                capture_output=True, text=True, timeout=60
-            , **subprocess_args())
+                capture_output=True, timeout=60
+            , **subprocess_args(text=True))
             if r.returncode == 0:
                 self.finished.emit(True, f"✅ {tool} uninstalled")
             else:

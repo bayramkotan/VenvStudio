@@ -453,8 +453,8 @@ class PipManager:
         if callback:
             callback(f"Installing via hatch: {', '.join(packages)}...")
         try:
-            r = _sp.run(cmd, capture_output=True, text=True, timeout=300,
-                        cwd=str(self.venv_path), **_spa())
+            r = _sp.run(cmd, capture_output=True, timeout=300,
+                        cwd=str(self.venv_path), **_spa(text=True))
             out = r.stdout + r.stderr
             if r.returncode == 0:
                 # B44: this installs into the environment and writes NOTHING
@@ -514,8 +514,8 @@ class PipManager:
         if callback:
             callback(f"Removing via {tool}: {', '.join(packages)}...")
         try:
-            r = _sp.run(cmd, capture_output=True, text=True, timeout=600,
-                        cwd=_pdir, **_spa())
+            r = _sp.run(cmd, capture_output=True, timeout=600,
+                        cwd=_pdir, **_spa(text=True))
             out = r.stdout + r.stderr
             if r.returncode == 0:
                 return True, out
@@ -600,8 +600,8 @@ class PipManager:
         if callback:
             callback(f"Installing via poetry: {', '.join(packages)}...")
         try:
-            r = _sp.run(cmd, capture_output=True, text=True, timeout=600,
-                        cwd=_pdir, **_spa())
+            r = _sp.run(cmd, capture_output=True, timeout=600,
+                        cwd=_pdir, **_spa(text=True))
             out = r.stdout + r.stderr
             if r.returncode == 0:
                 return True, out
@@ -729,8 +729,8 @@ class PipManager:
         if callback:
             callback(f"Installing via pdm: {', '.join(packages)}...")
         try:
-            r = _sp.run(cmd, capture_output=True, text=True, timeout=300,
-                        cwd=str(self.venv_path), **_spa())
+            r = _sp.run(cmd, capture_output=True, timeout=300,
+                        cwd=str(self.venv_path), **_spa(text=True))
             out = r.stdout + r.stderr
             if r.returncode == 0:
                 return True, out
@@ -750,8 +750,8 @@ class PipManager:
         if callback:
             callback(f"Installing via pixi: {', '.join(packages)}...")
         try:
-            r = _sp.run(cmd, capture_output=True, text=True, timeout=300,
-                        cwd=str(self.venv_path), **_spa())
+            r = _sp.run(cmd, capture_output=True, timeout=300,
+                        cwd=str(self.venv_path), **_spa(text=True))
             out = r.stdout + r.stderr
             if r.returncode == 0:
                 return True, out
@@ -859,7 +859,7 @@ class PipManager:
             _marker = _vp / ".venvstudio_env"
             if _marker.exists():
                 try:
-                    with open(_marker) as _mf:
+                    with open(_marker, encoding="utf-8") as _mf:
                         if json.load(_mf).get("type") == "poetry":
                             return "poetry"
                 except Exception:
@@ -919,7 +919,7 @@ class PipManager:
             _marker = Path(self.venv_path) / ".venvstudio_env"
             if _marker.exists():
                 try:
-                    with open(_marker) as _mf:
+                    with open(_marker, encoding="utf-8") as _mf:
                         _proj = json.load(_mf).get("poetry_project_dir") or None
                 except Exception:
                     _proj = None

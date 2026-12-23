@@ -964,7 +964,7 @@ def list_conda_packages(env_path: Path) -> list[dict]:
         result = subprocess.run(
             [str(exe), "list", "--prefix", str(env_path), "--json",
              "--no-rc"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
             env={**os.environ, "MAMBA_NO_LOW_SPEED_LIMIT": "1"},
         )
         if result.returncode == 0:
@@ -981,7 +981,7 @@ def is_conda_env(env_path: Path) -> bool:
     if marker.exists():
         try:
             import json
-            with open(marker) as f:
+            with open(marker, encoding="utf-8") as f:
                 data = json.load(f)
             return data.get("type") == "conda"
         except Exception:

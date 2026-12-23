@@ -113,7 +113,7 @@ class EnvStateMixin:
         if not env_type and marker.exists():
             try:
                 import json as _json
-                with open(marker) as f:
+                with open(marker, encoding="utf-8") as f:
                     _m = _json.load(f)
                 # Backwards-compat: older pipx-tracker markers wrote the
                 # field as "env_type" instead of "type"; honour both so an
@@ -622,7 +622,7 @@ class EnvStateMixin:
             if marker.exists():
                 try:
                     import json as _json
-                    with open(marker) as f:
+                    with open(marker, encoding="utf-8") as f:
                         _m = _json.load(f)
                     # Backwards-compat: see _set_venv comment above —
                     # accept both "type" and the older "env_type" key.
@@ -735,7 +735,7 @@ class EnvStateMixin:
             if _marker_file.exists():
                 try:
                     import json as _json
-                    with open(_marker_file) as _mf:
+                    with open(_marker_file, encoding="utf-8") as _mf:
                         _mdata = _json.load(_mf)
                     _marker_pyver = _mdata.get("python_version", "")
                 except Exception:
@@ -747,8 +747,8 @@ class EnvStateMixin:
                     python_exe = get_python_executable(venv_path)
                     result = subprocess.run(
                         [str(python_exe), "--version"],
-                        capture_output=True, text=True, timeout=10,
-                        **subprocess_args()
+                        capture_output=True, timeout=10,
+                        **subprocess_args(text=True)
                     )
                     ver_text = result.stdout.strip() or result.stderr.strip()
                     self.python_version_label.setText(f"🐍 {ver_text}")
@@ -758,8 +758,8 @@ class EnvStateMixin:
                         import sys as _sys
                         result = subprocess.run(
                             [_sys.executable, "--version"],
-                            capture_output=True, text=True, timeout=5,
-                            **subprocess_args()
+                            capture_output=True, timeout=5,
+                            **subprocess_args(text=True)
                         )
                         ver_text = result.stdout.strip() or result.stderr.strip()
                         self.python_version_label.setText(f"🐍 {ver_text}")
@@ -1078,8 +1078,8 @@ class EnvStateMixin:
                             _pipx_cmd = [_pipx_exe, "list", "--json"] if _pipx_exe else [sys.executable, "-m", "pipx", "list", "--json"]
                             r = subprocess.run(
                                 _pipx_cmd,
-                                capture_output=True, text=True, timeout=30,
-                                **subprocess_args()
+                                capture_output=True, timeout=30,
+                                **subprocess_args(text=True)
                             )
                             if r.returncode == 0 and r.stdout.strip():
                                 data = _json.loads(r.stdout)
@@ -1118,7 +1118,7 @@ class EnvStateMixin:
                                 if _pip:
                                     _r = subprocess.run(
                                         [_pip, "list", "--format=json"],
-                                        capture_output=True, text=True, timeout=30, **subprocess_args())
+                                        capture_output=True, timeout=30, **subprocess_args(text=True))
                                     if _r.returncode == 0:
                                         for p in _json.loads(_r.stdout):
                                             pkgs.append(_Pkg(p["name"], p["version"]))
@@ -1136,8 +1136,8 @@ class EnvStateMixin:
                             if _pdm and self.venv_path:
                                 _r = subprocess.run(
                                     [_pdm, "list", "--json"],
-                                    capture_output=True, text=True, timeout=30,
-                                    cwd=str(self.venv_path), **subprocess_args())
+                                    capture_output=True, timeout=30,
+                                    cwd=str(self.venv_path), **subprocess_args(text=True))
                                 if _r.returncode == 0:
                                     data = _json.loads(_r.stdout)
                                     if isinstance(data, list):
@@ -1164,8 +1164,8 @@ class EnvStateMixin:
                             if self.venv_path:
                                 _r = subprocess.run(
                                     [_pixi, "list", "--json"],
-                                    capture_output=True, text=True, timeout=30,
-                                    cwd=str(self.venv_path), **subprocess_args())
+                                    capture_output=True, timeout=30,
+                                    cwd=str(self.venv_path), **subprocess_args(text=True))
                                 if _r.returncode == 0:
                                     data = _json.loads(_r.stdout)
                                     if isinstance(data, list):

@@ -491,7 +491,7 @@ class LauncherUIMixin:
                         import json as _json
                         _marker = self.pip_manager.venv_path / ".venvstudio_env"
                         if _marker.exists():
-                            with open(_marker) as _mf:
+                            with open(_marker, encoding="utf-8") as _mf:
                                 _mdata = _json.load(_mf)
                             _ver_str = _mdata.get("python_version", "")
                             if _ver_str:

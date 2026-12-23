@@ -1388,12 +1388,12 @@ class EnvListMixin:
             if _target.exists() and any(_target.iterdir()):
                 _target.mkdir(parents=True, exist_ok=True)
                 _r = _sp.run([_poetry, "init", "-n"], cwd=str(_target),
-                             capture_output=True, text=True, timeout=120,
-                             **subprocess_args())
+                             capture_output=True, timeout=120,
+                             **subprocess_args(text=True))
             else:
                 _r = _sp.run([_poetry, "new", str(_target)],
-                             capture_output=True, text=True, timeout=120,
-                             **subprocess_args())
+                             capture_output=True, timeout=120,
+                             **subprocess_args(text=True))
             if _r.returncode != 0:
                 QMessageBox.warning(
                     self, tr("could_not_create_the_project"),
@@ -1412,8 +1412,8 @@ class EnvListMixin:
             # meet that error the second after VenvStudio said the project
             # was ready. It costs one resolve of an empty dependency list.
             _sp.run([_poetry, "lock"], cwd=str(_target),
-                    capture_output=True, text=True, timeout=300,
-                    **subprocess_args())
+                    capture_output=True, timeout=300,
+                    **subprocess_args(text=True))
 
             # NO env-use step. MEASURED on 2026-09-11: pointing
             # `poetry env use` at an existing virtualenv's python does NOT

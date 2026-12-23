@@ -88,7 +88,7 @@ def detect_terminal() -> Optional[str]:
         # Up to 6 levels up
         for _ in range(6):
             try:
-                with open(f"/proc/{ppid}/comm", "r") as f:
+                with open(f"/proc/{ppid}/comm", "r", encoding="utf-8") as f:
                     name = f.read().strip().lower()
                 for known in ("gnome-terminal", "mate-terminal", "konsole",
                               "xfce4-terminal", "tilix", "alacritty",
@@ -96,7 +96,7 @@ def detect_terminal() -> Optional[str]:
                     if known.replace("-", "") in name.replace("-", ""):
                         # Some show "gnome-terminal-" trimmed in comm
                         return known
-                with open(f"/proc/{ppid}/status", "r") as f:
+                with open(f"/proc/{ppid}/status", "r", encoding="utf-8") as f:
                     for line in f:
                         if line.startswith("PPid:"):
                             ppid = int(line.split()[1])
@@ -367,7 +367,7 @@ def _setup_wezterm(font_family: str, profile_name: str,
 
 def _dconf_read(key: str) -> Optional[str]:
     try:
-        r = subprocess.run(["dconf", "read", key], capture_output=True, text=True, timeout=5, **subprocess_args())
+        r = subprocess.run(["dconf", "read", key], capture_output=True, timeout=5, **subprocess_args(text=True))
         if r.returncode == 0:
             return r.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
@@ -378,7 +378,7 @@ def _dconf_read(key: str) -> Optional[str]:
 def _dconf_write(key: str, value: str) -> bool:
     try:
         r = subprocess.run(["dconf", "write", key, value],
-                           capture_output=True, text=True, timeout=5, **subprocess_args())
+                           capture_output=True, timeout=5, **subprocess_args(text=True))
         return r.returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False

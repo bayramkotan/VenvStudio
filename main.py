@@ -168,7 +168,7 @@ def _check_and_install_linux_deps(app, config, logger):
     try:
         result = subprocess.run(
             [python_exe, "-m", "pip", "--version"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
         )
         if result.returncode != 0:
             missing.append("pip")
@@ -179,7 +179,7 @@ def _check_and_install_linux_deps(app, config, logger):
     try:
         result = subprocess.run(
             [python_exe, "-m", "venv", "--help"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
         )
         if result.returncode != 0:
             missing.append("venv")
@@ -207,7 +207,7 @@ def _check_and_install_linux_deps(app, config, logger):
         try:
             r = subprocess.run(
                 [python_exe, "-c", "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],
-                capture_output=True, text=True, timeout=5,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5,
             )
             py_ver = r.stdout.strip()
         except Exception:
@@ -284,7 +284,7 @@ def _check_and_install_linux_deps(app, config, logger):
         try:
             logger.info(f"Running: {' '.join(cmd)}")
             result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=120,
+                cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
             )
             if result.returncode == 0:
                 logger.info(f"Successfully installed: {pkg_list}")
@@ -314,7 +314,7 @@ def _detect_distro() -> str:
     """Detect Linux distro family from /etc/os-release."""
     import shutil
     try:
-        with open("/etc/os-release") as f:
+        with open("/etc/os-release", encoding="utf-8") as f:
             content = f.read().lower()
         for line in content.splitlines():
             if line.startswith("id_like=") or line.startswith("id="):
@@ -430,7 +430,7 @@ def _check_qt_xcb_deps():
              "from PySide6.QtWidgets import QApplication; "
              "import sys; sys.argv=['t']; "
              "a=QApplication.instance() or QApplication(sys.argv)"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
             env={**os.environ, "QT_QPA_PLATFORM": "xcb",
                  "DISPLAY": os.environ.get("DISPLAY", ":0")}
         )
@@ -504,7 +504,7 @@ def _check_qt_xcb_deps():
     for prefix in (["pkexec"], ["sudo"]):
         try:
             r = subprocess.run(prefix + full_cmd,
-                               capture_output=True, text=True, timeout=180)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
             if r.returncode == 0:
                 print("✅ Qt dependencies installed. Restarting VenvStudio...")
                 # Restart

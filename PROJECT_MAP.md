@@ -16,7 +16,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/__init__.py` | 2 | - |
 | `src/cli.py` | 3132 | VenvStudio - Command Line Interface |
 | `src/core/__init__.py` | 2 | - |
-| `src/core/cli_tools_manager.py` | 1054 | VenvStudio — CLI/TUI Tools Manager |
+| `src/core/cli_tools_manager.py` | 1058 | VenvStudio — CLI/TUI Tools Manager |
 | `src/core/code_map.py` | 746 | VenvStudio - Code Map: what is in a codebase and what talks to what. |
 | `src/core/config_manager.py` | 183 | VenvStudio - Configuration Manager |
 | `src/core/conflict_resolver.py` | 523 | VenvStudio - will this install work, asked before it runs. |
@@ -27,7 +27,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/micromamba_installer.py` | 1008 | micromamba installer + MicromambaEnv manager |
 | `src/core/package_check.py` | 585 | VenvStudio - does this package actually exist? |
 | `src/core/pip_manager.py` | 1040 | VenvStudio - Pip Manager |
-| `src/core/python_downloader.py` | 705 | VenvStudio - Python Downloader |
+| `src/core/python_downloader.py` | 704 | VenvStudio - Python Downloader |
 | `src/core/recent_envs.py` | 101 | RecentEnvsManager — tracks recently opened/selected environments. |
 | `src/core/system_tools_installer.py` | 939 | VenvStudio - System Tools Installer |
 | `src/core/terminal_profile_setup.py` | 403 | Terminal Profile Setup (F172) |
@@ -37,7 +37,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/venv_manager.py` | 1715 | VenvStudio - Virtual Environment Manager |
 | `src/core/venv_manager_cache.py` | 377 | venv_manager cache mixin — split from venv_manager.py. |
 | `src/core/venv_manager_clone.py` | 480 | venv_manager clone mixin — split from venv_manager.py. |
-| `src/core/venv_manager_common.py` | 345 | venv_manager shared helpers — split from venv_manager.py. |
+| `src/core/venv_manager_common.py` | 346 | venv_manager shared helpers — split from venv_manager.py. |
 | `src/core/venv_manager_rename.py` | 295 | venv_manager rename mixin — split from venv_manager.py. |
 | `src/gui/__init__.py` | 2 | - |
 | `src/gui/about_dialog.py` | 226 | The About dialog. |
@@ -56,7 +56,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/install_history.py` | 134 | VenvStudio - Manual Install output history (B31). |
 | `src/gui/jupyter_servers_dialog.py` | 396 | VenvStudio - Tools -> Running Jupyter Servers. |
 | `src/gui/launcher_run.py` | 1872 | VenvStudio - Package Panel: Launcher Run Mixin |
-| `src/gui/launcher_shortcuts.py` | 358 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
+| `src/gui/launcher_shortcuts.py` | 360 | VenvStudio - Package Panel: Launcher Shortcuts Mixin |
 | `src/gui/launcher_ui.py` | 821 | VenvStudio - Package Panel: Launcher UI Mixin |
 | `src/gui/learn_content.py` | 4209 | learn_page content data — VenvStudio Learn categories/topics. |
 | `src/gui/learn_install_dialog.py` | 446 | learn_install_dialog.py — LearnInstallDialog |
@@ -75,15 +75,15 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/projects_page.py` | 2941 | VenvStudio - Projects page (B43, stage 1). |
 | `src/gui/qt_locale.py` | 115 | Qt's own locale: the standard buttons and the layout direction. |
 | `src/gui/quicklaunch.py` | 328 | VenvStudio - MainWindow: Quick Launch Mixin |
-| `src/gui/settings_advanced.py` | 786 | VenvStudio - Settings: AdvancedMixin |
+| `src/gui/settings_advanced.py` | 788 | VenvStudio - Settings: AdvancedMixin |
 | `src/gui/settings_appearance.py` | 1136 | VenvStudio - Settings: AppearanceMixin |
 | `src/gui/settings_catalog.py` | 637 | VenvStudio - Settings: CatalogMixin |
 | `src/gui/settings_common.py` | 48 | VenvStudio - Settings Common |
 | `src/gui/settings_editors.py` | 389 | VenvStudio - Settings: EditorsMixin |
 | `src/gui/settings_maintenance.py` | 251 | VenvStudio — Settings → Maintenance: the toolchain's disk usage. |
 | `src/gui/settings_page.py` | 1857 | VenvStudio - Settings Page |
-| `src/gui/settings_python.py` | 904 | VenvStudio - Settings: PythonMixin |
-| `src/gui/settings_python_download.py` | 680 | VenvStudio - Settings: Python Download Dialog & Workers |
+| `src/gui/settings_python.py` | 881 | VenvStudio - Settings: PythonMixin |
+| `src/gui/settings_python_download.py` | 685 | VenvStudio - Settings: Python Download Dialog & Workers |
 | `src/gui/settings_toolchain.py` | 3254 | VenvStudio - Settings: ToolchainMixin |
 | `src/gui/shortcuts.py` | 140 | VenvStudio — keyboard shortcuts, defined once and editable. |
 | `src/gui/shortcuts_dialog.py` | 122 | VenvStudio — Tools → Shortcuts: see them, change them, put them back. |
@@ -125,7 +125,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/utils/i18n_data/zh.py` | 1576 | VenvStudio i18n — zh translations (auto-split from i18n.py). |
 | `src/utils/links.py` | 196 | Every address the program can send someone to, written once. |
 | `src/utils/logger.py` | 1397 | VenvStudio - Comprehensive Logging & Crash Protection System |
-| `src/utils/platform_utils.py` | 2512 | VenvStudio - Platform-specific utilities |
+| `src/utils/platform_utils.py` | 2598 | VenvStudio - Platform-specific utilities |
 | `src/utils/sort_keys.py` | 65 | VenvStudio — turning a formatted cell back into something comparable. |
 
 ## Data
@@ -239,23 +239,23 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 
 ### `src/core/cli_tools_manager.py`
 
-**class CliToolWorker** (line 674)
+**class CliToolWorker** (line 678)
 
 | Method | Line | Doc |
 |---|---|---|
-| `run` | 684 | - |
-| `_install` | 699 | - |
-| `_pip_install` | 710 | - |
-| `_install_binary_starship` | 722 | - |
-| `_install_binary_omp` | 732 | - |
-| `_download_omp_binary` | 758 | Download the oh-my-posh executable into ~/.posh/. |
-| `_download_omp_themes` | 785 | Download and extract the official oh-my-posh themes pack into |
-| `_download_and_extract` | 822 | - |
-| `_ensure_path` | 883 | Ensure bin_dir is in PATH in shell configs. |
-| `_uninstall` | 912 | - |
-| `_configure` | 967 | - |
-| `_install_font` | 983 | - |
-| `_do_install_fonts` | 1022 | - |
+| `run` | 688 | - |
+| `_install` | 703 | - |
+| `_pip_install` | 714 | - |
+| `_install_binary_starship` | 726 | - |
+| `_install_binary_omp` | 736 | - |
+| `_download_omp_binary` | 762 | Download the oh-my-posh executable into ~/.posh/. |
+| `_download_omp_themes` | 789 | Download and extract the official oh-my-posh themes pack into |
+| `_download_and_extract` | 826 | - |
+| `_ensure_path` | 887 | Ensure bin_dir is in PATH in shell configs. |
+| `_uninstall` | 916 | - |
+| `_configure` | 971 | - |
+| `_install_font` | 987 | - |
+| `_do_install_fonts` | 1026 | - |
 
 **module-level functions**
 
@@ -276,11 +276,11 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_get_tool_version_uncached` | 476 | The actual lookup. Separate so the cache above has something to |
 | `is_tool_installed` | 532 | - |
 | `_get_shell_configs` | 538 | Return list of shell config files that exist. |
-| `_inject_shell_config` | 563 | Add snippet to shell config. If a block with the same marker already |
-| `_remove_shell_config` | 575 | Remove snippet from shell config. |
-| `configure_starship` | 595 | Write starship init to shell configs. Returns list of configured files. |
-| `configure_omp` | 626 | Write oh-my-posh init to shell configs. |
-| `remove_shell_config` | 665 | Remove tool's shell config from all shell files. |
+| `_inject_shell_config` | 567 | Add snippet to shell config. If a block with the same marker already |
+| `_remove_shell_config` | 579 | Remove snippet from shell config. |
+| `configure_starship` | 599 | Write starship init to shell configs. Returns list of configured files. |
+| `configure_omp` | 630 | Write oh-my-posh init to shell configs. |
+| `remove_shell_config` | 669 | Remove tool's shell config from all shell files. |
 
 ### `src/core/code_map.py`
 
@@ -598,8 +598,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `get_available_versions` | 356 | Fetch available Python versions from the selected mirror. |
 | `get_installed_pythons` | 397 | List locally installed standalone Pythons. |
 | `download_python` | 437 | Download and extract a standalone Python build. |
-| `remove_python` | 658 | Remove an installed standalone Python. |
-| `get_python_exe` | 686 | Find the python executable in a standalone install. |
+| `remove_python` | 657 | Remove an installed standalone Python. |
+| `get_python_exe` | 685 | Find the python executable in a standalone install. |
 
 ### `src/core/recent_envs.py`
 
@@ -1247,8 +1247,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_create_desktop_shortcut` | 20 | Create a desktop shortcut for the app — .lnk (Windows), .desktop (Linux), .command (macOS). |
 | `_write_launch_wrapper` | 175 | Write a small script that ACTIVATES the environment, then runs exe. |
 | `_create_windows_shortcut` | 282 | Create Windows .lnk shortcut via PowerShell (no COM dependency). |
-| `_create_linux_shortcut` | 331 | Create Linux .desktop file with icon. |
-| `_create_macos_shortcut` | 350 | Create macOS .command script. |
+| `_create_linux_shortcut` | 333 | Create Linux .desktop file with icon. |
+| `_create_macos_shortcut` | 352 | Create macOS .command script. |
 
 ### `src/gui/launcher_ui.py`
 
@@ -1687,30 +1687,30 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_cli_target` | 25 | (shim_path, launch_target) for the current install kind. |
 | `_refresh_cli_status` | 39 | - |
 | `_install_cli_command` | 50 | Create a global 'venvstudio' command (VS Code's 'install code command' style). |
-| `_check_for_updates` | 96 | Check PyPI for new version. |
-| `_on_update_check_done` | 106 | Handle update check result. |
-| `_export_settings` | 133 | Export settings to a JSON file. |
-| `_import_settings` | 153 | Import settings from a JSON file. |
-| `_pick_env_and_freeze` | 184 | Let user pick an environment, return (freeze_text, python_version) or (None, None). |
-| `_export_env_requirements` | 225 | - |
-| `_export_env_dockerfile` | 240 | - |
-| `_export_env_docker_compose` | 263 | - |
-| `_export_env_pyproject` | 292 | - |
-| `_export_env_conda_yml` | 315 | - |
-| `_export_env_clipboard` | 336 | - |
-| `_save_settings` | 345 | Save all settings. |
-| `_reset_all` | 483 | Reset all settings to defaults. |
-| `_reset_appearance` | 499 | Reset Appearance section to defaults. |
-| `_reset_language` | 510 | Reset Language section to defaults. |
-| `_reset_general` | 518 | Reset General section to defaults. |
-| `_on_term_selector_toggled` | 534 | - |
-| `_make_terminal_card` | 546 | Build a card widget for a terminal emulator. |
-| `_install_noto_emoji` | 660 | Install Noto Color Emoji font via distro package manager. |
-| `_on_shared_cache_toggled` | 728 | Enable/disable cache path controls based on toggle. |
-| `_browse_cache_dir` | 734 | Browse for shared cache directory. |
-| `_reset_cache_dir` | 748 | Reset cache dir to default. |
-| `_clear_cache_dir` | 753 | Delete all files in the shared cache directory. |
-| `_load_cache_settings` | 774 | Load shared cache settings into UI widgets. |
+| `_check_for_updates` | 98 | Check PyPI for new version. |
+| `_on_update_check_done` | 108 | Handle update check result. |
+| `_export_settings` | 135 | Export settings to a JSON file. |
+| `_import_settings` | 155 | Import settings from a JSON file. |
+| `_pick_env_and_freeze` | 186 | Let user pick an environment, return (freeze_text, python_version) or (None, None). |
+| `_export_env_requirements` | 227 | - |
+| `_export_env_dockerfile` | 242 | - |
+| `_export_env_docker_compose` | 265 | - |
+| `_export_env_pyproject` | 294 | - |
+| `_export_env_conda_yml` | 317 | - |
+| `_export_env_clipboard` | 338 | - |
+| `_save_settings` | 347 | Save all settings. |
+| `_reset_all` | 485 | Reset all settings to defaults. |
+| `_reset_appearance` | 501 | Reset Appearance section to defaults. |
+| `_reset_language` | 512 | Reset Language section to defaults. |
+| `_reset_general` | 520 | Reset General section to defaults. |
+| `_on_term_selector_toggled` | 536 | - |
+| `_make_terminal_card` | 548 | Build a card widget for a terminal emulator. |
+| `_install_noto_emoji` | 662 | Install Noto Color Emoji font via distro package manager. |
+| `_on_shared_cache_toggled` | 730 | Enable/disable cache path controls based on toggle. |
+| `_browse_cache_dir` | 736 | Browse for shared cache directory. |
+| `_reset_cache_dir` | 750 | Reset cache dir to default. |
+| `_clear_cache_dir` | 755 | Delete all files in the shared cache directory. |
+| `_load_cache_settings` | 776 | Load shared cache settings into UI widgets. |
 
 ### `src/gui/settings_appearance.py`
 
@@ -1885,12 +1885,12 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_pick_jupyter_workdir` | 179 | Open folder picker for custom Jupyter working directory. |
 | `_python_version_cached` | 189 | `<python> --version`, remembered between runs. |
 | `_scan_pythons` | 243 | Scan system for Python installations. |
-| `_add_custom_python` | 470 | Add a custom Python executable path. |
-| `_remove_custom_python` | 554 | Remove a custom or downloaded Python path. |
-| `_set_python_default` | 613 | Set selected Python as default. |
-| `_download_python` | 884 | Open dialog to download a standalone Python version. |
-| `_browse_venv_dir` | 890 | Browse for environment base directory. |
-| `_reset_venv_dir` | 900 | Reset venv directory to default. |
+| `_add_custom_python` | 461 | Add a custom Python executable path. |
+| `_remove_custom_python` | 545 | Remove a custom or downloaded Python path. |
+| `_set_python_default` | 604 | Set selected Python as default. |
+| `_download_python` | 861 | Open dialog to download a standalone Python version. |
+| `_browse_venv_dir` | 867 | Browse for environment base directory. |
+| `_reset_venv_dir` | 877 | Reset venv directory to default. |
 
 ### `src/gui/settings_python_download.py`
 
@@ -1932,8 +1932,8 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_move_to_system` | 422 | Move downloaded Python to system directory (admin/sudo required). |
 | `_system_install_windows` | 497 | Windows system install via PowerShell admin elevation. |
 | `_system_install_unix` | 556 | Linux/macOS system install via sudo. |
-| `_show_system_install_success` | 627 | Show success message after system install. |
-| `_remove_selected` | 638 | - |
+| `_show_system_install_success` | 632 | Show success message after system install. |
+| `_remove_selected` | 643 | - |
 
 ### `src/gui/settings_toolchain.py`
 
@@ -2330,50 +2330,55 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 |---|---|---|
 | `appimage_clean_env` | 38 | If running inside an AppImage, return a cleaned copy of os.environ |
 | `subprocess_args` | 49 | Build kwargs for subprocess.run / subprocess.Popen: |
-| `_project_dir_for_env` | 93 | Project directory that owns a hatch/pdm/pixi/poetry env, or None. |
-| `install_qt_message_filter` | 150 | Route Qt's own messages into the log, dropping the known-noisy ones. |
-| `setup_application_font` | 207 | Detect the UI font, wire up emoji fallback, and apply it to `app`. |
-| `terminal_icon` | 310 | The glyph for every "Open Terminal" control, with its trailing space. |
-| `bold_font_from` | 337 | A bold copy of a widget's font, without Qt's unset-size warning. |
-| `fit_button_width` | 373 | Widen a button when its label needs more room than `minimum`. |
-| `fit_table_columns` | 399 | Widen columns until the header and every cell in them fit. |
-| `get_platform` | 445 | Return normalized platform name. |
-| `get_default_venv_base_dir` | 453 | Return the default base directory for virtual environments. |
-| `panel_env_label` | 464 | The project label the package panel is showing, or "". |
-| `env_context` | 475 | "(project: px_test)" or "(env: ml)" for a command banner. |
-| `poetry_env_display_name` | 498 | `pppp` from `pppp-InEhWoJ9-py3.14`, or the name unchanged. |
-| `icon_search_roots` | 523 | Prefixes an installed icon could sit under, most trustworthy first. |
-| `find_app_icon_sizes` | 589 | Every hicolor size this installation shipped: {48: path, 128: path, ...}. |
-| `find_app_icon` | 658 | Where this installation's icon actually is, or "" (B132, B185). |
-| `externally_managed` | 724 | True when this interpreter refuses `pip install` (PEP 668). |
-| `qt_missing_help` | 750 | What to actually DO when the GUI cannot start for want of PySide6. |
-| `browse_start_dir` | 827 | A directory QFileDialog will actually honour as a starting point. |
-| `get_config_dir` | 860 | Return the platform-appropriate config directory. |
-| `get_python_executable` | 874 | Return the python executable path inside a venv. |
-| `get_pip_executable` | 943 | Return the pip executable path inside a venv. |
-| `get_pipx_executable` | 978 | Find pipx executable — prefer direct binary, fallback sys.executable -m pipx. |
-| `get_pipx_cmd` | 1016 | Return the command list to invoke pipx. |
-| `get_configured_terminal` | 1031 | The terminal the user chose in Settings, or "" if they chose none. |
-| `_get_config_path_override` | 1094 | Return a user-configured path override from VenvStudio config, or None. |
-| `get_default_poetry_venvs_path` | 1121 | Poetry's own default virtualenvs directory for this platform. |
-| `get_default_pipx_home` | 1134 | pipx's own default home directory for this platform. |
-| `get_default_conda_envs_dir` | 1145 | micromamba's own default envs directory for this platform. |
-| `get_poetry_venvs_path` | 1153 | Return the poetry virtualenvs directory. |
-| `get_conda_envs_dir` | 1167 | Return the conda/micromamba envs directory override, or None (use default). |
-| `_pipx_home_candidates` | 1175 | Where pipx keeps its venvs, in the order pipx itself would pick. |
-| `get_pipx_home` | 1200 | Find pipx home directory (where venvs are stored). |
-| `invalidate_pipx_home_cache` | 1269 | Forget the remembered pipx home. |
-| `list_pipx_apps` | 1278 | List (app_name, venv_path) for pipx-installed apps under |
-| `get_activate_command` | 1303 | Return the activation command for a venv (for display purposes). |
-| `_python_version_stamp` | 1314 | Size and mtime -- enough to notice an upgraded interpreter. |
-| `_python_version_from_cache` | 1323 | A previously recorded version for this exact executable, or "". |
-| `_python_version_to_cache` | 1347 | Record it. Best-effort: a failure costs one subprocess, nothing more. |
-| `find_system_pythons` | 1370 | Find available Python installations on the system. |
-| `last_terminal_command` | 1513 | The command the most recent open_terminal_at launched, or "". |
-| `open_terminal_at` | 1518 | Open a terminal/console at the given path. |
-| `get_venv_size` | 2330 | Calculate and return human-readable size of a venv directory. |
-| `open_url` | 2379 | Open a URL in the default web browser — AppImage-safe. |
-| `open_folder` | 2418 | Open a folder in the system file manager. |
+| `powershell_command` | 104 | argv for a PowerShell one-liner whose output is read back (B285). |
+| `powershell_quote` | 115 | The inside of a single-quoted PowerShell string. |
+| `write_powershell_script` | 128 | Write a .ps1 that Windows PowerShell reads correctly (B285). |
+| `write_batch_script` | 140 | Write a .bat/.cmd that cmd.exe reads correctly (B285). |
+| `read_windows_path` | 156 | The stored PATH of 'user' or 'system' (B285), from the registry. |
+| `_project_dir_for_env` | 179 | Project directory that owns a hatch/pdm/pixi/poetry env, or None. |
+| `install_qt_message_filter` | 236 | Route Qt's own messages into the log, dropping the known-noisy ones. |
+| `setup_application_font` | 293 | Detect the UI font, wire up emoji fallback, and apply it to `app`. |
+| `terminal_icon` | 396 | The glyph for every "Open Terminal" control, with its trailing space. |
+| `bold_font_from` | 423 | A bold copy of a widget's font, without Qt's unset-size warning. |
+| `fit_button_width` | 459 | Widen a button when its label needs more room than `minimum`. |
+| `fit_table_columns` | 485 | Widen columns until the header and every cell in them fit. |
+| `get_platform` | 531 | Return normalized platform name. |
+| `get_default_venv_base_dir` | 539 | Return the default base directory for virtual environments. |
+| `panel_env_label` | 550 | The project label the package panel is showing, or "". |
+| `env_context` | 561 | "(project: px_test)" or "(env: ml)" for a command banner. |
+| `poetry_env_display_name` | 584 | `pppp` from `pppp-InEhWoJ9-py3.14`, or the name unchanged. |
+| `icon_search_roots` | 609 | Prefixes an installed icon could sit under, most trustworthy first. |
+| `find_app_icon_sizes` | 675 | Every hicolor size this installation shipped: {48: path, 128: path, ...}. |
+| `find_app_icon` | 744 | Where this installation's icon actually is, or "" (B132, B185). |
+| `externally_managed` | 810 | True when this interpreter refuses `pip install` (PEP 668). |
+| `qt_missing_help` | 836 | What to actually DO when the GUI cannot start for want of PySide6. |
+| `browse_start_dir` | 913 | A directory QFileDialog will actually honour as a starting point. |
+| `get_config_dir` | 946 | Return the platform-appropriate config directory. |
+| `get_python_executable` | 960 | Return the python executable path inside a venv. |
+| `get_pip_executable` | 1029 | Return the pip executable path inside a venv. |
+| `get_pipx_executable` | 1064 | Find pipx executable — prefer direct binary, fallback sys.executable -m pipx. |
+| `get_pipx_cmd` | 1102 | Return the command list to invoke pipx. |
+| `get_configured_terminal` | 1117 | The terminal the user chose in Settings, or "" if they chose none. |
+| `_get_config_path_override` | 1180 | Return a user-configured path override from VenvStudio config, or None. |
+| `get_default_poetry_venvs_path` | 1207 | Poetry's own default virtualenvs directory for this platform. |
+| `get_default_pipx_home` | 1220 | pipx's own default home directory for this platform. |
+| `get_default_conda_envs_dir` | 1231 | micromamba's own default envs directory for this platform. |
+| `get_poetry_venvs_path` | 1239 | Return the poetry virtualenvs directory. |
+| `get_conda_envs_dir` | 1253 | Return the conda/micromamba envs directory override, or None (use default). |
+| `_pipx_home_candidates` | 1261 | Where pipx keeps its venvs, in the order pipx itself would pick. |
+| `get_pipx_home` | 1286 | Find pipx home directory (where venvs are stored). |
+| `invalidate_pipx_home_cache` | 1355 | Forget the remembered pipx home. |
+| `list_pipx_apps` | 1364 | List (app_name, venv_path) for pipx-installed apps under |
+| `get_activate_command` | 1389 | Return the activation command for a venv (for display purposes). |
+| `_python_version_stamp` | 1400 | Size and mtime -- enough to notice an upgraded interpreter. |
+| `_python_version_from_cache` | 1409 | A previously recorded version for this exact executable, or "". |
+| `_python_version_to_cache` | 1433 | Record it. Best-effort: a failure costs one subprocess, nothing more. |
+| `find_system_pythons` | 1456 | Find available Python installations on the system. |
+| `last_terminal_command` | 1599 | The command the most recent open_terminal_at launched, or "". |
+| `open_terminal_at` | 1604 | Open a terminal/console at the given path. |
+| `get_venv_size` | 2416 | Calculate and return human-readable size of a venv directory. |
+| `open_url` | 2465 | Open a URL in the default web browser — AppImage-safe. |
+| `open_folder` | 2504 | Open a folder in the system file manager. |
 
 ### `src/utils/sort_keys.py`
 
@@ -2429,4 +2434,4 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 
 ---
 
-114 files, 108 classes, 1315 functions/methods, 35 flagged.
+114 files, 108 classes, 1320 functions/methods, 35 flagged.

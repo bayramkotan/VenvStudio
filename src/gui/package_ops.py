@@ -1102,7 +1102,7 @@ class PackageOpsMixin:
                 if _marker.exists():
                     try:
                         import json as _json
-                        with open(_marker) as _mf:
+                        with open(_marker, encoding="utf-8") as _mf:
                             _mdata = _json.load(_mf)
                         _pipx_python = _mdata.get("python_path", "")
                     except Exception:
@@ -1134,8 +1134,8 @@ class PackageOpsMixin:
                     if _pipx_python:
                         cmd += ["--python", _pipx_python]
                     r = subprocess.run(
-                        cmd, capture_output=True, text=True, timeout=300,
-                        **subprocess_args()
+                        cmd, capture_output=True, timeout=300,
+                        **subprocess_args(text=True)
                     )
                     if r.returncode == 0:
                         installed.append(pkg)
@@ -1190,8 +1190,8 @@ class PackageOpsMixin:
                     callback(f"poetry add {' '.join(_pkgs)}...")
                 r = subprocess.run(
                     [_poetry, "add"] + _pkgs,
-                    capture_output=True, text=True, timeout=600,
-                    cwd=str(_proj), **subprocess_args()
+                    capture_output=True, timeout=600,
+                    cwd=str(_proj), **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     _err = (r.stderr or r.stdout or "").strip()
@@ -1225,8 +1225,8 @@ class PackageOpsMixin:
                     callback(f"pip install {' '.join(_pkgs)}...")
                 r = subprocess.run(
                     [_pip, "install"] + _pkgs,
-                    capture_output=True, text=True, timeout=300,
-                **subprocess_args())
+                    capture_output=True, timeout=300,
+                **subprocess_args(text=True))
                 if r.returncode != 0:
                     return (False, f"hatch install failed: {(r.stderr or r.stdout or '').strip()[:400]}")
                 return (True, f"Installed: {', '.join(_pkgs)}")
@@ -1247,8 +1247,8 @@ class PackageOpsMixin:
                     callback(f"pdm add {' '.join(_pkgs)}...")
                 r = subprocess.run(
                     [_pdm, "add"] + _pkgs,
-                    capture_output=True, text=True, timeout=300,
-                    cwd=str(_path) if _path else None, **subprocess_args()
+                    capture_output=True, timeout=300,
+                    cwd=str(_path) if _path else None, **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     return (False, f"pdm add failed: {(r.stderr or r.stdout or '').strip()[:400]}")
@@ -1275,15 +1275,15 @@ class PackageOpsMixin:
                     callback("Ensuring python is in pixi environment...")
                 subprocess.run(
                     [_pixi, "add", "python"],
-                    capture_output=True, text=True, timeout=120,
-                    cwd=str(_path) if _path else None, **subprocess_args()
+                    capture_output=True, timeout=120,
+                    cwd=str(_path) if _path else None, **subprocess_args(text=True)
                 )
                 if callback:
                     callback(f"pixi add --pypi {' '.join(_pkgs)}...")
                 r = subprocess.run(
                     [_pixi, "add", "--pypi"] + _pkgs,
-                    capture_output=True, text=True, timeout=300,
-                    cwd=str(_path) if _path else None, **subprocess_args()
+                    capture_output=True, timeout=300,
+                    cwd=str(_path) if _path else None, **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     return (False, f"pixi add failed: {(r.stderr or r.stdout or '').strip()[:400]}")
@@ -1497,7 +1497,7 @@ class PackageOpsMixin:
         if _marker.exists():
             try:
                 import json as _json
-                with open(_marker) as _mf:
+                with open(_marker, encoding="utf-8") as _mf:
                     _md = _json.load(_mf)
                 _pd = _md.get("poetry_project_dir", "")
                 if _pd and (_P(_pd) / "pyproject.toml").exists():
@@ -1621,8 +1621,8 @@ class PackageOpsMixin:
                 # of sync with the venv. Run in the project directory.
                 r = subprocess.run(
                     [_poetry, "remove"] + _pkgs,
-                    capture_output=True, text=True, timeout=300,
-                    cwd=str(_proj), **subprocess_args()
+                    capture_output=True, timeout=300,
+                    cwd=str(_proj), **subprocess_args(text=True)
                 )
                 _out = ((r.stdout or "") + (r.stderr or "")).lower()
                 # Treat 'not found in pyproject' as already-gone, not error

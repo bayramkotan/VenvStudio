@@ -311,9 +311,10 @@ def _run(*args, **kwargs):
     """
     from src.utils.platform_utils import subprocess_args
     # subprocess_args: Windows CREATE_NO_WINDOW + EXE PATH fix, Linux AppImage env clean
-    merged = subprocess_args()
-    for k, v in merged.items():
-        kwargs.setdefault(k, v)
+    # B285: the caller's kwargs go THROUGH it. It used to be called empty and
+    # merged afterwards, so it never saw text=True and none of the 50 calls
+    # made here got the UTF-8 decoding it exists to add.
+    kwargs = subprocess_args(**kwargs)
 
     # Log the command being executed (visible in terminal when TTY)
     try:

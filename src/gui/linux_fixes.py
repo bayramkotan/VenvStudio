@@ -100,7 +100,7 @@ class LinuxFixesMixin:
         info = {"name": "unknown", "pkg_manager": "", "pkg_name": "python3-venv",
                 "install_cmd": ["apt", "install", "-y", "python3-venv"]}
         try:
-            with open("/etc/os-release") as f:
+            with open("/etc/os-release", encoding="utf-8") as f:
                 data = {}
                 for line in f:
                     if "=" in line:
@@ -170,8 +170,8 @@ class LinuxFixesMixin:
         try:
             result = subprocess.run(
                 ["fc-list", ":family=Noto Color Emoji"],
-                capture_output=True, text=True, timeout=5
-            , **subprocess_args())
+                capture_output=True, timeout=5
+            , **subprocess_args(text=True))
             emoji_available = bool(result.stdout.strip())
         except Exception:
             emoji_available = False
@@ -188,8 +188,8 @@ class LinuxFixesMixin:
                     try:
                         r = subprocess.run(
                             sudo + ["apt-get", "install", "-y", "fonts-noto-color-emoji"],
-                            capture_output=True, text=True, timeout=120
-                        , **subprocess_args())
+                            capture_output=True, timeout=120
+                        , **subprocess_args(text=True))
                         if r.returncode == 0:
                             # Rebuild font cache
                             subprocess.run(["fc-cache", "-f"], timeout=30, **subprocess_args())

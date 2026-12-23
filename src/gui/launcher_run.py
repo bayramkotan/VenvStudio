@@ -1032,7 +1032,7 @@ class LauncherRunMixin:
                     if _marker.exists():
                         try:
                             import json as _json
-                            with open(_marker) as _mf:
+                            with open(_marker, encoding="utf-8") as _mf:
                                 _mdata = _json.load(_mf)
                             _pipx_python = _mdata.get("python_path", "")
                         except Exception:
@@ -1058,8 +1058,8 @@ class LauncherRunMixin:
                     cmd = _base + ["install", _main]
                     if _py:
                         cmd += ["--python", _py]
-                    r = subprocess.run(cmd, capture_output=True, text=True,
-                                       timeout=600, **subprocess_args())
+                    r = subprocess.run(cmd, capture_output=True, 
+                                       timeout=600, **subprocess_args(text=True))
                     # "already installed" is not a failure
                     if r.returncode != 0 and "already seems to be installed" not in (r.stdout + r.stderr):
                         return (False, f"pipx install failed for {_main}:\n"
@@ -1071,8 +1071,8 @@ class LauncherRunMixin:
                         if callback:
                             callback(f"pipx inject {_main} {pkg}...")
                         cmd = _base + ["inject", _main, pkg]
-                        r = subprocess.run(cmd, capture_output=True, text=True,
-                                           timeout=300, **subprocess_args())
+                        r = subprocess.run(cmd, capture_output=True, 
+                                           timeout=300, **subprocess_args(text=True))
                         if r.returncode != 0:
                             failed.append(pkg)
                     if failed:

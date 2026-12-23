@@ -207,7 +207,7 @@ class EnvCreateMixin:
                 try:
                     _t = _sp.run(
                         [_sys.executable, "-m", _tool_name, "--version"],
-                        capture_output=True, text=True, timeout=5
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5
                     )
                     if _t.returncode == 0:
                         _tool_found = True
@@ -340,7 +340,7 @@ class EnvCreateMixin:
                         _cb("Installing uv...")
                         subprocess.run(
                             [sys.executable, "-m", "pip", "install", "uv", "-q"],
-                            capture_output=True, text=True, **subprocess_args()
+                            capture_output=True, **subprocess_args(text=True)
                         )
                         uv_exe = _find_tool("uv")
                         if uv_exe:
@@ -361,8 +361,8 @@ class EnvCreateMixin:
                     if _python:
                         cmd += ["--python", _python]
                     _cb(f"$ {' '.join(cmd)}")
-                    r = subprocess.run(cmd, capture_output=True, text=True,
-                                       timeout=120, **subprocess_args())
+                    r = subprocess.run(cmd, capture_output=True, 
+                                       timeout=120, **subprocess_args(text=True))
                     if r.returncode != 0:
                         return False, r.stderr[:400] or "uv venv failed"
                     # Detect Python version in new env
@@ -375,8 +375,8 @@ class EnvCreateMixin:
                         if _uv_py.exists():
                             _vr = subprocess.run(
                                 [str(_uv_py), "--version"],
-                                capture_output=True, text=True, timeout=5,
-                                **subprocess_args()
+                                capture_output=True, timeout=5,
+                                **subprocess_args(text=True)
                             )
                             _uv_pyver = (_vr.stdout.strip() or _vr.stderr.strip()
                                           ).replace("Python ", "")
@@ -397,7 +397,7 @@ class EnvCreateMixin:
                         _cb("Installing Poetry...")
                         subprocess.run(
                             [sys.executable, "-m", "pip", "install", "poetry", "-q"],
-                            capture_output=True, text=True, **subprocess_args()
+                            capture_output=True, **subprocess_args(text=True)
                         )
                         poetry_exe = _find_tool("poetry")
                         if poetry_exe:
@@ -412,16 +412,16 @@ class EnvCreateMixin:
                     _env_path.mkdir(parents=True, exist_ok=True)
                     cmd = [poetry_exe, "new", str(_env_path)]
                     _cb(f"$ {' '.join(cmd)}")
-                    r = subprocess.run(cmd, capture_output=True, text=True,
+                    r = subprocess.run(cmd, capture_output=True, 
                                        timeout=120, cwd=str(_env_path.parent),
-                                       **subprocess_args())
+                                       **subprocess_args(text=True))
                     if r.returncode != 0:
                         # poetry new fails if dir exists — try init
                         cmd2 = [poetry_exe, "init", "--no-interaction",
                                 "--name", _name]
-                        r2 = subprocess.run(cmd2, capture_output=True, text=True,
+                        r2 = subprocess.run(cmd2, capture_output=True, 
                                             timeout=60, cwd=str(_env_path),
-                                            **subprocess_args())
+                                            **subprocess_args(text=True))
                         if r2.returncode != 0:
                             return False, r.stderr[:400] or "poetry new failed"
 
@@ -451,8 +451,8 @@ class EnvCreateMixin:
                             _vr = subprocess.run(
                                 [str(py_path), "-c",
                                  "import sys;print('%d.%d'%sys.version_info[:2])"],
-                                capture_output=True, text=True, timeout=8,
-                                **subprocess_args()
+                                capture_output=True, timeout=8,
+                                **subprocess_args(text=True)
                             )
                             _o = (_vr.stdout or "").strip() or (_vr.stderr or "").strip()
                             _m = _re2.search(r"(\d+)\.(\d+)", _o)
@@ -502,9 +502,9 @@ class EnvCreateMixin:
                             _c = [poetry_exe, "env", "use", _python]
                             _cb(f"$ {' '.join(_c)}")
                             return subprocess.run(_c, capture_output=True,
-                                                  text=True, timeout=60,
+                                                  timeout=60,
                                                   cwd=str(_env_path),
-                                                  **subprocess_args())
+                                                  **subprocess_args(text=True))
 
                         _euse = _run_env_use()
                         _uout = ((_euse.stdout or "") + (_euse.stderr or "")).strip()
@@ -542,8 +542,8 @@ class EnvCreateMixin:
                     _cb("Running poetry install to create virtual environment...")
                     _inst = subprocess.run(
                         [poetry_exe, "install", "--no-root"],
-                        capture_output=True, text=True, timeout=120,
-                        cwd=str(_env_path), **subprocess_args()
+                        capture_output=True, timeout=120,
+                        cwd=str(_env_path), **subprocess_args(text=True)
                     )
                     if _inst.returncode != 0:
                         # No packages yet — still ok, venv should be created
@@ -554,8 +554,8 @@ class EnvCreateMixin:
                     try:
                         _einfo = subprocess.run(
                             [poetry_exe, "env", "info", "--path"],
-                            capture_output=True, text=True, timeout=30,
-                            cwd=str(_env_path), **subprocess_args()
+                            capture_output=True, timeout=30,
+                            cwd=str(_env_path), **subprocess_args(text=True)
                         )
                         _einfo_path = _einfo.stdout.strip()
                         if _einfo_path and Path(_einfo_path).exists():
@@ -579,8 +579,8 @@ class EnvCreateMixin:
                         if _po_py.exists():
                             _vr = subprocess.run(
                                 [str(_po_py), "--version"],
-                                capture_output=True, text=True, timeout=5,
-                                **subprocess_args()
+                                capture_output=True, timeout=5,
+                                **subprocess_args(text=True)
                             )
                             _po_pyver = (_vr.stdout.strip() or _vr.stderr.strip()
                                           ).replace("Python ", "")
@@ -640,7 +640,7 @@ class EnvCreateMixin:
                         _cb("Installing pipx...")
                         r = subprocess.run(
                             [sys.executable, "-m", "pip", "install", "--user", "pipx", "-q"],
-                            capture_output=True, text=True, **subprocess_args()
+                            capture_output=True, **subprocess_args(text=True)
                         )
                         pipx_exe = _find_pipx()
                         if pipx_exe:
@@ -650,7 +650,7 @@ class EnvCreateMixin:
                         # Test python -m pipx works
                         test = subprocess.run(
                             [sys.executable, "-m", "pipx", "--version"],
-                            capture_output=True, text=True, **subprocess_args()
+                            capture_output=True, **subprocess_args(text=True)
                         )
                         if test.returncode != 0:
                             return False, (
@@ -665,8 +665,8 @@ class EnvCreateMixin:
                     try:
                         _pv = subprocess.run(
                             [_pipx_python, "--version"],
-                            capture_output=True, text=True, timeout=5,
-                            **subprocess_args()
+                            capture_output=True, timeout=5,
+                            **subprocess_args(text=True)
                         )
                         _pipx_pyver = (
                             _pv.stdout.strip() or _pv.stderr.strip()
@@ -806,8 +806,8 @@ class EnvCreateMixin:
                 import sys as _sys
                 _r = subprocess.run(
                     [_sys.executable, "-m", env_type, "--version"],
-                    capture_output=True, text=True, timeout=5
-                , **subprocess_args())
+                    capture_output=True, timeout=5
+                , **subprocess_args(text=True))
                 if _r.returncode == 0:
                     _tool_exe = _sys.executable  # will call via -m
             except Exception:
@@ -868,8 +868,8 @@ class EnvCreateMixin:
                     pass
                 r = subprocess.run(
                     cmd,
-                    capture_output=True, text=True,
-                    cwd=location, **subprocess_args()
+                    capture_output=True, 
+                    cwd=location, **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     raise RuntimeError(r.stderr or r.stdout or "hatch new failed")
@@ -880,8 +880,8 @@ class EnvCreateMixin:
                     _hatch_exe2 = _shutil.which("hatch") or "hatch"
                     _hef = subprocess.run(
                         [_hatch_exe2, "env", "find"],
-                        capture_output=True, text=True, timeout=10,
-                        cwd=_path, **subprocess_args()
+                        capture_output=True, timeout=10,
+                        cwd=_path, **subprocess_args(text=True)
                     )
                     if _hef.returncode == 0 and _hef.stdout.strip():
                         _hatch_real_env = _hef.stdout.strip()
@@ -907,8 +907,8 @@ class EnvCreateMixin:
                     cmd += ["--python", _py]
                 r = subprocess.run(
                     cmd,
-                    capture_output=True, text=True,
-                    cwd=_path, **subprocess_args()
+                    capture_output=True, 
+                    cwd=_path, **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     raise RuntimeError(r.stderr or r.stdout or "pdm init failed")
@@ -927,8 +927,8 @@ class EnvCreateMixin:
                 cmd = [_shutil.which("pixi") or "pixi", "init", _path]
                 r = subprocess.run(
                     cmd,
-                    capture_output=True, text=True,
-                    cwd=location, **subprocess_args()
+                    capture_output=True, 
+                    cwd=location, **subprocess_args(text=True)
                 )
                 if r.returncode != 0:
                     raise RuntimeError(r.stderr or r.stdout or "pixi init failed")

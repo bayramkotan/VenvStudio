@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 
 from src.utils.logger import get_logger
 from src.utils.platform_utils import fit_button_width, subprocess_args
+from src.gui.off_ui import off_ui
 
 _log = get_logger("venvstudio.project")
 
@@ -342,7 +343,7 @@ class NewProjectDialog(QDialog):
         self._ok_btn.setEnabled(False)
         try:
             _log.info(f"[Project] run: {' '.join(argv)}")
-            proc = subprocess.run(
+            proc = off_ui(subprocess.run,
                 argv, capture_output=True, timeout=180,
                 **subprocess_args(text=True))
             _log.info(f"[Project]   -> exit={proc.returncode}")

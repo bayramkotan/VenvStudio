@@ -17,6 +17,7 @@ import os, subprocess, shutil
 from pathlib import Path
 
 from .settings_python_download import _UpdateCheckWorker
+from src.gui.off_ui import off_ui
 
 
 class AdvancedMixin:
@@ -215,7 +216,7 @@ class AdvancedMixin:
         py_ver = "3.12"
         try:
             exe = get_python_executable(venv_path)
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(exe), "--version"],
                 capture_output=True, timeout=10, **subprocess_args(text=True)
             )
@@ -551,7 +552,8 @@ class AdvancedMixin:
         from PySide6.QtWidgets import (
             QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
         )
-        from src.core.cli_tools_manager import get_terminal_version, install_terminal, uninstall_terminal
+        from src.core.cli_tools_manager import (
+            _TERMINAL_VERSION_CACHE, get_terminal_version, install_terminal, uninstall_terminal)
 
         c = self._c()
         card = QWidget()
@@ -581,7 +583,7 @@ class AdvancedMixin:
         install_btn.setObjectName("secondary")
         install_btn.setEnabled(not bool(ver))
 
-        uninst_btn = QPushButton("🗑 " + tr("uninstall"))
+        uninst_btn = QPushButton("🗑️ " + tr("uninstall"))
         uninst_btn.setObjectName("danger")
         uninst_btn.setEnabled(bool(ver))
 
@@ -591,10 +593,8 @@ class AdvancedMixin:
         def _do_install(_, tid=terminal_id, ib=install_btn, ub=uninst_btn, sl=status_lbl):
             ib.setEnabled(False)
             ib.setText(tr("installing"))
-            def _cb(msg):
-                if hasattr(self, 'cli_log'):
-                    self.cli_log.append(msg)
-            ok, msg = install_terminal(tid, callback=_cb)
+            ok, msg = off_ui(install_terminal, tid)
+            _TERMINAL_VERSION_CACHE.clear()
             if hasattr(self, 'cli_log'):
                 self.cli_log.append(msg)
             new_ver = get_terminal_version(tid)
@@ -617,10 +617,8 @@ class AdvancedMixin:
         def _do_uninstall(_, tid=terminal_id, ib=install_btn, ub=uninst_btn, sl=status_lbl):
             ub.setEnabled(False)
             ub.setText(tr("uninstalling_3"))
-            def _cb(msg):
-                if hasattr(self, 'cli_log'):
-                    self.cli_log.append(msg)
-            ok, msg = uninstall_terminal(tid, callback=_cb)
+            ok, msg = off_ui(uninstall_terminal, tid)
+            _TERMINAL_VERSION_CACHE.clear()
             if hasattr(self, 'cli_log'):
                 self.cli_log.append(msg)
             if ok:
@@ -639,7 +637,7 @@ class AdvancedMixin:
                 from PySide6.QtWidgets import QMessageBox
                 QMessageBox.warning(None, tr("uninstall_failed_2"), msg)
                 ub.setEnabled(True)
-            ub.setText("🗑 " + tr("uninstall"))
+            ub.setText("🗑️ " + tr("uninstall"))
             self._on_term_selector_toggled(True)
 
         def _open_site(_, url=tdata.get("url", "")):

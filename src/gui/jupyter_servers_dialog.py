@@ -129,7 +129,7 @@ class JupyterServersDialog(QDialog):
         root.addWidget(self.table, 1)
 
         btns = QHBoxLayout()
-        self.refresh_btn = QPushButton("↻  " + tr("refresh"))
+        self.refresh_btn = QPushButton("↻️  " + tr("refresh"))
         self.refresh_btn.setObjectName("secondary")
         self.refresh_btn.clicked.connect(self._start_scan)
         btns.addWidget(self.refresh_btn)
@@ -139,7 +139,7 @@ class JupyterServersDialog(QDialog):
         self.open_btn.clicked.connect(self._open)
         btns.addWidget(self.open_btn)
 
-        self.stop_btn = QPushButton("⏹  " + tr("stop"))
+        self.stop_btn = QPushButton("⏹️  " + tr("stop"))
         self.stop_btn.setObjectName("secondary")
         self.stop_btn.clicked.connect(self._stop_selected)
         btns.addWidget(self.stop_btn)
@@ -147,7 +147,7 @@ class JupyterServersDialog(QDialog):
         # A stale record is not a running server; it is a file Jupyter left
         # behind when one was killed. Offering to remove it beats showing a
         # row that cannot be acted on.
-        self.forget_btn = QPushButton("🗑  " + tr("forget_stale_entry"))
+        self.forget_btn = QPushButton("🗑️  " + tr("forget_stale_entry"))
         self.forget_btn.setObjectName("secondary")
         self.forget_btn.clicked.connect(self._forget)
         btns.addWidget(self.forget_btn)
@@ -160,7 +160,7 @@ class JupyterServersDialog(QDialog):
         # anything, this one shuts down running processes and can. It is
         # placed after, styled as an ordinary button rather than a quiet one,
         # and it always asks.
-        self.stop_all_btn = QPushButton("⏹  " + tr("stop_all"))
+        self.stop_all_btn = QPushButton("⏹️  " + tr("stop_all"))
         self.stop_all_btn.setEnabled(False)
         self.stop_all_btn.clicked.connect(self._stop_all)
         btns.addWidget(self.stop_all_btn)

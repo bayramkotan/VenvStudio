@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 from src.gui.styles import themed
 from src.utils.i18n import tr, ui_text
 from PySide6.QtCore import Qt
+from src.gui.off_ui import off_ui
 
 # B151: suppress Windows console flash on all subprocess calls
 try:
@@ -49,7 +50,7 @@ class EnvDialogUIMixin:
         _sys_py = shutil.which("python") or shutil.which("python3") or sys.executable
         _sys_ver = ""
         try:
-            r = subprocess.run([_sys_py, "--version"],
+            r = off_ui(subprocess.run, [_sys_py, "--version"],
                                **subprocess_args(capture_output=True, text=True, timeout=3))
             _sys_ver = (r.stdout.strip() or r.stderr.strip()).replace("Python ", "")
         except Exception:

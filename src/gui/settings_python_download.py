@@ -14,6 +14,8 @@ from src.utils.constants import APP_NAME, APP_VERSION
 from src.utils.i18n import tr
 import os, subprocess, shutil
 from pathlib import Path
+from src.gui.off_ui import off_ui
+from src.gui.icon_font import plain
 
 
 class _DownloadWorker(QThread):
@@ -208,7 +210,7 @@ class PythonDownloadDialog(QDialog):
         # Buttons
         btn_layout = QHBoxLayout()
 
-        self.download_btn = QPushButton("👤 " + tr("user_install"))
+        self.download_btn = QPushButton(plain("👤 " + tr("user_install")))
         self.download_btn.setObjectName("primary")
         self.download_btn.setToolTip(tr("install_to_venvstudio_pythons_folder_no"))
         self.download_btn.setEnabled(False)
@@ -437,7 +439,7 @@ class PythonDownloadDialog(QDialog):
             return
 
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(exe), "--version"],
                 capture_output=True, timeout=10,
                 **subprocess_args(text=True)
@@ -518,7 +520,7 @@ try {{
             os.unlink(result_file)
 
         try:
-            subprocess.run(
+            off_ui(subprocess.run,
                 [
                     "powershell", "-NoProfile", "-Command",
                     f"Start-Process -FilePath 'powershell.exe' "
@@ -603,7 +605,7 @@ echo "OK"
             success = False
             for cmd in sudo_cmds:
                 try:
-                    result = subprocess.run(
+                    result = off_ui(subprocess.run,
                         cmd, capture_output=True, timeout=120
                     , **subprocess_args(text=True))
                     if result.returncode == 0 and "OK" in result.stdout:

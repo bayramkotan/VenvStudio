@@ -15,6 +15,7 @@ from src.utils.i18n import tr
 import os, subprocess, shutil
 from pathlib import Path
 from src.gui.settings_python_download import PythonDownloadDialog
+from src.gui.off_ui import off_ui
 
 
 class PythonMixin:
@@ -517,7 +518,7 @@ class PythonMixin:
 
         # Verify it's a valid Python
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [filepath, "--version"],
                 **subprocess_args(capture_output=True, text=True, timeout=5)
             )
@@ -788,7 +789,7 @@ try {{
 
         try:
             if needs_admin:
-                subprocess.run(
+                off_ui(subprocess.run,
                     [
                         "powershell", "-NoProfile", "-Command",
                         f"Start-Process -FilePath 'powershell.exe' "
@@ -799,7 +800,7 @@ try {{
                     **subprocess_args(text=True)
                 )
             else:
-                subprocess.run(
+                off_ui(subprocess.run,
                     ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
                      "-File", ps_file],
                     capture_output=True, timeout=30,

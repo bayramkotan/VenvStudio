@@ -31,12 +31,13 @@ class _CacheSizeWorker(QThread):
     immediately: a single signal at the end looks identical to a hang.
     """
 
+    found = Signal(list)               # the directories, before their sizes
     measured = Signal(int, int)        # row index, bytes
     done = Signal()
 
-    def __init__(self, entries, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self._entries = list(entries)
+        self._entries = []
         self._stop = False
 
     def stop(self):
@@ -44,7 +45,12 @@ class _CacheSizeWorker(QThread):
 
     def run(self):
         try:
-            from src.core.tool_caches import dir_size
+            from src.core.tool_caches import dir_size, find_caches
+            # On this thread too: it asks pip and uv where their caches are.
+            self._entries = find_caches()
+            if self._stop:
+                return
+            self.found.emit(self._entries)
         except Exception:
             self.done.emit()
             return
@@ -123,8 +129,6 @@ class MaintenanceMixin:
     # ── the table ──────────────────────────────────────────────────────────
 
     def _refresh_caches(self):
-        from src.core.tool_caches import find_caches, clean_plan, human, DATA
-
         if self._cache_worker is not None:
             try:
                 self._cache_worker.stop()
@@ -133,7 +137,21 @@ class MaintenanceMixin:
                 pass
             self._cache_worker = None
 
-        self._cache_rows = find_caches()
+        self._cache_rows = []
+        self.cache_table.setRowCount(0)
+        self._cache_total.setText("")
+        self._cache_clean_btn.setEnabled(False)
+        self._cache_clean_all_btn.setEnabled(False)
+
+        self._cache_worker = _CacheSizeWorker(self)
+        self._cache_worker.found.connect(self._cache_found)
+        self._cache_worker.measured.connect(self._cache_measured)
+        self._cache_worker.done.connect(self._cache_done)
+        self._cache_worker.start()
+
+    def _cache_found(self, rows: list):
+        from src.core.tool_caches import clean_plan, human, DATA
+        self._cache_rows = list(rows)
         self.cache_table.setRowCount(len(self._cache_rows))
         for index, entry in enumerate(self._cache_rows):
             kind, detail = clean_plan(entry)
@@ -152,17 +170,6 @@ class MaintenanceMixin:
                 if col == 2:
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.cache_table.setItem(index, col, item)
-
-        self._cache_total.setText("")
-        self._cache_clean_btn.setEnabled(False)
-        self._cache_clean_all_btn.setEnabled(False)
-        if not self._cache_rows:
-            return
-
-        self._cache_worker = _CacheSizeWorker(self._cache_rows, self)
-        self._cache_worker.measured.connect(self._cache_measured)
-        self._cache_worker.done.connect(self._cache_done)
-        self._cache_worker.start()
 
     def _cache_measured(self, index: int, size: int):
         from src.core.tool_caches import human
@@ -211,6 +218,7 @@ class MaintenanceMixin:
 
     def _clean_cache_rows(self, entries):
         from src.core.tool_caches import clean, clean_plan, human
+        from src.gui.off_ui import off_ui
 
         if not entries:
             return
@@ -227,7 +235,7 @@ class MaintenanceMixin:
 
         _ok, _failed = 0, []
         for entry in entries:
-            _done, _msg = clean(entry)
+            _done, _msg = off_ui(clean, entry)
             if _done:
                 _ok += 1
                 try:

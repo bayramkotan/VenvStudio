@@ -67,6 +67,7 @@ from src.utils.i18n import tr
 
 import os
 from pathlib import Path
+from src.gui.icon_font import plain
 
 class _RefreshOnOpenComboBox(QComboBox):
     """ComboBox that rebuilds its items each time it is opened.
@@ -288,7 +289,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
 
     def _make_section_reset_btn(self, label: str, callback):
         """Return a small 'Reset' QPushButton for a settings section."""
-        btn = QPushButton(f"↩ {label}")
+        btn = QPushButton(f"↩️ {label}")
         btn.setObjectName("secondary")
         btn.setToolTip(tr("reset_to_defaults").format(p0=label.lower()))
         btn.clicked.connect(callback)
@@ -374,7 +375,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         reset_all_btn.clicked.connect(self._reset_all)
         btn_layout.addWidget(reset_all_btn)
 
-        save_btn = QPushButton(f"💾 {tr('save_settings')}")
+        save_btn = QPushButton(plain(f"💾 {tr('save_settings')}"))
         save_btn.setObjectName("primary")
         save_btn.setFixedHeight(36)
         save_btn.clicked.connect(self._save_settings)

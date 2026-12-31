@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Optional, Callable
 
 from PySide6.QtCore import QThread, Signal
+from src.utils.platform_utils import host_python
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
@@ -237,8 +238,36 @@ TERMINAL_APPS = {
     },
 }
 
+_TERMINAL_VERSION_CACHE: dict = {}
+
+# Electron programs. They do not all answer --version: some open a window.
+_ASK_NO_VERSION = {"hyper", "tabby"}
+
+
 def get_terminal_version(terminal_id: str) -> Optional[str]:
-    """Return installed version of a terminal emulator, or None."""
+    """Return installed version of a terminal emulator, or None.
+
+    Asked once. Installing or removing a terminal here forgets the answers.
+    """
+    if terminal_id not in _TERMINAL_VERSION_CACHE:
+        _TERMINAL_VERSION_CACHE[terminal_id] = _terminal_version(terminal_id)
+    return _TERMINAL_VERSION_CACHE[terminal_id]
+
+
+def warm_up() -> None:
+    """Ask everything the Settings page wants to know. Run it on a thread;
+    the page is then built from the remembered answers."""
+    from concurrent.futures import ThreadPoolExecutor
+    from src.utils.platform_utils import find_system_pythons
+    with ThreadPoolExecutor(6) as pool:
+        pool.submit(find_system_pythons)
+        for tool in ("starship", "oh-my-posh", *PIP_TOOLS):
+            pool.submit(get_tool_version, tool)
+        for terminal in TERMINAL_APPS:
+            pool.submit(get_terminal_version, terminal)
+
+
+def _terminal_version(terminal_id: str) -> Optional[str]:
     app = TERMINAL_APPS.get(terminal_id)
     if not app:
         return None
@@ -263,6 +292,9 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
                     exe_path = wp
                     break
 
+        if terminal_id in _ASK_NO_VERSION:
+            return "installed" if exe_path else None
+
         if not exe_path:
             # Last resort: try running directly (may be in PATH via refresh)
             try:
@@ -285,6 +317,7 @@ def get_terminal_version(terminal_id: str) -> Optional[str]:
 
 def install_terminal(terminal_id: str, callback=None) -> tuple:
     """Install a terminal emulator. Returns (success, message)."""
+    _TERMINAL_VERSION_CACHE.clear()
     import platform as _plat
     app = TERMINAL_APPS.get(terminal_id)
     if not app:
@@ -514,7 +547,7 @@ def _get_tool_version_uncached(tool: str) -> Optional[str]:
             # 3. Fall back to pip show (slower but cross-environment)
             try:
                 r = subprocess.run(
-                    [sys.executable, "-m", "pip", "show", pkg_name],
+                    [host_python(), "-m", "pip", "show", pkg_name],
                     capture_output=True, timeout=10
                 , **subprocess_args(text=True))
                 if r.returncode == 0:
@@ -713,7 +746,7 @@ class CliToolWorker(QThread):
 
     def _pip_install(self, pkg: str):
         self.progress.emit(f"📦 Installing {pkg} via pip...")
-        python = sys.executable
+        python = host_python()
         r = subprocess.run(
             [python, "-m", "pip", "install", "--upgrade", pkg],
             capture_output=True, timeout=120
@@ -916,7 +949,7 @@ class CliToolWorker(QThread):
     def _uninstall(self):
         tool = self.tool
         if tool in PIP_TOOLS:
-            python = sys.executable
+            python = host_python()
             r = subprocess.run(
                 [python, "-m", "pip", "uninstall", "-y", PIP_TOOLS[tool]["pip"]],
                 capture_output=True, timeout=60

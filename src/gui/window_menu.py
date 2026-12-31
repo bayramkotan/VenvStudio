@@ -29,6 +29,8 @@ from src.gui.package_ops import _check_pypi_wheel_availability
 
 
 import os as _os_pm      # N55: used by the Recent Projects menu
+from src.utils.platform_utils import host_python
+from src.gui.off_ui import off_ui
 
 
 def _compatible_pythons(min_py: str, max_py: str) -> list:
@@ -320,7 +322,7 @@ class WindowMenuMixin:
         if _ask == QMessageBox.Yes:
             try:
                 from src.utils.platform_utils import open_terminal_at
-                if not open_terminal_at(_path):
+                if not off_ui(open_terminal_at, _path):
                     QMessageBox.warning(
                         self, tr("terminal"),
                         tr("the_project_was_created_but_a"))
@@ -409,16 +411,16 @@ class WindowMenuMixin:
             QApplication.processEvents()
 
             try:
-                result = subprocess.run(
-                    [sys.executable, "-m", "pip", "install", "--upgrade",
+                result = off_ui(subprocess.run,
+                    [host_python(), "-m", "pip", "install", "--upgrade",
                      "venvstudio", "--break-system-packages"],
                     capture_output=True, timeout=120
                 , **subprocess_args(text=True))
                 prog.close()
                 if result.returncode != 0:
                     # Try without --break-system-packages
-                    result2 = subprocess.run(
-                        [sys.executable, "-m", "pip", "install", "--upgrade", "venvstudio"],
+                    result2 = off_ui(subprocess.run,
+                        [host_python(), "-m", "pip", "install", "--upgrade", "venvstudio"],
                         capture_output=True, timeout=120
                     , **subprocess_args(text=True))
                     if result2.returncode != 0:
@@ -493,7 +495,7 @@ class WindowMenuMixin:
             f'{icon_line} '
             f'$s.Save()'
         )
-        subprocess.run(["powershell", "-NoProfile", "-Command", ps],
+        off_ui(subprocess.run, ["powershell", "-NoProfile", "-Command", ps],
                        check=True, timeout=15, capture_output=True, **subprocess_args())
 
 
@@ -607,7 +609,7 @@ class WindowMenuMixin:
         # Desktop dir — try xdg-user-dir first, then fallbacks
         desktop_dir = None
         try:
-            desktop_dir = subprocess.check_output(
+            desktop_dir = off_ui(subprocess.check_output,
                 ["xdg-user-dir", "DESKTOP"], timeout=5
             , **subprocess_args(text=True)).strip()
         except Exception:
@@ -625,7 +627,7 @@ class WindowMenuMixin:
                 f.write(content)
             os.chmod(dest, 0o755)
             try:
-                subprocess.run(["gio", "set", dest, "metadata::trusted", "true"],
+                off_ui(subprocess.run, ["gio", "set", dest, "metadata::trusted", "true"],
                                timeout=5, capture_output=True, **subprocess_args())
             except Exception:
                 pass
@@ -1157,7 +1159,7 @@ class WindowMenuMixin:
             return
         try:
             from src.utils.platform_utils import open_terminal_at
-            if not open_terminal_at(path):
+            if not off_ui(open_terminal_at, path):
                 QMessageBox.warning(
                     self, tr("terminal"),
                     tr("a_terminal_could_not_be_opened").format(path=path))

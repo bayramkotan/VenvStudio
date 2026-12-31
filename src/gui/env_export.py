@@ -8,6 +8,7 @@ from src.utils.i18n import tr
 from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from src.gui.off_ui import off_ui
 
 
 class EnvExportMixin:
@@ -89,7 +90,7 @@ class EnvExportMixin:
         py_ver = "3.12"
         try:
             exe = get_python_executable(pm.venv_path)
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(exe), "--version"],
                 capture_output=True, timeout=10,
                 **subprocess_args(text=True)
@@ -262,7 +263,7 @@ class EnvExportMixin:
 
         # Step 1: get plain freeze list
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(pip_exe), "freeze"],
                 **subprocess_args(capture_output=True, text=True, timeout=30)
             )
@@ -291,7 +292,7 @@ class EnvExportMixin:
         with tempfile.TemporaryDirectory() as tmp_dir:
             for pkg_spec in freeze_lines:
                 try:
-                    dl = subprocess.run(
+                    dl = off_ui(subprocess.run,
                         [str(pip_exe), "download", "--no-deps", "--dest", tmp_dir, pkg_spec],
                         **subprocess_args(capture_output=True, text=True, timeout=120)
                     )

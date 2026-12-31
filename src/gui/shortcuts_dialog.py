@@ -65,7 +65,7 @@ class ShortcutsDialog(QDialog):
         outer.addWidget(self.table)
 
         buttons = QHBoxLayout()
-        _reset = QPushButton("↺ " + tr("sc.restore_defaults"))
+        _reset = QPushButton("↺️ " + tr("sc.restore_defaults"))
         _reset.setObjectName("secondary")
         _reset.clicked.connect(self._restore)
         buttons.addWidget(_reset)

@@ -61,6 +61,8 @@ _ORPHANED_WORKERS = []
 
 from src.gui.projects_page import ProjectsPageMixin
 from src.utils.platform_utils import fit_table_columns as _fit_cols
+from src.utils.platform_utils import host_python
+from src.gui.icon_font import plain
 
 
 class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMixin,
@@ -163,6 +165,15 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # 2.2s of its own, and starting the pre-build on top of that put
         # two slow things on the same thread at once.
         QTimer.singleShot(2500, self._preload_deferred_pages)
+
+        # B319: what the Settings page asks other programs is asked now, on a
+        # thread, so building the page waits for nobody.
+        import threading as _th319
+        from src.core.cli_tools_manager import warm_up
+        from src.gui.off_ui import StallWatch
+        self._warm = _th319.Thread(target=warm_up, name="warm-up", daemon=True)
+        self._warm.start()
+        self._stall_watch = StallWatch(self)
 
         if self.config.get("check_updates", False):
             # B186 — keep timer as a member so closeEvent can stop() pending
@@ -329,7 +340,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 try:
                     from src.utils.platform_utils import subprocess_args
                     r = subprocess.run(
-                        [sys.executable, "-m", "pip", "install", "--user", "pipx", "-q"],
+                        [host_python(), "-m", "pip", "install", "--user", "pipx", "-q"],
                         capture_output=True, timeout=120,
                         **subprocess_args(text=True)
                     )
@@ -760,7 +771,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         header_layout.addWidget(self.install_pipx_btn)
         self._update_install_pipx_visibility()
 
-        create_btn = QPushButton(f"➕ {tr('new_environment')}")
+        create_btn = QPushButton(plain(f"➕ {tr('new_environment')}"))
         create_btn.setObjectName("primary")
         create_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_new_env", ""))
         create_btn.clicked.connect(self._create_env)
@@ -890,7 +901,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self._cmd_panel_title = QLabel(f"💡 {tr('command_reference')}")
         _panel_layout.addWidget(self._cmd_panel_title)
 
-        self._cmd_panel_live = QLabel("▶")
+        self._cmd_panel_live = QLabel("▶️")
         self._cmd_panel_live.setWordWrap(True)
         _panel_layout.addWidget(self._cmd_panel_live)
 
@@ -1117,7 +1128,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 # had already given up. MEASURED: Bayram selected dl and the
                 # panel still read "Entering 'pipx'".
                 self._cmd_panel_env_name = self._selected_env_name()
-                self._cmd_panel_live.setText(f"▶ {command}")
+                self._cmd_panel_live.setText(f"▶️ {command}")
             except Exception:
                 pass
 
@@ -1203,7 +1214,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                         if is_win else f"mv {env_path} <new_path>")
         elif action == "rename_display":
             live = "# VenvStudio-only label change — no shell command (writes .venvstudio_display_name)"
-        self._cmd_panel_live.setText(f"▶ {live}")
+        self._cmd_panel_live.setText(f"▶️ {live}")
 
         # Same command into the log, boxed, so it survives past the moment the
         # panel is showing it. Skipped for the display-rename case, which has
@@ -1399,7 +1410,11 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
             if show_cursor:
                 QApplication.setOverrideCursor(Qt.WaitCursor)
             try:
+                from src.gui.off_ui import off_ui
                 from src.gui.settings_page import SettingsPage
+                off_ui(self._warm.join, 20)
+                if self.settings_page is not None:
+                    return          # built while this waited
                 self.settings_page = SettingsPage(self.config)
                 self.settings_page.theme_changed.connect(self._on_theme_changed)
                 self.settings_page.font_changed.connect(self._on_font_changed)
@@ -1466,6 +1481,9 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                       (3, "Learn") if self.learn_page is None else (0, "")
         if not _idx:
             return          # both already exist -- the user got there first
+        if _idx == 2 and self._warm.is_alive():
+            _QT84.singleShot(300, self._preload_deferred_pages)
+            return
 
         try:
             _t = _t84.perf_counter()
@@ -1722,7 +1740,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         menu = QMenu(self)
         act_go     = menu.addAction(f"📖 {tr('go_to_topic')}")
         menu.addSeparator()
-        act_remove = menu.addAction(f"🗑 {tr('remove_bookmark')}")
+        act_remove = menu.addAction(f"🗑️ {tr('remove_bookmark')}")
         chosen = menu.exec(btn.mapToGlobal(btn.rect().bottomLeft()))
         if chosen == act_go:
             self._open_bookmark(title)

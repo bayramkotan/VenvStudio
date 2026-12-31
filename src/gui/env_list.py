@@ -1390,8 +1390,9 @@ class EnvListMixin:
         _to_run = self._resolve_command_tool(command, self._get_env_path(name))
         try:
             from src.utils.platform_utils import open_terminal_at
-            _ok = open_terminal_at(real_path,
-                                   env_type=env_type, run_after=_to_run)
+            from src.gui.off_ui import off_ui
+            _ok = off_ui(open_terminal_at, real_path,
+                         env_type=env_type, run_after=_to_run)
             if _ok is False:
                 QMessageBox.warning(
                     self, tr("terminal_failed"),

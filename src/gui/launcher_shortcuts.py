@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QMessageBox
 from src.utils.i18n import tr
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.gui.launcher_run import resolve_launch_workdir
+from src.gui.off_ui import off_ui
 
 
 class LauncherShortcutsMixin:
@@ -308,7 +309,7 @@ $s.Save()
         from src.utils.platform_utils import write_powershell_script
         write_powershell_script(ps_file, ps_script)
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ps_file)],
                 capture_output=True, timeout=15,
                 **subprocess_args(text=True)

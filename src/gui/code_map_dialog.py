@@ -116,7 +116,7 @@ class CodeMapDialog(QDialog):
         # site-packages -- read-only, and possibly not the whole repository.
         # Telling them to clone it assumes they know what that means and that
         # git is installed. This fetches it for them.
-        self.fetch_btn = QPushButton("⬇  " + tr("download_source"))
+        self.fetch_btn = QPushButton("⬇️  " + tr("download_source"))
         self.fetch_btn.setObjectName("secondary")
         self.fetch_btn.setToolTip(
             tr("download_venvstudio_s_own_source_from"))

@@ -20,6 +20,7 @@ from src.utils.i18n import tr, trd
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import LAUNCHER_TOOLTIPS
 from src.utils.data_files import load_applications
+from src.gui.icon_font import plain
 
 
 class LauncherUIMixin:
@@ -349,7 +350,7 @@ class LauncherUIMixin:
         # Buttons row 1: Launch + Copy Command
         btn_layout = QHBoxLayout()
 
-        launch_btn = QPushButton(f"▶ {tr('launch_app').format(app=app_def['name'])}"
+        launch_btn = QPushButton(f"▶️ {tr('launch_app').format(app=app_def['name'])}"
                                  if '{app}' in tr('launch_app') else f"▶ Launch")
         launch_btn.setObjectName("success")
         launch_btn.clicked.connect(lambda checked, a=app_def: self._launch_app(a))
@@ -422,7 +423,7 @@ class LauncherUIMixin:
         # Buttons row 2: Uninstall + Shortcut
         btn_layout2 = QHBoxLayout()
 
-        uninstall_btn = QPushButton(f"🗑 {tr('uninstall')}")
+        uninstall_btn = QPushButton(f"🗑️ {tr('uninstall')}")
         uninstall_btn.setObjectName("danger")
         uninstall_btn.setVisible(False)
         uninstall_btn.clicked.connect(lambda checked, a=app_def: self._uninstall_app(a))
@@ -482,13 +483,8 @@ class LauncherUIMixin:
                     self._launcher_py_version_cache[venv_key] = env_py_version
                 else:
                     try:
-                        python_exe = get_python_executable(self.pip_manager.venv_path)
-                        from src.utils.platform_utils import subprocess_args
-                        result = subprocess.run(
-                            [str(python_exe), "--version"],
-                            **subprocess_args(capture_output=True, text=True, timeout=5)
-                        )
-                        ver_str = (result.stdout.strip() or result.stderr.strip()).replace("Python ", "")
+                        from src.utils.platform_utils import env_python_version
+                        ver_str = env_python_version(self.pip_manager.venv_path)
                         env_py_version = tuple(int(x) for x in ver_str.split(".")[:2])
                         self._launcher_py_version_cache[venv_key] = env_py_version
                     except Exception:
@@ -709,7 +705,7 @@ class LauncherUIMixin:
             there = text.startswith("✅")
             card._launch_btn.setObjectName("primary" if there else "secondary")
             card._launch_btn.setText(
-                "▶️ " + tr("launch").format(name=name) if there
+                plain("▶ " + tr("launch").format(name=name)) if there
                 else "📥 " + tr("install"))
             card._launch_btn.style().unpolish(card._launch_btn)
             card._launch_btn.style().polish(card._launch_btn)

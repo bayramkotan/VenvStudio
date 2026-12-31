@@ -23,6 +23,8 @@ import os, sys, subprocess, shutil
 from pathlib import Path
 
 from .settings_common import NoScrollComboBox
+from src.utils.platform_utils import host_python
+from src.gui.off_ui import off_ui
 
 
 def _shown_run(_argv, *_a, _vs_context="", **_kw):
@@ -682,14 +684,14 @@ class ToolchainMixin:
                 # `pip install`. "Upgrading" venv really means updating the
                 # Python interpreter itself. Route to the existing Python
                 # Management → Download/Update flow instead of pip install.
-                install_btn.setText("⬆ " + tr("update_python"))
+                install_btn.setText("⬆️ " + tr("update_python"))
                 install_btn.setToolTip(
                     tr("venv_is_part_of_the_python")
                 )
                 install_btn.setAccessibleName("update_python")
                 remove_btn.setVisible(False)
             elif tool == "pip":
-                install_btn.setText("⬆ " + tr("upgrade"))
+                install_btn.setText("⬆️ " + tr("upgrade"))
                 install_btn.setToolTip(tr("upgrade_pip_2"))
                 install_btn.setAccessibleName("upgrade_user")
                 remove_btn.setVisible(False)
@@ -765,13 +767,7 @@ class ToolchainMixin:
             cur = os.path.normcase(sys.executable)
             if cur not in {os.path.normcase(combo.itemData(i) or "")
                            for i in range(combo.count())}:
-                try:
-                    r = subprocess.run([sys.executable, "--version"],
-                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3,
-                        creationflags=0x08000000 if sys.platform == "win32" else 0)
-                    ver = (r.stdout or r.stderr).strip().replace("Python ","")
-                except Exception:
-                    ver = "?"
+                ver = "%d.%d.%d" % sys.version_info[:3]
                 combo.insertItem(0, f"Python {ver}  [Current]  {sys.executable}",
                                  sys.executable)
 
@@ -878,7 +874,7 @@ class ToolchainMixin:
         try:
             import subprocess
             from src.utils.platform_utils import subprocess_args
-            r = subprocess.run(
+            r = off_ui(subprocess.run,
                 [py_exe, "-c",
                  "import sys;print(f'{sys.version_info.major}{sys.version_info.minor}')"],
                 **subprocess_args(capture_output=True, text=True, timeout=5))
@@ -1072,7 +1068,7 @@ class ToolchainMixin:
                 try:
                     import subprocess
                     from src.utils.platform_utils import subprocess_args
-                    _r = subprocess.run(
+                    _r = off_ui(subprocess.run,
                         [py_exe, "-m", "pip", "show", tool],
                         **subprocess_args(capture_output=True, text=True, timeout=8))
                     if _r.returncode == 0:
@@ -1094,7 +1090,7 @@ class ToolchainMixin:
             if tool == "pixi":
                 try:
                     import subprocess as _sp
-                    _r = _sp.run([found, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
+                    _r = off_ui(_sp.run, [found, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
                     _out = (_r.stdout + _r.stderr).lower()
                     if "pixiv" in _out or ("pixi" not in _out):
                         found = ""  # wrong pixi, keep searching
@@ -1113,7 +1109,7 @@ class ToolchainMixin:
                 if os.path.isfile(_c):
                     try:
                         import subprocess as _sp
-                        _r = _sp.run([_c, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
+                        _r = off_ui(_sp.run, [_c, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
                         _out = (_r.stdout + _r.stderr).lower()
                         if "pixi" in _out and "pixiv" not in _out:
                             return _c
@@ -1809,7 +1805,7 @@ class ToolchainMixin:
                 else:
                     # Not installed — remove pip fake, then install
                     _shown_run(
-                        [sys.executable, "-m", "pip", "uninstall", "pixi", "-y"],
+                        [host_python(), "-m", "pip", "uninstall", "pixi", "-y"],
                         capture_output=True, timeout=60, **subprocess_args(text=True))
                     if sys.platform == "win32":
                         _winget = shutil.which("winget")
@@ -2345,11 +2341,11 @@ class ToolchainMixin:
         py  = (si.data(257) if si else "") or sys.executable
         try:
             if tool == "venv":
-                r = subprocess.run(
+                r = off_ui(subprocess.run,
                     [py, "-c", "import venv, sys; print('venv OK - Python', sys.version.split()[0])"],
                     **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
             elif tool == "pip":
-                r = subprocess.run([py, "-m", "pip", "--version"],
+                r = off_ui(subprocess.run, [py, "-m", "pip", "--version"],
                     **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
             elif tool == "micromamba":
                 # micromamba is a standalone binary, not a Python module
@@ -2361,17 +2357,17 @@ class ToolchainMixin:
                     except Exception:
                         pass
                 if mamba_exe:
-                    r = subprocess.run([mamba_exe, "--version"],
+                    r = off_ui(subprocess.run, [mamba_exe, "--version"],
                         **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
                 else:
                     from PySide6.QtWidgets import QMessageBox
                     QMessageBox.warning(None, tr("not_found_6"), tr("micromamba_not_installed_use_download"))
                     return
             elif exe:
-                r = subprocess.run([exe, "--version"],
+                r = off_ui(subprocess.run, [exe, "--version"],
                     **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
             else:
-                r = subprocess.run([py, "-m", tool, "--version"],
+                r = off_ui(subprocess.run, [py, "-m", tool, "--version"],
                     **subprocess_args(capture_output=True, text=True, timeout=8), cwd=__import__('os').path.expanduser('~'))
             out = (r.stdout or r.stderr).strip()
             if r.returncode == 0:
@@ -2747,7 +2743,7 @@ class ToolchainMixin:
         )
 
         _tool_selector_row = QHBoxLayout()
-        _tool_selector_lbl = QLabel("🛠 " + tr("cli_tui_tools"))
+        _tool_selector_lbl = QLabel("🛠️ " + tr("cli_tui_tools"))
         _tool_selector_lbl.setStyleSheet(f"font-size: {self._c()['fs_small']}px; color: {self._c()['fg']}; font-weight: bold;")
         _tool_selector_row.addWidget(_tool_selector_lbl)
 

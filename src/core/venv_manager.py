@@ -26,6 +26,7 @@ from datetime import datetime
 
 from src.utils.platform_utils import (
     get_python_executable,
+    host_python,
     get_pip_executable,
     get_venv_size,
     get_activate_command,
@@ -748,7 +749,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         if not _pyver:
                             try:
                                 import sys as _sys
-                                _r = _run([_sys.executable, "--version"],
+                                _r = _run([host_python(), "--version"],
                                           capture_output=True, text=True, timeout=5)
                                 _pyver = (_r.stdout.strip() or _r.stderr.strip()).replace("Python ", "")
                             except Exception:
@@ -757,7 +758,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         try:
                             import sys as _sys
                             from src.utils.platform_utils import get_pipx_cmd as _gpc3
-                            _pipx_cmd = (_gpc3() or [_sys.executable, "-m", "pipx"]) + ["list", "--short"]
+                            _pipx_cmd = (_gpc3() or [host_python(), "-m", "pipx"]) + ["list", "--short"]
                             _r = _run(_pipx_cmd, capture_output=True, text=True, timeout=15)
                             if _r.returncode == 0:
                                 _lines = [l for l in _r.stdout.strip().splitlines() if l.strip()]
@@ -1106,7 +1107,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         else:
                             try:
                                 import sys as _sys
-                                _r = _run([_sys.executable, "--version"],
+                                _r = _run([host_python(), "--version"],
                                           capture_output=True, text=True, timeout=5)
                                 info.python_version = (
                                     _r.stdout.strip() or _r.stderr.strip()
@@ -1115,7 +1116,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                                 info.python_version = ""
                         try:
                             import sys as _sys
-                            _pipx_cmd = (get_pipx_cmd() or [_sys.executable, "-m", "pipx"]) + ["list", "--short"]
+                            _pipx_cmd = (get_pipx_cmd() or [host_python(), "-m", "pipx"]) + ["list", "--short"]
                             _r = _run(_pipx_cmd, capture_output=True, text=True, timeout=15)
                             if _r.returncode == 0:
                                 _lines = [l for l in _r.stdout.strip().splitlines() if l.strip()]
@@ -1560,7 +1561,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         else:
                             try:
                                 import sys as _sys
-                                _r = _run([_sys.executable, "--version"],
+                                _r = _run([host_python(), "--version"],
                                           capture_output=True, text=True, timeout=5)
                                 info.python_version = (
                                     _r.stdout.strip() or _r.stderr.strip()
@@ -1570,7 +1571,7 @@ class VenvManager(_CacheMixin, _CloneMixin, _RenameMixin):
                         try:
                             import sys as _sys
                             from src.utils.platform_utils import get_pipx_cmd as _gpc2
-                            _pipx_cmd = (_gpc2() or [_sys.executable, "-m", "pipx"]) + ["list", "--short"]
+                            _pipx_cmd = (_gpc2() or [host_python(), "-m", "pipx"]) + ["list", "--short"]
                             _r = _run(_pipx_cmd,
                                       capture_output=True, text=True, timeout=15)
                             if _r.returncode == 0:

@@ -16,6 +16,7 @@ from src.core.pip_manager import PipManager
 from src.utils.i18n import tr
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.gui.package_panel_common import _EnvSizeWorker
+from src.utils.platform_utils import host_python
 
 
 class EnvStateMixin:
@@ -722,27 +723,12 @@ class EnvStateMixin:
                 self.python_version_label.setText(f"🐍 Python {_marker_pyver}")
             else:
                 try:
-                    python_exe = get_python_executable(venv_path)
-                    result = subprocess.run(
-                        [str(python_exe), "--version"],
-                        capture_output=True, timeout=10,
-                        **subprocess_args(text=True)
-                    )
-                    ver_text = result.stdout.strip() or result.stderr.strip()
-                    self.python_version_label.setText(f"🐍 {ver_text}")
+                    from src.utils.platform_utils import env_python_version
+                    _ver = env_python_version(venv_path)
+                    self.python_version_label.setText(
+                        f"🐍 Python {_ver}" if _ver else "")
                 except Exception:
-                    # Last fallback: system Python
-                    try:
-                        import sys as _sys
-                        result = subprocess.run(
-                            [_sys.executable, "--version"],
-                            capture_output=True, timeout=5,
-                            **subprocess_args(text=True)
-                        )
-                        ver_text = result.stdout.strip() or result.stderr.strip()
-                        self.python_version_label.setText(f"🐍 {ver_text}")
-                    except Exception:
-                        self.python_version_label.setText("")
+                    self.python_version_label.setText("")
 
         # 2) Shortened path
         try:
@@ -1053,7 +1039,7 @@ class EnvStateMixin:
                         try:
                             from src.utils.platform_utils import get_pipx_executable as _get_pipx
                             _pipx_exe = _get_pipx()
-                            _pipx_cmd = [_pipx_exe, "list", "--json"] if _pipx_exe else [sys.executable, "-m", "pipx", "list", "--json"]
+                            _pipx_cmd = [_pipx_exe, "list", "--json"] if _pipx_exe else [host_python(), "-m", "pipx", "list", "--json"]
                             r = subprocess.run(
                                 _pipx_cmd,
                                 capture_output=True, timeout=30,

@@ -15,6 +15,7 @@ from src.utils.constants import APP_NAME, APP_VERSION
 from src.utils.i18n import tr, trd, ui_text
 import os, subprocess, shutil
 from pathlib import Path
+from src.gui.off_ui import off_ui
 
 
 class AppearanceMixin:
@@ -619,7 +620,7 @@ class AppearanceMixin:
         pip_version_str = ""
         pip_runnable = False
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [python_path, "-m", "pip", "--version"],
                 **sp_args(capture_output=True, text=True, timeout=10)
             )
@@ -632,7 +633,7 @@ class AppearanceMixin:
         # ── venv check ──
         venv_available = False
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [python_path, "-c", "import venv; print(venv.__name__)"],
                 **sp_args(capture_output=True, text=True, timeout=10)
             )
@@ -654,7 +655,7 @@ class AppearanceMixin:
                 real_selected = os.path.realpath(python_path)
                 default_in_path = False
                 for cmd in ["python", "python3"]:
-                    result = subprocess.run(
+                    result = off_ui(subprocess.run,
                         ["which", cmd],
                         capture_output=True, timeout=5
                     , **subprocess_args(text=True))
@@ -738,7 +739,7 @@ class AppearanceMixin:
         from src.utils.platform_utils import subprocess_args as sp_args
 
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [python_path, "-m", "pip", "install", "--upgrade", "--force-reinstall", "pip"],
                 **sp_args(capture_output=True, text=True, timeout=60)
             )
@@ -810,7 +811,7 @@ class AppearanceMixin:
                 for cmd in cmds:
                     for sudo in [["pkexec"], ["sudo"]]:
                         try:
-                            r = subprocess.run(
+                            r = off_ui(subprocess.run,
                                 sudo + cmd,
                                 capture_output=True, timeout=30
                             , **subprocess_args(text=True))
@@ -849,7 +850,7 @@ class AppearanceMixin:
                 success = False
                 for sudo in [["pkexec", "bash", "-c"], ["sudo", "bash", "-c"]]:
                     try:
-                        r = subprocess.run(sudo + [script], capture_output=True, timeout=30, **subprocess_args(text=True))
+                        r = off_ui(subprocess.run, sudo + [script], capture_output=True, timeout=30, **subprocess_args(text=True))
                         if r.returncode == 0:
                             success = True
                             break
@@ -882,7 +883,7 @@ class AppearanceMixin:
                 f"ln -sf '{python_path}' /usr/local/bin/python"
             )
             try:
-                r = subprocess.run(
+                r = off_ui(subprocess.run,
                     ["osascript", "-e",
                      f'do shell script "{script}" with administrator privileges'],
                     capture_output=True, timeout=60
@@ -1110,7 +1111,7 @@ class AppearanceMixin:
         success = False
         for sudo_cmd in [["pkexec"], ["sudo"]]:
             try:
-                result = subprocess.run(
+                result = off_ui(subprocess.run,
                     sudo_cmd + ["apt-get", "install", "-y", pkg],
                     capture_output=True, timeout=120,
                 **subprocess_args(text=True))

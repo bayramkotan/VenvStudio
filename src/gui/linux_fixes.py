@@ -11,6 +11,7 @@ except Exception:                                    # pragma: no cover
 
 from PySide6.QtWidgets import QMessageBox
 from src.utils.i18n import tr, ui_text
+from src.gui.off_ui import off_ui
 
 
 class LinuxFixesMixin:
@@ -34,7 +35,7 @@ class LinuxFixesMixin:
 
         # Check if venv module works
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [py_exe, "-m", "venv", "--help"],
                 **subprocess_args(capture_output=True, text=True, timeout=5)
             )
@@ -65,7 +66,7 @@ class LinuxFixesMixin:
             if not shutil.which(exe):
                 continue
             try:
-                r = subprocess.run(
+                r = off_ui(subprocess.run,
                     sudo_cmd + install_cmd,
                     **subprocess_args(timeout=180)
                 )
@@ -176,7 +177,7 @@ class LinuxFixesMixin:
         import shutil, subprocess
         # Check if Noto Color Emoji is installed, offer to install if missing
         try:
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 ["fc-list", ":family=Noto Color Emoji"],
                 capture_output=True, timeout=5
             , **subprocess_args(text=True))
@@ -194,13 +195,13 @@ class LinuxFixesMixin:
             if reply == QMessageBox.Yes:
                 for sudo in [["pkexec"], ["sudo"]]:
                     try:
-                        r = subprocess.run(
+                        r = off_ui(subprocess.run,
                             sudo + ["apt-get", "install", "-y", "fonts-noto-color-emoji"],
                             capture_output=True, timeout=120
                         , **subprocess_args(text=True))
                         if r.returncode == 0:
                             # Rebuild font cache
-                            subprocess.run(["fc-cache", "-f"], timeout=30, **subprocess_args())
+                            off_ui(subprocess.run, ["fc-cache", "-f"], timeout=30, **subprocess_args())
                             emoji_available = True
                             break
                     except (FileNotFoundError, subprocess.TimeoutExpired):

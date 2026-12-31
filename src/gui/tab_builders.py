@@ -20,6 +20,7 @@ from src.utils.platform_utils import get_platform, get_python_executable, subpro
 from src.utils.constants import (
     PACKAGE_CATALOG, PRESETS, PRESET_DESCRIPTIONS, UI_TOOLTIPS,
 )
+from src.gui.icon_font import plain
 
 
 class TabBuildersMixin:
@@ -161,7 +162,7 @@ class TabBuildersMixin:
 
         layout.addLayout(cat_layout)
 
-        legend = QLabel(f"☑ {tr('catalog_legend')}")
+        legend = QLabel(f"☑️ {tr('catalog_legend')}")
         legend.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
         self._legend_label = legend
         layout.addWidget(legend)
@@ -212,7 +213,7 @@ class TabBuildersMixin:
         self.changes_label.setStyleSheet(themed(f"color: {self._c().get('warning', '#f9e2af')}; font-size: {self._c()['fs_small']}px;"))
         bottom_layout.addWidget(self.changes_label)
 
-        self.apply_btn = QPushButton(f"    ✅ {tr('apply_changes')}  ")
+        self.apply_btn = QPushButton(plain(f"    ✅ {tr('apply_changes')}  "))
         self.apply_btn.setObjectName("success")
         self.apply_btn.setFixedHeight(38)
         self.apply_btn.setEnabled(False)
@@ -417,7 +418,7 @@ class TabBuildersMixin:
             buttons = QHBoxLayout()
             buttons.addWidget(install_btn, 1)
 
-            uninstall_btn = QPushButton(f"🗑 {tr('uninstall')}")
+            uninstall_btn = QPushButton(f"🗑️ {tr('uninstall')}")
             uninstall_btn.setObjectName("danger")
             uninstall_btn.setVisible(False)
             uninstall_btn.setToolTip(tr("remove_preset_tip"))
@@ -583,7 +584,7 @@ class TabBuildersMixin:
 
         btn_layout.addStretch()
 
-        install_btn = QPushButton(f"⚡ {tr('install_packages')}")
+        install_btn = QPushButton(plain(f"⚡ {tr('install_packages')}"))
         install_btn.setObjectName("success")
         install_btn.clicked.connect(self._install_manual)
         btn_layout.addWidget(install_btn)

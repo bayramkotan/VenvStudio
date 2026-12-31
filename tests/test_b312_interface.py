@@ -2,6 +2,8 @@
 import ast
 import os
 import re
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -163,13 +165,43 @@ def test_search_puts_the_start_of_a_word_first():
 
 # ── icons ───────────────────────────────────────────────────────────────
 
-def test_every_icon_in_the_interface_is_in_the_font():
+@pytest.fixture
+def fonts():
     tools = pytest.importorskip("fontTools.ttLib")
-    font = tools.TTFont(str(GUI / "fonts" / "venvstudio-icons.ttf"))
-    have = set(font.getBestCmap())
+    from src.gui.icon_font import DARK, FILES, FOLDER, LIGHT, LINE
+    return [tools.TTFont(str(FOLDER / FILES[f])) for f in (DARK, LIGHT, LINE)]
+
+
+def test_every_icon_in_the_interface_is_in_the_fonts(fonts):
     text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "src" / "utils" / "i18n_data").glob("*.py"))
-    used = {c for c in text if 0x1F300 <= ord(c) <= 0x1FAFF}
-    assert not {f"{c} {ord(c):x}" for c in used if ord(c) not in have}
+    used = {ord(c) for c in text if 0x1F300 <= ord(c) <= 0x1FAFF}
+    for font in fonts:
+        assert not {f"{chr(c)} {c:x}" for c in used - set(font.getBestCmap())}
+
+
+def test_every_icon_has_a_colour_that_can_be_seen(fonts):
+    """Bayram, 2026-12-31: without colours the icons looked very bad."""
+    dark, light, line = fonts
+    assert "COLR" not in line
+    for font, paper in ((dark, "#11131a"), (light, "#ffffff")):
+        layers = font["COLR"].ColorLayers
+        inks = font["CPAL"].palettes[0]
+        for code, name in font.getBestCmap().items():
+            if code in (0xFE0E, 0xFE0F):
+                continue
+            ink = inks[layers[name][-1].colorID]
+            assert ink.alpha == 255
+            rgb = (ink.red, ink.green, ink.blue)
+            assert max(rgb) - min(rgb) > 60, f"{chr(code)} is grey"
+            a, b = sorted((_light("#%02x%02x%02x" % rgb), _light(paper)), reverse=True)
+            assert (a + .05) / (b + .05) >= 3, chr(code)
+
+
+def test_a_filled_button_gets_the_plain_icon():
+    from src.gui.icon_font import plain
+    assert plain("\u2795 New") == "\u2795\ufe0e New"
+    assert plain("\u25b6\ufe0f \u00c7al\u0131\u015ft\u0131r") == "\u25b6\ufe0e \u00c7al\u0131\u015ft\u0131r"
+    assert plain("no icon") == "no icon"
 
 
 def test_the_font_ships_with_its_licence():
@@ -225,3 +257,75 @@ def test_macos_never_holds_a_release_up():
     assert "SKIP_MACOS" in job
     core = text.split("\n  rust-core-macos:")[1].split("\n  build-windows:")[0]
     assert "\n    continue-on-error: true" in core.split("steps:")[0]
+
+
+# ── nothing freezes the window (B319, B320) ─────────────────────────────
+
+def test_a_packaged_build_does_not_start_itself(monkeypatch):
+    """[sys.executable, "-m", "pip", ...] in the .exe is VenvStudio again."""
+    import shutil
+    from src.utils import platform_utils as pu
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n if n == "python3" else None)
+    assert pu.host_python() == "/usr/bin/python3"
+    monkeypatch.setattr(shutil, "which", lambda n: None)
+    assert pu.host_python() != sys.executable
+
+
+def test_nobody_builds_a_module_call_on_sys_executable():
+    bad = []
+    for path in [*GUI.glob("*.py"), *(ROOT / "src" / "core").glob("*.py")]:
+        if path.name == "learn_content.py":
+            continue
+        if re.search(r"\[_?sys\.executable,\s*[\"']-m", path.read_text(encoding="utf-8")):
+            bad.append(path.name)
+    assert not bad
+
+
+def test_the_window_runs_on_while_a_program_is_asked(app):
+    from PySide6.QtCore import QTimer
+    from src.gui.off_ui import off_ui
+    # What earlier tests left in the queue is not what is measured here.
+    until = time.monotonic() + 3
+    while time.monotonic() < until:
+        start = time.monotonic()
+        app.processEvents()
+        if time.monotonic() - start < .005:
+            break
+    beats = []
+    timer = QTimer()
+    timer.timeout.connect(lambda: beats.append(1))
+    timer.start(10)
+    assert off_ui(lambda a, b=0: (time.sleep(.3), a + b)[1], 2, b=3) == 5
+    timer.stop()
+    assert len(beats) > 8
+    with pytest.raises(ValueError):
+        off_ui(int, "x")
+    assert app.overrideCursor() is None
+
+
+def test_an_environment_is_read_and_not_started(tmp_path, monkeypatch):
+    from src.utils import platform_utils as pu
+    monkeypatch.setattr(pu.subprocess, "run", lambda *a, **k: pytest.fail("started a program"))
+    for line, want in (("version = 3.13.18", "3.13.18"), ("version_info = 3.14.6", "3.14.6"),
+                       ("version_info = 3.12.1.final.0", "3.12.1")):
+        (tmp_path / "pyvenv.cfg").write_text("home = /usr/bin\n" + line + "\n", encoding="utf-8")
+        assert pu.env_python_version(tmp_path) == want
+    assert pu.env_python_version(tmp_path / "gone") == ""
+
+
+def test_only_interpreters_are_asked_for_their_version(tmp_path, monkeypatch):
+    from src.utils import platform_utils as pu
+    source = Path(pu.__file__).read_text(encoding="utf-8")
+    rule = re.compile(re.search(r'fullmatch\(r"(python.*?)", entry', source).group(1))
+    assert all(rule.fullmatch(n) for n in ("python", "python3", "python3.13", "python3.13t"))
+    assert not any(rule.fullmatch(n) for n in (
+        "python3-config", "python-argcomplete-check-easy-install-script", "python3.13-config"))
+
+
+def test_a_terminal_that_opens_a_window_is_not_asked(monkeypatch):
+    from src.core import cli_tools_manager as tools
+    monkeypatch.setattr(tools.subprocess, "run", lambda *a, **k: pytest.fail("started a program"))
+    import shutil
+    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n)
+    assert tools._terminal_version("hyper") == "installed"

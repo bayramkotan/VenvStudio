@@ -498,7 +498,7 @@ class TopicCard(QFrame):
         pkgs = self._topic.get("packages", [])
         if pkgs:
             pkg_preview = ', '.join(pkgs[:2]) + ('...' if len(pkgs) > 2 else '')
-            install_btn = QPushButton(f"⬇ {tr('install')} {pkg_preview}")
+            install_btn = QPushButton(f"⬇️ {tr('install')} {pkg_preview}")
             install_btn.setFixedHeight(32)
             install_btn.setStyleSheet(themed(f"""
                 QPushButton {{

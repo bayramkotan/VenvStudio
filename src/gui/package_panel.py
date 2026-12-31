@@ -36,7 +36,7 @@ from src.utils.constants import (
     PACKAGE_CATALOG, PRESETS, COMMAND_HINTS,
     PRESET_DESCRIPTIONS, LAUNCHER_TOOLTIPS, UI_TOOLTIPS,
 )
-from src.utils.i18n import tr, trd
+from src.utils.i18n import tr, trd, ui_text
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args, open_terminal_at
 from src.utils.platform_utils import fit_button_width as _fit_w
 
@@ -906,8 +906,11 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
                 f"🖥️ [Terminal] Opening at {_fmt_path(target_path)} "
                 f"(env_type={target_env_type}, terminal_type={terminal_type or 'auto'})"
             )
-            open_terminal_at(target_path, terminal_type,
-                             env_type=target_env_type)
+            from src.gui.off_ui import off_ui
+            if off_ui(open_terminal_at, target_path, terminal_type,
+                      env_type=target_env_type) is False:
+                # It used to say nothing at all when no terminal opened.
+                raise RuntimeError(ui_text("no terminal program was found"))
         except Exception as e:
             from src.utils.logger import get_logger
             get_logger("venvstudio.gui.terminal").warning(

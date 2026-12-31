@@ -7,6 +7,7 @@ import logging
 import os
 import sys
 import platform
+import re
 import subprocess
 import shutil
 from pathlib import Path
@@ -415,8 +416,18 @@ def terminal_icon() -> str:
     monochrome in one font, full colour in another, absent in a third, and its
     width changes with each.
 
+    F67: still ">_", drawn as an icon like the ones next to it when the icon
+    fonts are there: they have a framed ">_" at this character. Without them
+    it is the two characters again.
+
     Keeping the trailing space: callers concatenate this directly with a label.
     """
+    try:
+        from src.gui.icon_font import draws_emoji
+        if draws_emoji():
+            return "\U0001f4df "
+    except Exception:
+        pass
     return ">_ "
 
 
@@ -1595,7 +1606,10 @@ def find_system_pythons() -> List[Tuple[str, str]]:
                 continue
             try:
                 for entry in os.scandir(d):
-                    if entry.name.startswith("python") and entry.is_file():
+                    # "python3.13-config" and "python-argcomplete-..." are
+                    # not interpreters, and were started one by one.
+                    if (re.fullmatch(r"python(\d+(\.\d+)*t?)?", entry.name)
+                            and entry.is_file()):
                         _try_add(entry.path)
             except PermissionError:
                 continue
@@ -1621,6 +1635,58 @@ _LAST_TERMINAL_CMD: str = ""
 def last_terminal_command() -> str:
     """The command the most recent open_terminal_at launched, or ""."""
     return _LAST_TERMINAL_CMD
+
+
+def env_python_version(env: Path) -> str:
+    """"3.13.18" of an environment, read and not asked.
+
+    pyvenv.cfg has it (venv writes `version`, uv and virtualenv
+    `version_info`). The interpreter is started only when the file does not
+    say, because this runs on every click in the environment list.
+    """
+    env = Path(env)
+    try:
+        for line in (env / "pyvenv.cfg").read_text(
+                encoding="utf-8", errors="replace").splitlines():
+            key, _, value = line.partition("=")
+            if key.strip() in ("version", "version_info"):
+                found = re.match(r"\s*(\d+\.\d+(?:\.\d+)?)", value)
+                if found:
+                    return found.group(1)
+    except OSError:
+        pass
+    exe = get_python_executable(env)
+    if not exe or not Path(exe).is_file():
+        return ""
+    try:
+        done = subprocess.run([str(exe), "--version"], **subprocess_args(
+            capture_output=True, text=True, timeout=5))
+        return (done.stdout.strip() or done.stderr.strip()).replace("Python ", "")
+    except Exception:
+        return ""
+
+
+def host_python() -> str:
+    """A Python to run `-m something` with.
+
+    Not sys.executable: in the .exe and the AppImage that is VenvStudio, and
+    every `[sys.executable, "-m", "pip", ...]` started the whole application
+    again, which unpacked itself, did not know the command and gave up
+    (B319). "python3" when there is none, so the caller gets the
+    FileNotFoundError it already handles.
+    """
+    if not getattr(sys, "frozen", False):
+        return sys.executable
+    for name in ("python3", "python"):
+        exe = shutil.which(name)
+        if exe and "windowsapps" not in exe.lower():
+            return exe
+    if os.name == "nt":
+        for name in ("py",):
+            exe = shutil.which(name)
+            if exe:
+                return exe
+    return "python3"
 
 
 def open_terminal_at(path: Path, terminal_type: str = "",
@@ -2425,6 +2491,8 @@ def open_terminal_at(path: Path, terminal_type: str = "",
             for term in auto_order:
                 if _launch_linux_terminal(term):
                     break
+            else:
+                return False
         return True
     except Exception as e:
         logging.getLogger("venvstudio.gui.terminal").warning(

@@ -27,6 +27,7 @@ except Exception:
     def subprocess_args(**kw): return kw
 
 from src.gui.workers import CreateWorker
+from src.utils.platform_utils import host_python
 
 
 class EnvCreateMixin:
@@ -208,7 +209,7 @@ class EnvCreateMixin:
                 import sys as _sys, subprocess as _sp
                 try:
                     _t = _sp.run(
-                        [_sys.executable, "-m", _tool_name, "--version"],
+                        [host_python(), "-m", _tool_name, "--version"],
                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5
                     )
                     if _t.returncode == 0:
@@ -341,7 +342,7 @@ class EnvCreateMixin:
                     if not uv_exe:
                         _cb("Installing uv...")
                         subprocess.run(
-                            [sys.executable, "-m", "pip", "install", "uv", "-q"],
+                            [host_python(), "-m", "pip", "install", "uv", "-q"],
                             capture_output=True, **subprocess_args(text=True)
                         )
                         uv_exe = _find_tool("uv")
@@ -349,10 +350,10 @@ class EnvCreateMixin:
                             _reg.register("uv", uv_exe, installed_by="venvstudio")
                         elif not uv_exe:
                             # Try python -m uv
-                            t = subprocess.run([sys.executable, "-m", "uv", "--version"],
+                            t = subprocess.run([host_python(), "-m", "uv", "--version"],
                                                capture_output=True, **subprocess_args())
                             if t.returncode == 0:
-                                uv_exe = f"{sys.executable} -m uv"
+                                uv_exe = f"{host_python()} -m uv"
                             else:
                                 return False, "Could not install uv — try: pip install uv"
 
@@ -398,7 +399,7 @@ class EnvCreateMixin:
                     if not poetry_exe:
                         _cb("Installing Poetry...")
                         subprocess.run(
-                            [sys.executable, "-m", "pip", "install", "poetry", "-q"],
+                            [host_python(), "-m", "pip", "install", "poetry", "-q"],
                             capture_output=True, **subprocess_args(text=True)
                         )
                         poetry_exe = _find_tool("poetry")
@@ -641,7 +642,7 @@ class EnvCreateMixin:
                     if not pipx_exe:
                         _cb("Installing pipx...")
                         r = subprocess.run(
-                            [sys.executable, "-m", "pip", "install", "--user", "pipx", "-q"],
+                            [host_python(), "-m", "pip", "install", "--user", "pipx", "-q"],
                             capture_output=True, **subprocess_args(text=True)
                         )
                         pipx_exe = _find_pipx()
@@ -651,7 +652,7 @@ class EnvCreateMixin:
                     if not pipx_exe:
                         # Test python -m pipx works
                         test = subprocess.run(
-                            [sys.executable, "-m", "pipx", "--version"],
+                            [host_python(), "-m", "pipx", "--version"],
                             capture_output=True, **subprocess_args(text=True)
                         )
                         if test.returncode != 0:
@@ -807,7 +808,7 @@ class EnvCreateMixin:
             try:
                 import sys as _sys
                 _r = subprocess.run(
-                    [_sys.executable, "-m", env_type, "--version"],
+                    [host_python(), "-m", env_type, "--version"],
                     capture_output=True, timeout=5
                 , **subprocess_args(text=True))
                 if _r.returncode == 0:

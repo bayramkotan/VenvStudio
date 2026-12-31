@@ -14,6 +14,7 @@ from src.utils.constants import APP_NAME, APP_VERSION
 from src.utils.i18n import tr
 import os, subprocess, shutil
 from pathlib import Path
+from src.gui.off_ui import off_ui
 
 
 class CatalogMixin:
@@ -394,7 +395,7 @@ class CatalogMixin:
                 f'[Environment]::SetEnvironmentVariable("Path", $userPath, "User")'
             )
             try:
-                result = subprocess.run(
+                result = off_ui(subprocess.run,
                     ["powershell", "-Command", ps_cmd],
                     **subprocess_args(capture_output=True, text=True, timeout=15)
                 )
@@ -465,7 +466,7 @@ class CatalogMixin:
                     tmp_path = tmp.name
                 os.chmod(tmp_path, 0o755)
                 try:
-                    result = subprocess.run(["pkexec", "bash", tmp_path], timeout=30, **subprocess_args())
+                    result = off_ui(subprocess.run, ["pkexec", "bash", tmp_path], timeout=30, **subprocess_args())
                     if result.returncode == 0:
                         QMessageBox.information(self, "✅ " + tr("success"), tr("added_to_admin_run_source").format(file_choice=file_choice, p1=file_choice))
                     else:
@@ -515,7 +516,7 @@ class CatalogMixin:
                 f'$p = [Environment]::GetEnvironmentVariable("Path", "User"); '
                 f'$p -like "*{venv_dir}*"'
             )
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 ["powershell", "-Command", ps_check],
                 **subprocess_args(capture_output=True, text=True, timeout=10)
             )
@@ -543,7 +544,7 @@ class CatalogMixin:
                 f'}}; '
             )
             try:
-                result = subprocess.run(
+                result = off_ui(subprocess.run,
                     ["powershell", "-Command", ps_cmd],
                     **subprocess_args(capture_output=True, text=True, timeout=15)
                 )

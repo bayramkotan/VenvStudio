@@ -79,6 +79,9 @@ class WindowThemeMixin:
             tertiary_family = self.config.get("font_tertiary_family", "")
             tertiary_size = self.config.get("font_tertiary_size", 11)
             density = self.config.get("ui_density", "normal") or "normal"
+            from src.gui import icon_font
+            from src.gui.styles import get_colors, is_light
+            icon_font.use(is_light(get_colors(theme)))
             self.setStyleSheet(get_theme(
                 theme, font_family=font_family, font_size=font_size,
                 primary_family=primary_family, primary_size=primary_size,

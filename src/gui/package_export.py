@@ -13,6 +13,7 @@ from src.utils.i18n import tr
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import COMMAND_HINTS
 from src.gui.package_panel_common import WorkerThread
+from src.gui.off_ui import off_ui
 
 
 class PackageExportMixin:
@@ -68,7 +69,7 @@ class PackageExportMixin:
         py_ver = "3.12"
         try:
             python_exe = get_python_executable(self.pip_manager.venv_path)
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(python_exe), "--version"],
                 capture_output=True, timeout=10,
                 **subprocess_args(text=True)

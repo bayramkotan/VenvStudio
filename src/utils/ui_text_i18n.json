@@ -1139,6 +1139,18 @@
 "tr": "tanınmayan bir araç",
 "zh": "无法识别的工具"
 },
+"no terminal program was found": {
+"ar": "لم يُعثر على أي برنامج طرفية",
+"de": "kein Terminalprogramm gefunden",
+"es": "no se encontró ningún programa de terminal",
+"fr": "aucun programme de terminal trouvé",
+"ja": "ターミナルが見つかりません",
+"ko": "터미널 프로그램을 찾지 못했습니다",
+"pt": "não foi encontrado nenhum programa de terminal",
+"ru": "программа терминала не найдена",
+"tr": "hiçbir terminal programı bulunamadı",
+"zh": "未找到终端程序"
+},
 "not set": {
 "ar": "غير محدد",
 "de": "nicht festgelegt",

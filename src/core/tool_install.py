@@ -13,6 +13,8 @@ import os
 import sys
 from pathlib import Path
 
+from src.utils.platform_utils import host_python
+
 # What pip and pipx call each one. pixi and micromamba are not Python
 # packages; "pixi" on PyPI is an unrelated project, which is why asking pip
 # for it installed the wrong program for a while.
@@ -60,7 +62,7 @@ def install_plan(tool: str, find=None, python: str = "",
             plans.append([pipx, "install", package])
         if uv and tool != "uv":
             plans.append([uv, "tool", "install", package])
-    pip = [python or sys.executable, "-m", "pip", "install"]
+    pip = [python or host_python(), "-m", "pip", "install"]
     # --user is refused inside a virtualenv, where a plain install is right.
     if not in_virtualenv():
         pip.append("--user")
@@ -146,7 +148,7 @@ def remove_plan(tool: str, exe: str, find=None, python: str = "") -> tuple:
     if owner == "self" or tool in ("pixi", "micromamba"):
         return ("delete", exe)
     if tool in PIP_NAMES:
-        argv = [python or sys.executable, "-m", "pip", "uninstall", "-y"]
+        argv = [python or host_python(), "-m", "pip", "uninstall", "-y"]
         if externally_managed() and not in_virtualenv():
             argv.append("--break-system-packages")
         return ("run", argv + [PIP_NAMES[tool]])

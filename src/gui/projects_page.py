@@ -47,6 +47,8 @@ from src.core.projects import (  # noqa: E402,F401
     load_project_cache, save_project_cache, _dir_mtime,
     read_project_meta, apply_cached_env, scan_for_projects,
     UPDATE_NOTES, BUILD_NOTES)
+from src.gui.off_ui import off_ui
+from src.gui.icon_font import plain
 
 
 class ProjectsPageMixin:
@@ -77,7 +79,7 @@ class ProjectsPageMixin:
 
         # A scan that reaches too far is easy to make and tedious to undo one
         # row at a time -- Bayram's first scan pulled in four git checkouts.
-        _clear = QPushButton("✖ " + tr("clear_list"))
+        _clear = QPushButton("✖️ " + tr("clear_list"))
         _clear.setObjectName("secondary")
         _clear.setFixedHeight(36)
         _clear.setToolTip(
@@ -98,7 +100,7 @@ class ProjectsPageMixin:
         _refresh.clicked.connect(self._refresh_projects)
         header.addWidget(_refresh)
 
-        _new = QPushButton("➕ " + tr("new_project_2"))
+        _new = QPushButton(plain("➕ " + tr("new_project_2")))
         _new.setObjectName("primary")
         _new.setFixedHeight(36)
         # WindowMenuMixin._new_project opens the dialog; reuse it rather than
@@ -240,7 +242,7 @@ class ProjectsPageMixin:
         # project.
         _actions = FlowLayout()
 
-        self._pbtn_sync = QPushButton("↻  " + tr("sync"))
+        self._pbtn_sync = QPushButton("↻️  " + tr("sync"))
         self._pbtn_sync.setFixedHeight(38)
         self._pbtn_sync.setToolTip(
             tr("install_what_this_project_declares_using"))
@@ -249,7 +251,7 @@ class ProjectsPageMixin:
 
         # B46: Update and Build, next to Sync because they are the same kind
         # of act -- run the project's own tool in the project's directory.
-        self._pbtn_run = QPushButton("▶  " + tr("run"))
+        self._pbtn_run = QPushButton("▶️  " + tr("run"))
         self._pbtn_run.setObjectName("secondary")
         self._pbtn_run.setFixedHeight(38)
         self._pbtn_run.setToolTip(
@@ -257,7 +259,7 @@ class ProjectsPageMixin:
         self._pbtn_run.clicked.connect(self._proj_run)
         _actions.addWidget(self._pbtn_run)
 
-        self._pbtn_update = QPushButton("⬆  " + tr("update"))
+        self._pbtn_update = QPushButton("⬆️  " + tr("update"))
         self._pbtn_update.setObjectName("secondary")
         self._pbtn_update.setFixedHeight(38)
         self._pbtn_update.setToolTip(
@@ -304,7 +306,7 @@ class ProjectsPageMixin:
         self._pbtn_clone.clicked.connect(self._clone_project)
         _actions.addWidget(self._pbtn_clone)
 
-        self._pbtn_rename = QPushButton("✏ " + tr("rename"))
+        self._pbtn_rename = QPushButton("✏️ " + tr("rename"))
         self._pbtn_rename.setObjectName("secondary")
         self._pbtn_rename.setFixedHeight(38)
         self._pbtn_rename.setToolTip(
@@ -771,7 +773,7 @@ class ProjectsPageMixin:
         # glance, and separated from each other. One forgets a row; the other
         # destroys someone's work. Putting them side by side with similar
         # labels is how the wrong one gets clicked.
-        menu.addAction("✖  " + tr("remove_from_list_keep_files"),
+        menu.addAction("✖️  " + tr("remove_from_list_keep_files"),
                        self._forget_project)
         _del = menu.addAction("🗑️  " + tr("delete_from_disk"),
                               self._delete_project)
@@ -1145,9 +1147,9 @@ class ProjectsPageMixin:
                 _state, _expl = self._lock_state(_p, _add_tool)
                 _lock_note = _expl
                 if _state == "stale":
-                    self._pbtn_sync.setText("↻  " + tr("sync_2"))
+                    self._pbtn_sync.setText("↻️  " + tr("sync_2"))
                 elif _state == "missing":
-                    self._pbtn_sync.setText("↻  " + tr("sync"))
+                    self._pbtn_sync.setText("↻️  " + tr("sync"))
         if _why or _lock_note:
             self._pbtn_sync.setToolTip(
                 tr("hint.sync_installs_declared") + "\n\n"
@@ -1161,7 +1163,7 @@ class ProjectsPageMixin:
 
         if not _has:
             self._pbtn_sync.setEnabled(False)
-            self._pbtn_sync.setText("↻  " + tr("sync"))
+            self._pbtn_sync.setText("↻️  " + tr("sync"))
             # B53: nothing selected, so the panel would be describing a
             # project the user is no longer looking at.
             try:
@@ -1372,7 +1374,7 @@ class ProjectsPageMixin:
             # the box-drawing characters they use for error trees are exactly
             # what cp1252 cannot represent. errors="replace" so a stray byte
             # never turns a tool's message into an exception of our own.
-            r = subprocess.run(argv, cwd=str(project_path), capture_output=True,
+            r = off_ui(subprocess.run, argv, cwd=str(project_path), capture_output=True,
                                text=True, timeout=900,
                                encoding="utf-8", errors="replace", **_kw)
             _log.info(f"[Projects]   -> exit={r.returncode}")
@@ -1460,7 +1462,7 @@ class ProjectsPageMixin:
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             _log.info(f"[Projects] {' '.join(argv)}")
-            r = subprocess.run(argv, cwd=str(project_path), capture_output=True,
+            r = off_ui(subprocess.run, argv, cwd=str(project_path), capture_output=True,
                                text=True, timeout=900,
                                encoding="utf-8", errors="replace", **_kw)
             _log.info(f"[Projects]   -> exit={r.returncode}")
@@ -1897,7 +1899,7 @@ class ProjectsPageMixin:
         except Exception:
             _kw = {}
         try:
-            r = subprocess.run([_py, "-m", "pip", "freeze"],
+            r = off_ui(subprocess.run, [_py, "-m", "pip", "freeze"],
                                capture_output=True, text=True, timeout=60,
                                encoding="utf-8", errors="replace", **_kw)
             with open(_dst, "w", encoding="utf-8") as fh:

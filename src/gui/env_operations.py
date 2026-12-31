@@ -289,7 +289,7 @@ class EnvOperationsMixin:
                 env_path=_env_path, env_type=_env_type, parent=self)
             def _on_del_progress(msg):
                 if hasattr(self, "_cmd_panel_live"):
-                    self._cmd_panel_live.setText(f"▶ {msg}")
+                    self._cmd_panel_live.setText(f"▶️ {msg}")
             self._delete_worker.progress.connect(_on_del_progress)
             self._delete_worker.finished.connect(self._on_delete_finished)
             self._delete_worker.start()
@@ -989,7 +989,7 @@ class EnvOperationsMixin:
         def _on_clone_progress(msg):
             self.clone_progress.setLabelText(f"⏳ {msg}")
             if hasattr(self, "_cmd_panel_live"):
-                self._cmd_panel_live.setText(f"▶ {msg}")
+                self._cmd_panel_live.setText(f"▶️ {msg}")
         self.clone_worker.progress.connect(_on_clone_progress)
         self.clone_worker.finished.connect(self._on_clone_finished)
         self.clone_progress.canceled.connect(self._on_clone_cancel)

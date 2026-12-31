@@ -19,6 +19,8 @@ from src.utils.i18n import tr
 from src.utils import links  # B278: the addresses, written once
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.gui.package_panel_common import WorkerThread
+from src.gui.off_ui import off_ui
+from src.gui.icon_font import plain
 
 
 class PackageMiscMixin:
@@ -111,7 +113,7 @@ class PackageMiscMixin:
         # Try pip show first (installed packages)
         try:
             python_exe = get_python_executable(self.pip_manager.venv_path)
-            result = subprocess.run(
+            result = off_ui(subprocess.run,
                 [str(python_exe), "-m", "pip", "show", pkg_name],
                 **subprocess_args(capture_output=True, text=True, timeout=10)
             )
@@ -143,7 +145,7 @@ class PackageMiscMixin:
                     "if reqs:\n"
                     "    print('Requires: ' + ', '.join(reqs))\n"
                 )
-                result = subprocess.run(
+                result = off_ui(subprocess.run,
                     [str(python_exe), "-c", _code, pkg_name],
                     **subprocess_args(capture_output=True, text=True, timeout=10)
                 )
@@ -254,7 +256,7 @@ class PackageMiscMixin:
 
         btn_row = QHBoxLayout()
         if from_pypi:
-            install_btn = QPushButton(f"⬇️ {tr('install')}")
+            install_btn = QPushButton(plain(f"⬇️ {tr('install')}"))
             install_btn.setObjectName("success")
             install_btn.setToolTip(tr("install_pkg_tip").format(pkg=pkg_name))
             install_btn.clicked.connect(

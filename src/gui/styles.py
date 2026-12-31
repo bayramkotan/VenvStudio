@@ -74,7 +74,7 @@ def _build_theme(c: dict, font_family: str = "", font_size: int = 13,
     """Build a complete QSS stylesheet from a color palette dict.
     3-level font system: primary (headers), secondary (base), tertiary (small).
     """
-    _fallback = ('"Segoe UI", "SF Pro Display", "Ubuntu", "VenvStudio Icons", '
+    _fallback = ('"Segoe UI", "SF Pro Display", "Ubuntu", "VenvStudio Icons Line", '
                  'sans-serif')
 
     def _resolve_font(family):
@@ -261,6 +261,18 @@ QPushButton#danger:hover {{
     color: {c['danger_fg']};
     border-color: {c['danger']};
 }}
+
+/* In the catalog, hundreds of them: one rule here, not a stylesheet each. */
+QPushButton#pypiLink, QPushButton#docsLink {{
+    background-color: {c['secondary']};
+    border: 1px solid {_line};
+    border-radius: 4px;
+    padding: 0;
+    font-size: {tertiary_size}px;
+    color: {c['accent']};
+}}
+QPushButton#docsLink {{ color: {c['success']}; }}
+QPushButton#pypiLink:hover, QPushButton#docsLink:hover {{ border-color: {c['accent']}; }}
 
 QPushButton:disabled, QPushButton#secondary:disabled, QPushButton#danger:disabled,
 QPushButton#primary:disabled, QPushButton#success:disabled {{

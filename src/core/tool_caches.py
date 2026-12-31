@@ -75,6 +75,7 @@ def _xdg_data() -> Path:
 # directory is removed directly.
 
 def _candidates():
+    from src.utils.platform_utils import host_python
     win = sys.platform == "win32"
     mac = sys.platform == "darwin"
     home, xc, xd = _home(), _xdg_cache(), _xdg_data()
@@ -82,8 +83,8 @@ def _candidates():
     rows = [
         # ── pip ──
         dict(tool="pip", kind=CACHE,
-             ask=[sys.executable, "-m", "pip", "cache", "dir"],
-             clean=[sys.executable, "-m", "pip", "cache", "purge"],
+             ask=[host_python(), "-m", "pip", "cache", "dir"],
+             clean=[host_python(), "-m", "pip", "cache", "purge"],
              verified="pip cache purge (pip 25.3, --help read 2026-12-13)",
              paths=[_win_local() / "pip" / "Cache"] if win else
                    [home / "Library" / "Caches" / "pip"] if mac else

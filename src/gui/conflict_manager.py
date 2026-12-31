@@ -23,6 +23,8 @@ import json
 
 from src.utils.constants import CONFLICT_RULES, CONFLICT_RULES_ALIASES
 from src.utils.platform_utils import fit_table_columns as _fit_cols
+from src.gui.off_ui import off_ui
+from src.gui.icon_font import plain
 
 _ENV_TYPES = ["venv", "uv", "poetry", "conda", "pipx", "hatch", "pdm", "pixi"]
 
@@ -276,7 +278,7 @@ class ConflictManagerDialog(QDialog):
         )
         detail_layout.addWidget(self._detail_cmd_label)
         detail_btn_row = QHBoxLayout()
-        self._detail_install_btn = QPushButton("🚀 " + tr("install"))
+        self._detail_install_btn = QPushButton(plain("🚀 " + tr("install")))
         self._detail_install_btn.setObjectName("primary")
         self._detail_create_env_btn = QPushButton("🌱 " + tr("create_new_environment_2"))
         # Re-added after a lost merge (2026-08-14) -- CONFLICT_RULES has a
@@ -344,7 +346,7 @@ class ConflictManagerDialog(QDialog):
         seen = {}  # version_str -> path (deduplicate)
         for version, path in system_pythons:
             try:
-                r = subprocess.run(
+                r = off_ui(subprocess.run,
                     [str(path), "-c",
                      "import sys; print('%d.%d' % sys.version_info[:2])"],
                     capture_output=True, timeout=5

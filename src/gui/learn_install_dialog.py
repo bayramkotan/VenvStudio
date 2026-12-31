@@ -259,7 +259,7 @@ class LearnInstallDialog(QDialog):
         cancel_btn.clicked.connect(self.reject)
         btn_row.addWidget(cancel_btn)
 
-        self.install_btn = QPushButton("⬇ " + tr("install_to_selected"))
+        self.install_btn = QPushButton("⬇️ " + tr("install_to_selected"))
         self.install_btn.setFixedHeight(34)
         self.install_btn.setStyleSheet(
             f"QPushButton {{ background: {c['accent']}; color: {c['accent_fg']}; "

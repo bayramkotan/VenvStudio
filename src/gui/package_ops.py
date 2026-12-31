@@ -15,11 +15,13 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QColor
 
-from src.utils.i18n import catalog_text, tr, trd, ui_text
+from src.utils.i18n import catalog_text, get_language, tr, trd, ui_text
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import PACKAGE_CATALOG, COMMAND_HINTS
 from src.gui.package_panel_common import WorkerThread
+from src.utils.platform_utils import host_python
+from src.gui.off_ui import off_ui
 
 # Docs URLs for popular packages
 _PACKAGE_DOCS = {
@@ -411,6 +413,44 @@ class PackageOpsMixin:
                 self._catalog_initial_state = {}
             return
         selected = self.category_combo.currentData()
+        # B320: the rows depend on the category, the language and the user's
+        # own packages; the environment only decides which of them are ticked.
+        # Every click on another environment used to build all of them again,
+        # with four widgets each, and the window stood still for two seconds.
+        _cfg = self.config
+        rows_of = (selected, get_language(),
+                   repr(_cfg.get("custom_catalog", []) if _cfg else None))
+        if (rows_of == getattr(self, "_catalog_rows_of", None)
+                and self.catalog_table.rowCount()):
+            self._tick_catalog()
+            return
+        self._catalog_rows_of = rows_of
+        self.catalog_table.setUpdatesEnabled(False)
+        try:
+            self._build_catalog_rows(selected)
+        finally:
+            self.catalog_table.setUpdatesEnabled(True)
+        self._update_apply_button()
+
+    def _tick_catalog(self):
+        """Mark what this environment has, on the rows that are there."""
+        self._catalog_initial_state = {}
+        ink = QColor(themed("#a6e3a1"))
+        for row in range(self.catalog_table.rowCount()):
+            item = self.catalog_table.item(row, 1)
+            box = self.catalog_table.cellWidget(row, 0)
+            box = box.findChild(QCheckBox) if box else None
+            if item is None or box is None:
+                continue
+            there = item.text().lower() in self.installed_package_names
+            box.blockSignals(True)
+            box.setChecked(there)
+            box.blockSignals(False)
+            item.setData(Qt.ForegroundRole, ink if there else None)
+            self._catalog_initial_state[row] = there
+        self._update_apply_button()
+
+    def _build_catalog_rows(self, selected):
         self.catalog_table.setRowCount(0)
         self._catalog_initial_state = {}
 
@@ -507,24 +547,16 @@ class PackageOpsMixin:
                 docs_url = _PACKAGE_DOCS.get(pkg_name_for_link.lower())
 
                 pypi_btn = QPushButton("PyPI")
+                pypi_btn.setObjectName("pypiLink")
                 pypi_btn.setFixedSize(pypi_btn.fontMetrics().horizontalAdvance("PyPI") + 16, 22)
-                pypi_btn.setStyleSheet(
-                    themed(f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
-                    "color: #89b4fa; border: 1px solid #45475a; border-radius: 3px; }"
-                    "QPushButton:hover { background: #45475a; }")
-                )
                 pypi_btn.clicked.connect(lambda _, n=pkg_name_for_link: self._open_pypi(n))
                 links_layout.addWidget(pypi_btn)
 
                 if docs_url:
                     docs_btn = QPushButton(tr("docs"))
+                    docs_btn.setObjectName("docsLink")
                     docs_btn.setFixedSize(
                         docs_btn.fontMetrics().horizontalAdvance(docs_btn.text()) + 16, 22)
-                    docs_btn.setStyleSheet(
-                        themed(f"QPushButton {{ font-size: {self._c()['fs_tiny']}px; padding: 0; background: {self._c()['secondary']}; "
-                        "color: #a6e3a1; border: 1px solid #45475a; border-radius: 3px; }"
-                        "QPushButton:hover { background: #45475a; }")
-                    )
                     docs_btn.clicked.connect(lambda _, u=docs_url: __import__("src.utils.platform_utils", fromlist=["open_url"]).open_url(u))
                     links_layout.addWidget(docs_btn)
 
@@ -532,8 +564,6 @@ class PackageOpsMixin:
                 self.catalog_table.setCellWidget(row, 4, links_widget)
 
                 row += 1
-
-        self._update_apply_button()
 
     def _on_catalog_checkbox_changed(self):
         self._update_apply_button()
@@ -755,7 +785,7 @@ class PackageOpsMixin:
                 if not env_py_version:
                     python_exe = get_python_executable(self.pip_manager.venv_path)
                     from src.utils.platform_utils import subprocess_args
-                    result = subprocess.run(
+                    result = off_ui(subprocess.run,
                         [str(python_exe), "--version"],
                         **subprocess_args(capture_output=True, text=True, timeout=5)
                     )
@@ -814,7 +844,7 @@ class PackageOpsMixin:
                     if not _py_ver:
                         python_exe = get_python_executable(self.pip_manager.venv_path)
                         from src.utils.platform_utils import subprocess_args as _sa_cf
-                        _rv = subprocess.run(
+                        _rv = off_ui(subprocess.run,
                             [str(python_exe), "--version"],
                             **_sa_cf(capture_output=True, text=True, timeout=5)
                         )
@@ -1138,7 +1168,7 @@ class PackageOpsMixin:
                         cmd = [_pipx_bin, "install", pkg]
                     else:
                         _pipx_exe2 = shutil.which("pipx")
-                        cmd = [_pipx_exe2, "install", pkg] if _pipx_exe2 else [sys.executable, "-m", "pipx", "install", pkg]
+                        cmd = [_pipx_exe2, "install", pkg] if _pipx_exe2 else [host_python(), "-m", "pipx", "install", pkg]
                     # --include-deps lets library packages (numpy, pandas,
                     # flask, sqlalchemy, ...) install successfully. Without
                     # it pipx refuses with "No apps associated with package

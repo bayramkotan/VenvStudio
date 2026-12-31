@@ -187,7 +187,7 @@ class EditorsMixin:
             # -- you may register every editor you own and still want files to
             # land in one of them.
             if ed.id == _default_id:
-                def_lbl = QLabel("★ " + tr("default"))
+                def_lbl = QLabel("★️ " + tr("default"))
                 def_lbl.setAlignment(Qt.AlignCenter)
                 def_lbl.setStyleSheet(
                     f"color: {c['accent']}; font-weight: bold; border: none;")

@@ -88,6 +88,8 @@ def env_aware_environ(venv_path, base=None):
 # launcher_run imports Qt at the top, so a command-line caller could
 # not have imported this from here. Same function, one copy.
 from src.core.launch_plan import resolve_launch_workdir  # noqa: F401
+from src.utils.platform_utils import host_python
+from src.gui.off_ui import off_ui
 
 class LauncherRunMixin:
     """Mixin for PackagePanel: launch/install/uninstall logic for launcher tools."""
@@ -602,7 +604,7 @@ class LauncherRunMixin:
             return ""
         try:
             from src.utils.platform_utils import subprocess_args
-            _res = subprocess.run(
+            _res = off_ui(subprocess.run,
                 [str(python_exe), "--version"],
                 **subprocess_args(capture_output=True, text=True, timeout=5))
             _out = (_res.stdout or "").strip() or (_res.stderr or "").strip()
@@ -1052,7 +1054,7 @@ class LauncherRunMixin:
                                             _bin=_pipx_bin, _py=_pipx_python):
                     import subprocess, sys
                     from src.utils.platform_utils import subprocess_args
-                    _base = [_bin] if _bin else [sys.executable, "-m", "pipx"]
+                    _base = [_bin] if _bin else [host_python(), "-m", "pipx"]
 
                     # 1) install the main application
                     if callback:
@@ -1427,7 +1429,7 @@ class LauncherRunMixin:
                     sp_kw = subprocess_args(capture_output=True, text=True, timeout=20)
                     # subprocess_args already strips LD_LIBRARY_PATH etc on AppImage
                     try:
-                        verify = subprocess.run(
+                        verify = off_ui(subprocess.run,
                             [str(python_exe), "-c",
                              "import PyQt5; import Orange; print('OK')"],
                             **sp_kw

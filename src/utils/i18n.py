@@ -135,6 +135,25 @@ def catalog_text(description: str, lang: str = "") -> str:
         return description
 
 
+def ui_text(text: str, **values) -> str:
+    """A sentence written in place, in the interface's language.
+
+    Keyed by the English sentence itself, like catalog_text. The hint panels
+    and a few dialogs hold prose next to the commands it explains; giving
+    each line an invented key would separate the two. A sentence with no
+    translation is shown in English.
+    """
+    out = text
+    if _current_lang != "en" and text:
+        try:
+            from src.utils.data_files import load_ui_text_translations
+            out = load_ui_text_translations().get(text, {}).get(
+                _current_lang, text)
+        except Exception:
+            out = text
+    return out.format(**values) if values else out
+
+
 def trd(table, prefix, key, fallback=""):
     """Translate a value that lives in a data table in constants.py.
 

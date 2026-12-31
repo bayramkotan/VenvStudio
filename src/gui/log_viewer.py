@@ -6,7 +6,7 @@ file log (venvstudio.log) from the Tools menu: view, filter by level,
 refresh, copy, and open the logs folder.
 """
 import re
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QPlainTextEdit, QPushButton,
@@ -60,6 +60,7 @@ class LogViewerDialog(QDialog):
 
         self._path_label = QLabel(str(self._log_file))
         self._path_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self._path_label.setMinimumWidth(80)
         top.addWidget(self._path_label, stretch=1)
 
         top.addWidget(QLabel(tr("level")))
@@ -68,7 +69,7 @@ class LogViewerDialog(QDialog):
         self._level_combo.currentTextChanged.connect(self._apply_filter)
         top.addWidget(self._level_combo)
 
-        self._live_cb = QCheckBox("🔴 " + tr("live"))
+        self._live_cb = QCheckBox(tr("live"))
         self._live_cb.setToolTip(tr("auto_refresh_every_2_seconds_follow"))
         self._live_cb.setChecked(True)
         self._live_cb.toggled.connect(self._toggle_live)
@@ -77,7 +78,7 @@ class LogViewerDialog(QDialog):
         # NOTE: the app-wide QPushButton stylesheet adds generous padding;
         # with a 36px fixed width the label got clipped to nothing. Override
         # the padding locally and give the label room to breathe.
-        _font_btn_css = "QPushButton { padding: 4px 6px; min-width: 0; }"
+        _font_btn_css = "QPushButton { padding: 5px 6px; }"
 
         btn_font_minus = QPushButton("A−")
         btn_font_minus.setFixedWidth(48)
@@ -247,7 +248,7 @@ class LogViewerDialog(QDialog):
             from src.utils.platform_utils import open_folder
             ok, msg = open_folder(get_log_dir())
             if not ok:
-                QMessageBox.warning(self, tr("open_logs_folder"), msg or "Could not open folder.")
+                QMessageBox.warning(self, tr("open_logs_folder"), msg or ui_text("Could not open the folder."))
         except Exception as e:
             QMessageBox.warning(self, tr("open_logs_folder"), str(e))
 

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QColor
 
-from src.utils.i18n import catalog_text, tr, trd
+from src.utils.i18n import catalog_text, tr, trd, ui_text
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.utils.constants import PACKAGE_CATALOG, COMMAND_HINTS
@@ -594,13 +594,13 @@ class PackageOpsMixin:
         # Build detailed confirm message
         msg_parts = []
         if to_uninstall:
-            msg_parts.append(f"🗑️ Remove ({len(to_uninstall)}):\n  • " + "\n  • ".join(to_uninstall))
+            msg_parts.append("🗑️ " + ui_text("Remove ({n}):", n=len(to_uninstall)) + "\n  • " + "\n  • ".join(to_uninstall))
         if to_install:
-            msg_parts.append(f"📦 Install ({len(to_install)}):\n  • " + "\n  • ".join(to_install))
+            msg_parts.append("📦 " + ui_text("Install ({n}):", n=len(to_install)) + "\n  • " + "\n  • ".join(to_install))
 
         reply = QMessageBox.question(
             self, tr("apply_changes"),
-            "Apply the following changes?\n\n" + "\n\n".join(msg_parts),
+            ui_text("Apply the following changes?") + "\n\n" + "\n\n".join(msg_parts),
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:
@@ -1005,10 +1005,10 @@ class PackageOpsMixin:
             # message; nothing here improves on them.
             _dr_reply = QMessageBox.warning(
                 self, tr("pip_dependency_check_failed"),
-                "⛔ pip’s real dependency resolver could not work out how to "
-                "install these packages together:\n\n"
+                ui_text("pip could not work out how to install these packages "
+                        "together:") + "\n\n"
                 + _cr_report.resolve_error +
-                "\n\nProceed anyway?",
+                "\n\n" + ui_text("Proceed anyway?"),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -1022,7 +1022,7 @@ class PackageOpsMixin:
             # the reason attached.
             _sb_reply = QMessageBox.warning(
                 self, tr("some_packages_must_be_compiled"),
-                _cr_report.summary() + "\n\nProceed anyway?",
+                _cr_report.summary() + "\n\n" + ui_text("Proceed anyway?"),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.Yes,
             )
@@ -1033,7 +1033,7 @@ class PackageOpsMixin:
         # Show ALL package names in confirm dialog
         reply = QMessageBox.question(
             self, tr("confirm_installation"),
-            f"Install the following {len(packages)} package(s)?\n\n• " + "\n• ".join(packages) + py_warning,
+            ui_text("Install the following {n} package(s)?", n=len(packages)) + "\n\n• " + "\n• ".join(packages) + py_warning,
             QMessageBox.Yes | QMessageBox.No,
         )
         if reply != QMessageBox.Yes:

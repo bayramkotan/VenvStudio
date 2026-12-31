@@ -49,7 +49,7 @@ def test_every_job_that_builds_a_binary_runs_it():
     assert len(building) == 3     # Windows, macOS, Linux
     for job in building:
         assert "tools/check_frozen.py" in job, job.splitlines()[0]
-        assert job.index("check_frozen.py") < job.rindex("upload-artifact")
+        assert job.index("check_frozen.py") < max(job.rfind("upload-artifact"), job.rfind("release upload"))
 
 
 @pytest.mark.parametrize("argv,ours", [

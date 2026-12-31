@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from PySide6.QtCore import Qt, QTimer
 
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 from src.utils.platform_utils import get_platform, get_python_executable, subprocess_args
 from src.core.venv_manager_common import _fmt_path
 
@@ -127,11 +127,11 @@ class LauncherRunMixin:
             import webbrowser as _wb
             _r = _QMB.question(
                 self, name,
-                "RStudio has no Windows build on conda-forge, so it can't be "
+                ui_text("RStudio has no Windows build on conda-forge, so it can't be "
                 "installed here automatically.\n\n"
                 "Open the official RStudio download page?\n"
                 "(Tip: install r-base from the R Console card first so RStudio "
-                "detects R.)",
+                "detects R.)"),
                 _QMB.Yes | _QMB.No,
             )
             if _r == _QMB.Yes:
@@ -152,10 +152,10 @@ class LauncherRunMixin:
             _msg = app_def.get("install_note", "")
             _r2 = QMessageBox.question(
                 self, tr("get").format(name=name),
-                f"{name} is not available from any conda channel, so "
-                f"VenvStudio cannot install it.\n\n"
+                ui_text("{name} is not available from any conda channel, so "
+                        "VenvStudio cannot install it.", name=name) + "\n\n"
                 + (f"{_msg}\n\n" if _msg else "")
-                + f"Open the download page?\n{_dl}",
+                + ui_text("Open the download page?") + f"\n{_dl}",
                 QMessageBox.Yes | QMessageBox.No)
             if _r2 == QMessageBox.Yes:
                 _wb2.open(_dl)

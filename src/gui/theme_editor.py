@@ -37,7 +37,7 @@ from PySide6.QtCore import Qt
 
 from src.core.config_manager import ConfigManager
 from src.gui.styles import (
-    CUSTOM_THEME_ID, PALETTE_KEYS, THEME_OPTIONS, custom_palette,
+    CUSTOM_THEME_ID, PALETTE_KEYS, THEME_OPTIONS, custom_palette, theme_label,
     get_colors, invalidate_style_cache,
 )
 
@@ -161,7 +161,7 @@ class ThemeEditorDialog(QDialog):
         for _id, _label in THEME_OPTIONS:
             if _id in ("system", CUSTOM_THEME_ID):
                 continue
-            self.base_combo.addItem(_label, _id)
+            self.base_combo.addItem(theme_label(_id), _id)
         _idx = self.base_combo.findData(self._base)
         self.base_combo.setCurrentIndex(_idx if _idx >= 0 else 0)
         self.base_combo.currentIndexChanged.connect(self._on_base_changed)

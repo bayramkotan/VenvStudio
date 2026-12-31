@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr, trd
+from src.utils.i18n import tr, trd, ui_text
 import os, subprocess, shutil
 from pathlib import Path
 
@@ -745,19 +745,20 @@ class AppearanceMixin:
             if result.returncode == 0:
                 QMessageBox.information(
                     self, tr("pip_fixed"),
-                    "pip reinstalled for Python " + version + "!\n\n"
-                    "Open a new terminal and run: pip --version"
+                    ui_text("pip was reinstalled for Python {version}.\n\n"
+                            "Open a new terminal and run: pip --version",
+                            version=version)
                 )
             else:
                 err = result.stderr.strip() or result.stdout.strip()
                 QMessageBox.critical(
                     self, tr("pip_fix_failed"),
-                    "Could not reinstall pip.\n\n" + err + "\n\n"
-                    "Try manually (as admin):\n"
+                    ui_text("Could not reinstall pip.") + "\n\n" + err + "\n\n"
+                    + ui_text("Try it yourself, as administrator:") + "\n"
                     '  "' + python_path + '" -m pip install --upgrade --force-reinstall pip'
                 )
         except Exception as e:
-            QMessageBox.critical(self, tr("error"), "Failed to run pip fix:\n" + str(e))
+            QMessageBox.critical(self, tr("error"), ui_text("Could not reinstall pip.") + "\n" + str(e))
         self._scan_pythons()
 
     def _set_python_default_unix(self, version, python_path, scope):

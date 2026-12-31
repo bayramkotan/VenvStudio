@@ -77,7 +77,11 @@ def _make_translator():
                     # that would put "qt.ok" on the button.
                     if text and text != key:
                         return text
-            return ""
+            # None, not "". An empty string is an answer -- "the translation
+            # is nothing" -- and Qt drew it: from v1.6.128 the right-click
+            # menus and every label of the file dialog were blank, in all
+            # languages, English included.
+            return None
 
     return _ButtonTranslator()
 
@@ -103,6 +107,19 @@ def apply_qt_locale(app=None, lang=None):
             app.removeTranslator(_installed.pop())
         except Exception:
             pass
+
+    # Qt's own words -- Copy, Paste, "Look in:" -- come translated with
+    # PySide6. Ours is installed after, so it is asked first.
+    from PySide6.QtCore import QLibraryInfo, QTranslator
+    code = lang or get_language()
+    own = QTranslator()
+    for name in {"pt": ("pt_PT", "pt_BR"), "zh": ("zh_CN",)}.get(code, (code,)):
+        if code != "en" and own.load(
+                "qtbase_" + name,
+                QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
+            app.installTranslator(own)
+            _installed.append(own)
+            break
 
     translator = _make_translator()
     app.installTranslator(translator)

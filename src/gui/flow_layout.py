@@ -115,6 +115,9 @@ class CardGrid(QWidget):
         for card in self._cards:
             card.setVisible(True)
 
+    def cards(self) -> list:
+        return list(self._cards)
+
     def columns(self) -> int:
         return self._columns
 

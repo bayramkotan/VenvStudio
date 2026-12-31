@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction
 
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 from src.utils import links  # B278: the addresses, written once
 # N11: shared with N9's pre-flight (package_ops.py) so Install
 # Launcher consults the SAME compatibility data instead of only its
@@ -121,14 +121,14 @@ class WindowMenuMixin:
         file_menu.addSeparator()
 
         # ── Recent Environments submenu ───────────────────────────────────
-        self._recent_menu = QMenu("\U0001f550 Recent Environments", self)
+        self._recent_menu = QMenu("🕐 " + tr("recent_environments"), self)
         file_menu.addMenu(self._recent_menu)
         self._populate_recent_menu()
 
         # N55: the same idea for projects. Sits directly under its environment
         # counterpart because the two are the same gesture -- "take me back to
         # the thing I was working on".
-        self._recent_proj_menu = QMenu("\U0001f4c1 Recent Projects", self)
+        self._recent_proj_menu = QMenu("📁 " + tr("recent_projects"), self)
         file_menu.addMenu(self._recent_proj_menu)
         self._populate_recent_projects_menu()
         file_menu.addSeparator()
@@ -141,6 +141,12 @@ class WindowMenuMixin:
         self._shortcut_actions["quit"] = quit_action
 
         view_menu = menubar.addMenu(tr("view"))
+        palette_action = QAction("🔍 " + tr("pal.title"), self)
+        _sc.apply_to(palette_action, "palette", getattr(self, "config", None))
+        palette_action.triggered.connect(self._show_palette)
+        view_menu.addAction(palette_action)
+        self._shortcut_actions["palette"] = self._palette_action = palette_action
+        view_menu.addSeparator()
         refresh_action = QAction(f"🔄 {tr('refresh')}", self)
         _sc.apply_to(refresh_action, "refresh", getattr(self, "config", None))
         refresh_action.triggered.connect(self._refresh_env_list)
@@ -367,7 +373,7 @@ class WindowMenuMixin:
         from src.utils.platform_utils import open_folder
         ok, msg = open_folder(get_log_dir())
         if not ok:
-            QMessageBox.warning(self, tr("open_logs_folder"), msg or "Could not open folder.")
+            QMessageBox.warning(self, tr("open_logs_folder"), msg or ui_text("Could not open the folder."))
 
     def _create_desktop_shortcut(self):
         """Create a desktop shortcut that runs 'venvstudio' command (pip-installed).
@@ -395,7 +401,7 @@ class WindowMenuMixin:
                 return
 
             # Show progress
-            prog = QProgressDialog("Installing VenvStudio via pip...", None, 0, 0, self)
+            prog = QProgressDialog(ui_text("Installing VenvStudio via pip..."), None, 0, 0, self)
             prog.setWindowTitle(tr("installing"))
             prog.setWindowModality(Qt.WindowModal)
             prog.show()
@@ -913,6 +919,7 @@ class WindowMenuMixin:
 
         btn_row = QHBoxLayout()
         install_btn = QPushButton(tr("install"))
+        install_btn.setObjectName("primary")
         create_btn = QPushButton(tr("create_new_environment"))
         cancel_btn = QPushButton(tr("cancel"))
         btn_row.addWidget(install_btn)

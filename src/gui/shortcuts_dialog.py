@@ -38,7 +38,8 @@ class ShortcutsDialog(QDialog):
         outer.addWidget(hint)
 
         rows = sc.rows(config)
-        self.table = QTableWidget(len(rows), 3, self)
+        from src.gui.widgets import RowTable
+        self.table = RowTable(len(rows), 3, self)
         self.table.setHorizontalHeaderLabels(
             [tr("sc.where"), tr("sc.action"), tr("sc.keys")])
         self.table.verticalHeader().setVisible(False)
@@ -54,6 +55,7 @@ class ShortcutsDialog(QDialog):
             editor = QKeySequenceEdit(QKeySequence(keys), self)
             self._editors[action_id] = editor
             self.table.setCellWidget(index, 2, editor)
+        self.table.verticalHeader().setDefaultSectionSize(42)
         self.table.resizeColumnsToContents()
         try:
             from src.utils.platform_utils import fit_table_columns as _fit
@@ -73,6 +75,7 @@ class ShortcutsDialog(QDialog):
         _cancel.clicked.connect(self.reject)
         buttons.addWidget(_cancel)
         _save = QPushButton(tr("save"))
+        _save.setObjectName("primary")
         _save.clicked.connect(self._save)
         buttons.addWidget(_save)
         outer.addLayout(buttons)

@@ -127,24 +127,13 @@ class LauncherUIMixin:
         """Create a single app launcher card."""
         card = QFrame()
         card.setObjectName("card")
-        card.setMinimumHeight(200)
+        card.setMinimumHeight(172)
         card.setMaximumHeight(280)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        card.setStyleSheet(themed("""
-            QFrame#card {
-                background-color: rgba(137, 180, 250, 0.05);
-                border: 1px solid #313244;
-                border-radius: 12px;
-                padding: 12px;
-            }
-            QFrame#card:hover {
-                border: 1px solid #89b4fa;
-                background-color: rgba(137, 180, 250, 0.1);
-            }
-        """))
 
         layout = QVBoxLayout(card)
-        layout.setSpacing(8)
+        layout.setContentsMargins(2, 0, 2, 0)
+        layout.setSpacing(7)
 
         # Educational: Build tooltip from LAUNCHER_TOOLTIPS
         tooltip_text = trd(LAUNCHER_TOOLTIPS, "launch", app_def.get("icon_key", ""), app_def["desc"])
@@ -152,12 +141,12 @@ class LauncherUIMixin:
         # Icon + Name
         header = QHBoxLayout()
         icon_label = QLabel(app_def["icon"])
-        icon_label.setFont(QFont("Segoe UI", 28))
+        icon_label.setStyleSheet(f"font-size: 19px; color: {self._c()['accent']};")
         icon_label.setToolTip(tooltip_text)
         header.addWidget(icon_label)
 
         name_label = QLabel(app_def["name"])
-        name_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
+        name_label.setStyleSheet("font-size: 15px; font-weight: bold;")
         name_label.setToolTip(tooltip_text)
         header.addWidget(name_label, 1)
         layout.addLayout(header)
@@ -379,9 +368,7 @@ class LauncherUIMixin:
         copy_cmd_btn.setFixedWidth(38)
         copy_cmd_btn.setFixedHeight(32)
         copy_cmd_btn.setStyleSheet(
-            themed("QPushButton { background-color: #313244; border: 1px solid #45475a; "
-            "border-radius: 6px; font-size: 16px; padding: 0px; }"
-            "QPushButton:hover { background-color: #45475a; border-color: #89b4fa; }")
+            "QPushButton { font-size: 15px; padding: 0px; }"
         )
 
         # Build install + run commands (env-type aware)
@@ -703,8 +690,51 @@ class LauncherUIMixin:
                 card._uninstall_btn.setVisible(False)
                 card._shortcut_btn.setVisible(False)
 
+        self._show_card_states()
+
         # Update quick sidebar
         self._update_quick_sidebar()
+
+    def _show_card_states(self):
+        """Say on each card what its button will do (F63).
+
+        Every card had the same filled "Launch" button, on an application
+        that is there and on one that is not, with a red line above it to
+        explain that Launch means install. Now an application that is there
+        has the coloured Launch, and one that is not has a quiet Install.
+        What is there comes first.
+        """
+        for name, card in self.launcher_cards.items():
+            text = card._status_label.text()
+            there = text.startswith("✅")
+            card._launch_btn.setObjectName("primary" if there else "secondary")
+            card._launch_btn.setText(
+                "▶️ " + tr("launch").format(name=name) if there
+                else "📥 " + tr("install"))
+            card._launch_btn.style().unpolish(card._launch_btn)
+            card._launch_btn.style().polish(card._launch_btn)
+            if text.startswith("❌"):
+                card._status_label.setText(tr("not_installed"))
+                card._status_label.setStyleSheet(
+                    f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
+            card._is_there = there
+        self._order_cards()
+
+    def _order_cards(self):
+        """Put the installed applications first, among those this kind of
+        environment can have.
+
+        The one place that fills the grid. When the choice of cards and
+        their order were made in two places, each undid the other.
+        """
+        if getattr(self, "launcher_grid", None) is None:
+            return
+        cards = getattr(self, "_cards_here", None)
+        if cards is None:
+            cards = list(self.launcher_cards.values())
+        cards = sorted(cards, key=lambda c: not getattr(c, "_is_there", False))
+        if cards != self.launcher_grid.cards():
+            self.launcher_grid.set_cards(cards)
 
     def _update_quick_sidebar(self):
         """Update sidebar buttons — show only installed apps."""

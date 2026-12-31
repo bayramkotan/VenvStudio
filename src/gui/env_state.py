@@ -438,9 +438,10 @@ class EnvStateMixin:
             # B107: an app can be in app_definitions and have no card (the
             # download-only ones moved to Tools -> External Apps), so the
             # list is of CARDS, not of apps: a missing one leaves no hole.
-            self.launcher_grid.set_cards(
-                [self.launcher_cards[app["name"]] for app in visible_apps
-                 if app["name"] in self.launcher_cards])
+            self._cards_here = [
+                self.launcher_cards[app["name"]] for app in visible_apps
+                if app["name"] in self.launcher_cards]
+            self._order_cards()
 
             # B109: back to the top after a rebuild. The grid is emptied and
             # refilled here on every environment change, and the scroll
@@ -796,8 +797,8 @@ class EnvStateMixin:
             _is_project = bool(getattr(self, "_explicit_env_label", ""))
             if hasattr(self, "env_caption_label"):
                 self.env_caption_label.setText(
-                    "\U0001f5c2\ufe0f " + tr("lbl.project_caption") if _is_project
-                    else "\U0001f40d " + tr("environment"))
+                    tr("lbl.project_caption") if _is_project
+                    else tr("environment"))
         except Exception:
             pass
 

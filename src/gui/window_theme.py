@@ -37,7 +37,8 @@ class WindowThemeMixin:
         # to dark on the next app start. Map the menu shortcut to a real
         # theme id here so what's saved is what's loaded.
         _menu_alias = {
-            "light": "light-latte",  # default light variant
+            "light": SYSTEM_LIGHT_THEME,
+            "dark": SYSTEM_DARK_THEME,
         }
         theme_name = _menu_alias.get(theme_name, theme_name)
         # B196: "system" is a choice to stop choosing. It is recorded
@@ -122,13 +123,7 @@ class WindowThemeMixin:
                 # on light themes.
                 if hasattr(self, "env_table") and self.env_table is not None:
                     try:
-                        self.env_table.setStyleSheet(
-                            f"QTableWidget {{ font-size: 16px; "
-                            f"color: {self._c()['fg']}; }}"
-                            f"QTableWidget::item {{ padding: 8px 12px; font-weight: bold; font-size: 16px; }}"
-                            f"QHeaderView::section {{ font-size: 15px; "
-                            f"font-weight: bold; padding: 10px; }}"
-                        )
+                        self.env_table.setStyleSheet(self._env_table_style())
                         # B81 (2026-09-07). Rebuilding the list is right when
                         # the user CHANGES the theme -- the row colours are
                         # baked into the items, as the note above says. It is

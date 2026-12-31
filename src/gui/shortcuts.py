@@ -38,6 +38,8 @@ DEFAULTS = (
     # B39: the four above existed. These are the ones a person reaches for
     # and did not find -- each is wired to a window action that was already
     # there, so they cost nothing but the line.
+    {"id": "palette",      "keys": "Ctrl+P",       "where": "view",
+     "label": "pal.title"},
     {"id": "settings",     "keys": "Ctrl+,",       "where": "view",
      "label": "settings"},
     {"id": "find_package", "keys": "Ctrl+F",       "where": "view",
@@ -94,7 +96,8 @@ def rows(config=None) -> list:
     _out = []
     for row in DEFAULTS:
         _keys = _over.get(row["id"], row["keys"])
-        _out.append((row["id"], tr(row["where"]), tr(row["label"]),
+        _out.append((row["id"], tr(row["where"]).replace("&", ""),
+                     tr(row["label"]).replace("&", ""),
                      _keys, _keys == row["keys"]))
     return _out
 

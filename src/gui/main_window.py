@@ -28,6 +28,7 @@ from PySide6.QtGui import QFont, QAction, QColor
 
 from src.core.venv_manager import VenvManager
 from src.core.config_manager import ConfigManager
+from src.gui.palette import PaletteMixin
 from src.gui.flow_layout import FlowLayout
 from src.gui.styles import alpha, get_theme
 from src.gui.workers import (
@@ -40,7 +41,7 @@ from src.utils.platform_utils import (
 )
 from src.utils.constants import APP_NAME, APP_VERSION, UI_TOOLTIPS
 from src.utils import links
-from src.utils.i18n import tr, trd
+from src.utils.i18n import tr, trd, ui_text
 
 from .widgets import PathElideMiddleDelegate, SidebarButton
 from .env_list import EnvListMixin
@@ -64,11 +65,13 @@ from src.utils.platform_utils import fit_table_columns as _fit_cols
 
 class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMixin,
                   WindowThemeMixin, WindowMenuMixin, LinuxFixesMixin,
-                  ProjectsPageMixin, QMainWindow):
+                  ProjectsPageMixin, PaletteMixin, QMainWindow):
     """Main application window."""
 
     def __init__(self):
         super().__init__()
+        from src.gui import icon_font
+        icon_font.install()
         # ── Logger — must be first so all subsequent calls are covered ──
         from src.utils.logger import get_logger
         self._log = get_logger("venvstudio.main_window")
@@ -354,8 +357,8 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         else:
             QMessageBox.warning(
                 self, tr("could_not_install_pipx"),
-                "pipx installation failed:\n\n" + message +
-                "\n\nYou can also install it manually:\n  pip install --user pipx"
+                message + "\n\n" + ui_text("You can also install it yourself:")
+                + "\n  pip install --user pipx"
             )
 
     def _c(self) -> dict:
@@ -419,17 +422,37 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         sidebar.setFixedWidth(220)
         sidebar_layout = QVBoxLayout(sidebar)
         sidebar_layout.setContentsMargins(8, 16, 8, 16)
-        sidebar_layout.setSpacing(4)
+        sidebar_layout.setSpacing(2)
 
-        logo_label = QLabel(f"  \U0001f40d {APP_NAME}")
-        logo_label.setFont(QFont("Segoe UI", 16, QFont.Bold))
-        logo_label.setFixedHeight(48)
-        sidebar_layout.addWidget(logo_label)
+        brand = QHBoxLayout()
+        brand.setContentsMargins(10, 0, 6, 0)
+        brand.setSpacing(10)
+        from src.gui.about_dialog import brand_pixmap
+        _mark = brand_pixmap("venvstudio", 34, self.devicePixelRatioF())
+        if _mark is not None:
+            _mark_label = QLabel()
+            _mark_label.setPixmap(_mark)
+            brand.addWidget(_mark_label)
+        brand_text = QVBoxLayout()
+        brand_text.setSpacing(0)
+        self.logo_label = QLabel(APP_NAME)
+        self.logo_label.setStyleSheet("font-size: 15px; font-weight: bold;")
+        self.version_label = QLabel(APP_VERSION)
+        self.version_label.setStyleSheet(
+            f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
+        brand_text.addWidget(self.logo_label)
+        brand_text.addWidget(self.version_label)
+        brand.addLayout(brand_text, 1)
+        sidebar_layout.addLayout(brand)
+        sidebar_layout.addSpacing(18)
 
-        version_label = QLabel(f"      v{APP_VERSION}")
-        version_label.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px;")
-        sidebar_layout.addWidget(version_label)
-        sidebar_layout.addSpacing(20)
+        # F64: the box that finds everything, where the eye starts.
+        self.btn_find = QPushButton("🔍  " + tr("pal.title"))
+        self.btn_find.setObjectName("find")
+        self.btn_find.setCursor(Qt.PointingHandCursor)
+        self.btn_find.clicked.connect(self._show_palette)
+        sidebar_layout.addWidget(self.btn_find)
+        sidebar_layout.addSpacing(10)
 
         self.nav_buttons = []
 
@@ -713,7 +736,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
 
         refresh_btn = QPushButton(f"\U0001f504 {tr('refresh')}")
         refresh_btn.setObjectName("secondary")
-        refresh_btn.setFixedHeight(40)
+        refresh_btn.setFixedHeight(36)
         refresh_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_refresh", ""))
         refresh_btn.clicked.connect(lambda: self._refresh_env_list(force=True))
         self._refresh_btn = refresh_btn
@@ -730,17 +753,18 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # no location, no marker folder. Hidden once pipx is found.
         self.install_pipx_btn = QPushButton(f"📦 {tr('install_pipx')}")
         self.install_pipx_btn.setObjectName("secondary")
-        self.install_pipx_btn.setFixedHeight(40)
+        self.install_pipx_btn.setFixedHeight(36)
         self.install_pipx_btn.setToolTip(
             tr("install_pipx_tip"))
         self.install_pipx_btn.clicked.connect(self._install_pipx)
         header_layout.addWidget(self.install_pipx_btn)
         self._update_install_pipx_visibility()
 
-        create_btn = QPushButton(f"  + {tr('new_environment')}  ")
+        create_btn = QPushButton(f"➕ {tr('new_environment')}")
+        create_btn.setObjectName("primary")
         create_btn.setToolTip(trd(UI_TOOLTIPS, "tip", "btn_new_env", ""))
         create_btn.clicked.connect(self._create_env)
-        create_btn.setFixedHeight(40)
+        create_btn.setFixedHeight(36)
         header_layout.addWidget(create_btn)
         layout.addLayout(header_layout)
 
@@ -757,7 +781,13 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         self.info_label.setText(f"\U0001f4c2 {self.config.get_venv_base_dir()}")
         layout.addWidget(self.info_label)
 
-        self.env_table = QTableWidget()
+        from src.gui.disk_ribbon import DiskRibbon, SizeBarDelegate
+        self.disk_ribbon = DiskRibbon()
+        self.disk_ribbon.picked.connect(self._pick_env_in_table)
+        layout.addWidget(self.disk_ribbon)
+
+        from src.gui.widgets import EnvTable
+        self.env_table = EnvTable()
         self.env_table.setColumnCount(8)
         self.env_table.setHorizontalHeaderLabels([tr("name_2"), tr("type"), tr("path"), tr("runtime"), tr("packages"), tr("size"), tr("created"), tr("default")])
         # Column resize modes — Interactive+minWidth instead of Stretch
@@ -776,9 +806,10 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # visible (full path is in the cell's tooltip).
         self._path_elide_delegate = PathElideMiddleDelegate(self.env_table)
         self.env_table.setItemDelegateForColumn(2, self._path_elide_delegate)
+        self._size_bar_delegate = SizeBarDelegate(self.env_table)
+        self.env_table.setItemDelegateForColumn(5, self._size_bar_delegate)
         self.env_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.env_table.setSelectionMode(QTableWidget.SingleSelection)
-        self.env_table.setAlternatingRowColors(True)
         self.env_table.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.env_table.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.env_table.verticalHeader().setVisible(False)
@@ -788,12 +819,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         # user repeatedly asked for a bigger, bolder env table. Hardcode
         # a comfortable reading size and bold every cell via QSS so a
         # forgotten setFont() call can't dilute it.
-        self.env_table.setStyleSheet(
-            f"QTableWidget {{ font-size: 16px; "
-            f"color: {self._c()['fg']}; }}"
-            f"QTableWidget::item {{ padding: 8px 12px; font-weight: bold; font-size: 16px; }}"
-            f"QHeaderView::section {{ font-size: 15px; font-weight: bold; padding: 10px; }}"
-        )
+        self.env_table.setStyleSheet(self._env_table_style())
         self.env_table.doubleClicked.connect(self._on_env_double_click)
         self.env_table.selectionModel().selectionChanged.connect(self._on_env_selected)
         # Manual user interaction (mouse click / keyboard) — hides educational cmd panel
@@ -959,6 +985,15 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         layout.addLayout(action_row)
         return page
 
+    def _env_table_style(self, indent: int = 19) -> str:
+        """One size up from the rest of the window (B183). The theme switch
+        used to carry a second copy of this, which is the one that won."""
+        size = self._c()["fs_base"] + 2
+        return (f"QTableWidget {{ font-size: {size}px; color: {self._c()['fg']}; }}"
+                f"QTableWidget::item {{ padding: 0px 6px; font-size: {size}px; }}"
+                f"QHeaderView::section {{ font-size: {self._c()['fs_base']}px; "
+                f"padding: 9px 6px 9px {indent}px; }}")
+
     def _hide_cmd_panel(self):
         """Hide the persistent educational command panel."""
         if hasattr(self, "_cmd_panel_widget"):
@@ -1112,9 +1147,9 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                         _line += " " + _b["arg"](_h.escape(_parts[1]))
                     _out.append(_b["line"](_line))
                 else:
-                    _out.append(_b["title"](_icon, _h.escape(_title)))
+                    _out.append(_b["title"](_icon, _h.escape(ui_text(_title))))
                     if _body:
-                        _out.append(_b["note"](_h.escape(str(_body))))
+                        _out.append(_b["note"](_h.escape(ui_text(str(_body)))))
             self._cmd_panel_hints.setHtml("".join(_out))
             self._cmd_panel_hints.setVisible(True)
         except Exception:
@@ -1219,7 +1254,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif env_type == "conda":
                 html = (
-                    _ttl("🦎", f"Remove conda env '{name}'", _H["c"]["accent"]) +
+                    _ttl("🦎", ui_text("Delete env '{name}'", name=name), _H["c"]["accent"]) +
                     _nt("Remove by path:") +
                     _ln(_c("micromamba") + " env remove -p " + _p(env_path) + " --yes") +
                     _nt("Clean cache + unused packages:") +
@@ -1235,7 +1270,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     rm_alt_note = "Verbose (show each deleted file):"
                     rm_alt = _c("rm") + " -rfv " + _p(env_path)
                 html = (
-                    _ttl("🗑️", f"Delete {env_type} env '{name}'", _H["c"]["danger"]) +
+                    _ttl("🗑️", ui_text("Delete env '{name}'", name=name), _H["c"]["danger"]) +
                     _nt("Deactivate first (if active):") +
                     _ln(_c("deactivate")) +
                     _nt("Delete the environment folder:") +
@@ -1246,7 +1281,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         elif action == "clone":
             if env_type == "pipx":
                 html = (
-                    _ttl("📦", f"Clone pipx app '{name}' — Not directly supported", _H["c"]["warning"]) +
+                    _ttl("📦", ui_text("Clone '{name}' — not directly supported", name=name), _H["c"]["warning"]) +
                     _nt("pipx apps are isolated per CLI tool. To replicate on another machine:") +
                     _ln(_c("pipx") + " install " + _k(name)) +
                     _nt("Or reinstall everything (e.g. after Python upgrade):") +
@@ -1256,7 +1291,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif env_type == "poetry":
                 html = (
-                    _ttl("📜", f"Clone Poetry env '{name}' — Not directly supported", _H["c"]["warning"]) +
+                    _ttl("📜", ui_text("Clone '{name}' — not directly supported", name=name), _H["c"]["warning"]) +
                     _nt("Poetry envs are tied to pyproject.toml. To replicate:") +
                     _ln(_c("cd") + " " + _p("<your-project-dir>")) +
                     _ln(_c("poetry") + " lock") +
@@ -1266,7 +1301,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif env_type == "conda":
                 html = (
-                    _ttl("🦎", f"Clone conda env '{name}'", _H["c"]["accent"]) +
+                    _ttl("🦎", ui_text("Clone env '{name}'", name=name), _H["c"]["accent"]) +
                     _nt("What VenvStudio runs:") +
                     _ln(_c("micromamba") + " create -p " + _p("<new_path>") + " --clone " + _p(env_path) + " --yes") +
                     _nt("Alternative — export/import via YAML:") +
@@ -1281,7 +1316,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     _src_py = f"{env_path}/bin/python"
                     _tgt_py = "<new_path>/bin/python"
                 html = (
-                    _ttl("⚡", f"Clone uv env '{name}'", _H["c"]["warning"]) +
+                    _ttl("⚡", ui_text("Clone env '{name}'", name=name), _H["c"]["warning"]) +
                     _nt("What VenvStudio runs:") +
                     _ln(_c("uv") + " pip freeze --python " + _p(_src_py) + " &gt; req.txt") +
                     _ln(_c("uv") + " venv " + _p("<new_path>") + " --python " + _p(_src_py)) +
@@ -1289,7 +1324,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif is_win:
                 html = (
-                    _ttl("📋", f"Clone env '{name}'", _H["c"]["accent"]) +
+                    _ttl("📋", ui_text("Clone env '{name}'", name=name), _H["c"]["accent"]) +
                     _nt("PowerShell:") +
                     _ln(_c("Copy-Item") + " -Recurse " + _p(f'"{env_path}"') + " " + _p(f'"{env_path}-clone"')) +
                     _nt("Reinstall packages after clone (recommended):") +
@@ -1298,7 +1333,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             else:
                 html = (
-                    _ttl("📋", f"Clone env '{name}'", _H["c"]["accent"]) +
+                    _ttl("📋", ui_text("Clone env '{name}'", name=name), _H["c"]["accent"]) +
                     _nt("Copy the folder:") +
                     _ln(_c("cp") + " -r " + _p(env_path) + " " + _p(f"{env_path}-clone")) +
                     _nt("Reinstall packages after clone (recommended):") +
@@ -1308,14 +1343,14 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         elif action == "rename":
             if env_type == "pipx":
                 html = (
-                    _ttl("📦", f"Rename pipx app '{name}' — Not directly supported", _H["c"]["warning"]) +
+                    _ttl("📦", ui_text("Rename '{name}' — not directly supported", name=name), _H["c"]["warning"]) +
                     _nt("pipx apps are identified by their package name. To 'rename', uninstall and reinstall:") +
                     _ln(_c("pipx") + " uninstall " + _k(name)) +
                     _ln(_c("pipx") + " install " + _p("<new_name>"))
                 )
             elif env_type == "poetry":
                 html = (
-                    _ttl("📜", f"Rename Poetry env '{name}' — Not directly supported", _H["c"]["warning"]) +
+                    _ttl("📜", ui_text("Rename '{name}' — not directly supported", name=name), _H["c"]["warning"]) +
                     _nt("Poetry env names come from pyproject.toml. Edit the 'name' field, then:") +
                     _ln(_c("poetry") + " env remove --all") +
                     _ln(_c("poetry") + " install") +
@@ -1323,7 +1358,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif env_type == "conda":
                 html = (
-                    _ttl("🦎", f"Rename conda env '{name}'", _H["c"]["accent"]) +
+                    _ttl("🦎", ui_text("Rename env '{name}'", name=name), _H["c"]["accent"]) +
                     _nt("micromamba can't rename in place. Export → recreate → remove:") +
                     _ln(_c("micromamba") + " env export -n " + _p(name) + " &gt; env.yml") +
                     _ln(_c("micromamba") + " create -n " + _p("<new_name>") + " --file env.yml") +
@@ -1331,7 +1366,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             elif is_win:
                 html = (
-                    _ttl("✏️", f"Rename env '{name}'", _H["c"]["warning"]) +
+                    _ttl("✏️", ui_text("Rename env '{name}'", name=name), _H["c"]["warning"]) +
                     _nt("Rename folder (fast — but pip/python paths may break):") +
                     _ln(_c("Rename-Item") + " " + _p(f'"{env_path}"') + " " + _p('"<new_name>"')) +
                     _nt("Safer: clone with new name + delete old:") +
@@ -1339,7 +1374,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                 )
             else:
                 html = (
-                    _ttl("✏️", f"Rename env '{name}'", _H["c"]["warning"]) +
+                    _ttl("✏️", ui_text("Rename env '{name}'", name=name), _H["c"]["warning"]) +
                     _nt("Rename folder (fast — but pip/python paths may break):") +
                     _ln(_c("mv") + " " + _p(env_path) + " " + _p("<new_path>")) +
                     _nt("Safer: clone with new name + delete old:") +
@@ -1737,7 +1772,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     _ran,
                     context=f"Open Terminal {_ectx(_plbl(self) or name, bool(_plbl(self)))}".strip())
                 self._fill_cmd_hints([
-                    ("\U0001f4a1", f"Entering '{name}'",
+                    ("\U0001f4a1", ui_text("Entering '{name}'", name=name),
                      "What VenvStudio just ran:"),
                     ("", "", _ran),
                     ("\u2139\ufe0f", "What changes",
@@ -1777,13 +1812,13 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
                     context=f"Open Folder {_ectx(_plbl(self) or name, bool(_plbl(self)))}".strip())
                 _bin = "Scripts" if _sys.platform == "win32" else "bin"
                 self._fill_cmd_hints([
-                    ("\U0001f4c1", f"Where '{name}' lives", str(real_path)),
+                    ("\U0001f4c1", ui_text("Where '{name}' lives", name=name), str(real_path)),
                     ("", "", f'{_opener} "{real_path}"'),
                     ("\u2139\ufe0f", "What is inside",
-                     f"{_bin}/ holds this environment's own python and pip. "
-                     f"lib/ holds the packages installed into it. "
-                     f"pyvenv.cfg records which interpreter it was built "
-                     f"from."),
+                     ui_text("{bin}/ holds this environment's own python and pip. "
+                             "lib/ holds the packages installed into it. "
+                             "pyvenv.cfg records which interpreter it was "
+                             "built from.", bin=_bin)),
                     ("\u26a0\ufe0f", "Not for editing",
                      "Everything here is written by the tool that made the "
                      "environment. Change packages through it, not by moving "
@@ -1822,7 +1857,7 @@ class MainWindow(EnvListMixin, EnvOperationsMixin, EnvExportMixin, QuickLaunchMi
         """Manually check for updates from Help menu."""
         from PySide6.QtWidgets import QProgressDialog
         from PySide6.QtCore import Qt
-        progress = QProgressDialog("Checking for updates...", None, 0, 0, self)
+        progress = QProgressDialog(ui_text("Checking for updates..."), None, 0, 0, self)
         progress.setWindowTitle(tr("check_outdated"))
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumWidth(300)

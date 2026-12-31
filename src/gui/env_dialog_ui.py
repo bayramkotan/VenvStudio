@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QSizePolicy, QWidget, QTextEdit,
 )
 from src.gui.styles import themed
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 from PySide6.QtCore import Qt
 
 # B151: suppress Windows console flash on all subprocess calls
@@ -350,6 +350,7 @@ class EnvDialogUIMixin:
         btn_layout.addWidget(self.cancel_btn)
 
         self.create_btn = QPushButton("    " + tr("create_environment") + "  ")
+        self.create_btn.setObjectName("primary")
         self.create_btn.setDefault(True)
         self.create_btn.clicked.connect(self._create)
         btn_layout.addWidget(self.create_btn)
@@ -444,9 +445,9 @@ class EnvDialogUIMixin:
         def _path(t): return themed(f"<span style='color:#a6e3a1;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
         def _kw(t): return themed(f"<span style='color:#cba6f7;font-family:Consolas,monospace;font-weight:bold;font-size:15px;'>{t}</span>")
         def _ver(t): return themed(f"<span style='color:#f9e2af;font-family:Consolas,monospace;font-size:15px;'>{t}</span>")
-        def _title(icon, text, color='#cdd6f4'): return themed(f"<p style='font-size:20px;font-weight:bold;color:{color};margin:10px 0 6px 0;letter-spacing:0.5px;'>{icon}&nbsp; {text}</p>")
+        def _title(icon, text, color='#cdd6f4'): return themed(f"<p style='font-size:20px;font-weight:bold;color:{color};margin:10px 0 6px 0;letter-spacing:0.5px;'>{icon}&nbsp; {ui_text(text)}</p>")
         def _line(t): return themed(f"<p style='margin:4px 0;font-size:15px;font-family:Consolas,monospace;color:#cdd6f4;background:#11111b;padding:4px 10px;border-radius:4px;'>{t}</p>")
-        def _note(t): return themed(f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{t}</p>")
+        def _note(t): return themed(f"<p style='margin:10px 0 2px 0;font-size:12px;color:#6c7086;font-style:italic;'>{ui_text(t)}</p>")
         hints = {
             "venv": (
                 _title("🐍", "Python venv", "#89b4fa") +

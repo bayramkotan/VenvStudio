@@ -97,6 +97,7 @@ packages = ["src", "src.commands", "src.core", "src.gui", "src.utils",
 # is right for a system install, a venv, a --user install and a frozen
 # build alike.
 "src.utils" = ["*.json", "brand/*.png"]
+"src.gui" = ["*.json", "fonts/*"]
 
 # The application icon, installed where an icon belongs rather than inside
 # the Python package. Both a pip install into the system and one into a venv

@@ -294,7 +294,7 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         # B45: the caption changes with what is selected. Calling a
         # project "Environment:" is simply wrong, and the two are
         # managed differently enough that the difference matters.
-        env_lbl = QLabel(f"🐍 {tr('environment')}")
+        env_lbl = QLabel(tr("environment"))
         self.env_caption_label = env_lbl
         env_lbl.setStyleSheet(f"font-weight: bold; font-size: {self._c()['fs_base']}px;")
         row1.addWidget(env_lbl)
@@ -381,7 +381,6 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
 
         self.env_pkg_count = QLabel("")
         self.env_pkg_count.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px; font-weight: bold; padding-left: 12px;")
-        row1.addWidget(self.env_pkg_count)
 
         # ── Live command strip ──────────────────────────────────────────────
         # The log already boxes every command VenvStudio runs, but the log is
@@ -442,6 +441,10 @@ class PackagePanel(LauncherUIMixin, LauncherRunMixin, LauncherShortcutsMixin,
         # "Project:" or "Environment:" already, and repeating it two
         # centimetres below is the same fact twice -- Bayram's point when the
         # caption started changing by itself.
+        # Here rather than in the row above, which needs its width for the
+        # buttons: in French and Japanese it did not fit a 1024 window.
+        self.env_pkg_count.setStyleSheet(info_style)
+        row2.addWidget(self.env_pkg_count)
         row2.addWidget(self.env_path_label)
 
         self._info_sep1 = QLabel("│")

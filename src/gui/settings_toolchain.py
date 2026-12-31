@@ -18,7 +18,7 @@ from src.utils.platform_utils import find_system_pythons, get_platform, subproce
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 from src.utils.platform_utils import fit_button_width as _fit_w
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr, trd
+from src.utils.i18n import tr, trd, ui_text
 import os, sys, subprocess, shutil
 from pathlib import Path
 
@@ -448,7 +448,8 @@ class ToolchainMixin:
         vl.addLayout(note_row)
 
         # ── Tool table ───────────────────────────────────────────────────
-        tbl = QTableWidget(len(self._TC_TOOLS), 5)
+        from src.gui.widgets import RowTable
+        tbl = RowTable(len(self._TC_TOOLS), 5)
         tbl.setHorizontalHeaderLabels([tr("tool"), tr("status"), tr("version"), tr("path"), tr("actions")])
         tbl.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         tbl.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
@@ -473,12 +474,11 @@ class ToolchainMixin:
         # each Path cell below.
         tbl.setTextElideMode(Qt.ElideMiddle)
         tbl.setWordWrap(False)
-        tbl.setMinimumWidth(720)
+        tbl.setMinimumWidth(680)
         tbl.verticalHeader().setVisible(False)
         tbl.setEditTriggers(QAbstractItemView.NoEditTriggers)
         tbl.setSelectionMode(QAbstractItemView.NoSelection)
         tbl.setShowGrid(False)
-        tbl.setAlternatingRowColors(True)
         tbl.setContextMenuPolicy(Qt.CustomContextMenu)
         tbl.customContextMenuRequested.connect(
             lambda pos, _t=tbl: self._tc_show_links_menu(_t, pos))
@@ -1629,7 +1629,7 @@ class ToolchainMixin:
             except Exception as e:
                 return False, str(e)
 
-        progress = QProgressDialog("Checking for newer Python versions...", None, 0, 0, self)
+        progress = QProgressDialog(ui_text("Checking for newer Python versions..."), None, 0, 0, self)
         progress.setWindowTitle(tr("update_python"))
         progress.setWindowModality(_Qt.WindowModal)
         progress.setMinimumDuration(0)
@@ -2109,12 +2109,12 @@ class ToolchainMixin:
         if tool == "micromamba":
             from PySide6.QtWidgets import QMessageBox as _QMB2
             if _QMB2.warning(
-                    self, "Remove Conda (micromamba)",
-                    "This will remove the micromamba binary managed by "
-                    "VenvStudio.\n\n"
-                    "⚠️ Conda environments will no longer be accessible "
-                    "until you\nre-install micromamba via Toolchain "
-                    "Manager.\n\nProceed?",
+                    self, ui_text("Remove Conda (micromamba)"),
+                    ui_text("This removes the micromamba that VenvStudio "
+                            "manages.\n\n"
+                            "Conda environments cannot be used until it is "
+                            "installed again from the Toolchain Manager."
+                            "\n\nGo on?"),
                     _QMB2.Yes | _QMB2.No, _QMB2.No) != _QMB2.Yes:
                 return
         if not self._tc_begin_job("removal"):
@@ -2486,7 +2486,7 @@ class ToolchainMixin:
 
     def _setup_cliops_section(self, layout):
         # ── CLI/TUI OPERATIONS ──────────────────────────────────────────────────
-        ops_group = QGroupBox("🎨 " + tr("themes"))
+        ops_group = QGroupBox("🖥️ " + tr("terminal"))
         ops_layout = QVBoxLayout()
         ops_layout.setSpacing(10)
 
@@ -2666,7 +2666,8 @@ class ToolchainMixin:
         info_lbl.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         custom_term_layout.addWidget(info_lbl)
 
-        self.custom_term_table = QTableWidget(0, 3)
+        from src.gui.widgets import RowTable
+        self.custom_term_table = RowTable(0, 3)
         self.custom_term_table.setHorizontalHeaderLabels([tr("name_2"), tr("command"), tr("enabled")])
         self.custom_term_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.custom_term_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -2720,7 +2721,9 @@ class ToolchainMixin:
         ops_layout.addWidget(font_group)
 
         # ── Noto Color Emoji ──
-        if sys.platform == "linux":
+        # F60: only where the interface cannot draw its own icons.
+        from src.gui import icon_font
+        if (sys.platform == "linux") and not icon_font.draws_emoji():
             emoji_group = QGroupBox("😀 " + tr("noto_color_emoji_font"))
             emoji_inner = QHBoxLayout()
             emoji_inner.setSpacing(8)

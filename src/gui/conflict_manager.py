@@ -244,7 +244,8 @@ class ConflictManagerDialog(QDialog):
         self._progress.setFixedHeight(4)
         root.addWidget(self._progress)
 
-        self._table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self._table = RowTable()
         self._table.setColumnCount(5)
         self._table.setHorizontalHeaderLabels(
             [tr("package"), tr("min_python"), tr("max_python"), tr("blocked_envs"), tr("note")])
@@ -252,7 +253,7 @@ class ConflictManagerDialog(QDialog):
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self._table.setAlternatingRowColors(True)
+        self._table.verticalHeader().setVisible(False)
         _fit_cols(self._table)  # B269
         root.addWidget(self._table, 1)
 
@@ -276,6 +277,7 @@ class ConflictManagerDialog(QDialog):
         detail_layout.addWidget(self._detail_cmd_label)
         detail_btn_row = QHBoxLayout()
         self._detail_install_btn = QPushButton("🚀 " + tr("install"))
+        self._detail_install_btn.setObjectName("primary")
         self._detail_create_env_btn = QPushButton("🌱 " + tr("create_new_environment_2"))
         # Re-added after a lost merge (2026-08-14) -- CONFLICT_RULES has a
         # real "alternative" field on 16 packages (e.g. pygame -> pygame-ce);

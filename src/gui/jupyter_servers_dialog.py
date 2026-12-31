@@ -110,7 +110,8 @@ class JupyterServersDialog(QDialog):
         self.status.setWordWrap(True)
         root.addWidget(self.status)
 
-        self.table = QTableWidget(0, 6)
+        from src.gui.widgets import RowTable
+        self.table = RowTable(0, 6)
         self.table.setHorizontalHeaderLabels(
             ["", tr("port"), tr("serving"), tr("kernels"), tr("last_activity"), tr("pid")])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)

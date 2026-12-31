@@ -65,6 +65,17 @@ class QWidgetRow(QFrame):
         self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
 
+def brand_pixmap(name, size, ratio=1.0):
+    """One mark as a picture `size` high on a screen of this ratio, or None."""
+    path = links.brand_icon(name, round(size * ratio))
+    picture = QPixmap(str(path)) if path else QPixmap()
+    if picture.isNull():
+        return None
+    picture = picture.scaledToHeight(round(size * ratio), Qt.SmoothTransformation)
+    picture.setDevicePixelRatio(ratio)
+    return picture
+
+
 def brand_row(size=48, spacing=10, parent=None):
     """The marks as a widget, for the dialog and for the sidebar.
 
@@ -140,11 +151,11 @@ class AboutDialog(QDialog):
         heading.setSpacing(4)
         title = QLabel("%s v%s" % (APP_NAME, APP_VERSION))
         title.setStyleSheet(
-            "color: %s; font-size: %dpx; font-weight: 600;"
+            "color: %s; font-size: %dpx; font-weight: bold;"
             % (c["fg"], c["fs_header"]))
         tagline = QLabel(tr("about_tagline"))
         tagline.setStyleSheet(
-            "color: %s; font-size: %dpx; font-weight: 600;"
+            "color: %s; font-size: %dpx; font-weight: bold;"
             % (c["accent"], c["fs_subheader"]))
         tagline.setWordWrap(True)
         blurb = QLabel(tr("about_blurb"))
@@ -168,7 +179,7 @@ class AboutDialog(QDialog):
             row = QHBoxLayout()
             row.setSpacing(8)
             key = QLabel("%s:" % label)
-            key.setStyleSheet("color: %s; font-size: %dpx; font-weight: 600;"
+            key.setStyleSheet("color: %s; font-size: %dpx; font-weight: bold;"
                               % (c["fg"], c["fs_base"]))
             # Wide enough for the longest label in any language, measured
             # rather than guessed -- the Japanese and Russian labels are

@@ -48,7 +48,7 @@ class CommandHistoryDialog(QDialog):
 
         # Same override as the log viewer: the app-wide QPushButton stylesheet
         # adds enough padding to clip a short label at a fixed width.
-        _font_btn_css = "QPushButton { padding: 4px 6px; min-width: 0; }"
+        _font_btn_css = "QPushButton { padding: 5px 6px; }"
 
         btn_font_minus = QPushButton("A-")
         btn_font_minus.setFixedWidth(48)
@@ -68,7 +68,6 @@ class CommandHistoryDialog(QDialog):
         # ── Command list ──
         self._list = QListWidget()
         self._list.setSelectionMode(QListWidget.ExtendedSelection)
-        self._list.setAlternatingRowColors(True)
         self._list.setContextMenuPolicy(Qt.CustomContextMenu)
         self._list.customContextMenuRequested.connect(self._show_context_menu)
         self._list.itemDoubleClicked.connect(lambda _i: self._copy_selected())

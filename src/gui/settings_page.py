@@ -320,6 +320,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
             row.addWidget(reset_btn)
 
         wrapper = QWidget()
+        wrapper.setProperty("section", icon_title)
         wrapper.setLayout(row)
         wrapper.setContentsMargins(0, 4, 0, 0)
         return wrapper
@@ -336,15 +337,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         layout = QVBoxLayout(container)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(20)
-
-        # Header
-        title = QLabel(tr("settings_title"))
-        title.setObjectName("header")
-        layout.addWidget(title)
-
-        subtitle = QLabel(tr("customize_venvstudio"))
-        subtitle.setObjectName("subheader")
-        layout.addWidget(subtitle)
 
         self._setup_appearance_section(layout)
         self._setup_language_section(layout)
@@ -367,20 +359,26 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
 
         # ── SAVE / RESET BUTTONS (scroll dışında, üstte sabit) ──
         btn_layout = QHBoxLayout()
-        btn_layout.setContentsMargins(12, 6, 12, 6)
+        btn_layout.setContentsMargins(24, 14, 24, 14)
+        btn_layout.setSpacing(10)
 
-        save_btn = QPushButton(f"  💾 {tr('save_settings')}  ")
-        save_btn.setObjectName("success")
-        save_btn.setFixedHeight(36)
-        save_btn.clicked.connect(self._save_settings)
-        btn_layout.addWidget(save_btn)
-
+        title = QLabel(tr("settings_title"))
+        title.setObjectName("header")
+        title.setToolTip(tr("customize_venvstudio"))
+        btn_layout.addWidget(title)
         btn_layout.addStretch()
 
         reset_all_btn = QPushButton(tr("reset_defaults"))
         reset_all_btn.setObjectName("danger")
+        reset_all_btn.setFixedHeight(36)
         reset_all_btn.clicked.connect(self._reset_all)
         btn_layout.addWidget(reset_all_btn)
+
+        save_btn = QPushButton(f"💾 {tr('save_settings')}")
+        save_btn.setObjectName("primary")
+        save_btn.setFixedHeight(36)
+        save_btn.clicked.connect(self._save_settings)
+        btn_layout.addWidget(save_btn)
 
         main_layout.addLayout(btn_layout)
 
@@ -390,7 +388,87 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         sep.setStyleSheet(f"background-color: {self._c()['border']}; max-height: 1px;")
         main_layout.addWidget(sep)
 
-        main_layout.addWidget(scroll)
+        # F65: the page is five screens long and had nothing but a scroll bar
+        # to say what is on it.
+        self._scroll = scroll
+        self._sections = self._find_sections(layout)
+        self.section_list = QListWidget()
+        self.section_list.setObjectName("sections")
+        self.section_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.section_list.setTextElideMode(Qt.ElideRight)
+        for name, _widget in self._sections:
+            self.section_list.addItem(name)
+            self.section_list.item(self.section_list.count() - 1).setToolTip(name)
+        self.section_list.setFixedWidth(max(170, min(
+            250, self.section_list.sizeHintForColumn(0) + 40)))
+        self.section_list.currentRowChanged.connect(self._on_section_picked)
+        scroll.verticalScrollBar().valueChanged.connect(self._follow_scroll)
+        self._show_row(0)
+
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        body.addWidget(self.section_list)
+        body.addWidget(scroll, 1)
+        main_layout.addLayout(body, 1)
+
+    @staticmethod
+    def _find_sections(layout) -> list:
+        """(name, widget) for each part of the page, top to bottom."""
+        found = []
+        for i in range(layout.count()):
+            widget = layout.itemAt(i).widget()
+            if widget is None:
+                continue
+            name = widget.property("section") or (
+                widget.title() if isinstance(widget, QGroupBox) else "")
+            if name:
+                found.append((name, widget))
+        # A heading row followed by a box that repeats it is one section.
+        return [s for i, s in enumerate(found) if i == 0 or s[0] != found[i - 1][0]]
+
+    def resizeEvent(self, event):
+        """The list of sections gives way before the page scrolls sideways."""
+        super().resizeEvent(event)
+        need = self._scroll.widget().minimumSizeHint().width() + 14
+        self.section_list.setVisible(
+            self.width() - self.section_list.width() >= need)
+
+    def sections(self) -> list:
+        from src.gui.palette import _bare
+        return [(_bare(name), widget) for name, widget in self._sections]
+
+    def _show_row(self, row: int) -> None:
+        self.section_list.blockSignals(True)
+        self.section_list.setCurrentRow(row)
+        self.section_list.blockSignals(False)
+
+    def _on_section_picked(self, row: int) -> None:
+        if 0 <= row < len(self._sections):
+            self.show_section(self._sections[row][1])
+
+    def show_section(self, widget) -> None:
+        """Scroll so that this section is at the top."""
+        self._scroll.widget().adjustSize()
+        bar = self._scroll.verticalScrollBar()
+        bar.blockSignals(True)
+        bar.setValue(max(0, widget.y() - 16))
+        bar.blockSignals(False)
+        self._scroll.widget().move(self._scroll.widget().x(), -bar.value())
+        for row, (_name, other) in enumerate(self._sections):
+            if other is widget:
+                self._show_row(row)
+
+    def _follow_scroll(self, value: int) -> None:
+        """Mark the section being read."""
+        bar = self._scroll.verticalScrollBar()
+        if value >= bar.maximum() > 0:
+            self._show_row(len(self._sections) - 1)
+            return
+        row = 0
+        for i, (_name, widget) in enumerate(self._sections):
+            if widget.y() <= value + 80:
+                row = i
+        self._show_row(row)
 
     # ── CLI/TUI Tools helpers ─────────────────────────────────────────────────
 
@@ -447,9 +525,9 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         theme_row.addWidget(self.theme_cb)
         self.theme_combo = NoScrollComboBox()
         self.theme_combo.setFixedHeight(ROW_H)
-        from src.gui.styles import THEME_OPTIONS
-        for theme_id, theme_label in THEME_OPTIONS:
-            self.theme_combo.addItem(theme_label, theme_id)
+        from src.gui.styles import THEME_OPTIONS, theme_label
+        for theme_id, _english in THEME_OPTIONS:
+            self.theme_combo.addItem(theme_label(theme_id), theme_id)
         self.theme_combo.setEnabled(False)
         self.theme_combo.currentIndexChanged.connect(self._on_theme_live_preview)
         theme_row.addWidget(self.theme_combo, 1)
@@ -472,7 +550,7 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.density_combo.setFixedHeight(ROW_H)
         from src.gui.styles import DENSITY_OPTIONS
         for _did, _dlabel in DENSITY_OPTIONS:
-            self.density_combo.addItem(_dlabel, _did)
+            self.density_combo.addItem(tr("dens." + _did), _did)
         self.density_combo.setToolTip(
             tr("how_much_space_around_rows_buttons"))
         self.density_combo.currentIndexChanged.connect(self._on_density_changed)
@@ -600,7 +678,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         python_layout.addWidget(python_info)
 
         # Python versions table
-        self.python_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.python_table = RowTable()
         self.python_table.setColumnCount(3)
         self.python_table.setHorizontalHeaderLabels([tr("version"), tr("path"), tr("source")])
         self.python_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
@@ -609,7 +688,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.python_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
         self.python_table.setColumnWidth(2, 130)
         _fit_cols(self.python_table)  # B269
-        self.python_table.setAlternatingRowColors(True)
         self.python_table.verticalHeader().setVisible(False)
         self.python_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.python_table.setSelectionBehavior(QTableWidget.SelectRows)
@@ -1521,7 +1599,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         cat_mgr_layout.addWidget(self.show_builtin_cats_cb)
 
         # Built-in categories (hidden by default, editable)
-        self.builtin_cats_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.builtin_cats_table = RowTable()
         self.builtin_cats_table.setStyleSheet(self._table_style(12))
         self.builtin_cats_table.setColumnCount(3)
         self.builtin_cats_table.setHorizontalHeaderLabels([tr("icon"), tr("category_name"), tr("packages")])
@@ -1556,7 +1635,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         cat_mgr_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         cat_mgr_layout.addWidget(cat_mgr_info)
 
-        self.custom_categories_list = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.custom_categories_list = RowTable()
         self.custom_categories_list.setStyleSheet(self._table_style(13))
         self.custom_categories_list.setColumnCount(2)
         self.custom_categories_list.setHorizontalHeaderLabels([tr("icon"), tr("category_name")])
@@ -1602,7 +1682,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.show_builtin_presets_cb.toggled.connect(self._toggle_builtin_presets)
         preset_layout.addWidget(self.show_builtin_presets_cb)
 
-        self.builtin_presets_table = QTableWidget(0, 2)
+        from src.gui.widgets import RowTable
+        self.builtin_presets_table = RowTable(0, 2)
         self.builtin_presets_table.setHorizontalHeaderLabels([tr("preset_name"), tr("packages")])
         self.builtin_presets_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.builtin_presets_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -1624,7 +1705,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         custom_preset_lbl.setStyleSheet(f"color: {self._c()['fg']}; font-size: {self._c()['fs_small']}px; font-weight: bold;")
         preset_layout.addWidget(custom_preset_lbl)
 
-        self.custom_presets_table = QTableWidget(0, 2)
+        from src.gui.widgets import RowTable
+        self.custom_presets_table = RowTable(0, 2)
         self.custom_presets_table.setHorizontalHeaderLabels([tr("preset_name"), tr("packages_comma_separated")])
         self.custom_presets_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.custom_presets_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -1664,7 +1746,8 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         catalog_info.setStyleSheet(f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_small']}px;")
         catalog_layout.addWidget(catalog_info)
 
-        self.custom_catalog_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.custom_catalog_table = RowTable()
         self.custom_catalog_table.setStyleSheet(self._table_style(13))
         self.custom_catalog_table.setColumnCount(3)
         self.custom_catalog_table.setHorizontalHeaderLabels([tr("package_name"), tr("description"), tr("category_2")])
@@ -1678,7 +1761,6 @@ class SettingsPage(AppearanceMixin, PythonMixin, CatalogMixin, AdvancedMixin,
         self.custom_catalog_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Interactive)
         self.custom_catalog_table.setColumnWidth(2, 200)
         _fit_cols(self.custom_catalog_table)  # B269
-        self.custom_catalog_table.setAlternatingRowColors(True)
         self.custom_catalog_table.verticalHeader().setVisible(False)
         self.custom_catalog_table.setMaximumHeight(200)
         catalog_layout.addWidget(self.custom_catalog_table)

@@ -74,7 +74,8 @@ class TabBuildersMixin:
 
         layout.addLayout(toolbar)
 
-        self.packages_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.packages_table = RowTable()
         self.packages_table.setColumnCount(3)
         self.packages_table.setHorizontalHeaderLabels([tr("package"), tr("version"), ""])
         # B180: PySide6 6.10.2 + Python 3.13.x has a C-level enum→int
@@ -92,7 +93,6 @@ class TabBuildersMixin:
             _hdr.setStretchLastSection(False)
             self.packages_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
             self.packages_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-            self.packages_table.setAlternatingRowColors(True)
             self.packages_table.verticalHeader().setVisible(False)
             self.packages_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         except (SystemError, TypeError, AttributeError) as _e:
@@ -166,7 +166,8 @@ class TabBuildersMixin:
         self._legend_label = legend
         layout.addWidget(legend)
 
-        self.catalog_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self.catalog_table = RowTable()
         self.catalog_table.setColumnCount(5)
         self.catalog_table.setHorizontalHeaderLabels(["☑", tr("package"), tr("description"), tr("category_2"), tr("links_2")])
         self.catalog_table.horizontalHeaderItem(0).setToolTip(tr("catalog_legend"))
@@ -195,7 +196,6 @@ class TabBuildersMixin:
                 )
             except Exception:
                 pass
-        self.catalog_table.setAlternatingRowColors(True)
         self.catalog_table.verticalHeader().setVisible(False)
         try:
             self.catalog_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -368,7 +368,7 @@ class TabBuildersMixin:
             # Header with name + installed badge
             header = QHBoxLayout()
             name_label = QLabel(preset_name)
-            name_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
+            name_label.setStyleSheet("font-size: 15px; font-weight: bold;")
             header.addWidget(name_label, 1)
 
             badge = QLabel("")
@@ -382,8 +382,8 @@ class TabBuildersMixin:
                 desc_label = QLabel(preset_desc)
                 desc_label.setWordWrap(True)
                 desc_label.setStyleSheet(
-                    f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; font-style: italic; "
-                    "padding: 4px 0px; line-height: 1.3;"
+                    f"color: {self._c()['fg_muted']}; font-size: {self._c()['fs_tiny']}px; "
+                    "padding: 2px 0px;"
                 )
                 card_layout.addWidget(desc_label)
 
@@ -406,13 +406,16 @@ class TabBuildersMixin:
             install_btn = QPushButton(
                 f"{tr('install')} "
                 + tr("n_packages_paren").format(n=len(packages)))
-            install_btn.setObjectName("success")
+            # Quiet: thirty filled buttons on one page point nowhere.
+            install_btn.setObjectName("secondary")
             install_btn.setToolTip(
                 tr("install_preset_tip").format(n=len(packages)))
             install_btn.clicked.connect(
                 lambda checked, pkgs=packages, name=preset_name: self._install_packages(pkgs, hint_name=name)
             )
-            card_layout.addWidget(install_btn)
+            card_layout.addStretch()
+            buttons = QHBoxLayout()
+            buttons.addWidget(install_btn, 1)
 
             uninstall_btn = QPushButton(f"🗑 {tr('uninstall')}")
             uninstall_btn.setObjectName("danger")
@@ -421,15 +424,20 @@ class TabBuildersMixin:
             uninstall_btn.clicked.connect(
                 lambda checked, pkgs=packages, name=preset_name: self._uninstall_preset(pkgs, name)
             )
-            card_layout.addWidget(uninstall_btn)
+            buttons.addWidget(uninstall_btn)
 
-            copy_btn = QPushButton(f"📋 {tr('copy_command')}")
+            copy_btn = QPushButton("📋")
+            copy_btn.setFixedWidth(38)
+            copy_btn.setStyleSheet("padding-left: 0px; padding-right: 0px;")
+            copy_btn.setToolTip(tr("copy_command"))
+            copy_btn.setAccessibleName(tr("copy_command"))
             copy_btn.setObjectName("secondary")
             copy_btn._preset_packages = packages  # store for dynamic tooltip update
             copy_btn.clicked.connect(
                 lambda checked, pkgs=packages: self._copy_preset_command(pkgs)
             )
-            card_layout.addWidget(copy_btn)
+            buttons.addWidget(copy_btn)
+            card_layout.addLayout(buttons)
 
             self._preset_cards[preset_name] = {
                 "badge": badge,
@@ -493,7 +501,7 @@ class TabBuildersMixin:
                     f"{tr('install')} "
                     + tr("n_packages_paren").format(n=len(packages)))
                 install_btn.setEnabled(True)
-                install_btn.setObjectName("success")
+                install_btn.setObjectName("secondary")
                 install_btn.setStyleSheet("")
                 if uninstall_btn:
                     uninstall_btn.setVisible(False)
@@ -513,12 +521,9 @@ class TabBuildersMixin:
                 # (Catppuccin Mocha surface + pastel green) which stayed
                 # dark on light themes. Use palette `secondary` (slightly
                 # darker than card) + `success` (theme's "good" colour).
-                _bg = self._c().get("secondary", "#313244")
                 _fg = self._c().get("success", "#a6e3a1")
                 install_btn.setStyleSheet(
-                    f"background-color: {_bg}; color: {_fg}; "
-                    f"font-weight: bold; border: 1px solid {self._c().get('border', _bg)}; "
-                    f"border-radius: 6px; padding: 6px 12px;"
+                    f"background-color: transparent; color: {_fg}; border-color: transparent;"
                 )
                 if uninstall_btn:
                     uninstall_btn.setVisible(True)
@@ -530,7 +535,7 @@ class TabBuildersMixin:
                     f"{tr('install')} "
                     + tr("n_remaining_paren").format(n=remaining))
                 install_btn.setEnabled(True)
-                install_btn.setObjectName("success")
+                install_btn.setObjectName("secondary")
                 install_btn.setStyleSheet("")
                 if uninstall_btn:
                     uninstall_btn.setVisible(True)
@@ -540,7 +545,7 @@ class TabBuildersMixin:
                     f"{tr('install')} "
                     + tr("n_packages_paren").format(n=len(packages)))
                 install_btn.setEnabled(True)
-                install_btn.setObjectName("success")
+                install_btn.setObjectName("secondary")
                 install_btn.setStyleSheet("")
                 if uninstall_btn:
                     uninstall_btn.setVisible(False)
@@ -601,7 +606,6 @@ class TabBuildersMixin:
         copy_log_row = QHBoxLayout()
         self._copy_log_btn = QPushButton(f"📋 {tr('copy_log')}")
         self._copy_log_btn.setObjectName("secondary")
-        self._copy_log_btn.setFixedHeight(26)
         self._copy_log_btn.clicked.connect(self._copy_output_log)
         copy_log_row.addWidget(self._copy_log_btn)
 
@@ -609,7 +613,6 @@ class TabBuildersMixin:
         # so there has to be a way to be rid of it.
         self._clear_log_btn = QPushButton(f"🗑️ {tr('clear_history')}")
         self._clear_log_btn.setObjectName("secondary")
-        self._clear_log_btn.setFixedHeight(26)
         self._clear_log_btn.setToolTip(
             tr("clear_history_tip"))
         self._clear_log_btn.clicked.connect(self._clear_install_history)

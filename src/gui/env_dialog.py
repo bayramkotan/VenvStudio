@@ -5,7 +5,7 @@ With progress bar, status messages, and cancel support
 
 from src.utils.platform_utils import (  # B149
     env_context as _ectx, panel_env_label as _plbl)
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 import sys
 
 from pathlib import Path
@@ -601,6 +601,7 @@ class EnvCreateDialog(QDialog):
         btn_layout.addWidget(self.cancel_btn)
 
         self.create_btn = QPushButton("    " + tr("create_environment") + "  ")
+        self.create_btn.setObjectName("primary")
         self.create_btn.setDefault(True)
         self.create_btn.clicked.connect(self._create)
         btn_layout.addWidget(self.create_btn)
@@ -2301,9 +2302,11 @@ class EnvCreateDialog(QDialog):
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(
                 self, tr("not_found").format(env_type=env_type),
-                f"{env_type} is not installed or not on PATH.\n\n"
-                f"Install it with:\n    {_tool_install_hints.get(env_type, f'pip install {env_type}')}\n\n"
-                f"Then restart VenvStudio."
+                ui_text("{tool} is not installed or not on PATH.\n\n"
+                        "Install it with:\n    {command}\n\n"
+                        "Then restart VenvStudio.", tool=env_type,
+                        command=_tool_install_hints.get(
+                            env_type, f"pip install {env_type}"))
             )
             return
 

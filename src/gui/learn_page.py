@@ -636,25 +636,23 @@ class CategoryPanel(QWidget):
         header = QFrame()
         header.setStyleSheet(f"""
             QFrame {{
-                background: {c['card']};
-                border-radius: 12px;
-                border: 1px solid {c['border']};
-                border-left: 4px solid {themed(self._cat['color'])};
+                background: transparent;
+                border: none;
             }}
         """)
         hl = QVBoxLayout(header)
-        hl.setContentsMargins(20, 18, 20, 18)
+        hl.setContentsMargins(2, 0, 2, 8)
         hl.setSpacing(6)
 
         title_row = QHBoxLayout()
         icon_lbl = QLabel(self._cat["icon"])
-        icon_lbl.setStyleSheet("font-size: 36px; border: none;")
+        icon_lbl.setStyleSheet(f"color: {themed(self._cat['color'])}; font-size: 28px; border: none;")
         title_row.addWidget(icon_lbl)
 
         title_lbl = QLabel(self._cat["title"])
         title_lbl.setStyleSheet(
-            f"color: {themed(self._cat['color'])}; font-size: 28px; font-weight: bold; "
-            "border: none; letter-spacing: 0.5px; padding-left: 6px;"
+            f"color: {c['fg']}; font-size: 26px; font-weight: bold; "
+            "border: none; padding-left: 4px;"
         )
         # A sentence that cannot wrap is the narrowest the page can be:
         # these two made 15 of the 17 categories scroll sideways in Turkish.
@@ -664,8 +662,7 @@ class CategoryPanel(QWidget):
         count_lbl = QLabel(tr("n_topics").format(
             n=len(self._cat.get("topics", []))))
         count_lbl.setStyleSheet(
-            f"color: {c['fg_muted']}; font-size: 14px; border: none; "
-            f"background: {c['border']}; padding: 4px 12px; border-radius: 12px;"
+            f"color: {c['fg_muted']}; font-size: 14px; border: none;"
         )
         title_row.addWidget(count_lbl)
         hl.addLayout(title_row)
@@ -905,21 +902,20 @@ class LearnPage(QWidget):
                     background: transparent;
                     color: {c['fg_muted']};
                     border: none;
-                    border-radius: 8px;
+                    border-radius: 7px;
                     text-align: left;
                     font-size: 14px;
-                    font-weight: 600;
+                    font-weight: normal;
                     padding: 0 8px;
                 }}
                 QPushButton:hover {{
-                    background: {alpha(c['accent'], 34)};
+                    background: {alpha(c['fg'], 14)};
                     color: {c['fg']};
                 }}
                 QPushButton:checked {{
-                    background: {alpha(c['accent'], 51)};
-                    color: {themed(cat['color'])};
-                    border-left: 3px solid {themed(cat['color'])};
-                    padding-left: 7px;
+                    background: {alpha(c['accent'], 34)};
+                    color: {c['accent']};
+                    font-weight: bold;
                 }}
             """)
             btn.setCursor(Qt.PointingHandCursor)

@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, Signal, QThread
 from PySide6.QtGui import QFont, QColor
 from src.utils.platform_utils import find_system_pythons, get_platform, subprocess_args
 from src.utils.constants import APP_NAME, APP_VERSION
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 from src.utils.platform_utils import fit_table_columns as _fit_cols
 import os, subprocess, shutil
 from pathlib import Path
@@ -68,7 +68,8 @@ class EditorsMixin:
         ed_layout.addLayout(dir_row)
 
         # Editor list table
-        self._ed_table = QTableWidget()
+        from src.gui.widgets import RowTable
+        self._ed_table = RowTable()
         self._ed_table.setStyleSheet(self._table_style(12))
         self._ed_table.setColumnCount(6)
         # N45: "Default" sits next to the editor name, not out at the far
@@ -163,7 +164,7 @@ class EditorsMixin:
         self._ed_table.setRowCount(len(editors))
 
         venv_dir = self._get_editor_venv_dir()
-        self._ed_venv_dir_lbl.setText(venv_dir or "(not set)")
+        self._ed_venv_dir_lbl.setText(venv_dir or f"({ui_text('not set')})")
 
         c = self._c()
         _default_id = ""

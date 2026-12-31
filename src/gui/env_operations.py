@@ -526,7 +526,7 @@ class EnvOperationsMixin:
                 pass
             # B174 fix: see env-table loop above — copy table font to preserve QSS pixel-size.
             _bold = _QFont(self.env_table.font())
-            _bold.setBold(True)
+            _bold.setBold(False)
             _fg_dark = _QColor("#1f2937") if _is_light else None
 
             _rv = str(env_info.python_version).strip()
@@ -850,19 +850,19 @@ class EnvOperationsMixin:
                     _is_light = (_r * 299 + _g * 587 + _b * 114) / 1000 > 128
             except Exception:
                 pass
-            _pipx_color = "#0e7490" if _is_light else "#89dceb"
-            _path_color = (self._c().get("fg_secondary")
-                           or self._c().get("fg")
-                           or ("#444" if _is_light else "#bac2de"))
+            from src.gui.disk_ribbon import env_colour
+            _pipx_color = env_colour("pipx")
+            _path_color = self._c()["fg_muted"]
             # B174 fix: copy env_table font to preserve QSS pixel-size.
             _bold = _QFont(self.env_table.font())
-            _bold.setBold(True)
+            _bold.setBold(False)
+            _name_font = _QFont(_bold)
+            _name_font.setBold(True)
 
             # Column 0: Name
             name_item = QTableWidgetItem("  pipx")
             name_item.setFlags(name_item.flags() & ~_Qt.ItemIsEditable)
-            name_item.setForeground(_QColor(_pipx_color))
-            name_item.setFont(_bold)
+            name_item.setFont(_name_font)
             self.env_table.setItem(row, 0, name_item)
 
             # Column 1: Type — store env_type in UserRole so other code paths

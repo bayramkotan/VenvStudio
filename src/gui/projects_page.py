@@ -21,7 +21,7 @@ here would send a `poetry install` at a pdm project.
 """
 import os
 from src.gui.flow_layout import FlowLayout
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -69,7 +69,7 @@ class ProjectsPageMixin:
 
         _scan = QPushButton("🔍 " + tr("scan_for_projects"))
         _scan.setObjectName("secondary")
-        _scan.setFixedHeight(40)
+        _scan.setFixedHeight(36)
         _scan.setToolTip(
             tr("look_for_projects_on_disk_in"))
         _scan.clicked.connect(self._scan_projects)
@@ -79,7 +79,7 @@ class ProjectsPageMixin:
         # row at a time -- Bayram's first scan pulled in four git checkouts.
         _clear = QPushButton("✖ " + tr("clear_list"))
         _clear.setObjectName("secondary")
-        _clear.setFixedHeight(40)
+        _clear.setFixedHeight(36)
         _clear.setToolTip(
             tr("empty_the_list_no_folders_are"))
         _clear.clicked.connect(self._clear_project_list)
@@ -87,7 +87,7 @@ class ProjectsPageMixin:
 
         _refresh = QPushButton("🔄 " + tr("refresh"))
         _refresh.setObjectName("secondary")
-        _refresh.setFixedHeight(40)
+        _refresh.setFixedHeight(36)
         # B150 (Bayram, 2026-09-17): he made a project by hand, pressed
         # Refresh, and it was not there. The behaviour is right -- Refresh
         # re-reads the projects already on the list and cannot know about one
@@ -98,8 +98,9 @@ class ProjectsPageMixin:
         _refresh.clicked.connect(self._refresh_projects)
         header.addWidget(_refresh)
 
-        _new = QPushButton("    + " + tr("new_project_2") + "  ")
-        _new.setFixedHeight(40)
+        _new = QPushButton("➕ " + tr("new_project_2"))
+        _new.setObjectName("primary")
+        _new.setFixedHeight(36)
         # WindowMenuMixin._new_project opens the dialog; reuse it rather than
         # writing a second path to the same place.
         _new.clicked.connect(self._on_new_project_clicked)
@@ -112,7 +113,8 @@ class ProjectsPageMixin:
         self.projects_info.setWordWrap(True)
         layout.addWidget(self.projects_info)
 
-        self.projects_table = QTableWidget(0, 8)
+        from src.gui.widgets import RowTable
+        self.projects_table = RowTable(0, 8)
         # "Required" and "Installed" rather than "Deps" and "Env": Bayram read
         # the old pair twice and could not tell what either meant, which is a
         # fair verdict on a column called "Deps" showing a number and one
@@ -150,10 +152,13 @@ class ProjectsPageMixin:
         # needs more room; nothing is ever narrowed.
         _fit_cols(self.projects_table)
         self.projects_table.verticalHeader().setVisible(False)
+        from src.gui.widgets import PathElideMiddleDelegate
+        self._proj_path_delegate = PathElideMiddleDelegate(self.projects_table)
+        self.projects_table.setItemDelegateForColumn(7, self._proj_path_delegate)
+        self.projects_table.setWordWrap(False)
         self.projects_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.projects_table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.projects_table.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.projects_table.setAlternatingRowColors(True)
         # Same treatment as the environments table (B183 there): 16px, bold,
         # roomy rows. Two tables of the same kind should not read differently.
         self.projects_table.verticalHeader().setDefaultSectionSize(48)
@@ -419,12 +424,11 @@ class ProjectsPageMixin:
             _lg["n"] += 1
             _lg["bytes"] += _m["src_bytes"] + _m["env_bytes"]
 
-        _parts = [f"\U0001f5c2 {_n} project{'s' if _n != 1 else ''}"]
+        _parts = [tr("lbl.n_projects").format(n=_n)]
         for _t in sorted(_by_tool):
             _g = _by_tool[_t]
-            _icon = self._TOOL_ICONS.get(_t, "\U0001f4c1")
             _parts.append(
-                f"{_icon} {_t}  \u2022  {_g['n']}  \u2022  "
+                f"{_t}  \u2022  {_g['n']}  \u2022  "
                 f"{fmt_size(_g['src'] + _g['env'])}")
 
         # B64: one chip per place, busiest first so the order does not follow
@@ -441,23 +445,23 @@ class ProjectsPageMixin:
                        key=lambda g: (-g["bytes"], g["disp"].lower()))
         for _lg in _locs[:3]:
             _parts.append(
-                f"\U0001f4cd {_shorten_location(_lg['disp'])}  \u2022  "
-                f"{_lg['n']} project(s)  \u2022  {fmt_size(_lg['bytes'])}")
+                f"{_shorten_location(_lg['disp'])}  \u2022  "
+                f"{tr('lbl.n_projects').format(n=_lg['n'])}  \u2022  {fmt_size(_lg['bytes'])}")
         _rest = _locs[3:]
         if _rest:
             _parts.append(
-                f"\U0001f4cd +{len(_rest)} more location(s)  \u2022  "
-                f"{sum(g['n'] for g in _rest)} project(s)  \u2022  "
+                f"{tr('lbl.n_more_locations').format(n=len(_rest))}  \u2022  "
+                f"{tr('lbl.n_projects').format(n=sum(g['n'] for g in _rest))}  \u2022  "
                 f"{fmt_size(sum(g['bytes'] for g in _rest))}")
 
         _parts.append(
-            f"\U0001f4be total  \u2022  {fmt_size(_src_total + _env_total)}  "
-            f"(source {fmt_size(_src_total)} + env {fmt_size(_env_total)})")
+            f"{tr('lbl.total')}  \u2022  {fmt_size(_src_total + _env_total)}  "
+            + tr("lbl.size_split").format(src=fmt_size(_src_total), env=fmt_size(_env_total)))
         self.projects_info.setText("        ".join(_parts))
         # B64: the row folds after three locations, so the untruncated list --
         # full paths, not the elided form -- goes in the tooltip.
         self.projects_info.setToolTip("\n".join(
-            f"{_lg['disp']}  \u2022  {_lg['n']} project(s)  \u2022  "
+            f"{_lg['disp']}  \u2022  {tr('lbl.n_projects').format(n=_lg['n'])}  \u2022  "
             f"{fmt_size(_lg['bytes'])}" for _lg in _locs))
 
         # B150: say what just happened, and what it did NOT do. Refresh
@@ -562,12 +566,7 @@ class ProjectsPageMixin:
         if not hasattr(self, "projects_table"):
             return
         self.projects_table.setStyleSheet(
-            f"QTableWidget {{ font-size: 16px; color: {self._c()['fg']}; }}"
-            f"QTableWidget::item {{ padding: 8px 12px; font-weight: bold; "
-            f"font-size: 16px; }}"
-            f"QHeaderView::section {{ font-size: 15px; font-weight: bold; "
-            f"padding: 10px; }}"
-        )
+            self._env_table_style(indent=10))
 
         # B120: the same styles as the Environments panel, from the same
         # function. They were written out twice and drifted -- the hints box
@@ -607,7 +606,10 @@ class ProjectsPageMixin:
             make_sortable as _sortable, size_item as _size_item,
             version_item as _ver_item, number_item as _num_item)
         t.setSortingEnabled(False)
+        _name_font = _bold_font(t)
+        _name_font.setBold(True)
         _cell_font = _bold_font(t)
+        _cell_font.setBold(False)
         for row, path in enumerate(paths):
             meta = (metas or {}).get(path) or read_project_meta(path)
             # A path the tool told us about earlier counts too, so poetry and
@@ -617,9 +619,9 @@ class ProjectsPageMixin:
             t.insertRow(row)
 
             _icon = self._TOOL_ICONS.get(meta["tool"], "\U0001f4c1")
-            name = QTableWidgetItem(f"  {_icon}  {meta['name']}")
+            name = QTableWidgetItem(f"{_icon}  {meta['name']}")
             name.setData(Qt.UserRole, path)
-            name.setFont(_cell_font)
+            name.setFont(_name_font)
             t.setItem(row, 0, name)
 
             _tool = QTableWidgetItem(meta["tool"] or "\u2014")
@@ -638,7 +640,6 @@ class ProjectsPageMixin:
             _dep = _num_item(
                 str(meta["deps"]) if meta.get("has_deps_key") else "\u2014")
             _dep.setFont(_cell_font)
-            _dep.setTextAlignment(Qt.AlignCenter)
             _dep.setToolTip(
                 tr("dependencies_this_project_declares_in_pyproject"))
             t.setItem(row, 3, _dep)
@@ -654,14 +655,12 @@ class ProjectsPageMixin:
                 _inst = _num_item("\u2014")
                 _inst.setToolTip(
                     tr("no_environment_yet_run_the_project"))
-            _inst.setTextAlignment(Qt.AlignCenter)
             _inst.setFont(_cell_font)
             t.setItem(row, 4, _inst)
 
             _src = _size_item(
                 fmt_size(meta["src_bytes"]) if meta["src_bytes"] else "\u2014",
                 meta["src_bytes"])
-            _src.setTextAlignment(Qt.AlignCenter)
             _src.setFont(_cell_font)
             _src.setToolTip(
                 tr("the_project_s_own_files_the"))
@@ -676,7 +675,6 @@ class ProjectsPageMixin:
                 fmt_size(meta["env_bytes"]) if meta["env_bytes"]
                 else ("\u26a0 " + tr("broken") if _broken else "\u2014"),
                 meta["env_bytes"])
-            _envsz.setTextAlignment(Qt.AlignCenter)
             _envsz.setFont(_cell_font)
             if meta["env_path"]:
                 _envsz.setToolTip(str(meta["env_path"]))
@@ -1046,9 +1044,11 @@ class ProjectsPageMixin:
             QMessageBox.information(
                 self, tr("not_available").format(label=label),
                 notes.get(_tool)
-                or f"{_meta.get('name', 'This project')} uses "
-                   f"{_tool or 'no recognised tool'}, which has no "
-                   f"{label.lower()} command.")
+                or ui_text("{project} uses {tool}, which has no such command: "
+                           "{command}.",
+                           project=_meta.get("name") or os.path.basename(_path),
+                           tool=_tool or ui_text("no recognised tool"),
+                           command=label))
             return
         self._run_project_command(_path, _meta, _cmd, label)
 
@@ -1389,7 +1389,9 @@ class ProjectsPageMixin:
         if r.returncode != 0:
             _detail = (r.stderr or r.stdout or "").strip()
             QMessageBox.warning(self, tr("failed_3").format(p0=argv[0]),
-                                _detail[:1500] or f"exit code {r.returncode}")
+                                _detail[:1500] or ui_text(
+                                    "{tool} exited with code {code}.",
+                                    tool=argv[0], code=r.returncode))
             return
 
         # The environment usually appears with the first dependency.
@@ -1483,7 +1485,9 @@ class ProjectsPageMixin:
             _log.warning(f"[Projects] {what} failed: {_detail[:400]}")
             QMessageBox.warning(
                 self, tr("could_not_finish").format(tool=_tool),
-                _detail[:1500] or f"{_tool} exited with code {r.returncode}.")
+                _detail[:1500] or ui_text(
+                    "{tool} exited with code {code}.", tool=_tool,
+                    code=r.returncode))
             return ""
 
         _fresh = find_project_env(project_path, _tool) or \

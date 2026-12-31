@@ -14,7 +14,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont, QColor, QAction
 
 from src.gui.workers import EnvDetailWorker
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text, is_rtl
 from src.utils.platform_utils import bold_font_from as _bold_font_from
 
 # N-item (Bayram, 2026-08-18): the summary row used to collapse every env
@@ -140,12 +140,12 @@ def _location_chips(other_envs, fmt_size, max_chips: int = 3):
 
     chips = []
     for disp, lst in items[:max_chips]:
-        chips.append(f"\U0001f4cd {_shorten_location(disp)}  \u2022  "
+        chips.append(f"{_shorten_location(disp)}  \u2022  "
                      f"{_envs_count(len(lst))}  \u2022  {fmt_size(lst)}")
     rest = items[max_chips:]
     if rest:
         rest_envs = [e for _d, l in rest for e in l]
-        chips.append(f"\U0001f4cd {_more_locations(len(rest))}  \u2022  "
+        chips.append(f"{_more_locations(len(rest))}  \u2022  "
                      f"{_envs_count(len(rest_envs))}  \u2022  {fmt_size(rest_envs)}")
 
     tooltip_lines = [f"{disp}  \u2022  {_envs_count(len(lst))}  \u2022  {fmt_size(lst)}"
@@ -212,63 +212,61 @@ class EnvListMixin:
             envs = VenvManager._mem_envs.get(base_key, []) if base_key else []
             if not envs:
                 return
-            _base_dir = str(self.venv_manager.base_dir)
-            _base_envs = [e for e in envs if _under_base(e.path, _base_dir)
-                          and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
-            _poetry_envs = [e for e in envs if e.env_type == "poetry"]
-            _pipx_envs   = [e for e in envs if e.env_type == "pipx"]
-            _hatch_envs  = [e for e in envs if e.env_type == "hatch"]
-            _pdm_envs    = [e for e in envs if e.env_type == "pdm"]
-            _pixi_envs   = [e for e in envs if e.env_type == "pixi"]
-            _other_envs = [e for e in envs
-                           if not _under_base(e.path, _base_dir)
-                           and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
-
-            def _fmt_size(lst):
-                total = 0
-                for e in lst:
-                    s = e.size or "0 MB"
-                    try:
-                        n, u = s.strip().split()
-                        mult = {"B":1,"KB":1024,"MB":1024**2,
-                                "GB":1024**3,"TB":1024**4}.get(u, 1)
-                        total += float(n) * mult
-                    except Exception:
-                        pass
-                for unit in ("B", "KB", "MB", "GB", "TB"):
-                    if total < 1024:
-                        return f"{total:.1f} {unit}"
-                    total /= 1024
-                return "?"
-
-            parts = [f"\U0001f4c2 {self.venv_manager.base_dir}  \u2022  "
-                     f"{_envs_count(len(_base_envs))}  \u2022  {_fmt_size(_base_envs)}"]
-            _loc_tooltip = []
-            if _other_envs:
-                _chips, _loc_tooltip = _location_chips(_other_envs, _fmt_size)
-                parts.extend(_chips)
-            if _poetry_envs:
-                parts.append(f"\U0001f4dc poetry  \u2022  {_envs_count(len(_poetry_envs))}"
-                             f"  \u2022  {_fmt_size(_poetry_envs)}")
-            if _pipx_envs:
-                parts.append(f"\U0001f4e6 pipx  \u2022  {_envs_count(len(_pipx_envs))}"
-                             f"  \u2022  {_fmt_size(_pipx_envs)}")
-            if _hatch_envs:
-                parts.append(f"\U0001f3a9 hatch  \u2022  {_envs_count(len(_hatch_envs))}"
-                             f"  \u2022  {_fmt_size(_hatch_envs)}")
-            if _pdm_envs:
-                parts.append(f"\U0001f4e6 pdm  \u2022  {_envs_count(len(_pdm_envs))}"
-                             f"  \u2022  {_fmt_size(_pdm_envs)}")
-            if _pixi_envs:
-                parts.append(f"\U0001f986 pixi  \u2022  {_envs_count(len(_pixi_envs))}"
-                             f"  \u2022  {_fmt_size(_pixi_envs)}")
-            parts.append("\U0001f5c2 " + tr("lbl.total") + "  \u2022  " + _fmt_size(envs))
-            self.info_label.setText("        ".join(parts))
-            self.info_label.setToolTip(
-                tr("hint.envs_outside_base") + "\n" + "\n".join(_loc_tooltip)
-                if _loc_tooltip else "")
+            self._show_env_summary(envs)
         except Exception:
             pass
+
+    def _show_env_summary(self, envs) -> None:
+        """The line and the bar above the table: where the environments are
+        and what they weigh. There were two copies of this, and they had
+        drifted apart."""
+        from src.gui.disk_ribbon import size_bytes, size_text
+
+        def _weight(some):
+            return size_text(sum(size_bytes(e.size) for e in some))
+
+        def _apart(*pieces):
+            # Each piece keeps its own direction. Without the isolates an
+            # Arabic line pulled "614.7" to one side and "MB" to the other.
+            return "  •  ".join(f"\u2068{p}\u2069" for p in pieces)
+
+        def _part(label, some):
+            return _apart(label, _envs_count(len(some)), _weight(some))
+
+        # These tools decide for themselves where an environment goes, so
+        # they are counted by tool. Everything else is counted by folder.
+        managed = ("poetry", "pipx", "hatch", "pdm", "pixi")
+        base = self.venv_manager.base_dir
+        free = [e for e in envs if e.env_type not in managed]
+        elsewhere = [e for e in free if not _under_base(e.path, base)]
+        parts = [_part(_shorten_location(str(base), 60),
+                       [e for e in free if _under_base(e.path, base)])]
+        tooltip = []
+        if elsewhere:
+            # N12: made outside the base directory, and once missing here
+            # while their size was in the total.
+            chips, tooltip = _location_chips(elsewhere, _weight)
+            parts.extend(chips)
+        for kind in managed:
+            some = [e for e in envs if e.env_type == kind]
+            if some:
+                parts.append(_part(kind, some))
+        parts.append(_apart(tr("lbl.total"), _weight(envs)))
+        self.info_label.setText(("\u200f" if is_rtl() else "") + "        ".join(parts))
+        self.info_label.setToolTip("\n".join(
+            [str(base)] + ([tr("hint.envs_outside_base")] + tooltip if tooltip else [])))
+        if getattr(self, "disk_ribbon", None) is not None:
+            self.disk_ribbon.set_envs(envs)
+
+    def _pick_env_in_table(self, name: str) -> None:
+        """A piece of the bar was clicked: the same as clicking its row."""
+        for row in range(self.env_table.rowCount()):
+            item = self.env_table.item(row, 0)
+            if item and item.text().strip() == name:
+                self.env_table.selectRow(row)
+                self.env_table.scrollToItem(item)
+                self._on_env_user_interaction()
+                return
 
     def _refresh_env_list(self, force: bool = False):
         """Phase 1: Load from cache instantly. Phase 2: fetch missing in background.
@@ -442,56 +440,18 @@ class EnvListMixin:
             "pdm":          "📦 PDM",
             "pixi":         "🌊 Pixi",
         }
-        # B183: previously hardcoded pastel Catppuccin Mocha colours, which
-        # were illegible on a light background. Pick darker, saturated
-        # versions for light themes and the original pastels for dark
-        # themes. We detect light vs dark by looking at the active 'bg'
-        # palette colour — light themes have a near-white bg.
-        _is_light_theme = False
-        try:
-            _bg = (self._c().get("bg") or "").lower()
-            _bg_hex = _bg.lstrip("#")
-            if len(_bg_hex) >= 6:
-                _r = int(_bg_hex[0:2], 16)
-                _g = int(_bg_hex[2:4], 16)
-                _b = int(_bg_hex[4:6], 16)
-                _is_light_theme = (_r * 299 + _g * 587 + _b * 114) / 1000 > 128
-            self._log.debug(
-                f"env_table colours: bg={_bg!r} → light_theme={_is_light_theme}"
-            )
-        except Exception as _e:
-            self._log.debug(f"env_table colour detection failed: {_e}")
-        # Cached so the async detail-ready handler (rows filled in later
-        # from a background scan) can match this same styling instead of
-        # falling back to Qt's unstyled default (N24: async-updated rows
-        # had a different font/colour than rows painted synchronously here).
-        self._is_light_theme = _is_light_theme
-        if _is_light_theme:
-            _type_colors = {
-                "uv":           "#8a6d00",  # darker amber, more contrast on white
-                "poetry":       "#5b2c6f",  # very deep purple
-                "pipx":         "#0c5a72",  # very dark teal
-                "conda":        "#1b5e20",  # dark forest green
-                "system_tools": None,
-            }
-            _path_color_default = "#333333"  # nearly black
-        else:
-            _type_colors = {
-                "uv":           "#f9e2af",
-                "poetry":       "#cba6f7",
-                "pipx":         "#89dceb",
-                "conda":        "#a6e3a1",
-                "system_tools": None,
-            }
-            _path_color_default = "#bac2de"
-
-        # Bold font used for ALL columns (B183 — previously only name was
-        # bold, other columns looked anaemic next to it on light themes)
-        # B174 fix: copy from table's current font (which honours QSS pixel-size).
-        # Bare QFont() yields a Windows default whose pointSize() is -1, which
-        # triggers QFont::setPointSize(-1) warnings during Qt's font cascade.
+        # F61. The name is bold and everything beside it is not: with all
+        # eight columns bold there was nothing to read first. The text keeps
+        # the theme's own colour, and the tool's colour is on the type and
+        # the size bar, where it means something.
+        #
+        # B174: a copy of the table's font, which has the stylesheet's pixel
+        # size. A bare QFont() has a point size of -1 on Windows.
+        from src.gui.disk_ribbon import env_colour
         _row_font = _bold_font_from(self.env_table)
-        _row_font.setBold(True)
+        _row_font.setBold(False)
+        _name_font = _bold_font_from(self.env_table)
+        _name_font.setBold(True)
         self._row_font = _row_font
 
         for i, env in enumerate(envs):
@@ -505,31 +465,27 @@ class EnvListMixin:
 
             # ── Name column ──
             name_item = QTableWidgetItem(f"  {env.name}")
-            _color = _type_colors.get(etype)
+            _color = env_colour(etype) if etype != "system_tools" else None
             if _broken:
                 name_item.setForeground(QColor(_danger))
                 name_item.setToolTip(_broken_env_tooltip(env, _breason))
             elif etype == "system_tools":
                 name_item.setForeground(QColor(self._c().get("accent", "#89b4fa")))
                 name_item.setToolTip(tr("system_tools_env_tip"))
-            elif _color:
-                name_item.setForeground(QColor(_color))
-                name_item.setToolTip(tr("env_type_environment").format(
-                    type=_type_labels.get(etype, etype)))
             elif not env.is_valid:
-                name_item.setForeground(Qt.red)
+                name_item.setForeground(QColor(_danger))
                 name_item.setToolTip(tr("invalid_environment"))
-            elif _is_light_theme:
-                # Default venv on light theme — needs a dark fg too
-                name_item.setForeground(QColor("#1f2937"))
-            name_item.setFont(_row_font)
+            else:
+                name_item.setToolTip(tr("env_type_environment").format(
+                    type=etype))
+            name_item.setFont(_name_font)
             self.env_table.setItem(i, 0, name_item)
 
             # ── Type column ──
             # B199: the type cell is where the eye lands after the name, so
             # it carries the warning. etype stays the real one underneath --
             # delete, clone and rename all read it from UserRole.
-            _type_text = ("⚠️ Needs Python" if _broken
+            _type_text = ("⚠️ " + tr("env.needs_python") if _broken
                           else _type_labels.get(etype, "🐍 venv"))
             type_item = QTableWidgetItem(f"  {_type_text}")
             type_item.setData(Qt.UserRole, etype)  # store raw env_type for deletion etc.
@@ -540,8 +496,6 @@ class EnvListMixin:
                 type_item.setForeground(QColor(_color))
             elif etype == "system_tools":
                 type_item.setForeground(QColor(self._c().get("accent", "#89b4fa")))
-            elif _is_light_theme:
-                type_item.setForeground(QColor("#1f2937"))
             type_item.setFont(_row_font)
             self.env_table.setItem(i, 1, type_item)
 
@@ -550,7 +504,7 @@ class EnvListMixin:
             _display_path = _full_path
             path_item = QTableWidgetItem(f"  {_display_path}")
             path_item.setToolTip(_full_path)
-            path_item.setForeground(QColor(_path_color_default))
+            path_item.setForeground(QColor(self._c()["fg_muted"]))
             path_item.setFont(_row_font)
             self.env_table.setItem(i, 2, path_item)
 
@@ -560,7 +514,7 @@ class EnvListMixin:
                 # B199: the version still comes from pyvenv.cfg, which needs
                 # no interpreter to read. Saying "Python 3.13.13 (missing)"
                 # names the thing to reinstall; "----" named nothing.
-                _runtime_str = (f"  Python {_rv}  (missing)" if _broken
+                _runtime_str = ("  " + tr("env.python_missing").format(version=_rv) if _broken
                                 else f"  Python {_rv}")
             else:
                 _runtime_str = "  ----"
@@ -569,8 +523,6 @@ class EnvListMixin:
             if _broken:
                 _runtime_item.setForeground(QColor(_danger))
                 _runtime_item.setToolTip(_breason)
-            elif _is_light_theme:
-                _runtime_item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(i, 3, _runtime_item)
 
             pkg = str(env.package_count) if env.package_count else "0"
@@ -581,15 +533,11 @@ class EnvListMixin:
                 # the interpreter. Worth saying where the number came from.
                 _pkg_item.setToolTip(
                     tr("counted_from_disk_tip"))
-            if _is_light_theme:
-                _pkg_item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(i, 4, _pkg_item)
 
             _size = env.size if env.size and env.size not in ("N/A", "?", "...") else "0 MB"
             _size_item = QTableWidgetItem(f"  {_size}")
             _size_item.setFont(_row_font)
-            if _is_light_theme:
-                _size_item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(i, 5, _size_item)
 
             created_str = ""
@@ -601,8 +549,6 @@ class EnvListMixin:
                     created_str = env.created[:16]
             _created_item = QTableWidgetItem(f"  {created_str}")
             _created_item.setFont(_row_font)
-            if _is_light_theme:
-                _created_item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(i, 6, _created_item)
 
             # Default column
@@ -685,67 +631,8 @@ class EnvListMixin:
         except Exception:
             pass
 
-        # Group envs by location
-        _base_dir = str(self.venv_manager.base_dir)
-        _home = str(Path.home())
-        _base_envs = [e for e in envs if _under_base(e.path, _base_dir)]
-        _poetry_envs = [e for e in envs if e.env_type == "poetry"]
-        _pipx_envs   = [e for e in envs if e.env_type == "pipx"]
-        _hatch_envs  = [e for e in envs if e.env_type == "hatch"]
-        _pdm_envs    = [e for e in envs if e.env_type == "pdm"]
-        _pixi_envs   = [e for e in envs if e.env_type == "pixi"]
-        # Remove external-managed envs from base count
-        _base_envs = [e for e in _base_envs
-                      if e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
-        # N12 custom-location envs (venv/uv/etc created OUTSIDE base_dir,
-        # e.g. via "Location: Browse..." in Create New Environment) fell
-        # into no bucket at all -- not under base_dir, and not one of the
-        # 5 package-manager-specific types above, so they were silently
-        # missing from the summary row entirely even though their size
-        # was already folded into the grand total (Bayram, 2026-08-16).
-        _other_envs = [e for e in envs
-                       if not _under_base(e.path, _base_dir)
-                       and e.env_type not in ("poetry", "pipx", "hatch", "pdm", "pixi")]
-
-        def _fmt_size(envs_list):
-            total = 0
-            for e in envs_list:
-                s = e.size or "0 MB"
-                try:
-                    n, u = s.strip().split()
-                    n = float(n)
-                    mult = {"B":1,"KB":1024,"MB":1024**2,"GB":1024**3,"TB":1024**4}.get(u,1)
-                    total += n * mult
-                except Exception:
-                    pass
-            for unit in ["B","KB","MB","GB","TB"]:
-                if total < 1024:
-                    return f"{total:.1f} {unit}"
-                total /= 1024
-            return "?"
-
-        parts = []
-        _total_all = _fmt_size(envs)
-        parts.append(f"📂 {self.venv_manager.base_dir}  •  {_envs_count(len(_base_envs))}  •  {_fmt_size(_base_envs)}")
-        _loc_tooltip = []
-        if _other_envs:
-            _chips, _loc_tooltip = _location_chips(_other_envs, _fmt_size)
-            parts.extend(_chips)
-        if _poetry_envs:
-            parts.append(f"📜 poetry  •  {_envs_count(len(_poetry_envs))}  •  {_fmt_size(_poetry_envs)}")
-        if _pipx_envs:
-            parts.append(f"📦 pipx  •  {_envs_count(len(_pipx_envs))}  •  {_fmt_size(_pipx_envs)}")
-        if _hatch_envs:
-            parts.append(f"🎩 hatch  •  {_envs_count(len(_hatch_envs))}  •  {_fmt_size(_hatch_envs)}")
-        if _pdm_envs:
-            parts.append(f"📦 pdm  •  {_envs_count(len(_pdm_envs))}  •  {_fmt_size(_pdm_envs)}")
-        if _pixi_envs:
-            parts.append(f"🦜 pixi  •  {_envs_count(len(_pixi_envs))}  •  {_fmt_size(_pixi_envs)}")
-        parts.append("🗂 " + tr("lbl.total") + "  •  " + _total_all)
-        self.info_label.setText("        ".join(parts))
-        self.info_label.setToolTip(
-            tr("hint.envs_outside_base") + "\n" + "\n".join(_loc_tooltip)
-            if _loc_tooltip else "")
+        self._show_env_summary(envs)
+        self.env_table.fit_columns()
 
         # Update package panel env dropdown
         env_list = [(e.name, e.path) for e in envs]
@@ -868,17 +755,14 @@ class EnvListMixin:
             # light-theme colour applied in the synchronous populate path
             # above, so rows filled in later by this async callback (e.g.
             # a fresh/uncached env) visibly mismatched the rest of the
-            # table. Reuse the same cached font/theme flag.
+            # table. Reuse the same cached font.
             _font = getattr(self, "_row_font", None) or _bold_font_from(self.env_table)
-            _light = getattr(self, "_is_light_theme", False)
             _runtime_item = QTableWidgetItem(_runtime_str)
             _pkg_item = QTableWidgetItem(f"  {package_count}")
             _size = size if size and size not in ("N/A", "?", "...") else "0 MB"
             _size_item = QTableWidgetItem(f"  {_size}")
             for _item in (_runtime_item, _pkg_item, _size_item):
                 _item.setFont(_font)
-                if _light:
-                    _item.setForeground(QColor("#1f2937"))
             self.env_table.setItem(row, 3, _runtime_item)
             self.env_table.setItem(row, 4, _pkg_item)
             self.env_table.setItem(row, 5, _size_item)
@@ -886,6 +770,7 @@ class EnvListMixin:
     def _on_all_details_done(self):
         self.loading_label.setVisible(False)
         self.loading_label.setText(tr("loading_environments_short"))  # reset text
+        self._update_env_summary()
         count = self.env_table.rowCount()
         self.statusBar().showMessage(tr("found_n_environments").format(n=count))
         # Re-enable refresh button
@@ -940,6 +825,7 @@ class EnvListMixin:
             row = rows[0].row()
             name = self.env_table.item(row, 0).text().strip()
             self.selected_env = name
+            self.disk_ribbon.set_selected(name)
             self.statusBar().showMessage(tr("selected").format(name=name))
             # Sync QL dropdown
             if hasattr(self, "ql_env_selector"):
@@ -1532,7 +1418,7 @@ class EnvListMixin:
                     command,
                     context=f"{command} {_ectx(_plbl(self) or name, bool(_plbl(self)))}".strip())
                 self._fill_cmd_hints([
-                    ("\U0001f4a1", command, f"Run inside '{name}'."),
+                    ("\U0001f4a1", command, ui_text("Run inside '{name}'.", name=name)),
                     ("", "", f"cd {_where}"),
                     ("", "", command),
                     ("\u2139\ufe0f", "Why a terminal opened first",

@@ -10,7 +10,7 @@ except Exception:                                    # pragma: no cover
         return kw
 
 from PySide6.QtWidgets import QMessageBox
-from src.utils.i18n import tr
+from src.utils.i18n import tr, ui_text
 
 
 class LinuxFixesMixin:
@@ -87,8 +87,9 @@ class LinuxFixesMixin:
         ]
         QMessageBox.warning(
             self, tr("installation_failed"),
-            f"Could not install {pkg_name} automatically.\n\n"
-            "Please run manually for your distribution:\n" +
+            ui_text("Could not install {name} automatically.\n\n"
+                    "Please run the command for your distribution:",
+                    name=pkg_name) + "\n" +
             "\n".join(manual_commands)
         )
 
@@ -163,6 +164,13 @@ class LinuxFixesMixin:
         # dialog for a font that IS present. Only run in a normal pip/source
         # install, where prompting to install a system font makes sense.
         if getattr(_sys, "frozen", False):
+            return
+
+        # F60: VenvStudio has an icon font of its own now, and a first start
+        # that asks for the administrator's password over a font was never
+        # a good first impression.
+        from src.gui import icon_font
+        if icon_font.draws_emoji():
             return
 
         import shutil, subprocess

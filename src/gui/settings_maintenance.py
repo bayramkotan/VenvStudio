@@ -69,7 +69,8 @@ class MaintenanceMixin:
         note.setWordWrap(True)
         box.addWidget(note)
 
-        self.cache_table = QTableWidget(0, 5)
+        from src.gui.widgets import RowTable
+        self.cache_table = RowTable(0, 5)
         self.cache_table.setHorizontalHeaderLabels([
             tr("tool"), tr("mnt.what"), tr("mnt.size"),
             tr("mnt.cleaned_by"), tr("location_2"),

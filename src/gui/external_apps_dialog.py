@@ -36,7 +36,8 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame,
     QScrollArea, QWidget, QMessageBox,
 )
-from src.utils.i18n import tr
+from src.gui.styles import themed
+from src.utils.i18n import tr, trd
 from PySide6.QtCore import Qt
 
 from src.utils.logger import get_logger
@@ -87,14 +88,15 @@ class ExternalAppsDialog(QDialog):
 
         for app in self._apps:
             row = QFrame()
-            row.setFrameShape(QFrame.StyledPanel)
+            row.setObjectName("card")
             rl = QVBoxLayout(row)
+            rl.setContentsMargins(0, 0, 0, 0)
 
             title = QLabel(f"{app.get('icon', '')}  <b>{app['name']}</b>")
             title.setTextFormat(Qt.RichText)
             rl.addWidget(title)
 
-            desc = QLabel(app.get("desc", ""))
+            desc = QLabel(trd({}, "app", app.get("icon_key", ""), app.get("desc", "")))
             desc.setWordWrap(True)
             rl.addWidget(desc)
 
@@ -102,7 +104,7 @@ class ExternalAppsDialog(QDialog):
             if note:
                 nl = QLabel(note)
                 nl.setWordWrap(True)
-                nl.setStyleSheet("color: palette(mid);")
+                nl.setStyleSheet(themed("color: #a6adc8;"))
                 rl.addWidget(nl)
 
             act = QHBoxLayout()

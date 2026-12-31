@@ -815,6 +815,17 @@ class PackageMiscMixin:
         _p = _w.property("vsTabKey")
         return _p or None
 
+    def show_catalog(self, text: str = "") -> None:
+        """Open the Catalog tab with `text` in its search box."""
+        for index in range(self.tabs.count()):
+            self._ensure_tab_built(index)
+            box = getattr(self, "catalog_search", None)
+            if box is not None and self.tabs.widget(index).isAncestorOf(box):
+                self.tabs.setCurrentIndex(index)
+                box.setText(text)
+                box.setFocus()
+                return
+
     def _ensure_tab_built(self, index: int):
         """Build the tab at tab-bar position `index`, if it is a placeholder.
 

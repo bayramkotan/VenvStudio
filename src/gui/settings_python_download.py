@@ -209,6 +209,7 @@ class PythonDownloadDialog(QDialog):
         btn_layout = QHBoxLayout()
 
         self.download_btn = QPushButton("👤 " + tr("user_install"))
+        self.download_btn.setObjectName("primary")
         self.download_btn.setToolTip(tr("install_to_venvstudio_pythons_folder_no"))
         self.download_btn.setEnabled(False)
         self.download_btn.clicked.connect(lambda: self._start_download("user"))

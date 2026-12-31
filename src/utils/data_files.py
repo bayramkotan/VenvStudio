@@ -55,6 +55,7 @@ DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFLICT_RULES_FILE = "conflict_rules.json"
 PACKAGE_CATALOG_FILE = "package_catalog.json"
 CATALOG_I18N_FILE = "catalog_i18n.json"
+UI_TEXT_I18N_FILE = "ui_text_i18n.json"
 LEARN_TABLES_I18N_FILE = "learn_tables_i18n.json"
 APPLICATIONS_FILE = "applications.json"
 
@@ -140,6 +141,11 @@ def load_conflict_rules():
 def load_catalog_translations():
     """{language: {English description: description}}."""
     return _read(CATALOG_I18N_FILE)
+
+
+def load_ui_text_translations():
+    """{English sentence: {language: sentence}} for text written in place."""
+    return _read(UI_TEXT_I18N_FILE)
 
 
 def load_learn_table_translations():

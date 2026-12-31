@@ -11,6 +11,7 @@ Themes:
   - light-nord     : Nord Light (cool, muted)
 """
 
+import re
 from functools import lru_cache
 
 
@@ -73,7 +74,8 @@ def _build_theme(c: dict, font_family: str = "", font_size: int = 13,
     """Build a complete QSS stylesheet from a color palette dict.
     3-level font system: primary (headers), secondary (base), tertiary (small).
     """
-    _fallback = '"Segoe UI", "SF Pro Display", "Ubuntu", sans-serif'
+    _fallback = ('"Segoe UI", "SF Pro Display", "Ubuntu", "VenvStudio Icons", '
+                 'sans-serif')
 
     def _resolve_font(family):
         if not family:
@@ -103,6 +105,12 @@ def _build_theme(c: dict, font_family: str = "", font_size: int = 13,
     _down = icon_url("down", c['fg_muted'])
     _up = icon_url("up", c['fg_muted'])
     _check = icon_url("check", c['accent_fg'])
+    # F61. One step between the page and a quiet button, whichever way round
+    # the theme runs.
+    _line = c['border']
+    _danger = readable(c['danger'], (c['bg'], c['card']), c['fg'], 4.0)
+    _faint = alpha(c['fg'], 14)
+    _picked = alpha(c['accent'], 34 if not is_light(c) else 26)
 
     _stylesheet = f"""
 /* ── Base ── */
@@ -134,34 +142,49 @@ QLabel, QCheckBox, QRadioButton {{
     background-color: {c['input_bg']};
 }}
 
-QWidget#cell {{
+/* The boxes that only hold a layout. ".QWidget" is Qt's way of saying
+   exactly QWidget and none of its children, so inputs keep their own. */
+QWidget#cell, QGroupBox .QWidget, QFrame#card .QWidget, QTableWidget .QWidget {{
     background-color: transparent;
 }}
 
 /* ── Sidebar ── */
 #sidebar {{
     background-color: {c['sidebar']};
-    border-right: 1px solid {c['border']};
+    border-right: 1px solid {_line};
 }}
 
 #sidebar QPushButton {{
     background-color: transparent;
-    color: {c['fg']};
+    color: {c['fg_muted']};
     border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
+    border-radius: 7px;
+    padding: 7px 12px;
     text-align: left;
+    font-weight: normal;
     font-size: {font_size}px;
 }}
 
 #sidebar QPushButton:hover {{
-    background-color: {c['hover']};
+    background-color: {_faint};
+    color: {c['fg']};
 }}
 
 #sidebar QPushButton:checked, #sidebar QPushButton[active="true"] {{
-    background-color: {alpha(c['accent'], 38)};
+    background-color: {_picked};
     color: {c['accent']};
     font-weight: bold;
+}}
+
+#sidebar QPushButton#find {{
+    background-color: {c['card']};
+    color: {c['fg_muted']};
+    border: 1px solid {_line};
+}}
+
+#sidebar QPushButton#find:hover {{
+    border-color: {c['accent']};
+    color: {c['fg']};
 }}
 
 /* ── Headers ── */
@@ -170,74 +193,89 @@ QLabel#header {{
     font-size: {fs_header}px;
     font-weight: bold;
     color: {c['fg']};
-    padding: 8px 0;
+    padding: 2px 0;
 }}
 
 QLabel#subheader {{
     font-family: {primary_family};
     font-size: {fs_subheader}px;
     color: {c['fg_muted']};
-    padding: 4px 0;
+    padding: 2px 0;
 }}
 
-/* ── Buttons ── */
-QPushButton {{
-    background-color: {c['accent']};
-    color: {c['accent_fg']};
-    border: none;
-    border-radius: 8px;
-    padding: 8px 20px;
-    font-weight: bold;
+/* ── Buttons ──
+   Quiet unless named. Every button used to be filled, so on a page with
+   nine of them nothing stood out; now one per view is, the one people came
+   for (#primary, #success). */
+QPushButton, QPushButton#secondary {{
+    background-color: {c['card']};
+    color: {c['fg']};
+    border: 1px solid {_line};
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: normal;
     font-size: {font_size}px;
 }}
 
-QPushButton:hover {{
-    background-color: {c['accent_hover']};
+QPushButton:hover, QPushButton#secondary:hover {{
+    background-color: {c['hover']};
+    border-color: {c['scrollbar_hover']};
 }}
 
-QPushButton:pressed {{
+QPushButton:pressed, QPushButton#secondary:pressed {{
+    background-color: {c['active']};
+}}
+
+QPushButton:focus {{
+    border-color: {c['accent']};
+}}
+
+QPushButton#primary, QPushButton#success, QMessageBox QPushButton:default,
+QDialogButtonBox QPushButton:default {{
+    background-color: {c['accent']};
+    color: {c['accent_fg']};
+    border: 1px solid {c['accent']};
+    font-weight: bold;
+}}
+
+QPushButton#primary:hover, QPushButton#success:hover,
+QMessageBox QPushButton:default:hover {{
+    background-color: {c['accent_hover']};
+    border-color: {c['accent_hover']};
+}}
+
+QPushButton#primary:pressed, QPushButton#success:pressed {{
     background-color: {c['accent_press']};
 }}
 
-QPushButton:disabled {{
-    background-color: {c['disabled_bg']};
-    color: {c['disabled_fg']};
-}}
-
+/* Outlined until the pointer is on it: filled, the button that destroys
+   things was the loudest thing on the page. */
 QPushButton#danger {{
-    background-color: {c['danger']};
-    color: {c['danger_fg']};
+    background-color: transparent;
+    color: {_danger};
+    border: 1px solid {alpha(c['danger'], 110)};
 }}
 
 QPushButton#danger:hover {{
-    background-color: {c['danger_hover']};
+    background-color: {c['danger']};
+    color: {c['danger_fg']};
+    border-color: {c['danger']};
 }}
 
-QPushButton#secondary {{
-    background-color: {c['secondary']};
-    color: {c['secondary_fg']};
-}}
-
-QPushButton#secondary:hover {{
-    background-color: {c['secondary_hover']};
-}}
-
-QPushButton#success {{
-    background-color: {c['success']};
-    color: {c['success_fg']};
-}}
-
-QPushButton#success:hover {{
-    background-color: {c['success_hover']};
+QPushButton:disabled, QPushButton#secondary:disabled, QPushButton#danger:disabled,
+QPushButton#primary:disabled, QPushButton#success:disabled {{
+    background-color: transparent;
+    color: {c['disabled_fg']};
+    border: 1px solid {_line};
 }}
 
 /* ── Input Fields ── */
 QLineEdit, QComboBox {{
     background-color: {c['input_bg']};
     color: {c['fg']};
-    border: 2px solid {c['border']};
-    border-radius: 8px;
-    padding: 8px 12px;
+    border: 1px solid {c['border']};
+    border-radius: 7px;
+    padding: 7px 11px;
     font-size: {font_size}px;
     selection-background-color: {c['accent']};
     selection-color: {c['accent_fg']};
@@ -267,34 +305,57 @@ QComboBox QAbstractItemView {{
     selection-color: {c['fg']};
 }}
 
-/* ── Tables ── */
+/* ── Tables ──
+   Rows, not a grid: a line under each row and none between the columns. */
 QTableWidget, QTreeWidget, QListWidget {{
     background-color: {c['card']};
-    alternate-background-color: {c['bg']};
+    alternate-background-color: {c['card']};
     color: {c['fg']};
-    border: 1px solid {c['border']};
-    border-radius: 8px;
-    gridline-color: {c['border']};
-    selection-background-color: {c['active']};
+    border: 1px solid {_line};
+    border-radius: 9px;
+    gridline-color: transparent;
+    selection-background-color: transparent;
     selection-color: {c['fg']};
+    outline: none;
 }}
 
 QTableWidget::item, QTreeWidget::item, QListWidget::item {{
     padding: 6px;
 }}
 
+/* No padding above and below: Qt takes it off the widgets in a cell too, and
+   the check boxes and link buttons lost their top and bottom edges to it. */
+QTableWidget::item {{
+    padding: 0 6px;
+    border-bottom: 1px solid {_line};
+}}
+
+QTableWidget::item:selected, QListWidget::item:selected, QTreeWidget::item:selected {{
+    background-color: {_picked};
+    color: {c['fg']};
+}}
+
+QHeaderView, QTableCornerButton::section {{
+    background-color: {c['card']};
+    border: none;
+}}
+
 QHeaderView::section {{
-    background-color: {c['sidebar']};
+    background-color: {c['card']};
     color: {c['fg_muted']};
     border: none;
-    border-bottom: 2px solid {c['border']};
-    padding: 8px;
-    font-weight: bold;
+    border-bottom: 1px solid {_line};
+    padding: 8px 8px;
+    font-weight: normal;
+}}
+
+QScrollArea {{
+    border: none;
 }}
 
 /* ── Scrollbar ── */
 QScrollBar:vertical {{
-    background-color: {c['bg']};
+    background-color: transparent;
     width: 10px;
     border-radius: 5px;
 }}
@@ -314,7 +375,7 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
 }}
 
 QScrollBar:horizontal {{
-    background-color: {c['bg']};
+    background-color: transparent;
     height: 10px;
     border-radius: 5px;
 }}
@@ -335,12 +396,18 @@ QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
 
 /* ── GroupBox ── */
 QGroupBox {{
-    border: 1px solid {c['border']};
-    border-radius: 8px;
+    background-color: {c['card']};
+    border: 1px solid {_line};
+    border-radius: 9px;
     margin-top: 12px;
     padding-top: 16px;
     font-weight: bold;
-    color: {c['fg_muted']};
+    color: {c['fg']};
+}}
+
+QGroupBox[title=""] {{
+    margin-top: 0;
+    padding-top: 4px;
 }}
 
 QGroupBox::title {{
@@ -349,35 +416,62 @@ QGroupBox::title {{
     padding: 0 8px;
 }}
 
-/* ── Tabs ── */
+/* ── Tabs ── a line under the open one, and nothing boxed */
 QTabWidget::pane {{
-    border: 1px solid {c['border']};
-    border-radius: 8px;
+    border: none;
+    border-top: 1px solid {_line};
     background-color: {c['bg']};
-    margin-top: -1px;
+}}
+
+QTabBar {{
+    background-color: transparent;
 }}
 
 QTabBar::tab {{
-    background-color: {c['sidebar']};
+    background-color: transparent;
     color: {c['fg_muted']};
-    border: 1px solid {c['border']};
-    border-bottom: 2px solid {c['border']};
-    padding: 10px 20px;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 9px 14px;
     margin-right: 2px;
+    font-weight: normal;
 }}
 
 QTabBar::tab:selected {{
-    background-color: {c['bg']};
     color: {c['accent']};
     font-weight: bold;
-    border-bottom: 3px solid {c['accent']};
+    border-bottom: 2px solid {c['accent']};
 }}
 
 QTabBar::tab:hover:!selected {{
-    background-color: {c['hover']};
     color: {c['fg']};
+    border-bottom: 2px solid {c['scrollbar']};
+}}
+
+/* ── Settings: the list of its sections ── */
+QListWidget#sections {{
+    background-color: transparent;
+    border: none;
+    border-right: 1px solid {_line};
+    border-radius: 0;
+    padding: 14px 8px;
+}}
+
+QListWidget#sections::item {{
+    color: {c['fg_muted']};
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-bottom: 2px;
+}}
+
+QListWidget#sections::item:hover {{
+    background-color: {_faint};
+    color: {c['fg']};
+}}
+
+QListWidget#sections::item:selected {{
+    background-color: {_picked};
+    color: {c['accent']};
 }}
 
 /* ── Progress Bar ── */
@@ -401,9 +495,9 @@ QCheckBox {{
 }}
 
 QCheckBox::indicator {{
-    width: 18px;
-    height: 18px;
-    border: 2px solid {c['scrollbar_hover']};
+    width: 17px;
+    height: 17px;
+    border: 1px solid {c['scrollbar_hover']};
     border-radius: 5px;
     background-color: {c['input_bg']};
 }}
@@ -427,9 +521,9 @@ QCheckBox::indicator:disabled {{
 QSpinBox {{
     background-color: {c['input_bg']};
     color: {c['fg']};
-    border: 2px solid {c['border']};
-    border-radius: 8px;
-    padding: 8px 12px;
+    border: 1px solid {c['border']};
+    border-radius: 7px;
+    padding: 7px 11px;
     min-height: 18px;
     font-size: {font_size}px;
 }}
@@ -490,10 +584,10 @@ QStatusBar {{
 
 /* ── TextEdit / PlainTextEdit ── */
 QTextEdit, QPlainTextEdit {{
-    background-color: {c['sidebar']};
+    background-color: {c['card']};
     color: {c['fg']};
     border: 1px solid {c['border']};
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 8px;
     font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", "Consolas", monospace;
     font-size: {fs_small}px;
@@ -559,7 +653,7 @@ QSplitter::handle {{
 QFrame#card {{
     background-color: {c['card']};
     border: 1px solid {c['border']};
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 16px;
 }}
 
@@ -810,11 +904,46 @@ _LIGHT_NORD = {
 }
 
 
+# F61. VenvStudio's own pair, from its icon: ink and blue in the dark, white
+# cards on grey in the light, the same light kontainy wears.
+_DARK_VENVSTUDIO = {
+    'bg': '#14161e', 'fg': '#e6e9f0', 'fg_muted': '#98a0b3',
+    'warning': '#f0c987',
+    'sidebar': '#0f1118', 'border': '#282c38',
+    'hover': '#232734', 'active': '#2c3244',
+    'card': '#1b1e28', 'input_bg': '#1b1e28',
+    'scrollbar': '#333949', 'scrollbar_hover': '#4a5268',
+    'accent': '#89b4fa', 'accent_fg': '#0f1118',
+    'accent_hover': '#a6c7fb', 'accent_press': '#6f9ff0',
+    'danger': '#f38ba8', 'danger_fg': '#0f1118', 'danger_hover': '#f5a3b8',
+    'success': '#a6e3a1', 'success_fg': '#0f1118', 'success_hover': '#b8eab4',
+    'secondary': '#232734', 'secondary_fg': '#e6e9f0', 'secondary_hover': '#2c3244',
+    'disabled_bg': '#1b1e28', 'disabled_fg': '#5d6579',
+}
+
+_LIGHT_VENVSTUDIO = {
+    'bg': '#eff0f2', 'fg': '#17191e', 'fg_muted': '#5b6270',
+    'warning': '#9a6700',
+    'sidebar': '#f8f9fa', 'border': '#dcdfe5',
+    'hover': '#f0f2f5', 'active': '#dfe9f9',
+    'card': '#ffffff', 'input_bg': '#ffffff',
+    'scrollbar': '#cdd1d9', 'scrollbar_hover': '#aab0bc',
+    'accent': '#0b5cd5', 'accent_fg': '#ffffff',
+    'accent_hover': '#0a4fb8', 'accent_press': '#08439c',
+    'danger': '#c02424', 'danger_fg': '#ffffff', 'danger_hover': '#a51d1d',
+    'success': '#187a3e', 'success_fg': '#ffffff', 'success_hover': '#176a38',
+    'secondary': '#ffffff', 'secondary_fg': '#17191e', 'secondary_hover': '#f0f2f5',
+    'disabled_bg': '#e8eaee', 'disabled_fg': '#9aa1ad',
+}
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Color palette registry (themes built on demand with font params)
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _PALETTES = {
+    'dark-venvstudio':   _DARK_VENVSTUDIO,
+    'light-venvstudio':  _LIGHT_VENVSTUDIO,
     'dark':              _DARK_CATPPUCCIN,
     'dark-dracula':      _DARK_DRACULA,
     'dark-tokyo-night':  _DARK_TOKYO_NIGHT,
@@ -834,6 +963,8 @@ _PALETTES = {
 THEME_OPTIONS = [
     # B196: first, and the default for a fresh install.
     ('system',           '🖥️ Follow system — light or dark'),
+    ('dark-venvstudio',  '🌙 Dark — VenvStudio'),
+    ('light-venvstudio', '☀️ Light — VenvStudio'),
     # Dark
     ('dark',             '🌙 Dark — Catppuccin Mocha'),
     ('dark-dracula',     '🧛 Dark — Dracula'),
@@ -856,6 +987,18 @@ THEME_OPTIONS = [
 ]
 
 
+def theme_label(theme_id: str) -> str:
+    """The name of a theme in the interface's language. THEME_OPTIONS holds
+    the English one; only the theme's own name is the same everywhere."""
+    from src.utils.i18n import tr
+    label = dict(THEME_OPTIONS).get(theme_id, theme_id)
+    icon, _, name = label.partition(" ")
+    side = theme_id.split("-")[0]
+    if side in ("dark", "light"):
+        return f"{icon} " + tr("theme." + side).format(name=name.split(" — ")[-1])
+    return f"{icon} " + tr("theme." + theme_id)
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # "system": whatever the desktop is set to
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -864,8 +1007,8 @@ THEME_OPTIONS = [
 SYSTEM_THEME_IDS = ("", "system", "auto")
 
 # Which concrete palette each side of the desktop setting means.
-SYSTEM_DARK_THEME = "dark"
-SYSTEM_LIGHT_THEME = "light-latte"
+SYSTEM_DARK_THEME = "dark-venvstudio"
+SYSTEM_LIGHT_THEME = "light-venvstudio"
 
 _SCHEME_CACHE = None
 
@@ -1267,21 +1410,31 @@ def cmd_html(c: dict, size: int = 18) -> dict:
       ph     a <placeholder>         title a heading with icon and colour
       line   one command line        note  an italic explanation
     """
+    from src.utils.i18n import get_language, ui_text
+    # Scripts with no italic get a mechanical slant, hard to read this small.
+    _slant = "normal" if get_language() in ("ar", "zh", "ja", "ko") else "italic"
+
+    def _shown(t):
+        # "<new_path>" is something to fill in, not a tag. Written as it
+        # stood, Qt took it for an unknown element and drew nothing, and the
+        # panel taught `create -p --clone` with the target missing.
+        return re.sub(r"<(?!/?span\b)", "&lt;", str(t))
+
     _mono = "font-family: Consolas, monospace"
     return {
         "cmd": lambda t: (
             f"<span style='color:{c['accent']};{_mono};font-size:{size}px;"
-            f"font-weight:bold;'>{t}</span>"),
+            f"font-weight:bold;'>{_shown(t)}</span>"),
         "arg": lambda t: (
             f"<span style='color:{c['success']};{_mono};font-size:{size}px;"
-            f"font-weight:bold;'>{t}</span>"),
+            f"font-weight:bold;'>{_shown(t)}</span>"),
         "ph": lambda t: (
             f"<span style='color:{c.get('warning', c['accent'])};{_mono};"
-            f"font-weight:bold;font-size:{size}px;'>{t}</span>"),
+            f"font-weight:bold;font-size:{size}px;'>{_shown(t)}</span>"),
         "title": lambda icon, txt, col=None: (
             f"<p style='font-size:{size}px;font-weight:bold;"
             f"color:{col or c['accent']};margin:6px 0 4px 0;'>"
-            f"{icon}&nbsp; {txt}</p>"),
+            f"{icon}&nbsp; {ui_text(txt)}</p>"),
         "line": lambda t: (
             f"<p style='margin:3px 0;font-size:{size - 1}px;font-weight:bold;{_mono};"
             f"color:{c['fg']};background:{_strip_bg(c['input_bg'])};"
@@ -1289,7 +1442,7 @@ def cmd_html(c: dict, size: int = 18) -> dict:
             f"border-radius:4px;'>{t}</p>"),
         "note": lambda t: (
             f"<p style='margin:6px 0 2px 0;font-size:12px;"
-            f"color:{c['fg_muted']};font-style:italic;'>{t}</p>"),
+            f"color:{c['fg_muted']};font-style:{_slant};'>{ui_text(t)}</p>"),
         # The palette itself, so a caller that needs a heading colour can
         # name the MEANING -- success, danger, warning -- instead of pasting
         # a hex value that belongs to one theme.

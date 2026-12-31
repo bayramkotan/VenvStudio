@@ -104,7 +104,8 @@ def test_the_release_does_not_wait_for_macos():
     release = re.search(r"(?ms)^  release:\n(.*?)^  [\w-]+:\n", yml).group(1)
     assert "build-macos" not in re.search(r"needs: (.*)", release).group(1)
     assert "macos-14" not in yml
-    # Every step of the macOS job may fail; the job itself cannot.
+    # Every step of the macOS job may fail, and so may the job: without a
+    # machine no step runs at all.
     mac = re.search(r"(?ms)^  build-macos:\n(.*?)^  [\w-]+:\n", yml).group(1)
-    assert mac.count("continue-on-error: true") == 4
+    assert mac.count("continue-on-error: true") == 5
     assert "macos-latest" not in yml

@@ -139,6 +139,8 @@ jobs:
   rust-core-macos:
     needs: [rust-core]
     runs-on: ubuntu-latest
+    # An extra for Mac users. It must not turn the run red.
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -208,6 +210,8 @@ jobs:
     needs: [tests, release]
     if: "!cancelled() && vars.SKIP_MACOS != '1' && needs.tests.result == 'success' && (needs.release.result == 'success' || !startsWith(github.ref, 'refs/tags/v'))"
     runs-on: macos-15-intel
+    # The steps are tolerant one by one. This is for no machine at all.
+    continue-on-error: true
     timeout-minutes: 40
     permissions:
       contents: write

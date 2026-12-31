@@ -223,3 +223,5 @@ def test_macos_never_holds_a_release_up():
     job = text.split("\n  build-macos:")[1].split("\n  release")[0]
     assert "continue-on-error: true" in job
     assert "SKIP_MACOS" in job
+    core = text.split("\n  rust-core-macos:")[1].split("\n  build-windows:")[0]
+    assert "\n    continue-on-error: true" in core.split("steps:")[0]

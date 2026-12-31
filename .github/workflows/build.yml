@@ -133,6 +133,44 @@ jobs:
           name: ${{ matrix.asset }}
           path: out/${{ matrix.asset }}
 
+  # For Macs, without a Mac: zig links for macOS on Linux, so this waits for
+  # nobody. It cannot be run here, so what is checked is that the source is the
+  # one the other two platforms ran.
+  rust-core-macos:
+    needs: [rust-core]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            asset: vs-core-macos-arm64
+          - target: x86_64-apple-darwin
+            asset: vs-core-macos-x86_64
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: pip install cargo-zigbuild "ziglang==0.17.1"
+      - run: python tools/package_crate.py
+      - name: Release build
+        working-directory: build/crate
+        run: cargo zigbuild --release --locked --target ${{ matrix.target }}
+      - run: |
+          mkdir -p out
+          cp build/crate/target/${{ matrix.target }}/release/vs-core out/${{ matrix.asset }}
+          file out/${{ matrix.asset }} | grep "Mach-O 64-bit"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+
   build-windows:
     needs: [tests]
     runs-on: windows-latest
@@ -161,54 +199,55 @@ jobs:
           path: dist/VenvStudio.exe
           if-no-files-found: warn
 
+  # After the release, and added to it. Nothing waits for this job and no step
+  # can fail it, so a busy or broken Mac never turns the run red. Intel for
+  # every Mac: the Apple silicon machines were "not acquired" again and again,
+  # and the application runs there with Rosetta 2.
+  #   gh variable set SKIP_MACOS --body 1      leaves the job out
   build-macos:
-    needs: [tests]
-    runs-on: macos-latest
-    # GitHub is often short of macOS machines. Nothing waits for this job:
-    # the release goes out, and release-macos adds the file when there is one.
-    continue-on-error: true
-    timeout-minutes: 20
-    outputs:
-      built: ${{ steps.done.outputs.built }}
+    needs: [tests, release]
+    if: "!cancelled() && vars.SKIP_MACOS != '1' && needs.tests.result == 'success' && (needs.release.result == 'success' || !startsWith(github.ref, 'refs/tags/v'))"
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install deps
-        run: |
-          python -m pip install --upgrade pip
-          pip install PySide6 pyinstaller Pillow
-      - name: Build
+      - id: deps
+        name: Install deps
+        continue-on-error: true
+        run: python -m pip install PySide6 pyinstaller Pillow
+      - id: build
+        name: Build
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
         run: python build.py
       # B294: a build that does not open is not uploaded.
-      - name: Check the build runs
+      - id: check
+        name: Check the build runs
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
         run: python tools/check_frozen.py dist/VenvStudio
-      - uses: actions/upload-artifact@v5
-        with:
-          name: VenvStudio-macOS
-          path: dist/VenvStudio
-          if-no-files-found: error
-      # continue-on-error makes a failed job count as a success for the jobs
-      # after it, so the result is said out loud.
-      - id: done
-        run: echo "built=yes" >> "$GITHUB_OUTPUT"
-
-  release-macos:
-    needs: [release, build-macos]
-    if: "!cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success' && needs.build-macos.outputs.built == 'yes'"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/download-artifact@v5
-        with:
-          name: VenvStudio-macOS
-      - run: |
-          mv VenvStudio VenvStudio-macOS
-          gh release upload "$GITHUB_REF_NAME" VenvStudio-macOS --clobber --repo "$GITHUB_REPOSITORY"
+      - id: add
+        name: Add it to the release
+        if: steps.check.outcome == 'success' && startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv dist/VenvStudio dist/VenvStudio-macOS
+          gh release upload "$GITHUB_REF_NAME" dist/VenvStudio-macOS --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Say how it went
+        if: always()
+        run: |
+          if [ "${{ steps.check.outcome }}" = success ]; then
+            echo "The macOS build opens. Added to a release: ${{ steps.add.outcome }}"
+          else
+            echo "::warning title=macOS::No macOS file this time (deps ${{ steps.deps.outcome }}, build ${{ steps.build.outcome }}, check ${{ steps.check.outcome }})"
+          fi
 
   build-linux-appimage:
     needs: [tests]
@@ -566,7 +605,7 @@ jobs:
   release:
     # rust-core is waited for, not required: always() below lets a release go
     # out without vs-core if that job fails.
-    needs: [build-windows, build-linux-appimage, rust-core]
+    needs: [build-windows, build-linux-appimage, rust-core, rust-core-macos]
     runs-on: ubuntu-latest
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-windows.result == 'success'
 
@@ -673,8 +712,8 @@ jobs:
             |:--------:|:-----|:----:|:------|
             | 🪟 **Windows** x64 | `VenvStudio.exe` | ${{ steps.sizes.outputs.win_size }} | Portable — no install needed |
             | 🐧 **Linux** x64 | `VenvStudio-x86_64.AppImage` | ${{ steps.sizes.outputs.lnx_size }} | `chmod +x` then run |
-            | 🍎 **macOS** ARM64 | `VenvStudio-macOS` | — | Apple Silicon. Added after the other files, when GitHub has a macOS machine free |
-            | 🦀 **vs-core** | `vs-core-linux-x86_64`, `vs-core-windows-x86_64.exe` | ~1 MB | The command line alone, no Python needed |
+            | 🍎 **macOS** | `VenvStudio-macOS` | — | Intel, and Apple silicon with Rosetta 2. Added a few minutes after the other files |
+            | 🦀 **vs-core** | `vs-core-linux-x86_64`, `vs-core-windows-x86_64.exe`, `vs-core-macos-arm64`, `vs-core-macos-x86_64` | ~1 MB | The command line alone, no Python needed |
             | 📦 **PyPI** | `pip install venvstudio` | — | `pip install --upgrade venvstudio` |
 
             ---

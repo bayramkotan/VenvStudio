@@ -329,3 +329,21 @@ def test_a_terminal_that_opens_a_window_is_not_asked(monkeypatch):
     import shutil
     monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n)
     assert tools._terminal_version("hyper") == "installed"
+
+
+def test_an_answer_of_the_program_itself_is_not_a_python_version(tmp_path, monkeypatch):
+    from src.core.venv_manager import VenvManager
+    m = VenvManager(tmp_path)
+    kept = {}
+    monkeypatch.setattr(m, "_load_all_cache", lambda: kept)
+    monkeypatch.setattr(m, "_save_all_cache", kept.update)
+    m.write_cache(tmp_path, "VenvStudio v1.6.136", 0, "1 MB")
+    assert m._read_cache(tmp_path) is None
+    m.write_cache(tmp_path, "3.13.18", 2, "1 MB")
+    assert m._read_cache(tmp_path)["package_count"] == 2
+
+
+def test_no_hint_names_a_hatch_command_that_is_not_there():
+    source = Path("src/gui/env_dialog_ui.py")
+    source = (Path(__file__).resolve().parents[1] / source).read_text(encoding="utf-8")
+    assert '_cmd("hatch") + " add ' not in source

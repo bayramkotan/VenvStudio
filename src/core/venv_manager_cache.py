@@ -304,6 +304,10 @@ class _CacheMixin:
         if entry.get("needs_refresh", 1) == 1:
             _log.debug(f"♻️ [Cache] STALE: {_fmt_path(key)} (needs_refresh=1)")
             return None
+        # Up to 1.6.137 the packaged builds asked themselves for the Python
+        # version of pipx and wrote "VenvStudio v1.6.136" down as the answer.
+        if str(entry.get("python_version", "")).startswith("VenvStudio"):
+            return None
         _log.debug(f"✅ [Cache] HIT: {_fmt_path(key)} (py={entry.get('python_version','?')} pkgs={entry.get('package_count','?')})")
         return entry
 

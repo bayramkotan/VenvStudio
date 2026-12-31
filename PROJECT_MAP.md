@@ -47,7 +47,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/core/tool_registry.py` | 359 | Tool Registry — tracks installed tool paths and versions. |
 | `src/core/updater.py` | 142 | VenvStudio - Auto Update Checker |
 | `src/core/venv_manager.py` | 1683 | VenvStudio - Virtual Environment Manager |
-| `src/core/venv_manager_cache.py` | 391 | venv_manager cache mixin — split from venv_manager.py. |
+| `src/core/venv_manager_cache.py` | 395 | venv_manager cache mixin — split from venv_manager.py. |
 | `src/core/venv_manager_clone.py` | 509 | venv_manager clone mixin — split from venv_manager.py. |
 | `src/core/venv_manager_common.py` | 399 | venv_manager shared helpers — split from venv_manager.py. |
 | `src/core/venv_manager_rename.py` | 298 | venv_manager rename mixin — split from venv_manager.py. |
@@ -980,14 +980,14 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_save_all_cache` | 243 | - |
 | `_cache_key` | 289 | Consistent cache key — always forward slashes, no leading slash on Windows. |
 | `_read_cache` | 297 | - |
-| `write_cache` | 310 | - |
-| `_get_custom_locations_file` | 329 | - |
-| `_load_custom_locations` | 332 | - |
-| `_save_custom_locations` | 342 | - |
-| `add_custom_location` | 351 | Register an env created OUTSIDE base_dir so list_venvs_fast() |
-| `remove_custom_location` ⚠ | 362 | - |
-| `drop_cache` | 369 | Forget an environment that is going away, or one about to be made. |
-| `invalidate_cache` | 383 | - |
+| `write_cache` | 314 | - |
+| `_get_custom_locations_file` | 333 | - |
+| `_load_custom_locations` | 336 | - |
+| `_save_custom_locations` | 346 | - |
+| `add_custom_location` | 355 | Register an env created OUTSIDE base_dir so list_venvs_fast() |
+| `remove_custom_location` ⚠ | 366 | - |
+| `drop_cache` | 373 | Forget an environment that is going away, or one about to be made. |
+| `invalidate_cache` | 387 | - |
 
 **module-level functions**
 
@@ -2782,7 +2782,7 @@ Names used nowhere beyond their own definition, across `src/`, `main.py`, `tools
 | `src/core/tool_registry.py` | `ToolRegistry.update_version` | 354 |
 | `src/core/venv_manager.py` | `VenvInfo.to_dict` | 76 |
 | `src/core/venv_manager.py` | `VenvManager.invalidate_cache_by_name` | 646 |
-| `src/core/venv_manager_cache.py` | `_CacheMixin.remove_custom_location` | 362 |
+| `src/core/venv_manager_cache.py` | `_CacheMixin.remove_custom_location` | 366 |
 | `src/gui/disk_ribbon.py` | `DiskRibbon.paintEvent` | 126 |
 | `src/gui/disk_ribbon.py` | `DiskRibbon.mouseMoveEvent` | 148 |
 | `src/gui/disk_ribbon.py` | `DiskRibbon.leaveEvent` | 160 |

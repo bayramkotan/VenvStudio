@@ -518,8 +518,8 @@ class EnvDialogUIMixin:
                 _note("Create / activate environment:") +
                 _line(_cmd("hatch") + " env create") +
                 _line(_cmd("hatch") + " shell") +
-                _note("Add dependencies (pyproject.toml):") +
-                _line(_cmd("hatch") + " add " + _kw("numpy") + " " + _kw("pandas")) +
+                _note("Install packages:") +
+                _line(_cmd("hatch") + " run pip install " + _kw("numpy") + " " + _kw("pandas")) +
                 _note("Run scripts:") +
                 _line(_cmd("hatch") + " run " + _kw("python") + " script.py")
             ),

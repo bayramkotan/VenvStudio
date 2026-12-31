@@ -1023,7 +1023,10 @@ class PackageOpsMixin:
                     if hasattr(self, "status_label"):
                         self.status_label.setText(
                             "🐍 " + tr("verifying_with_pip_s_dependency_resolver"))
-                    _cr_report = _cr2.check_dynamic(
+                    # pip answers this over the network, in seconds; the
+                    # window has to go on drawing meanwhile.
+                    _cr_report = off_ui(
+                        _cr2.check_dynamic,
                         get_python_executable(self.pip_manager.venv_path),
                         packages, env_type=_env_type, timeout=90.0)
             except Exception:

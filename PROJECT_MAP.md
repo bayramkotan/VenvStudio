@@ -82,7 +82,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/off_ui.py` | 116 | Asking other programs without freezing the window (B319). |
 | `src/gui/package_export.py` | 308 | VenvStudio - Package Panel: Export Mixin |
 | `src/gui/package_misc.py` | 1013 | VenvStudio - Package Panel: Misc Mixin |
-| `src/gui/package_ops.py` | 1758 | VenvStudio - Package Panel: Package Operations Mixin |
+| `src/gui/package_ops.py` | 1761 | VenvStudio - Package Panel: Package Operations Mixin |
 | `src/gui/package_panel.py` | 933 | VenvStudio - Package Management Panel |
 | `src/gui/package_panel_common.py` | 203 | VenvStudio - Package Panel: Common/Shared Classes |
 | `src/gui/package_reference.py` | 265 | VenvStudio - Package reference (F226). |
@@ -112,7 +112,7 @@ Line numbers drift as files change; treat them as a starting point, not an addre
 | `src/gui/table_sort.py` | 81 | VenvStudio — table cells that sort by what they MEAN, not by their text. |
 | `src/gui/theme_editor.py` | 334 | VenvStudio - Theme editor (F55). |
 | `src/gui/widgets.py` | 115 | VenvStudio - Shared GUI Widgets |
-| `src/gui/window_menu.py` | 1276 | VenvStudio - MainWindow: Menu Bar Mixin |
+| `src/gui/window_menu.py` | 1286 | VenvStudio - MainWindow: Menu Bar Mixin |
 | `src/gui/window_theme.py` | 343 | VenvStudio - MainWindow: Theme Mixin |
 | `src/gui/workers.py` | 256 | VenvStudio — Background worker threads. |
 | `src/main.py` | 217 | VenvStudio entry point for PyPI installation. |
@@ -1762,13 +1762,13 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_apply_catalog_changes` | 613 | - |
 | `_chain_install` | 687 | - |
 | `_install_packages` | 695 | Install packages, after the pre-flight checks below. |
-| `_do_install` | 1091 | Actually start install worker (no confirm dialog). |
-| `_copy_install_command` | 1346 | Copy the install command for entered packages (env-type aware). |
-| `_install_manual` | 1392 | - |
-| `_ask_about_package` | 1500 | A name PyPI does not know. Returns what to use, or None to abort. |
-| `_poetry_project_dir` | 1527 | Return the poetry project directory (where pyproject.toml lives). |
-| `_make_uninstall_worker` | 1576 | Build the uninstall worker that matches the environment type. |
-| `_uninstall_selected` | 1687 | - |
+| `_do_install` | 1094 | Actually start install worker (no confirm dialog). |
+| `_copy_install_command` | 1349 | Copy the install command for entered packages (env-type aware). |
+| `_install_manual` | 1395 | - |
+| `_ask_about_package` | 1503 | A name PyPI does not know. Returns what to use, or None to abort. |
+| `_poetry_project_dir` | 1530 | Return the poetry project directory (where pyproject.toml lives). |
+| `_make_uninstall_worker` | 1579 | Build the uninstall worker that matches the environment type. |
+| `_uninstall_selected` | 1690 | - |
 
 **module-level functions**
 
@@ -2486,14 +2486,14 @@ Read at runtime, not compiled in. Hand-edited; `tools/audit_conflict_rules.py` c
 | `_show_conflict_manager` | 733 | Open the Conflict Manager dialog. |
 | `_install_launcher_env_status` | 777 | N11: for a pip-based app_def, find every compatible existing env |
 | `_show_install_launcher` | 870 | N11: File -> Install Launcher... -- pick an app, get a |
-| `_populate_recent_menu` | 1044 | Rebuild the Recent Environments submenu from recent_envs.json. |
-| `_populate_recent_projects_menu` | 1084 | Rebuild the Recent Projects submenu from the config. |
-| `_open_recent_project` | 1148 | Open a terminal in the project. |
-| `_open_project_folder` | 1169 | Show the project in the system file manager. |
-| `_clear_recent_projects` | 1185 | - |
-| `_open_recent_env` | 1193 | Select env in table by path; show Packages panel. |
-| `_clear_recent_envs` | 1257 | Clear the recent environments list. |
-| `_track_recent` | 1266 | Write recent env entry and refresh menu (called deferred). |
+| `_populate_recent_menu` | 1054 | Rebuild the Recent Environments submenu from recent_envs.json. |
+| `_populate_recent_projects_menu` | 1094 | Rebuild the Recent Projects submenu from the config. |
+| `_open_recent_project` | 1158 | Open a terminal in the project. |
+| `_open_project_folder` | 1179 | Show the project in the system file manager. |
+| `_clear_recent_projects` | 1195 | - |
+| `_open_recent_env` | 1203 | Select env in table by path; show Packages panel. |
+| `_clear_recent_envs` | 1267 | Clear the recent environments list. |
+| `_track_recent` | 1276 | Write recent env entry and refresh menu (called deferred). |
 
 **module-level functions**
 

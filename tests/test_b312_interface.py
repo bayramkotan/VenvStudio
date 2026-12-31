@@ -347,3 +347,19 @@ def test_no_hint_names_a_hatch_command_that_is_not_there():
     source = Path("src/gui/env_dialog_ui.py")
     source = (Path(__file__).resolve().parents[1] / source).read_text(encoding="utf-8")
     assert '_cmd("hatch") + " add ' not in source
+
+
+def test_the_resolver_does_not_run_on_the_window_thread():
+    source = (Path(__file__).resolve().parents[1] / "src/gui/package_ops.py").read_text(encoding="utf-8")
+    assert re.search(r"off_ui\(\s*_cr2\.check_dynamic,", source)
+    assert "_cr2.check_dynamic(" not in source
+
+
+def test_every_picture_of_the_readmes_is_there():
+    root = Path(__file__).resolve().parents[1]
+    for name in ("README.md", "README_PYPI.md"):
+        text = (root / name).read_text(encoding="utf-8")
+        found = set(re.findall(r"assets/screenshots/[\w-]+\.png", text))
+        assert found, name
+        for picture in found:
+            assert (root / picture).is_file(), picture

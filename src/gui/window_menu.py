@@ -998,8 +998,18 @@ class WindowMenuMixin:
                 install_btn.setEnabled(False)
                 install_btn.setText(tr("install"))
 
-        combo.currentIndexChanged.connect(_refresh)
+        def _fit_text():
+            # A dialog does not grow for a label that wraps, so the lines of
+            # the text were drawn over each other.
+            status_label.ensurePolished()
+            m = layout.contentsMargins()
+            width = max(dlg.width(), dlg.minimumWidth()) - m.left() - m.right()
+            status_label.setMinimumHeight(status_label.heightForWidth(width))
+            dlg.adjustSize()
+
+        combo.currentIndexChanged.connect(lambda _i: (_refresh(), _fit_text()))
         _refresh()
+        QTimer.singleShot(0, _fit_text)     # the style is known once it shows
 
         def _do_install():
             app_def = state["app"]

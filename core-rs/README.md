@@ -21,7 +21,8 @@ vs-core check pyside2 --python 3.12  # exits 3: refused
 
 Binaries for Linux (static), Windows and macOS are attached to every
 [release](https://github.com/bayramkotan/VenvStudio/releases). The full
-application is `pip install venvstudio`.
+application is `pip install venvstudio`; both are at
+[venvstudio.com](https://venvstudio.com).
 
 ## Why this exists
 
@@ -136,8 +137,7 @@ apart:
 Poetry, PDM, hatch, pixi, conda and pipx environments are listed, inspected,
 checked and run here, but not changed: each keeps a manifest or a record of
 its own, and editing the environment behind its back leaves that wrong. Use
-`vs` for those. Cloning, renaming, exporting, the launcher, projects, Learn
-and the cache cleaner are in `vs` as well.
+`vs` for those. The launcher, projects and Learn are in `vs` only.
 
 Listing writes nothing. After a change, the entry the window keeps for that
 environment is marked old, so the two never show different counts.

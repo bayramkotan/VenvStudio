@@ -5,9 +5,13 @@
 **Lightweight Python Virtual Environment Manager**  
 Create, manage, and launch your Python environments — all from a modern GUI
 
+[**venvstudio.com**](https://venvstudio.com) · [kotan.tech](https://kotan.tech) · [github.com/kotan-tech](https://github.com/kotan-tech) · [bayramkotan.com](https://bayramkotan.com)
+
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-f9e2af?style=for-the-badge)
 
 </div>
+
+![Every environment on the machine in one table, with its tool, Python and size](https://raw.githubusercontent.com/bayramkotan/VenvStudio/main/assets/screenshots/virtual_environments.png)
 
 ---
 
@@ -38,7 +42,7 @@ Or download the standalone binary — **no Python required:**
 |:--------:|:-----|:------|
 | 🪟 **Windows** | [`VenvStudio.exe`](https://github.com/bayramkotan/VenvStudio/releases/latest) | Portable — just run |
 | 🐧 **Linux** | [`VenvStudio-x86_64.AppImage`](https://github.com/bayramkotan/VenvStudio/releases/latest) | `chmod +x` then run |
-| 🍎 **macOS** | [`VenvStudio-macOS`](https://github.com/bayramkotan/VenvStudio/releases/latest) | Apple Silicon + Rosetta 2 |
+| 🍎 **macOS** | `pip install venvstudio` | The surest way. A release may also carry a build; on Apple silicon it needs Rosetta 2 |
 
 ---
 
@@ -50,10 +54,13 @@ Or download the standalone binary — **no Python required:**
 - **Type** column — see each env's package manager at a glance (🐍 venv, ⚡ uv, 📜 Poetry, 🦎 Conda, 📦 pipx, 🏗️ Hatch, 📦 PDM, 🌊 Pixi)
 - **Runtime** column — actual Python version detected from each environment's binary
 - Auto-detect existing environments on disk at startup
+- **Size bar** — what every environment weighs, on one line
 - Per-environment cache — instant load, no subprocess delays
 - Set a **Default Environment** that opens automatically on launch
 - Open terminal with environment pre-activated (cmd, PowerShell, pwsh, bash, zsh, fish...)
 - Export as `requirements.txt`, `requirements-frozen.txt` (SHA-256 hashes), JSON, `Dockerfile`, `docker-compose.yml`, `pyproject.toml`, `environment.yml`
+
+![Creating an environment, with the real commands beside it](https://raw.githubusercontent.com/bayramkotan/VenvStudio/main/assets/screenshots/Educational_1.png)
 
 ### 🔧 Supported Environment Types
 
@@ -127,6 +134,8 @@ a real typo, and the Python versions that do have a file for the other case.
 - **Create Desktop Shortcut** for any app
 - Instant sync between sidebar dropdown, environment table, and package panel
 
+![Installed apps first, the rest one click away](https://raw.githubusercontent.com/bayramkotan/VenvStudio/main/assets/screenshots/launch_apps.png)
+
 ### 🐍 Python Management
 - Auto-detect all system Python installations
 - Add custom Python paths
@@ -134,15 +143,19 @@ a real typo, and the Python versions that do have a file for the other case.
 - Download standalone Python builds from [python-build-standalone](https://github.com/astral-sh/python-build-standalone)
 
 ### ⚙️ Settings & Customization
-- 🌙 13 themes (8 dark + 5 light, Catppuccin-based)
+- 🌙 **16 themes** (9 dark + 7 light), three spacings, and an editor to change one or make your own
 - 3-level font system (Headings / UI & Menus / Details)
 - 🌍 11 languages: EN, TR, DE, ES, RU, JA, AR, FR, PT, ZH, KO
+- **Go to anything** — `Ctrl+P` finds an environment, page, setting, menu command, theme or Learn topic
+- **Disk usage** — what pip, uv, Poetry and the others left behind, and a button that clears the caches only
 - **Conda mirrors** — reorderable list with automatic failover; a `Skip Mirror` button jumps to the next one mid-install instead of waiting out a slow server
 - **pipx interpreter** — pin which Python your CLI apps get installed with, useful when the newest release is ahead of the tools you need
 - Custom venv base directory
 - Custom terminal, catalog categories, and packages
 - CLI/TUI Tools: **Starship** (preset preview, inline config editor, test terminal), **Oh My Posh**, **Nerd Fonts**
 - Auto-check for updates on startup
+
+![The same table in the light theme](https://raw.githubusercontent.com/bayramkotan/VenvStudio/main/assets/screenshots/light_theme.png)
 
 ---
 
@@ -262,11 +275,19 @@ sudo zypper install libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
 
 ### CLI
 
-VenvStudio is a GUI first, but the core actions work headless too — handy over SSH,
-in scripts, or when you just want one quick thing done.
+VenvStudio is a GUI first, but **everything the window does, `vs` does** — handy
+over SSH, in scripts, in CI, or when you just want one quick thing done.
 
 Installing with pip gives you two names for the same tool: **`vs`** to type and
 **`venvstudio`** to read. Use whichever you like.
+
+Every install and every removal goes through the same Conflict Manager the window
+uses, so `vs install` refuses what the window would refuse and `vs uninstall`
+tells you what else needs the package first — which pip never does.
+
+Exit codes: `0` done · `1` failed · `2` bad arguments · `3` refused by the
+conflict check. `--json` is available on `list`, `packages`, `info`, `outdated`, `check`, `search`,
+`catalog`, `show`, `pythons`, `tools`, `cache` and `config`.
 
 | Short | Full | What it does |
 |:------|:-----|:-------------|
@@ -287,19 +308,59 @@ Installing with pip gives you two names for the same tool: **`vs`** to type and
 | `vs preset list` | `venvstudio preset list` | List every preset with its packages |
 | `vs preset install NAME ENV` | `venvstudio preset install NAME ENV` | Install a whole preset into ENV |
 | `vs preset remove NAME ENV` | `venvstudio preset remove NAME ENV` | Uninstall a preset's packages from ENV |
+| `vs install ENV PKG... -f` | | Install even if the conflict check refuses |
+| `vs uninstall ENV PKG... -y` | | Remove without being asked about dependents |
+| `vs info ENV` | | One environment in detail: type, Python, size, packages |
+| `vs clone SRC DST` | | Copy an environment under a new name |
+| `vs rename OLD NEW` | | Rename it (`--full` reinstalls, fixing absolute paths) |
+| `vs doctor [ENV]` | | Check environments and report what is wrong |
+| `vs upgrade ENV [PKG...]` | | Upgrade packages (`--all` for everything outdated) |
+| `vs outdated ENV` | | What has a newer release |
+| `vs check ENV [PKG...]` | | Run the Conflict Manager, install nothing |
+| `vs run ENV CMD...` | | Run a command inside ENV — `vs run ml jupyter lab` |
+| `vs activate ENV` | | Print the activation line for your shell |
+| `vs python ENV` / `vs path ENV` | | Print the interpreter / the directory |
+| `vs freeze ENV [-o FILE]` | | `pip freeze` for ENV |
+| `vs import ENV FILE` | | Install a requirements file (conflict-checked first) |
+| `vs export ENV -f FORMAT` | | requirements, dockerfile, compose, pyproject, conda, json |
+| `vs search QUERY` | | Search the 535-package catalogue |
+| `vs catalog --categories` | | Browse the catalogue |
+| `vs show PKG` | | Catalogue entry, conflict rule, and where it is installed |
+| `vs pythons` | | Every Python interpreter found on this machine |
+| `vs tools` | | uv, poetry, pdm, hatch, pixi, micromamba, pipx, conda |
+| `vs tools install TOOL...` | | Put one on this machine (`remove` takes it off) |
+| `vs project list\|scan\|new\|info` | | Find projects, make one, look at one |
+| `vs project sync\|run\|add\|build` | | Work in one with the tool that owns it |
+| `vs learn [WORDS]` | | The Learn pages, in the terminal, in eleven languages |
+| `vs cache [--clean]` | | What the toolchain left on this disk, and clean it |
+| `vs config list\|get KEY\|set K V` | | Read and write VenvStudio settings |
+| `vs gui` | | Start the window explicitly |
 | `vs update` | `venvstudio update` | Update VenvStudio itself to the latest release |
 | `vs update -c` | `venvstudio update -c` | Only check — print the available version, change nothing |
 | `vs update -y` | `venvstudio update -y` | Update without the confirmation prompt |
+| `vs completion bash\|zsh\|fish` | | Print a shell completion script |
 | `vs -V` | `venvstudio -V` | Show version (also: `version`) |
-| `vs -h` | `venvstudio -h` | Show help |
+| `vs -h` | `venvstudio -h` | Show help, grouped by what you are doing |
 
 ```bash
 vs                        # short and sweet
 venvstudio list           # or spell it out
 vs install myenv requests httpx
+
+vs run myenv jupyter lab               # no activation needed
+eval "$(vs activate myenv)"            # or activate this shell
+vs export myenv -f dockerfile -o ./deploy
+vs doctor                              # check every environment
+vs cache --clean                       # reclaim the toolchain caches
 ```
 
 On Windows, `venvstudio-gui` starts the GUI without a console window.
+
+**No Python on the machine?** [`vs-core`](https://github.com/bayramkotan/VenvStudio/blob/main/core-rs/README.md) is the command line
+alone, as one small binary: `vs-core list`, `create`, `clone`, `rename`, `export`,
+`install`, `run`, `doctor`, `cache`, `check` and the catalogue. Take it from the
+[releases](https://github.com/bayramkotan/VenvStudio/releases), or
+`cargo install venvstudio-core`.
 
 ---
 
@@ -368,9 +429,9 @@ python build.py
 
 <div align="center">
 
-**Made with ❤️ by [Bayram Kotan](https://github.com/bayramkotan)**
+**Made with ❤️ by [Bayram Kotan](https://bayramkotan.com) · [Kotan Tech](https://kotan.tech)**
 
-[GitHub](https://github.com/bayramkotan/VenvStudio) · [Releases](https://github.com/bayramkotan/VenvStudio/releases) · [Issues](https://github.com/bayramkotan/VenvStudio/issues) · [Screenshots](https://github.com/bayramkotan/VenvStudio#-screenshots)
+[Website](https://venvstudio.com) · [GitHub](https://github.com/bayramkotan/VenvStudio) · [Releases](https://github.com/bayramkotan/VenvStudio/releases) · [Issues](https://github.com/bayramkotan/VenvStudio/issues) · [Screenshots](https://venvstudio.com/screenshots.html)
 
 ⭐ **If VenvStudio helps you, give it a star!** ⭐
 

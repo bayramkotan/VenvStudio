@@ -10,6 +10,17 @@
 </p>
 
 <p align="center">
+  <a href="https://venvstudio.com"><b>venvstudio.com</b></a> •
+  <a href="https://kotan.tech">kotan.tech</a> •
+  <a href="https://github.com/kotan-tech">github.com/kotan-tech</a> •
+  <a href="https://bayramkotan.com">bayramkotan.com</a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/virtual_environments.png" alt="VenvStudio — every environment on the machine in one table, with its tool, Python and size" width="860">
+</p>
+
+<p align="center">
   <a href="https://github.com/bayramkotan/VenvStudio/releases/latest">
     <img src="https://img.shields.io/github/v/release/bayramkotan/VenvStudio?style=for-the-badge&color=89b4fa&logo=github" alt="Release">
   </a>
@@ -71,16 +82,16 @@ really happening under the hood.
   <img src="assets/screenshots/Educational_1.png" alt="Create Environment — real python -m venv / activate / install commands shown live" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/Educational_2.png" alt="Create Environment (PDM) — real pdm init / pdm add commands shown live" width="800">
+  <img src="assets/screenshots/Educational_2.png" alt="Create Environment (PDM) — the pdm init / pdm add commands, before anything runs" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/Educational_3.png" alt="Environments — Command Reference panel shows the real rm -rf delete command" width="800">
+  <img src="assets/screenshots/Educational_3.png" alt="Environments — the Command Reference shows the rm -rf behind Delete" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/Educational_4.png" alt="Launch — the real install command (e.g. pdm add PyQt5 ...) shown with a Copy button" width="800">
+  <img src="assets/screenshots/Educational_4.png" alt="Launch — the real install command (pip install jupyterlab) with a Copy button while it runs" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/Educational_5.png" alt="Log Viewer — every command run this session, logged verbatim" width="800">
+  <img src="assets/screenshots/Educational_5.png" alt="Log Viewer — the command that installed JupyterLab, logged with everything around it" width="800">
 </p>
 
 This shows up throughout the app:
@@ -198,7 +209,7 @@ Or download the standalone binary — **no Python required:**
 |:--------:|:-----|:------|
 | 🪟 **Windows** | [`VenvStudio.exe`](https://github.com/bayramkotan/VenvStudio/releases/latest) | Portable — just run |
 | 🐧 **Linux** | [`VenvStudio-x86_64.AppImage`](https://github.com/bayramkotan/VenvStudio/releases/latest) | `chmod +x` then run |
-| 🍎 **macOS** | [`VenvStudio-macOS`](https://github.com/bayramkotan/VenvStudio/releases/latest) | Apple Silicon + Rosetta 2 |
+| 🍎 **macOS** | `pip install venvstudio` | The surest way. A release may also carry a build; on Apple silicon it needs Rosetta 2 |
 
 ---
 
@@ -213,6 +224,7 @@ Or download the standalone binary — **no Python required:**
 - Create, rename, clone, delete environments with a modern GUI
 - **Type** column in the environment table — see each env's manager at a glance
 - Auto-detect existing environments at startup
+- **Size bar** — what every environment weighs, on one line; click a piece to select its row
 - Per-environment cache — instant load, zero delays
 - **Default Environment** — opens automatically on launch
 - Open terminal with env pre-activated
@@ -248,7 +260,8 @@ Or download the standalone binary — **no Python required:**
 - Sidebar shows installed apps for active env
 - **26 one-click launchers** — [see full list below](#-supported-launchers)
 - **Install Launcher** (File menu) — pick any app, VenvStudio finds a compatible environment automatically or offers to create one
-- **System tools** — R, RStudio, Ollama, DBeaver, jamovi, JASP via Conda
+- **Conda applications** — R, napari, ParaView, JupyterHub and more, from conda-forge
+- **External applications** — RStudio, jamovi, JASP, DBeaver and Ollama are opened if present
 - **Jupyter Working Directory** — configurable per launch
 - **Create Desktop Shortcut** for any app
 - Instant sync across sidebar, table, and panel
@@ -269,9 +282,11 @@ Or download the standalone binary — **no Python required:**
 <td width="50%" valign="top">
 
 ### ⚙️ Settings
-- 🌙 13 themes (8 dark + 5 light, Catppuccin-based)
+- 🌙 **16 themes** (9 dark + 7 light), three spacings, and an editor to change one or make your own
 - 3-level font system (Headings / UI & Menus / Details)
 - 🌍 11 languages: EN, TR, DE, ES, RU, JA, AR, FR, PT, ZH, KO
+- **Go to anything** — `Ctrl+P` finds an environment, page, setting, menu command, theme or Learn topic
+- **Disk usage** — what pip, uv, Poetry and the others left behind, and a button that clears the caches only
 - **Conda mirrors** — reorderable list, automatic failover, `Skip Mirror` mid-install
 - **pipx interpreter** — pin the Python your CLI apps are installed with
 - Custom venv directory, terminal, catalog, presets
@@ -306,7 +321,7 @@ VenvStudio supports **8 environment types**, each with its own icon and color in
 | ⚡ | **uv** | `uv venv` | Rust-powered — 10–100× faster than pip |
 | 📜 | **Poetry** | `poetry new` | Dependency management with lock file and pyproject.toml |
 | 📦 | **pipx** | `pipx install` | Install Python CLI apps in isolated environments |
-| 🦎 | **Conda** | micromamba | conda-forge powered — R, RStudio, jamovi, JASP, DBeaver and 25,000+ packages |
+| 🦎 | **Conda** | micromamba | conda-forge powered — R, napari, ParaView, JupyterHub, MinIO and 25,000+ packages |
 | 🏗️ | **Hatch** | `hatch new` | Modern Python project manager by PyPA with pyproject.toml |
 | 📦 | **PDM** | `pdm init` | PEP 582 / pyproject.toml based package manager |
 | 🌊 | **Pixi** | `pixi init` | conda-forge + PyPI, blazing fast Rust-powered environment |
@@ -370,11 +385,13 @@ pip could not find a matching distribution.
 
 ## 📸 Screenshots
 
+More of them, in the dark and the light theme, at [venvstudio.com/screenshots](https://venvstudio.com/screenshots.html).
+
 <details open>
 <summary><b>🗂️ Environments</b></summary>
 <br>
 <p align="center">
-  <img src="assets/screenshots/virtual_environments.png" alt="Virtual Environments — full table" width="800">
+  <img src="assets/screenshots/light_theme.png" alt="Environments — the same table in the light theme" width="800">
 </p>
 <p align="center">
   <img src="assets/screenshots/environments_right_click.png" alt="Environments — right-click context menu" width="800">
@@ -385,10 +402,18 @@ pip could not find a matching distribution.
 </details>
 
 <details>
+<summary><b>🔎 Go to anything (Ctrl+P)</b></summary>
+<br>
+<p align="center">
+  <img src="assets/screenshots/palette.png" alt="The search box: environments, commands, Learn topics and settings from one place" width="800">
+</p>
+</details>
+
+<details>
 <summary><b>🚀 Launch Apps</b></summary>
 <br>
 <p align="center">
-  <img src="assets/screenshots/launch_apps.png" alt="Launch Applications — Links expanded" width="800">
+  <img src="assets/screenshots/launch_apps.png" alt="Launch — installed apps first, the rest one click away" width="800">
 </p>
 </details>
 
@@ -396,7 +421,7 @@ pip could not find a matching distribution.
 <summary><b>📁 Projects</b></summary>
 <br>
 <p align="center">
-  <img src="assets/screenshots/projects.png" alt="Projects — five tools side by side, with the command reference and the right-click menu" width="800">
+  <img src="assets/screenshots/projects.png" alt="Projects — four projects made with uv and Poetry, and the right-click menu" width="800">
 </p>
 </details>
 
@@ -418,7 +443,7 @@ pip could not find a matching distribution.
   <img src="assets/screenshots/catalog_1.png" alt="Package Catalog — browsing by category" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/catalog_2.png" alt="Package Catalog — category filter" width="800">
+  <img src="assets/screenshots/catalog_2.png" alt="Package Catalog — one category" width="800">
 </p>
 </details>
 
@@ -432,16 +457,16 @@ Learning (PyTorch/JAX)**, **Data Engineering (Polars/DuckDB)**,
 **Computer Vision**, **Financial Analysis**, and more.
 
 <p align="center">
-  <img src="assets/screenshots/presets.png" alt="Presets — install progress" width="800">
+  <img src="assets/screenshots/presets.png" alt="Presets — Data Science, Web API, Django, Flask, ML, Computer Vision" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/presets1.png" alt="Presets — Time Series, Financial Analysis, Financial LLM" width="800">
+  <img src="assets/screenshots/presets1.png" alt="Presets — Testing, Dev Essentials, NLP, GUI Development, Visualization" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/presets2.png" alt="Presets — Web Scraping, Async Backend, LLM App Starter, Deep Learning (PyTorch)" width="800">
+  <img src="assets/screenshots/presets2.png" alt="Presets — Time Series, Financial Analysis, Financial LLM, Web Scraping" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/presets3.png" alt="Presets — Deep Learning (JAX), Audio/Video Processing, Geospatial, Bioinformatics, Game Dev" width="800">
+  <img src="assets/screenshots/presets3.png" alt="Presets — LLM App Starter, Deep Learning (PyTorch, JAX), Audio, Video, Geospatial" width="800">
 </p>
 </details>
 
@@ -449,7 +474,7 @@ Learning (PyTorch/JAX)**, **Data Engineering (Polars/DuckDB)**,
 <summary><b>📝 Manual Install</b></summary>
 <br>
 <p align="center">
-  <img src="assets/screenshots/manual_install.png" alt="Manual Install — installing in progress" width="800">
+  <img src="assets/screenshots/manual_install.png" alt="Manual Install — the command, and what uv answered" width="800">
 </p>
 </details>
 
@@ -497,34 +522,34 @@ Learning (PyTorch/JAX)**, **Data Engineering (Polars/DuckDB)**,
 <summary><b>⚙️ Settings</b></summary>
 <br>
 <p align="center">
-  <img src="assets/screenshots/settings-1.png" alt="Settings — Appearance, fonts, language" width="800">
+  <img src="assets/screenshots/settings-1.png" alt="Settings — Appearance and language" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-2.png" alt="Settings — Python Versions & Paths" width="800">
+  <img src="assets/screenshots/settings-2.png" alt="Settings — Paths, package cache, conda channels and mirrors" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-3.png" alt="Settings — pipx Python & Conda Mirrors" width="800">
+  <img src="assets/screenshots/settings-3.png" alt="Settings — Toolchain Manager" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-4.png" alt="Settings — Toolchain Manager" width="800">
+  <img src="assets/screenshots/settings-4.png" alt="Settings — Terminal, Nerd Fonts and prompt tools" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-5.png" alt="Settings — Themes & Terminal Emulators" width="800">
+  <img src="assets/screenshots/settings-5.png" alt="Settings — Editor Integration" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-6.png" alt="Settings — Custom Terminals & Nerd Fonts" width="800">
+  <img src="assets/screenshots/settings-6.png" alt="Settings — Custom Categories and Preset Manager" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-7.png" alt="Settings — Editor Integration & Custom Categories" width="800">
+  <img src="assets/screenshots/settings-7.png" alt="Settings — Disk usage and Diagnostics" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-8.png" alt="Settings — Preset Manager & Custom Catalog Packages" width="800">
+  <img src="assets/screenshots/settings-8.png" alt="Settings — General" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings-9.png" alt="Settings — General & Command Line" width="800">
+  <img src="assets/screenshots/settings-9.png" alt="Settings — Command Line and About" width="800">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings_python_install.png" alt="Settings — Download Python (standalone builds)" width="800">
+  <img src="assets/screenshots/settings_python_install.png" alt="Settings — Python Versions, with Download Python" width="800">
 </p>
 </details>
 
@@ -709,7 +734,7 @@ conflict check. `--json` is available on `list`, `packages`, `info`, `outdated`,
 | `vs tools install TOOL...` | | Put one on this machine (`remove` takes it off) |
 | `vs project list\|scan\|new\|info` | | Find projects, make one, look at one |
 | `vs project sync\|run\|add\|build` | | Work in one with the tool that owns it |
-| `vs learn [WORDS]` | | The Learn pages, in the terminal, in ten languages |
+| `vs learn [WORDS]` | | The Learn pages, in the terminal, in eleven languages |
 | `vs cache [--clean]` | | What the toolchain left on this disk, and clean it |
 | `vs config list\|get KEY\|set K V` | | Read and write VenvStudio settings |
 | `vs gui` | | Start the window explicitly |
@@ -799,7 +824,7 @@ pip install pyinstaller PySide6 Pillow
 python build.py
 ```
 
-GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binaries on every tagged release.
+GitHub Actions builds the Windows and Linux (AppImage) binaries on every tagged release, and the macOS one when a machine for it is available.
 
 ---
 
@@ -807,7 +832,7 @@ GitHub Actions automatically builds Windows, Linux (AppImage), and macOS binarie
 
 <!-- CODE-STRUCTURE:BEGIN -->
 
-134 Python files under `src/`, 110,321 lines in all.
+134 Python files under `src/`, 110,334 lines in all.
 
 | Package | Files | What is in it |
 |---|---|---|
@@ -845,9 +870,9 @@ Every class and function, with the file and line it is defined on, is in [PROJEC
 
 <div align="center">
 
-**Made with ❤️ by [Bayram Kotan](https://github.com/bayramkotan)**
+**Made with ❤️ by [Bayram Kotan](https://bayramkotan.com) · [Kotan Tech](https://kotan.tech)**
 
-[GitHub](https://github.com/bayramkotan/VenvStudio) · [PyPI](https://pypi.org/project/venvstudio/) · [Releases](https://github.com/bayramkotan/VenvStudio/releases) · [Issues](https://github.com/bayramkotan/VenvStudio/issues)
+[Website](https://venvstudio.com) · [GitHub](https://github.com/bayramkotan/VenvStudio) · [PyPI](https://pypi.org/project/venvstudio/) · [Releases](https://github.com/bayramkotan/VenvStudio/releases) · [Issues](https://github.com/bayramkotan/VenvStudio/issues)
 
 ⭐ **If VenvStudio helps you, give it a star!** ⭐
 

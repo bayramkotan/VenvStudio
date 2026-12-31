@@ -45,7 +45,9 @@ macro_rules! out {
     }};
 }
 
+mod caches;
 mod commands;
+mod copies;
 
 use venvstudio_core::{conflict, data};
 

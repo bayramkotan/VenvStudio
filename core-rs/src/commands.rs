@@ -1,7 +1,7 @@
 //! The commands that need an environment. Same names, same --json shapes and
 //! same exit codes as `vs`.
 
-use crate::{exit, print_json, EXIT_REFUSED};
+use crate::{caches, copies, exit, print_json, EXIT_REFUSED};
 use clap::{Args, Subcommand};
 use serde_json::{json, Value};
 use std::fs;
@@ -42,6 +42,14 @@ pub enum EnvCommand {
     Create(CreateArgs),
     /// Delete an environment
     Delete(DeleteArgs),
+    /// Copy an environment under a new name, on the same Python
+    Clone(copies::CloneArgs),
+    /// Rename an environment
+    Rename(copies::RenameArgs),
+    /// requirements, dockerfile, compose, pyproject, conda or json
+    Export(copies::ExportArgs),
+    /// What the tools left on this disk, and freeing it with --clean
+    Cache(caches::CacheArgs),
     /// Install packages, after the conflict check
     Install(ChangeArgs),
     /// Remove packages, after asking what needs them
@@ -326,7 +334,7 @@ fn has_pip(env: &Env) -> bool {
 }
 
 /// `pip ARGS` for this environment: its own pip, or uv for one without.
-fn pip(env: &Env, args: &[&str]) -> Option<std::process::Command> {
+pub(crate) fn pip(env: &Env, args: &[&str]) -> Option<std::process::Command> {
     let python = env::interpreter(&env.path);
     let uv = machine::find_tool("uv");
     if !has_pip(env) || (env.kind == "uv" && uv.is_some()) {
@@ -339,32 +347,37 @@ fn pip(env: &Env, args: &[&str]) -> Option<std::process::Command> {
     Some(c)
 }
 
-fn no_installer(env: &Env) -> i32 {
+pub(crate) fn no_installer(env: &Env) -> i32 {
     eprintln!("Error: '{}' has no pip, and uv is not installed. \
                Install uv from https://docs.astral.sh/uv/", env.name);
     1
 }
 
-fn freeze(args: &One) -> i32 {
-    let e = find(&args.env);
+/// What is installed, as pip writes it.
+pub(crate) fn freeze_text(e: &Env, verb: &str) -> Option<String> {
     if e.kind == "conda" {
         eprintln!("Error: a conda environment is described by conda, not by pip. \
-                   Use: vs freeze {}", e.name);
-        return 1;
+                   Use: vs {verb} {}", e.name);
+        return None;
     }
     // pip first: it knows editable installs and direct URLs.
-    if has_pip(&e) {
+    if has_pip(e) {
         let done = command(&env::interpreter(&e.path)).args(["-m", "pip", "freeze", "--all"])
             .stdin(Stdio::null()).output();
         if let Ok(done) = done {
             if done.status.success() {
-                out!("{}", String::from_utf8_lossy(&done.stdout).trim());
-                return 0;
+                return Some(String::from_utf8_lossy(&done.stdout).trim().to_string());
             }
         }
     }
-    for p in env::packages(&e.path).values() {
-        out!("{}=={}", p.name, p.version);
+    Some(env::packages(&e.path).values().map(|p| format!("{}=={}", p.name, p.version))
+         .collect::<Vec<_>>().join("\n"))
+}
+
+fn freeze(args: &One) -> i32 {
+    let Some(text) = freeze_text(&find(&args.env), "freeze") else { return 1 };
+    if !text.is_empty() {
+        out!("{}", text);
     }
     0
 }
@@ -498,7 +511,7 @@ fn tools(args: &ToolsArgs) -> i32 {
 // ── the commands that change something ─────────────────────────────────
 
 /// Yes, unless a person is there to say no.
-fn confirm(question: &str) -> bool {
+pub(crate) fn confirm(question: &str) -> bool {
     if !std::io::stdin().is_terminal() {
         eprintln!("Refused: nothing confirmed this and stdin is not a terminal. Pass -y.");
         return false;
@@ -539,13 +552,32 @@ fn ok(mut c: std::process::Command) -> Result<(), String> {
     }
 }
 
-fn create(args: &CreateArgs) -> i32 {
-    // The name becomes a directory, and nothing but one.
-    if args.name.is_empty() || args.name.starts_with(['.', '-', ' '])
-        || args.name.ends_with(['.', ' '])
-        || args.name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
-        || args.name.contains(|c: char| c < ' ') {
-        eprintln!("Error: '{}' cannot be the name of an environment.", args.name);
+/// The name becomes a directory, and nothing but one.
+pub(crate) fn bad_name(name: &str) -> bool {
+    let bad = name.is_empty() || name.starts_with(['.', '-', ' '])
+        || name.ends_with(['.', ' '])
+        || name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
+        || name.contains(|c: char| c < ' ');
+    if bad {
+        eprintln!("Error: '{name}' cannot be the name of an environment.");
+    }
+    bad
+}
+
+impl CreateArgs {
+    /// For a copy: this kind of environment, on this Python.
+    pub(crate) fn like(name: &str, kind: &str, python: Option<&Path>) -> Self {
+        CreateArgs {
+            name: name.into(),
+            kind: kind.into(),
+            python: python.map(|p| p.display().to_string()).unwrap_or_default(),
+            no_pip: false,
+        }
+    }
+}
+
+pub(crate) fn create(args: &CreateArgs) -> i32 {
+    if bad_name(&args.name) {
         return 2;
     }
     let base = env::base_dir(&env::settings());
@@ -632,7 +664,7 @@ fn create(args: &CreateArgs) -> i32 {
 
 /// Only what is a plain environment is changed here. Poetry, PDM, pixi and
 /// conda keep a manifest beside theirs, which pip would leave wrong (B298).
-fn plain(e: &Env, verb: &str) -> bool {
+pub(crate) fn plain(e: &Env, verb: &str) -> bool {
     if ["venv", "uv"].contains(&e.kind.as_str()) {
         return true;
     }
@@ -809,6 +841,10 @@ pub fn dispatch(data: &Data, cmd: &EnvCommand) -> i32 {
         EnvCommand::Tools(a) => tools(a),
         EnvCommand::Create(a) => create(a),
         EnvCommand::Delete(a) => delete(a),
+        EnvCommand::Clone(a) => copies::clone(a),
+        EnvCommand::Rename(a) => copies::rename(a),
+        EnvCommand::Export(a) => copies::export(a),
+        EnvCommand::Cache(a) => caches::cache(a),
         EnvCommand::Install(a) => install(data, a),
         EnvCommand::Uninstall(a) => uninstall(a),
         EnvCommand::Upgrade(a) => upgrade(data, a),

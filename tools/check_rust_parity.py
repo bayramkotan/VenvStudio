@@ -342,7 +342,46 @@ def compare_environments(binary):
                 continue            # unknown everywhere: both refuse
             if a != b:
                 problems.append(_describe("show " + package, a, b))
+        problems += _compare_exports(binary) + _compare_caches(binary, home)
     return problems
+
+
+def _text(command):
+    """What a command prints, line endings aside."""
+    done = subprocess.run(command, capture_output=True, encoding="utf-8",
+                          errors="strict", cwd=ROOT)
+    return done.returncode, done.stdout.replace("\r\n", "\n").rstrip("\n")
+
+
+def _compare_exports(binary):
+    """Every export format of an environment, character for character."""
+    from src.core.env_export_text import FORMATS
+    problems = []
+    for fmt in FORMATS:
+        args = ["export", "Alpha", "-f", fmt]
+        want = _text([sys.executable, "-m", "src.main"] + args)
+        got = _text([binary] + args)
+        if want != got:
+            problems.append(_describe("export -f " + fmt, want, got))
+    return problems
+
+
+def _compare_caches(binary, home):
+    """The same directories, the same sizes, the same kind for each.
+
+    How a row would be cleaned is left out: this side cleans pip's cache
+    with the Python it runs on, and the other has to find one.
+    """
+    from src.core.tool_caches import _candidates
+    for i, row in enumerate(_candidates()):
+        for path in row["paths"]:
+            if str(path).startswith(str(home)):
+                path.mkdir(parents=True, exist_ok=True)
+                (path / "file").write_bytes(b"x" * (100 + i))
+    keep = ("tool", "kind", "label", "path", "size_bytes")
+    want, got = ([{k: r[k] for k in keep} for r in rows] for rows in (
+        python_json("cache", "--json"), rust_json(binary, "cache", "--json")))
+    return [] if want == got else [_describe("cache", want, got)]
 
 
 def _describe(label, want, got):

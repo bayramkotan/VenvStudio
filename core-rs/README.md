@@ -1,7 +1,7 @@
 # vs-core
 
 VenvStudio's command line as one binary that needs no Python. It lists,
-inspects, creates and deletes environments, installs into them behind the
+inspects, creates, clones, renames, exports and deletes environments, installs into them behind the
 same conflict check the application uses, and answers from the same package
 catalogue.
 
@@ -12,6 +12,9 @@ vs-core list                         # venv, uv, poetry, hatch, PDM, pixi, conda
 vs-core create ml -t uv -p 3.13      # uv fetches a Python if there is none
 vs-core install ml pandas
 vs-core run ml python -c "import pandas"
+vs-core clone ml ml-copy              # on the same Python; rename and --full too
+vs-core export ml -f dockerfile -o .  # requirements, compose, pyproject, conda, json
+vs-core cache --clean                 # frees caches, never what you installed
 vs-core doctor
 vs-core check pyside2 --python 3.12  # exits 3: refused
 ```

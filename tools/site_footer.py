@@ -56,7 +56,7 @@ MAKERS = (
 #: Every address in the footer leaves the site, so it opens in its own tab.
 NEW_TAB = ' target="_blank" rel="noopener"'
 
-MAKER_ICON = "assets/kotan-tech-64.png"
+MAKER_ICON = "assets/kotan-tech.svg"
 
 # It said MIT. LICENSE and pyproject.toml say LGPL-3.0-or-later.
 COPYRIGHT = "&copy; 2026 Bayram Kotan &middot; LGPL-3.0"

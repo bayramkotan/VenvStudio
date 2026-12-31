@@ -835,7 +835,7 @@ jobs:
           SCP="scp -q -i $HOME/.ssh/site -P $SITE_PORT -o BatchMode=yes"
           $SCP "$SITE_LOGIN:$SITE_PATH/*.html" site/
           $SCP "$SITE_LOGIN:$SITE_PATH/assets/style.css" site/assets/
-          $SCP "$SITE_LOGIN:$SITE_PATH/assets/kotan-tech-64.png" site/assets/
+          $SCP "$SITE_LOGIN:$SITE_PATH/assets/kotan-tech.svg" site/assets/
           chmod 644 site/*.html site/assets/*
           cp -r site before
           python3 tools/site_footer.py --dir site

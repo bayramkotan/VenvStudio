@@ -39,11 +39,23 @@ LINKS = (
     ("PyPI", "https://pypi.org/project/venvstudio/"),
     ("Releases", GITHUB_REPO + "/releases/latest"),
     ("Issues", GITHUB_REPO + "/issues"),
-    ("kotan-tech", "https://github.com/kotan-tech"),
 )
 
-MAKER_URL = "https://kotan.tech"
-MAKER_NAME = "kotan.tech"
+#: Who makes it. These sat among the small links at the end of the footer and
+#: nobody found them, so they have their own row: label, address as people
+#: write it, target. The first one carries the icon.
+MAKERS = (
+    ("Company", "kotan.tech", "https://kotan.tech"),
+    ("Company on GitHub", "github.com/kotan-tech",
+     "https://github.com/kotan-tech"),
+    ("Author", "bayramkotan.com", "https://bayramkotan.com"),
+    ("Author on GitHub", "github.com/bayramkotan",
+     "https://github.com/bayramkotan"),
+)
+
+#: Every address in the footer leaves the site, so it opens in its own tab.
+NEW_TAB = ' target="_blank" rel="noopener"'
+
 MAKER_ICON = "assets/kotan-tech-64.png"
 
 # It said MIT. LICENSE and pyproject.toml say LGPL-3.0-or-later.
@@ -65,6 +77,11 @@ CSS_BLOCK = """
 .site-foot .maker img {
   width: 26px; height: 26px; border-radius: 7px; display: block;
 }
+.site-foot .makers {
+  flex: 1 0 100%; display: grid; gap: 1.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.site-foot .makers small { display: block; font-weight: 400; }
 """
 
 
@@ -78,14 +95,19 @@ def version_from_app():
 
 def footer_html(version):
     links = "\n".join(
-        '        <a href="%s">%s</a>' % (url, label) for label, url in LINKS)
+        '        <a href="%s"%s>%s</a>' % (url, NEW_TAB, label)
+        for label, url in LINKS)
+    icon = '<img src="%s" alt="" width="26" height="26">' % MAKER_ICON
+    makers = "\n".join(
+        '        <a class="maker" href="%s"%s>%s<span><small>%s</small>%s'
+        '</span></a>' % (url, NEW_TAB, "" if i else icon, label, name)
+        for i, (label, name, url) in enumerate(MAKERS))
     return (
         '<footer class="site-foot">\n'
         '    <div class="wrap">\n'
-        '      <a class="maker" href="%s">\n'
-        '        <img src="%s" alt="" width="26" height="26">\n'
-        '        <span>%s</span>\n'
-        '      </a>\n'
+        '      <div class="makers">\n'
+        '%s\n'
+        '      </div>\n'
         '      <span>%s</span>\n'
         '      <span class="ver">v%s</span>\n'
         '      <nav>\n'
@@ -93,7 +115,7 @@ def footer_html(version):
         '      </nav>\n'
         '    </div>\n'
         '  </footer>'
-        % (MAKER_URL, MAKER_ICON, MAKER_NAME, COPYRIGHT, version, links))
+        % (makers, COPYRIGHT, version, links))
 
 
 def patch_page(path, footer):
@@ -177,7 +199,7 @@ def main():
         print("  %d file(s) out of date." % len(stale))
         return 1
     print("  v%s, %d links, %d pages"
-          % (version, len(LINKS), len(PAGES)))
+          % (version, len(LINKS) + len(MAKERS), len(PAGES)))
     return 0
 
 
